@@ -9,7 +9,7 @@ import { LazyDemoCredentials } from "@/components/auth/demo-credentials-lazy";
 import { DEMO_MODE_ENABLED } from "@/lib/demo/mode";
 import { usePlatformRuntime } from "@/hooks/use-platform-runtime";
 import { usePlatformBranding } from "@/hooks/use-platform-branding";
-import defaultLogo from "@/assets/wacrm-logo.png"; // wacrm-branding-ok: legacy default asset path flagged for EuroMiles artwork replacement
+import defaultLogo from "@/assets/euromiles-crm-logo.png";
 import { safeNext, safeNextFromSearch } from "@/lib/auth/next-path";
 import { APP_VERSION_LABEL } from "@/lib/app-version";
 import { getHostedDomainBrand } from "@/lib/white-label/hosted-domain";

@@ -39,7 +39,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useLayout } from "@/shared/contexts/layout-context";
 import { OrganizationSwitcherConnected } from "./organization-switcher-connected";
 import { useTenantBrand } from "@/hooks/use-tenant-brand";
-import wacrmLogo from "@/assets/wacrm-logo.png";
+import brandLogo from "@/assets/euromiles-crm-logo.png";
 import { NAV_ITEMS, NAV_GROUPS, API_CONFIG_CHILDREN, navKey, type NavItem } from "./nav-config";
 import { NestedNavItem, NestedNavGroup, type NestedNavNode } from "./nested-nav-item";
 import { SidebarGroupFlyout, type SidebarFlyoutSection } from "./sidebar-group-flyout";
@@ -200,7 +200,7 @@ export function AppSidebar() {
         >
           <div className="grid place-items-center shrink-0 overflow-hidden">
             <img
-              src={brand.logoUrl ?? wacrmLogo}
+              src={brand.logoUrl ?? brandLogo}
               alt={`${brand.name} logo`}
               className="size-6"
               onError={(e) => {
@@ -208,7 +208,7 @@ export function AppSidebar() {
                 // URL). Fall back to the bundled mark instead of rendering a
                 // broken-image icon in the rail.
                 const img = e.currentTarget;
-                if (img.src !== wacrmLogo) img.src = wacrmLogo;
+                if (img.src !== brandLogo) img.src = brandLogo;
               }}
             />
           </div>
