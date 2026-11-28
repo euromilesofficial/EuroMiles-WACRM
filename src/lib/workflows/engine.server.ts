@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import type { WorkflowGraph, WorkflowRunStatus, StepStatus, ResumeState } from "./types";
-import { WorkflowSuspendSignal, isSuspendSignal, hashWaitToken, timeoutToMs } from "./wait.server";
+import { WorkflowSuspendSignal, isSuspendSignal, signWaitToken, timeoutToMs, waitResumePath } from "./wait.server";
 import {
   evalIf, evalSwitch, evalBoolean, evalNot, evalAnd, evalOr,
   evalCompareText, evalCompareNumber, evalCompareDate,
@@ -54,15 +54,19 @@ export type ExecuteResult = {
   error: { message: string; nodeId?: string } | null;
   durationMs: number;
   /**
-   * Present only when `status === "waiting"`. The plaintext token is returned
-   * to the caller that suspended the run so it can be handed to the external
-   * system; only its SHA-256 hash is persisted.
+   * Present only when `status === "waiting"`.
+   *
+   * `token`/`resumePath` are set for `api_call` waits only: those are the one
+   * kind a third party has to call back, so the caller needs a URL to hand
+   * over. `reply` and `question` waits resume from the inbound WhatsApp
+   * webhook and intentionally carry no capability of their own.
    */
   wait?: {
     nodeId: string;
     kind: string;
-    token: string;
     expiresAt: string;
+    token: string | null;
+    resumePath: string | null;
   } | null;
 };
 
@@ -82,7 +86,6 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
       .update({
         status: "running" satisfies WorkflowRunStatus,
         waiting_node_id: null,
-        wait_token_hash: null,
         wait_expires_at: null,
         wait_kind: null,
         wait_meta: null,
@@ -99,6 +102,10 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
         status: "running" satisfies WorkflowRunStatus,
         trigger_source: triggerSource,
         input: input as any,
+        // Recorded at start (not at park) so the inbound webhook can find a
+        // parked run from the contact who replied, without a token.
+        contact_id: runContactId(input),
+        conversation_id: runConversationId(input),
       })
       .select("id")
       .single();
@@ -108,6 +115,7 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
   }
 
   const ordered = orderNodes(graph);
+  const getWorkspaceTimezone = memoWorkspaceTimezone(supabase, automation.workspace_id);
   const startIndex = resuming ? Math.max(0, Math.min(opts.resume!.fromIndex, ordered.length)) : 0;
 
   let variables: Record<string, unknown>;
@@ -145,6 +153,12 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
 
   for (let i = 0; i < ordered.length; i++) {
     const node = ordered[i];
+
+    // A resumed run re-enters at the node that parked it. Everything before
+    // that node already ran — and may have had side effects (sent a message,
+    // called an API, written a record) — so it must not run a second time.
+    if (resuming && i < startIndex) continue;
+
     const stepStart = Date.now();
 
     const reuseStepId =
@@ -211,6 +225,7 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
             workspaceId: automation.workspace_id,
             workflowId: automation.id,
             dryRun: !!opts.dryRun,
+            getWorkspaceTimezone,
           }),
           timeoutMs,
           `Node ${node.type} timed out after ${timeoutMs}ms`,
@@ -281,7 +296,6 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
             output: variables as any,
             waiting_node_id: node.id,
             wait_kind: suspend.kind,
-            wait_token_hash: hashWaitToken(suspend.token),
             wait_expires_at: suspend.expiresAt,
             wait_meta: { stepId, fromIndex: i, ...suspend.meta } as any,
             duration_ms: Date.now() - startedAt,
@@ -293,6 +307,26 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
           .update({ last_run_at: new Date().toISOString() })
           .eq("id", automation.id);
 
+        // Only an external caller needs a resume capability. A mint failure
+        // (missing secret) must not un-park the run: the wait still expires
+        // normally, so we degrade to "no callback URL" and log it.
+        let token: string | null = null;
+        if (suspend.kind === "api_call") {
+          try {
+            token = signWaitToken({
+              run: runId,
+              kind: suspend.kind,
+              exp: Math.floor(Date.parse(suspend.expiresAt) / 1000),
+            });
+          } catch (err) {
+            console.error(
+              "[workflows] cannot mint resume token for run %s: %s",
+              runId,
+              err instanceof Error ? err.message : String(err),
+            );
+          }
+        }
+
         return {
           runId,
           status: "waiting" satisfies WorkflowRunStatus,
@@ -301,8 +335,9 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
           wait: {
             nodeId: node.id,
             kind: suspend.kind,
-            token: suspend.token,
             expiresAt: suspend.expiresAt,
+            token,
+            resumePath: token ? waitResumePath(token) : null,
           },
         };
       }
@@ -358,6 +393,58 @@ function interpolate(value: unknown, vars: Record<string, unknown>): unknown {
 }
 
 /** Contact carried by the trigger payload, if any. */
+/**
+ * Contact id carried by the trigger payload (`{ contact_id }`, falling back to
+ * `{ contact: { id } }`). Stored on the run row at start.
+ */
+function runContactId(input: Record<string, unknown> | undefined): string | null {
+  const direct = String((input as Record<string, unknown> | undefined)?.contact_id ?? "").trim();
+  if (direct) return direct;
+  const nested = (input as { contact?: { id?: unknown } } | undefined)?.contact?.id;
+  const id = String(nested ?? "").trim();
+  return id || null;
+}
+
+/**
+ * Resolves the workspace timezone once per run (`organizations.timezone`),
+ * memoised so a graph with several date-aware nodes costs one query, not one
+ * per node. Any failure degrades to `null` (⇒ UTC) rather than failing a run.
+ */
+function memoWorkspaceTimezone(
+  supabase: SupabaseLike,
+  workspaceId: string,
+): () => Promise<string | null> {
+  let cached: Promise<string | null> | null = null;
+  return () => {
+    cached ??= (async () => {
+      try {
+        const { data: ws } = await sbAny(supabase)
+          .from("workspaces")
+          .select("organization_id")
+          .eq("id", workspaceId)
+          .maybeSingle();
+        const orgId = (ws as { organization_id?: string | null } | null)?.organization_id;
+        if (!orgId) return null;
+        const { data: org } = await sbAny(supabase)
+          .from("organizations")
+          .select("timezone")
+          .eq("id", orgId)
+          .maybeSingle();
+        const tz = (org as { timezone?: string | null } | null)?.timezone;
+        return tz && tz.trim() ? tz.trim() : null;
+      } catch {
+        return null;
+      }
+    })();
+    return cached;
+  };
+}
+
+function runConversationId(input: Record<string, unknown> | undefined): string | null {
+  const id = String((input as Record<string, unknown> | undefined)?.conversation_id ?? "").trim();
+  return id || null;
+}
+
 function resolveContactId(vars: Record<string, unknown>): string {
   const trigger = (vars.trigger ?? {}) as { contact_id?: unknown; contact?: { id?: unknown } | null };
   return String(trigger.contact_id ?? trigger.contact?.id ?? "");
@@ -435,7 +522,14 @@ export function toE164(raw: string): string | null {
 export async function executeNode(
   node: { id: string; type: string; config: Record<string, unknown> },
   vars: Record<string, unknown>,
-  ctx: { supabase: SupabaseLike; workspaceId: string; workflowId?: string; dryRun: boolean },
+  ctx: {
+    supabase: SupabaseLike;
+    workspaceId: string;
+    workflowId?: string;
+    dryRun: boolean;
+    /** Lazily resolves `organizations.timezone`; memoised once per run. */
+    getWorkspaceTimezone?: () => Promise<string | null>;
+  },
 ): Promise<unknown> {
   const input = interpolate(node.config, vars) as Record<string, unknown>;
   if (node.type.startsWith("trigger.")) return input;
@@ -594,7 +688,15 @@ export async function executeNode(
 
       const body = (resume.body ?? {}) as Record<string, unknown>;
       const incoming = body.answer ?? body.text ?? body.message ?? body.body ?? "";
-      const verdict = validateAnswer(incoming, { validation, options: String(input.options ?? ""), pattern: String(input.pattern ?? "") });
+      const verdict = validateAnswer(incoming, {
+        validation,
+        options: String(input.options ?? ""),
+        pattern: String(input.pattern ?? ""),
+        // "1 August" means the 1st of August in the *business's* calendar, so a
+        // date answer is normalised against the workspace timezone rather than
+        // the server's.
+        timezone: (await ctx.getWorkspaceTimezone?.()) ?? null,
+      });
       const usedAttempts = attempts + 1;
 
       if (verdict.valid) {

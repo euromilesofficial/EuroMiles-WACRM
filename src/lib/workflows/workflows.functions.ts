@@ -53,7 +53,31 @@ export const runWorkflow = createServerFn({ method: "POST" })
       actorUserId: userId,
       dryRun: data.dryRun,
     });
-    return { runId: result.runId, status: result.status, error: result.error };
+    // `wait` is surfaced (not dropped) so the caller can show "parked until T"
+    // and, for `api_call` runs, hand the callback URL to the external system.
+    return {
+      runId: result.runId,
+      status: result.status,
+      error: result.error,
+      wait: result.wait ?? null,
+    };
+  });
+
+/* --------------------------- Resume URL for a run -------------------------- */
+
+/**
+ * Mints a fresh callback URL for a run parked on `control.wait_for_api_call`.
+ *
+ * Tokens are stateless HMACs, so nothing needs to have been stored at park
+ * time and the URL can be re-minted whenever the UI asks. The run lookup goes
+ * through the caller's own client, so RLS still decides what they may see.
+ */
+export const getWorkflowResumeUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v: unknown) => z.object({ runId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const { mintResumePathForRun } = await import("./resume.server");
+    return mintResumePathForRun(context.supabase, data.runId);
   });
 
 /* --------------------------------- Enqueue -------------------------------- */

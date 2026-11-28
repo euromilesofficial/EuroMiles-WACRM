@@ -19,6 +19,15 @@ export type ValidateAnswerOptions = {
   options?: string | null;
   /** Pattern body for `regex` (with or without surrounding slashes/flags). */
   pattern?: string | null;
+  /**
+   * IANA timezone of the workspace (`organizations.timezone`). Only consulted
+   * for inputs that carry an explicit UTC offset — a bare calendar date is
+   * taken as written, which is what a customer typing "1 August" means.
+   *
+   * Omitted ⇒ UTC. Never the server's local zone: that is how the old
+   * implementation silently shifted dates by a day.
+   */
+  timezone?: string | null;
 };
 
 export type AnswerValidationResult = {
@@ -61,6 +70,109 @@ export function compileAnswerPattern(pattern: string | null | undefined): RegExp
   } catch {
     return null;
   }
+}
+
+/* ─────────────────────────── Date answers ─────────────────────────── */
+
+const MONTH_NAMES: Record<string, number> = {
+  jan: 1, january: 1,
+  feb: 2, february: 2,
+  mar: 3, march: 3,
+  apr: 4, april: 4,
+  may: 5,
+  jun: 6, june: 6,
+  jul: 7, july: 7,
+  aug: 8, august: 8,
+  sep: 9, sept: 9, september: 9,
+  oct: 10, october: 10,
+  nov: 11, november: 11,
+  dec: 12, december: 12,
+};
+
+const daysInMonth = (year: number, month: number): number => new Date(Date.UTC(year, month, 0)).getUTCDate();
+
+/** `YYYY-MM-DD` from validated numeric parts, or `null` for an impossible date. */
+function ymd(year: number, month: number, day: number): string | null {
+  if (!Number.isInteger(year) || year < 1000 || year > 9999) return null;
+  if (!Number.isInteger(month) || month < 1 || month > 12) return null;
+  if (!Number.isInteger(day) || day < 1 || day > daysInMonth(year, month)) return null;
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/**
+ * The calendar date `date` falls on in `timeZone` (default UTC).
+ * Used only for inputs that name an exact instant; a wall-clock date never
+ * needs it.
+ */
+function ymdInZone(date: Date, timeZone: string): string | null {
+  const parts = (tz: string) =>
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(date);
+  let resolved: Intl.DateTimeFormatPart[];
+  try {
+    resolved = parts(timeZone);
+  } catch {
+    // Invalid/legacy timezone string: fall back to UTC rather than shifting
+    // into whatever zone the server happens to run in.
+    resolved = parts("UTC");
+  }
+  const get = (type: string) => Number(resolved.find((p) => p.type === type)?.value ?? NaN);
+  return ymd(get("year"), get("month"), get("day"));
+}
+
+/** True when the string pins an instant rather than naming a calendar day. */
+function hasExplicitOffset(value: string): boolean {
+  return /(?:z|[+-]\d{2}:?\d{2})$/i.test(value.trim()) || /\bGMT[+-]\d/i.test(value);
+}
+
+/**
+ * Normalises a customer's date answer to `YYYY-MM-DD`.
+ *
+ * The bug this replaces: `new Date(value).toISOString().slice(0, 10)` renders
+ * the instant in **UTC**, so a date parsed as local midnight anywhere east of
+ * UTC came back a day earlier — `"August 1, 2026"` became `2026-07-31` in
+ * IST (UTC+5:30). Dates are now taken apart as written:
+ *
+ *   1. `YYYY-MM-DD` / `YYYY/MM/DD` → used verbatim (after a real-date check).
+ *   2. `August 1, 2026`, `1 August 2026`, `Aug 1 2026` → month-name mapping,
+ *      so no `Date` parsing and no timezone can intervene.
+ *   3. Anything else `Date.parse` understands (`01/08/2026`, ISO with `Z` or
+ *      `+05:30`) → parsed, then read back in the *workspace* timezone for
+ *      explicit instants and in the runtime's own calendar otherwise, which
+ *      is exactly the day the input named.
+ */
+export function resolveAnswerDate(raw: unknown, timezone?: string | null): string | null {
+  const value = String(raw ?? "").trim();
+  if (!value) return null;
+
+  // 1. ISO-ish, unambiguous field order.
+  const iso = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(value);
+  if (iso) return ymd(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+
+  // 2. Month-name forms: "August 1, 2026" / "1 August 2026" / "Aug 1 2026".
+  const monthFirst = /^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/.exec(value);
+  if (monthFirst) {
+    const month = MONTH_NAMES[monthFirst[1].toLowerCase()];
+    return month ? ymd(Number(monthFirst[3]), month, Number(monthFirst[2])) : null;
+  }
+  const dayFirst = /^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})$/.exec(value);
+  if (dayFirst) {
+    const month = MONTH_NAMES[dayFirst[2].toLowerCase()];
+    return month ? ymd(Number(dayFirst[3]), month, Number(dayFirst[1])) : null;
+  }
+
+  // 3. Fall back to the platform parser, but never render the result in UTC.
+  const parsed = Date.parse(value);
+  if (!Number.isFinite(parsed)) return null;
+  const date = new Date(parsed);
+  if (hasExplicitOffset(value)) return ymdInZone(date, timezone?.trim() || "UTC");
+  // A wall-clock string parses at local midnight, so the runtime's own
+  // calendar fields are the day that was written — in every timezone.
+  return ymd(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
 /**
@@ -110,10 +222,9 @@ export function validateAnswer(
 
     case "date": {
       if (!value) return { valid: false, value, reason: "empty" };
-      const iso = /^\d{4}-\d{2}-\d{2}$/.test(value);
-      const parsed = Date.parse(value);
-      return Number.isFinite(parsed)
-        ? { valid: true, value: iso ? value : new Date(parsed).toISOString().slice(0, 10), reason: null }
+      const iso = resolveAnswerDate(value, options.timezone);
+      return iso
+        ? { valid: true, value: iso, reason: null }
         : { valid: false, value, reason: "not_a_date" };
     }
 

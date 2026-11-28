@@ -7,6 +7,13 @@
 -- 1. `workflow_runs` grows the parked-run columns. `status` is plain text with
 --    no CHECK constraint (see 20260717160252), so the new `waiting` value needs
 --    no enum work.
+--
+--    There is deliberately **no token column**: resume tokens are stateless
+--    HMACs (`v1.<claims>.<sig>`, see `src/lib/workflows/wait.server.ts`), so a
+--    run can mint a callback URL on demand from its id and a database leak
+--    yields no resume capability. `contact_id` / `conversation_id` are what the
+--    inbound webhook matches on to resume `reply` / `question` waits without a
+--    token at all.
 -- 2. `automation_date_fires` is the per-(automation, contact, date) dedupe lock
 --    for `trigger.contact.date_field`, mirroring how the birthday runner keeps
 --    itself idempotent.
@@ -19,22 +26,24 @@
 ALTER TABLE public.workflow_runs
   ADD COLUMN IF NOT EXISTS waiting_node_id text,
   ADD COLUMN IF NOT EXISTS wait_kind text,
-  -- SHA-256 hex of the resume token. The plaintext token is never stored.
-  ADD COLUMN IF NOT EXISTS wait_token_hash text,
   ADD COLUMN IF NOT EXISTS wait_expires_at timestamptz,
-  ADD COLUMN IF NOT EXISTS wait_meta jsonb;
+  ADD COLUMN IF NOT EXISTS wait_meta jsonb,
+  -- Who the parked run belongs to, so an inbound message can find it without a
+  -- token. NULL when the trigger carried no contact (e.g. a manual test run).
+  ADD COLUMN IF NOT EXISTS contact_id uuid REFERENCES public.contacts(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS conversation_id uuid REFERENCES public.conversations(id) ON DELETE SET NULL;
 
 COMMENT ON COLUMN public.workflow_runs.wait_kind IS
   'What the run is parked on: reply | api_call | question.';
-COMMENT ON COLUMN public.workflow_runs.wait_token_hash IS
-  'SHA-256 hex digest of the public resume token; plaintext is never persisted.';
 COMMENT ON COLUMN public.workflow_runs.wait_meta IS
   'Step id + node index needed to re-enter the graph, plus node-specific counters (attempts…).';
+COMMENT ON COLUMN public.workflow_runs.contact_id IS
+  'Contact the run is about; set at start so inbound replies can resume a parked run.';
 
--- One live wait per token, and fast lookup by hash.
-CREATE UNIQUE INDEX IF NOT EXISTS workflow_runs_wait_token_uidx
-  ON public.workflow_runs(wait_token_hash)
-  WHERE wait_token_hash IS NOT NULL;
+-- The inbound-webhook matcher: parked runs for one contact, oldest wait first.
+CREATE INDEX IF NOT EXISTS workflow_runs_waiting_contact_idx
+  ON public.workflow_runs(workspace_id, contact_id, wait_expires_at)
+  WHERE status = 'waiting';
 
 -- The sweeper's query: expired waits, oldest first.
 CREATE INDEX IF NOT EXISTS workflow_runs_waiting_idx
@@ -73,19 +82,20 @@ CREATE INDEX IF NOT EXISTS automation_date_fires_automation_idx
 -- ── 3. Cron schedules ───────────────────────────────────────────────────────
 -- Both go through the existing Vault-backed token helper so no bearer token is
 -- embedded in the migration (see 20260731154703_…).
-DO $$
+-- Note the $q$ tags: the job body is a string literal *inside* a $do$ block, so
+-- it cannot use the same $$ delimiter as the block itself. An earlier revision
+-- of this file did exactly that, which terminated the DO body early and made
+-- the whole migration fail to parse — caught by
+-- tests/integration/workflow-waits.postgres.test.ts against a real Postgres.
+DO $do$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
-    PERFORM cron.schedule(
-      'workflow-wait-sweeper',
-      '* * * * *',
-      $$SELECT public._wa_cron_post('/api/public/hooks/workflow-waits');$$
-    );
-    PERFORM cron.schedule(
-      'workflow-date-triggers-hourly',
-      '5 * * * *',
-      $$SELECT public._wa_cron_post('/api/public/hooks/workflow-date-triggers');$$
-    );
+    -- EXECUTE defers name resolution to runtime, so this migration applies on a
+    -- plain Postgres (local dev, CI) where the `cron` schema does not exist.
+    EXECUTE $q$ SELECT cron.schedule('workflow-wait-sweeper', '* * * * *',
+      $j$ SELECT public._wa_cron_post('/api/public/hooks/workflow-waits'); $j$) $q$;
+    EXECUTE $q$ SELECT cron.schedule('workflow-date-triggers-hourly', '5 * * * *',
+      $j$ SELECT public._wa_cron_post('/api/public/hooks/workflow-date-triggers'); $j$) $q$;
   END IF;
 END
-$$;
+$do$;

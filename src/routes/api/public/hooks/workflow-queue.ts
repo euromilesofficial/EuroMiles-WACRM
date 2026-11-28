@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { guardCronRequest } from "@/lib/api/request-guards";
 import { supabaseAdmin } from "@/lib/demo/admin-write-guard.server";
+import {
+  classifyExecutionResult,
+  markJobTerminal,
+  retryDelaySeconds,
+} from "@/lib/workflows/queue-processor.server";
 import type { WorkflowGraph } from "@/lib/workflows/types";
 
 /**
@@ -10,6 +15,10 @@ import type { WorkflowGraph } from "@/lib/workflows/types";
  * atomically via `wf_queue_lease`, executes each one against a service-role
  * client, and finalises status. Failed jobs are retried with exponential
  * backoff up to `max_attempts` before being marked `dead` (dead-letter).
+ *
+ * A job whose run parks (`status: "waiting"`, see suspend/resume) is terminal:
+ * retrying it would re-run the graph and duplicate the parked run. See
+ * `queue-processor.server.ts`.
  *
  * Auth: `/api/public/*` bypasses signed-in gating, so we require a matching
  * `x-cron-token` header (INTERNAL_CRON_TOKEN) before doing any work.
@@ -75,20 +84,11 @@ export const Route = createFileRoute("/api/public/hooks/workflow-queue")({
               input: (job.input ?? {}) as Record<string, unknown>,
             });
 
-            if (result.status === "success") {
-              await admin
-                .from("workflow_queue")
-                .update({
-                  status: "success",
-                  run_id: result.runId,
-                  last_error: null,
-                  lease_expires_at: null,
-                })
-                .eq("id", job.id);
-              results.push({ id: job.id, status: "success" });
-            } else {
-              throw new Error(result.error?.message ?? "workflow failed");
-            }
+            // `success` and `waiting` are both terminal; only a genuine
+            // failure throws into the retry/dead-letter path below.
+            const outcome = classifyExecutionResult(result);
+            await markJobTerminal(admin as any, job.id, outcome);
+            results.push({ id: job.id, status: outcome.jobStatus });
           } catch (err) {
             const message = err instanceof Error ? err.message : String(err);
             const attempts = Number(job.attempts ?? 1);
@@ -105,10 +105,9 @@ export const Route = createFileRoute("/api/public/hooks/workflow-queue")({
                 .eq("id", job.id);
               results.push({ id: job.id, status: "dead" });
             } else {
-              // Exponential backoff with jitter: 5s, 30s, 2m, 10m, 60m, capped 60m
-              const base = Math.min(60 * 60, Math.round(5 * Math.pow(6, attempts - 1)));
-              const jitter = Math.floor(Math.random() * Math.max(1, base * 0.2));
-              const nextRun = new Date(Date.now() + (base + jitter) * 1000).toISOString();
+              const nextRun = new Date(
+                Date.now() + retryDelaySeconds(attempts) * 1000,
+              ).toISOString();
               await admin
                 .from("workflow_queue")
                 .update({

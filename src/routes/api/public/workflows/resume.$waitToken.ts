@@ -2,34 +2,31 @@
  * POST /api/public/workflows/resume/:waitToken
  *
  * Continues a workflow run that parked itself in `status = 'waiting'` at a
- * `control.wait_for_api_call` / `control.resume_from_api` / `control.ask_question`
- * / `logic.wait_for_reply` node.
+ * `control.wait_for_api_call` / `control.resume_from_api` node.
  *
  * Authentication
  * --------------
- * The token in the path IS the capability: 256 bits of entropy, and only its
- * SHA-256 hash is stored on the run row, so a database leak yields nothing
- * usable. On top of that, if `WORKFLOW_RESUME_HMAC_SECRET` is configured the
- * request must also carry the same HMAC envelope every other inbound webhook
- * uses:
+ * The token is the capability and the only one. It is a stateless HMAC
+ * (`v1.<claims>.<sig>`, signed with `WORKFLOW_RESUME_HMAC_SECRET`) carrying the
+ * run id and an expiry, so there is nothing stored to leak and the signature is
+ * checked before the database is touched. No extra request-signature envelope is
+ * required — the whole point is that the URL can be handed to a third-party
+ * system that holds no shared secret.
  *
- *   X-EuroMiles-CRM-Timestamp: <unix seconds>       (±5 min skew)
- *   X-EuroMiles-CRM-Signature: sha256=<hex hmac>    HMAC_SHA256(secret, `${ts}.${rawBody}`)
+ * The token does not leak either: forged, malformed, expired and replayed
+ * tokens all come back as generic 404/410/409 answers, and only `api_call`
+ * waits are reachable from here at all (`reply`/`question` waits resume from
+ * the inbound WhatsApp webhook).
  *
  * Body (optional, max 32 KB):
  *   { "answer": "…" }  →  exposed to the graph as {{resume.body.answer}}
- *
- * Responses never reveal whether a token exists: invalid, expired and replayed
- * tokens all come back as 404/410 with a generic message.
  */
 import { createFileRoute } from "@tanstack/react-router";
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { securityDenied } from "@/lib/api/request-guards";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, X-EuroMiles-CRM-Timestamp, X-EuroMiles-CRM-Signature",
+  "Access-Control-Allow-Headers": "Content-Type",
   "Cache-Control": "no-store",
 } as const;
 
@@ -42,20 +39,6 @@ function json(body: unknown, status = 200) {
   });
 }
 
-function verifyHmac(rawBody: string, timestamp: string, signature: string, secret: string): boolean {
-  if (!timestamp || !signature) return false;
-  const ts = Number(timestamp);
-  if (!Number.isFinite(ts)) return false;
-  if (Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) return false;
-
-  const provided = signature.startsWith("sha256=") ? signature.slice(7) : signature;
-  const expected = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex");
-  const a = Buffer.from(provided, "hex");
-  const b = Buffer.from(expected, "hex");
-  if (a.length !== b.length || a.length === 0) return false;
-  return timingSafeEqual(a, b);
-}
-
 export const Route = createFileRoute("/api/public/workflows/resume/$waitToken")({
   server: {
     handlers: {
@@ -65,21 +48,6 @@ export const Route = createFileRoute("/api/public/workflows/resume/$waitToken")(
         const raw = await request.text();
         if (raw.length > MAX_BODY_BYTES) {
           return json({ error: "payload_too_large" }, 413);
-        }
-
-        const secret = process.env.WORKFLOW_RESUME_HMAC_SECRET ?? "";
-        if (secret) {
-          const ok = verifyHmac(
-            raw,
-            request.headers.get("x-euromiles-crm-timestamp") ?? "",
-            request.headers.get("x-euromiles-crm-signature") ?? "",
-            secret,
-          );
-          if (!ok) {
-            return securityDenied("invalid_credentials", {
-              message: "Invalid or missing signature",
-            });
-          }
         }
 
         let body: Record<string, unknown> = {};
@@ -113,6 +81,11 @@ export const Route = createFileRoute("/api/public/workflows/resume/$waitToken")(
             case "already_resumed":
               return json({ error: "not_waiting" }, 409);
             default:
+              // "Resume tokens are not configured" is a deploy problem, not a
+              // caller problem — say so plainly instead of a generic 500.
+              if (outcome.message.includes("WORKFLOW_RESUME_HMAC_SECRET")) {
+                return json({ error: "resume_not_configured" }, 503);
+              }
               return json({ error: "resume_failed" }, 500);
           }
         } catch (err) {

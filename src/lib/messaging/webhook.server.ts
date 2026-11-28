@@ -722,9 +722,47 @@ export async function processInboundMessage(
     } as never)
     .eq("id", conversationId);
 
+  // A reply that a parked workflow is waiting for belongs to that workflow:
+  // resume it first. A parked `ask_question`/`wait_for_reply` node lives in the
+  // graph and continues from here, so the answer is not lost and the customer
+  // is not answered twice by two different engines.
+  //
+  // Best-effort by design: a workflow problem must never fail message
+  // ingestion, which has already committed the message row above.
+  let resumedWorkflow = false;
+  if (!isOutboundEcho && ev.text?.trim()) {
+    try {
+      const { resumeParkedRunForMessage } = await import("@/lib/workflows/resume.server");
+      const resumed = await resumeParkedRunForMessage(supabaseAdmin, {
+        workspaceId: account.workspaceId,
+        contactId,
+        conversationId,
+        text: ev.text,
+      });
+      resumedWorkflow = resumed.resumed;
+      if (resumed.resumed) {
+        await log({
+          workspaceId: account.workspaceId,
+          channelAccountId: account.id,
+          provider,
+          level: "info",
+          scope: "workflow",
+          message: "inbound message resumed a parked workflow run",
+          data: { run_id: resumed.runId, contact_id: contactId, conversation_id: conversationId },
+          correlationId,
+        });
+      }
+    } catch (err) {
+      console.error("[whatsapp-webhook] workflow resume failed:", (err as Error).message);
+    }
+  }
+
   // An echo is the agent's own reply, sent from their phone — never trigger
   // the chatbot on it, or it would answer the agent instead of the customer.
   if (!isOutboundEcho && ev.type === "text" && ev.text?.trim()) {
+    // The parked workflow consumed this turn; answering as well would send the
+    // customer two different replies to one message.
+    if (resumedWorkflow) return;
     try {
       await runWhatsAppChatbot({ provider, account, ev, conversationId, contactId });
     } catch (err) {

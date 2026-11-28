@@ -1,6 +1,6 @@
 /**
  * Workflow suspend/resume primitive — the pieces the engine needs to park a
- * run mid-graph and pick it up later from an external event.
+ * run mid-graph and pick it up later.
  *
  * Server-only (uses `node:crypto`). Pure helpers that tests can exercise
  * without a database live in `answer-validation.ts` and `date-math.ts`.
@@ -8,16 +8,25 @@
  * Lifecycle:
  *   1. A node throws `WorkflowSuspendSignal` instead of returning.
  *   2. `executeAutomation` catches it (never as a failure), writes
- *      `workflow_runs.status = 'waiting'` plus the node index, variables
- *      snapshot, `wait_token_hash` and `wait_expires_at`, then returns.
- *   3. `POST /api/public/workflows/resume/{token}` (or the timeout sweeper)
- *      hashes the incoming token, finds the run, and re-enters
- *      `executeAutomation` with `resume: { fromIndex, variables, … }`.
+ *      `workflow_runs.status = 'waiting'` plus the node index and a variables
+ *      snapshot, then returns.
+ *   3. One of three things re-enters the run:
+ *      - an inbound WhatsApp message   → `resumeParkedRunForMessage()`
+ *        (`reply` / `question` waits; matched on contact + conversation, no
+ *        token involved — the message already arrives through a trusted
+ *        internal path that knows who sent it)
+ *      - `POST /api/public/workflows/resume/{token}` → `resumeRunByToken()`
+ *        (`api_call` waits only — a genuinely external caller)
+ *      - the timeout sweeper (`sweepExpiredWaits()`), which resumes overdue
+ *        runs down their "timed out" branch.
  *
- * The token is never stored in plaintext: only its SHA-256 hash is persisted,
- * so a database leak does not yield usable resume capabilities.
+ * Resume tokens are **stateless**: `v1.<claims>.<hmac>` signed with
+ * `WORKFLOW_RESUME_HMAC_SECRET`. Nothing is stored, so a run can mint a fresh
+ * callback URL at any time from its id, and a database leak yields no usable
+ * capability. Replay is impossible because claiming flips the run out of
+ * `waiting` before anything executes (see `resume.server.ts`).
  */
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { WaitKind } from "./types";
 
 export type SuspendOptions = {
@@ -42,7 +51,6 @@ export const DEFAULT_WAIT_MS = 24 * 60 * 60 * 1000;
 export class WorkflowSuspendSignal extends Error {
   readonly nodeId: string;
   readonly kind: WaitKind;
-  readonly token: string;
   readonly expiresAt: string;
   readonly meta: Record<string, unknown>;
 
@@ -54,7 +62,6 @@ export class WorkflowSuspendSignal extends Error {
     this.name = "WorkflowSuspendSignal";
     this.nodeId = options.nodeId;
     this.kind = options.kind;
-    this.token = createWaitToken();
     this.expiresAt = expiresAt;
     this.meta = options.meta ?? {};
   }
@@ -83,25 +90,125 @@ export function timeoutToMs(value: unknown, unit: unknown): number {
   return normaliseTimeout(amount * factor);
 }
 
+/* ────────────────────────────── Resume tokens ─────────────────────────────── */
+
+/** Token format version. Bumping it invalidates every outstanding token. */
+const TOKEN_VERSION = "v1";
+
 /**
- * 256 bits of entropy, base64url. Unguessable and URL-path safe, so it can be
- * used directly as `POST /api/public/workflows/resume/{token}`.
+ * HMAC secret for resume tokens. There is deliberately **no** fallback: a
+ * silently-defaulted secret would be a public one, which is worse than a
+ * misconfigured deploy that fails loudly.
  */
-export function createWaitToken(): string {
-  return randomBytes(32).toString("base64url");
+export function resolveWaitTokenSecret(): string {
+  const secret = (process.env.WORKFLOW_RESUME_HMAC_SECRET ?? "").trim();
+  if (secret.length < 32) {
+    throw new Error(
+      "WORKFLOW_RESUME_HMAC_SECRET is missing or shorter than 32 characters — " +
+        "cannot mint or verify workflow resume tokens.",
+    );
+  }
+  return secret;
 }
 
-export function hashWaitToken(token: string): string {
-  return createHash("sha256").update(token, "utf8").digest("hex");
+export type WaitTokenClaims = {
+  /** `workflow_runs.id` the token resumes. */
+  run: string;
+  kind: WaitKind;
+  /** Expiry as epoch **seconds** (matching JWT convention so it reads the same). */
+  exp: number;
+  /** Single-use nonce; makes two tokens for one run distinguishable in logs. */
+  nonce: string;
+};
+
+export type WaitTokenVerdict =
+  | { ok: true; claims: WaitTokenClaims }
+  | { ok: false; reason: "malformed" | "bad_signature" | "expired" | "no_secret" };
+
+const b64url = (input: Buffer | string): string =>
+  (Buffer.isBuffer(input) ? input : Buffer.from(input, "utf8")).toString("base64url");
+
+function sign(segment: string, secret: string): string {
+  return b64url(createHmac("sha256", secret).update(`${TOKEN_VERSION}.${segment}`, "utf8").digest());
 }
 
-/** Constant-time comparison of a presented token against a stored hash. */
-export function waitTokenMatches(presented: string, storedHash: string): boolean {
-  if (!presented || !storedHash) return false;
-  const a = Buffer.from(hashWaitToken(presented), "hex");
-  const b = Buffer.from(storedHash, "hex");
-  if (a.length !== b.length || a.length === 0) return false;
-  return timingSafeEqual(a, b);
+/**
+ * Mints a resume token for one run. Cheap and side-effect free, so callers may
+ * mint on demand (UI "copy callback URL", retry endpoints) instead of storing
+ * one at park time.
+ */
+export function signWaitToken(
+  claims: Omit<WaitTokenClaims, "nonce"> & { nonce?: string },
+  secret: string = resolveWaitTokenSecret(),
+): string {
+  const payload: WaitTokenClaims = {
+    run: claims.run,
+    kind: claims.kind,
+    exp: Math.floor(Number(claims.exp)),
+    nonce: claims.nonce ?? b64url(randomBytes(9)),
+  };
+  if (!payload.run) throw new Error("signWaitToken: `run` is required");
+  if (!Number.isFinite(payload.exp) || payload.exp <= 0) {
+    throw new Error("signWaitToken: `exp` must be epoch seconds");
+  }
+  const segment = b64url(JSON.stringify(payload));
+  return `${TOKEN_VERSION}.${segment}.${sign(segment, secret)}`;
+}
+
+/**
+ * Verifies a presented token. Returns a reason instead of throwing so the
+ * HTTP layer can answer 404/410/503 without leaking whether a run exists.
+ */
+export function verifyWaitToken(
+  token: string,
+  options: { now?: Date; secret?: string } = {},
+): WaitTokenVerdict {
+  const raw = String(token ?? "").trim();
+  const parts = raw.split(".");
+  if (parts.length !== 3 || parts[0] !== TOKEN_VERSION) {
+    return { ok: false, reason: "malformed" };
+  }
+  const [, segment, signature] = parts;
+  if (!segment || !signature) return { ok: false, reason: "malformed" };
+
+  let secret: string;
+  try {
+    secret = options.secret ?? resolveWaitTokenSecret();
+  } catch {
+    return { ok: false, reason: "no_secret" };
+  }
+
+  const expected = Buffer.from(sign(segment, secret), "utf8");
+  const presented = Buffer.from(signature, "utf8");
+  if (expected.length !== presented.length || !timingSafeEqual(expected, presented)) {
+    return { ok: false, reason: "bad_signature" };
+  }
+
+  let claims: WaitTokenClaims;
+  try {
+    claims = JSON.parse(Buffer.from(segment, "base64url").toString("utf8"));
+  } catch {
+    return { ok: false, reason: "malformed" };
+  }
+  if (
+    !claims ||
+    typeof claims.run !== "string" ||
+    !claims.run ||
+    typeof claims.exp !== "number" ||
+    !Number.isFinite(claims.exp)
+  ) {
+    return { ok: false, reason: "malformed" };
+  }
+
+  const nowSeconds = Math.floor((options.now ?? new Date()).getTime() / 1000);
+  if (claims.exp <= nowSeconds) return { ok: false, reason: "expired" };
+
+  return { ok: true, claims };
+}
+
+/** Public callback path for a token (host-relative, so any origin can prefix it). */
+export function waitResumePath(token: string): string {
+  return `/api/public/workflows/resume/${encodeURIComponent(token)}`;
 }
 
 /** True when `expiresAt` is at or before `now`. Missing/invalid ⇒ expired. */

@@ -833,6 +833,9 @@ function StatusBadge({ status }: { status: string }) {
     queued: "text-indigo-600 bg-indigo-500/10 border-indigo-500/20",
     retry: "text-amber-600 bg-amber-500/10 border-amber-500/20",
     cancelled: "text-muted-foreground bg-muted border-border",
+    // A run parked on a suspend node (waiting for a reply, an answer or an
+    // API callback). Neither finished nor failed, so it gets its own colour.
+    waiting: "text-violet-600 bg-violet-500/10 border-violet-500/20",
   };
   const cls = map[status] ?? "text-muted-foreground bg-muted border-border";
   return (
