@@ -411,9 +411,20 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "logic",
     category: "Logic",
     label: "Loop over items",
-    description: "Iterate over an array and run child nodes per item.",
+    description:
+      "Resolve an item list for downstream steps, hard-capped by Max iterations. Materials the array only — this engine walks each node once, so per-item sub-graph re-execution is not implied.",
     icon: "Repeat",
-    inputs: [{ key: "items", label: "Items expression", type: "text", required: true }],
+    inputs: [
+      { key: "items", label: "Items expression", type: "text", required: true },
+      {
+        key: "max_iterations",
+        label: "Max iterations",
+        type: "number",
+        placeholder: "1000",
+        helpText: "Hard safety cap (1-10000). Extra items are dropped and flagged as truncated.",
+      },
+    ],
+    outputSchema: { count: "number", total: "number", truncated: "boolean", iterations: "array" },
   },
   {
     type: "logic.boolean",
@@ -1453,7 +1464,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "logic",
     category: "Omnichannel",
     label: "Wait for reply",
-    description: "Pause until the contact replies on any channel, or timeout expires and continue down the fallback branch.",
+    description:
+      "Suspend the run (status = waiting) until the contact replies, then resume here. On timeout the run resumes with replied = false so you can branch on it.",
     icon: "Hourglass",
     async: true,
     inputs: [
@@ -1913,6 +1925,124 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "appointment_id", label: "Appointment ID", type: "text", required: true },
     ],
     outputSchema: { scheduled: "number" },
+  },
+
+  // ─── Suspend / resume family (control.*) ─────────────────────
+  // `control.wait_for_api_call` and `control.resume_from_api` intentionally
+  // share ONE implementation: `resume_from_api` is the explicit "this is where
+  // the callback lands" marker for graphs that need a visible resume point,
+  // while `wait_for_api_call` reads better as a step in a linear flow. Same
+  // behaviour, same token, so there is nothing to keep in sync.
+  {
+    type: "control.wait_for_api_call",
+    kind: "logic",
+    category: "Logic",
+    label: "Wait for API call",
+    description:
+      "Suspend the run and expose a resume URL. An external system POSTs to it (optionally HMAC-signed) to continue the run with {{resume.body.…}}.",
+    icon: "Webhook",
+    async: true,
+    inputs: [
+      { key: "label", label: "Wait label", type: "text", placeholder: "Awaiting payment confirmation" },
+      { key: "timeout", label: "Timeout duration", type: "number", placeholder: "72" },
+      { key: "timeout_unit", label: "Timeout unit", type: "select", options: [
+        { value: "minutes", label: "Minutes" },
+        { value: "hours", label: "Hours" },
+        { value: "days", label: "Days" },
+      ] },
+    ],
+    outputSchema: { received: "boolean", timed_out: "boolean", body: "object", received_at: "string" },
+  },
+  {
+    type: "control.resume_from_api",
+    kind: "logic",
+    category: "Logic",
+    label: "Resume from API",
+    description:
+      "Alias of Wait for API call: an explicit resume point for graphs where the inbound callback is the visual anchor of the flow.",
+    icon: "Play",
+    async: true,
+    inputs: [
+      { key: "label", label: "Resume label", type: "text", placeholder: "Callback received" },
+      { key: "timeout", label: "Timeout duration", type: "number", placeholder: "72" },
+      { key: "timeout_unit", label: "Timeout unit", type: "select", options: [
+        { value: "minutes", label: "Minutes" },
+        { value: "hours", label: "Hours" },
+        { value: "days", label: "Days" },
+      ] },
+    ],
+    outputSchema: { received: "boolean", timed_out: "boolean", body: "object" },
+  },
+  {
+    type: "control.ask_question",
+    kind: "logic",
+    category: "Logic",
+    label: "Ask a question",
+    description:
+      "Send a question, suspend until the reply, validate it (not empty / one of options / regex / number / date) and save it. Invalid answers re-prompt up to Max retries, then fall through with gave_up = true.",
+    icon: "MessageCircleQuestion",
+    async: true,
+    inputs: [
+      { key: "message", label: "Question", type: "textarea", required: true, placeholder: "What is your order number?" },
+      { key: "validation", label: "Validation", type: "select", options: [
+        { value: "any", label: "Any answer" },
+        { value: "not_empty", label: "Not empty" },
+        { value: "one_of", label: "One of the options" },
+        { value: "regex", label: "Matches a pattern" },
+        { value: "number", label: "Number" },
+        { value: "date", label: "Date" },
+      ] },
+      { key: "options", label: "Allowed options", type: "text", placeholder: "yes, no, maybe" },
+      { key: "pattern", label: "Regex pattern", type: "text", placeholder: "^ORD-[0-9]{6}$" },
+      { key: "max_retries", label: "Max retries", type: "number", placeholder: "2" },
+      { key: "retry_message", label: "Retry message", type: "textarea", placeholder: "Sorry, that doesn't look right. Try again?" },
+      { key: "timeout", label: "Timeout duration", type: "number", placeholder: "24" },
+      { key: "timeout_unit", label: "Timeout unit", type: "select", options: [
+        { value: "minutes", label: "Minutes" },
+        { value: "hours", label: "Hours" },
+        { value: "days", label: "Days" },
+      ] },
+      { key: "output_variable", label: "Save answer as", type: "text", placeholder: "order_number" },
+      { key: "contact_id", label: "Contact", type: "reference", reference: "contact" },
+    ],
+    outputSchema: { answer: "string", attempts: "number", gave_up: "boolean", reason: "string" },
+  },
+
+  // ─── New triggers ────────────────────────────────────────────
+  {
+    type: "trigger.message.failed",
+    kind: "trigger",
+    category: "WhatsApp",
+    label: "Message failed",
+    description: "Fires when an outbound message's delivery receipt comes back failed.",
+    icon: "MessageSquareX",
+    inputs: [
+      { key: "channel_id", label: "Channel", type: "reference", reference: "channel" },
+      { key: "failure_reason", label: "Failure reason filter", type: "text", placeholder: "e.g. 131026 (undeliverable)" },
+    ],
+    outputSchema: { message: "object", contact: "object", failure_reason: "string" },
+  },
+  {
+    type: "trigger.contact.date_field",
+    kind: "trigger",
+    category: "CRM",
+    label: "Date field (annual)",
+    description:
+      "Fires once per year per contact, on/before/after a Date custom field (birthday, visa expiry, intake deadline) at a set time of day. Feb 29 falls back to Feb 28 in non-leap years.",
+    icon: "CalendarClock",
+    inputs: [
+      { key: "date_field", label: "Date field", type: "reference", reference: "custom_field" , required: true },
+      { key: "when", label: "When", type: "select", options: [
+        { value: "on_date", label: "On the date" },
+        { value: "days_before", label: "Days before" },
+        { value: "days_after", label: "Days after" },
+        { value: "hours_before", label: "Hours before" },
+        { value: "hours_after", label: "Hours after" },
+      ] },
+      { key: "offset", label: "Offset", type: "number", placeholder: "0" },
+      { key: "time_of_day", label: "Time of day (HH:MM)", type: "text", placeholder: "09:00", helpText: "Workspace timezone." },
+    ],
+    outputSchema: { contact: "object", date_value: "string", occurrence_year: "number" },
   },
 ];
 

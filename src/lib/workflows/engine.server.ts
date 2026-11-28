@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
-import type { WorkflowGraph, WorkflowRunStatus, StepStatus } from "./types";
+import type { WorkflowGraph, WorkflowRunStatus, StepStatus, ResumeState } from "./types";
+import { WorkflowSuspendSignal, isSuspendSignal, hashWaitToken, timeoutToMs } from "./wait.server";
 import {
   evalIf, evalSwitch, evalBoolean, evalNot, evalAnd, evalOr,
   evalCompareText, evalCompareNumber, evalCompareDate,
@@ -39,6 +40,12 @@ export type ExecuteOptions = {
   dryRun?: boolean;
   /** Preallocated queue job id — status of the row will be updated on completion. */
   queueJobId?: string | null;
+  /**
+   * Re-enter an existing run that is parked in `status = 'waiting'` instead of
+   * starting a new one. `input` is then the resume payload
+   * (`{ body, timed_out }`), surfaced to nodes as `{{resume.body.…}}`.
+   */
+  resume?: ResumeState | null;
 };
 
 export type ExecuteResult = {
@@ -46,6 +53,17 @@ export type ExecuteResult = {
   status: WorkflowRunStatus;
   error: { message: string; nodeId?: string } | null;
   durationMs: number;
+  /**
+   * Present only when `status === "waiting"`. The plaintext token is returned
+   * to the caller that suspended the run so it can be handed to the external
+   * system; only its SHA-256 hash is persisted.
+   */
+  wait?: {
+    nodeId: string;
+    kind: string;
+    token: string;
+    expiresAt: string;
+  } | null;
 };
 
 export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteResult> {
@@ -53,38 +71,74 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
   const graph = automation.graph ?? { nodes: [], edges: [] };
   const startedAt = Date.now();
 
-  const { data: run, error: runErr } = await supabase
-    .from("workflow_runs")
-    .insert({
-      workspace_id: automation.workspace_id,
-      automation_id: automation.id,
-      version: automation.version ?? 1,
-      status: "running" satisfies WorkflowRunStatus,
-      trigger_source: triggerSource,
-      input: input as any,
-    })
-    .select("id")
-    .single();
+  const resuming = !!opts.resume;
+  let runId: string;
 
-  if (runErr || !run) throw new Error(`Failed to start run: ${runErr?.message}`);
+  if (resuming) {
+    // Re-entering a parked run: reuse its row, do not create a second one.
+    runId = opts.resume!.runId;
+    const { error: reopenErr } = await supabase
+      .from("workflow_runs")
+      .update({
+        status: "running" satisfies WorkflowRunStatus,
+        waiting_node_id: null,
+        wait_token_hash: null,
+        wait_expires_at: null,
+        wait_kind: null,
+        wait_meta: null,
+      })
+      .eq("id", runId);
+    if (reopenErr) throw new Error(`Failed to reopen run: ${reopenErr.message}`);
+  } else {
+    const { data: run, error: runErr } = await supabase
+      .from("workflow_runs")
+      .insert({
+        workspace_id: automation.workspace_id,
+        automation_id: automation.id,
+        version: automation.version ?? 1,
+        status: "running" satisfies WorkflowRunStatus,
+        trigger_source: triggerSource,
+        input: input as any,
+      })
+      .select("id")
+      .single();
+
+    if (runErr || !run) throw new Error(`Failed to start run: ${runErr?.message}`);
+    runId = run.id as string;
+  }
 
   const ordered = orderNodes(graph);
+  const startIndex = resuming ? Math.max(0, Math.min(opts.resume!.fromIndex, ordered.length)) : 0;
 
-  // Load scoped variables (global / env / workflow-scoped) for this workspace.
-  const { data: varRows } = await supabase
-    .from("workflow_variables")
-    .select("scope, key, value, is_secret")
-    .eq("workspace_id", automation.workspace_id)
-    .or(`automation_id.is.null,automation_id.eq.${automation.id}`);
-  const { composeBag } = await import("./variables");
-  const scopedVars = ((varRows ?? []) as Array<{ scope: never; key: string; value: unknown; is_secret: boolean }>);
-  const baseBag = composeBag(scopedVars, {});
+  let variables: Record<string, unknown>;
 
-  const variables: Record<string, unknown> = {
-    ...baseBag,
-    trigger: input,
-    actor: { userId: opts.actorUserId ?? null },
-  };
+  if (resuming) {
+    // Variables snapshot persisted at suspend time, plus the resume payload.
+    const payload = (input ?? {}) as { body?: unknown; timed_out?: boolean };
+    variables = { ...(opts.resume!.variables ?? {}) };
+    variables.resume = {
+      body: payload.body ?? {},
+      timed_out: payload.timed_out === true,
+      at: new Date().toISOString(),
+    };
+    variables.__wait = { ...(opts.resume!.waitMeta ?? {}) };
+  } else {
+    // Load scoped variables (global / env / workflow-scoped) for this workspace.
+    const { data: varRows } = await supabase
+      .from("workflow_variables")
+      .select("scope, key, value, is_secret")
+      .eq("workspace_id", automation.workspace_id)
+      .or(`automation_id.is.null,automation_id.eq.${automation.id}`);
+    const { composeBag } = await import("./variables");
+    const scopedVars = ((varRows ?? []) as Array<{ scope: never; key: string; value: unknown; is_secret: boolean }>);
+    const baseBag = composeBag(scopedVars, {});
+
+    variables = {
+      ...baseBag,
+      trigger: input,
+      actor: { userId: opts.actorUserId ?? null },
+    };
+  }
 
   let finalStatus: WorkflowRunStatus = "success";
   let runError: { message: string; nodeId?: string } | null = null;
@@ -93,24 +147,48 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
     const node = ordered[i];
     const stepStart = Date.now();
 
-    const { data: step, error: stepErr } = await supabase
-      .from("workflow_run_steps")
-      .insert({
-        run_id: run.id,
-        workspace_id: automation.workspace_id,
-        node_id: node.id,
-        node_type: node.type,
-        status: "running" satisfies StepStatus,
-        sort_order: i,
-        input: interpolate(node.config, variables) as any,
-      })
-      .select("id")
-      .single();
+    const reuseStepId =
+      resuming && i === startIndex && opts.resume?.stepId ? opts.resume.stepId : null;
 
-    if (stepErr || !step) {
-      finalStatus = "failed";
-      runError = { message: `Step insert failed: ${stepErr?.message}`, nodeId: node.id };
-      break;
+    let stepId: string;
+    if (reuseStepId) {
+      // Reuse the parked step row instead of inserting a duplicate for the node
+      // that suspended the run.
+      const { error: reopenStepErr } = await supabase
+        .from("workflow_run_steps")
+        .update({
+          status: "running" satisfies StepStatus,
+          error: null,
+          input: interpolate(node.config, variables) as any,
+        })
+        .eq("id", reuseStepId);
+      if (reopenStepErr) {
+        finalStatus = "failed";
+        runError = { message: `Step reopen failed: ${reopenStepErr.message}`, nodeId: node.id };
+        break;
+      }
+      stepId = reuseStepId;
+    } else {
+      const { data: step, error: stepErr } = await supabase
+        .from("workflow_run_steps")
+        .insert({
+          run_id: runId,
+          workspace_id: automation.workspace_id,
+          node_id: node.id,
+          node_type: node.type,
+          status: "running" satisfies StepStatus,
+          sort_order: i,
+          input: interpolate(node.config, variables) as any,
+        })
+        .select("id")
+        .single();
+
+      if (stepErr || !step) {
+        finalStatus = "failed";
+        runError = { message: `Step insert failed: ${stepErr?.message}`, nodeId: node.id };
+        break;
+      }
+      stepId = step.id as string;
     }
 
     // Per-node retry with exponential backoff + per-node timeout.
@@ -123,6 +201,7 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
 
     let attempt = 0;
     let lastErr: unknown = null;
+    let suspend: WorkflowSuspendSignal | null = null;
     while (attempt < maxAttempts) {
       attempt++;
       try {
@@ -147,10 +226,16 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
             finished_at: new Date().toISOString(),
             attempts: attempt,
           })
-          .eq("id", step.id);
+          .eq("id", stepId);
         lastErr = null;
         break;
       } catch (err) {
+        // Suspending is not a failure: stop retrying and park the run.
+        if (isSuspendSignal(err)) {
+          suspend = err;
+          lastErr = null;
+          break;
+        }
         lastErr = err;
         if (attempt < maxAttempts) {
           const wait = baseBackoff * Math.pow(2, attempt - 1);
@@ -170,13 +255,58 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
           finished_at: new Date().toISOString(),
           attempts: attempt,
         })
-        .eq("id", step.id);
+        .eq("id", stepId);
       finalStatus = "failed";
       runError = { message, nodeId: node.id };
       break;
     }
-  }
 
+    if (suspend) {
+        // Park the run: persist position, variables, wait token hash and expiry.
+        // The run row keeps `finished_at = NULL` because it is not finished.
+        await supabase
+          .from("workflow_run_steps")
+          .update({
+            status: "skipped" satisfies StepStatus,
+            output: { waiting: true, kind: suspend.kind, expires_at: suspend.expiresAt } as any,
+            duration_ms: Date.now() - stepStart,
+            attempts: attempt,
+          })
+          .eq("id", stepId);
+
+        await supabase
+          .from("workflow_runs")
+          .update({
+            status: "waiting" satisfies WorkflowRunStatus,
+            output: variables as any,
+            waiting_node_id: node.id,
+            wait_kind: suspend.kind,
+            wait_token_hash: hashWaitToken(suspend.token),
+            wait_expires_at: suspend.expiresAt,
+            wait_meta: { stepId, fromIndex: i, ...suspend.meta } as any,
+            duration_ms: Date.now() - startedAt,
+          })
+          .eq("id", runId);
+
+        await supabase
+          .from("automations")
+          .update({ last_run_at: new Date().toISOString() })
+          .eq("id", automation.id);
+
+        return {
+          runId,
+          status: "waiting" satisfies WorkflowRunStatus,
+          error: null,
+          durationMs: Date.now() - startedAt,
+          wait: {
+            nodeId: node.id,
+            kind: suspend.kind,
+            token: suspend.token,
+            expiresAt: suspend.expiresAt,
+          },
+        };
+      }
+  }
 
   const durationMs = Date.now() - startedAt;
 
@@ -189,7 +319,7 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
       duration_ms: durationMs,
       finished_at: new Date().toISOString(),
     })
-    .eq("id", run.id);
+    .eq("id", runId);
 
   await supabase
     .from("automations")
@@ -200,7 +330,7 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
     })
     .eq("id", automation.id);
 
-  return { runId: run.id as string, status: finalStatus, error: runError, durationMs };
+  return { runId, status: finalStatus, error: runError, durationMs, wait: null };
 }
 
 function orderNodes(graph: WorkflowGraph) {
@@ -225,6 +355,12 @@ function orderNodes(graph: WorkflowGraph) {
 
 function interpolate(value: unknown, vars: Record<string, unknown>): unknown {
   return sharedInterpolate(value, vars);
+}
+
+/** Contact carried by the trigger payload, if any. */
+function resolveContactId(vars: Record<string, unknown>): string {
+  const trigger = (vars.trigger ?? {}) as { contact_id?: unknown; contact?: { id?: unknown } | null };
+  return String(trigger.contact_id ?? trigger.contact?.id ?? "");
 }
 
 /** Pragmatic address check: one "@", no spaces, a dotted domain. Not full RFC 5322. */
@@ -319,6 +455,178 @@ export async function executeNode(
       await new Promise((r) => setTimeout(r, ms));
       return { delayed_ms: ms };
     }
+    /* ── Loop (bounded) ───────────────────────────────────────────────────
+     * The engine executes each node exactly once in BFS order — there is no
+     * sub-graph re-execution — so "loop" materialises the item list for
+     * downstream nodes and hard-caps how much of it can be produced.
+     * `max_iterations` is enforced here; downstream steps read
+     * `{{<loopNodeId>.iterations}}` / `.count`.
+     */
+    case "logic.loop": {
+      const cap = Math.min(10_000, Math.max(1, Math.trunc(Number(input.max_iterations ?? 1000)) || 1000));
+      const raw = input.items;
+      let items: unknown[];
+      if (Array.isArray(raw)) items = raw;
+      else if (typeof raw === "string" && raw.trim()) {
+        try {
+          const parsed = JSON.parse(raw);
+          items = Array.isArray(parsed) ? parsed : [parsed];
+        } catch {
+          // A non-JSON string expression is treated as a single value.
+          items = raw.split(",").map((p) => p.trim()).filter(Boolean);
+        }
+      } else if (raw === null || raw === undefined || raw === "") items = [];
+      else items = [raw];
+
+      const limited = items.slice(0, cap);
+      return {
+        count: limited.length,
+        total: items.length,
+        truncated: items.length > cap,
+        max_iterations: cap,
+        iterations: limited.map((item, index) => ({ index, item })),
+        items: limited,
+      };
+    }
+
+    /* ── Suspend/resume family ────────────────────────────────────────────
+     * These nodes throw `WorkflowSuspendSignal` on first entry; the engine
+     * parks the run (`status = 'waiting'`) and re-enters the same node later
+     * with `vars.resume` + `vars.__wait` populated. `__wait.nodeId` scopes the
+     * resume payload to THIS node, so a graph with several waits resumes each
+     * one independently.
+     */
+    case "logic.wait_for_reply":
+    case "control.wait_for_reply": {
+      const wait = (vars.__wait ?? {}) as { nodeId?: string; attempts?: number };
+      const mine = wait.nodeId === node.id && !!vars.resume;
+      const timeoutMs = timeoutToMs(input.timeout ?? input.timeout_hours, input.timeout_unit ?? input.unit ?? "hours");
+
+      if (!mine) {
+        throw new WorkflowSuspendSignal({
+          nodeId: node.id,
+          kind: "reply",
+          timeoutMs,
+          meta: { nodeId: node.id, channels: input.channels ?? "any", prompt: input.prompt ?? null },
+        });
+      }
+
+      const resume = vars.resume as { body?: Record<string, unknown>; timed_out?: boolean };
+      const body = (resume.body ?? {}) as Record<string, unknown>;
+      const text = String(body.text ?? body.message ?? body.answer ?? body.body ?? "").trim();
+      return {
+        replied: !resume.timed_out && text.length > 0,
+        timed_out: resume.timed_out === true,
+        text,
+        message: body,
+        received_at: new Date().toISOString(),
+      };
+    }
+
+    case "control.wait_for_api_call":
+    case "control.resume_from_api": {
+      const wait = (vars.__wait ?? {}) as { nodeId?: string };
+      const mine = wait.nodeId === node.id && !!vars.resume;
+      const timeoutMs = timeoutToMs(input.timeout, input.timeout_unit ?? "hours");
+
+      if (!mine) {
+        throw new WorkflowSuspendSignal({
+          nodeId: node.id,
+          kind: "api_call",
+          timeoutMs,
+          meta: { nodeId: node.id, label: input.label ?? null },
+        });
+      }
+
+      const resume = vars.resume as { body?: Record<string, unknown>; timed_out?: boolean; at?: string };
+      return {
+        received: resume.timed_out !== true,
+        timed_out: resume.timed_out === true,
+        body: (resume.body ?? {}) as Record<string, unknown>,
+        received_at: resume.at ?? new Date().toISOString(),
+      };
+    }
+
+    case "control.ask_question": {
+      const { validateAnswer, parseOptions, defaultRetryMessage } = await import("./answer-validation");
+      const { sendWorkflowPrompt } = await import("./outbound-prompt.server");
+
+      const validation = String(input.validation ?? "any");
+      const options = parseOptions(String(input.options ?? ""));
+      const maxRetries = Math.min(10, Math.max(0, Math.trunc(Number(input.max_retries ?? 2)) || 0));
+      const timeoutMs = timeoutToMs(input.timeout, input.timeout_unit ?? "hours");
+      const outputVariable = String(input.output_variable ?? "").trim();
+      const question = String(input.message ?? "").trim();
+
+      const wait = (vars.__wait ?? {}) as { nodeId?: string; attempts?: number };
+      const mine = wait.nodeId === node.id && !!vars.resume;
+      const attempts = mine ? Math.max(0, Math.trunc(Number(wait.attempts ?? 0))) : 0;
+
+      const contactId = String(input.contact_id ?? resolveContactId(vars) ?? "").trim();
+      const conversationId = String(input.conversation_id ?? "").trim() || null;
+      const channelAccountId = String(input.channel_account_id ?? "") || null;
+
+      if (!mine) {
+        const sent = ctx.dryRun
+          ? { sent: false, reason: "dry_run" as const }
+          : await sendWorkflowPrompt(ctx.supabase, {
+              workspaceId: ctx.workspaceId,
+              text: question || String(input.retry_message ?? ""),
+              contactId: contactId || null,
+              conversationId,
+              channelAccountId,
+              idempotencyKey: `wf_${ctx.workflowId ?? "flow"}_${node.id}_0`,
+            });
+        throw new WorkflowSuspendSignal({
+          nodeId: node.id,
+          kind: "question",
+          timeoutMs,
+          meta: { nodeId: node.id, attempts: 0, question, validation, sent: sent.sent, output_variable: outputVariable },
+        });
+      }
+
+      const resume = vars.resume as { body?: Record<string, unknown>; timed_out?: boolean };
+      if (resume.timed_out === true) {
+        const giveUp = { answer: "", attempts, gave_up: true, timed_out: true, reason: "timeout" };
+        if (outputVariable) vars[outputVariable] = "";
+        return giveUp;
+      }
+
+      const body = (resume.body ?? {}) as Record<string, unknown>;
+      const incoming = body.answer ?? body.text ?? body.message ?? body.body ?? "";
+      const verdict = validateAnswer(incoming, { validation, options: String(input.options ?? ""), pattern: String(input.pattern ?? "") });
+      const usedAttempts = attempts + 1;
+
+      if (verdict.valid) {
+        if (outputVariable) vars[outputVariable] = verdict.value;
+        return { answer: verdict.value, attempts: usedAttempts, gave_up: false, reason: null };
+      }
+
+      if (usedAttempts > maxRetries) {
+        if (outputVariable) vars[outputVariable] = "";
+        return { answer: verdict.value, attempts: usedAttempts, gave_up: true, reason: verdict.reason };
+      }
+
+      const retryText =
+        String(input.retry_message ?? "").trim() || defaultRetryMessage(verdict.reason, options);
+      if (!ctx.dryRun) {
+        await sendWorkflowPrompt(ctx.supabase, {
+          workspaceId: ctx.workspaceId,
+          text: retryText,
+          contactId: contactId || null,
+          conversationId,
+          channelAccountId,
+          idempotencyKey: `wf_${ctx.workflowId ?? "flow"}_${node.id}_${usedAttempts}`,
+        });
+      }
+      throw new WorkflowSuspendSignal({
+        nodeId: node.id,
+        kind: "question",
+        timeoutMs,
+        meta: { nodeId: node.id, attempts: usedAttempts, question, validation, output_variable: outputVariable },
+      });
+    }
+
     case "logic.if":
       return evalIf(input);
     case "logic.switch":

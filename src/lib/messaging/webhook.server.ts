@@ -859,7 +859,7 @@ export async function processStatusEvent(
   // outbox-sent ones in `external_message_id` — match either.
   const { data: msgRows } = await supabaseAdmin
     .from("messages" as never)
-    .select("id, status, delivered_at, read_at")
+    .select("id, status, delivered_at, read_at, conversation_id")
     .eq("workspace_id", account.workspaceId)
     .or(
       `external_message_id.eq."${ev.externalMessageId}",provider_message_id.eq."${ev.externalMessageId}"`,
@@ -884,6 +884,65 @@ export async function processStatusEvent(
       .from("messages" as never)
       .update(messagePatch as never)
       .eq("id", raw.id as string);
+  }
+
+  // Fire `trigger.message.failed` workflow automations. Best-effort: a trigger
+  // fan-out failure must never break delivery-receipt processing.
+  if (ev.status === "failed") {
+    await emitMessageFailedTriggers(account, ev, msgRows ?? []);
+  }
+}
+
+/**
+ * Fan out a failed delivery to automations listening on `trigger.message.failed`.
+ * Matches the per-automation filters (`channel_id`, `failure_reason`) from
+ * `trigger_config`, and dedupes per external message id so provider retries of
+ * the same receipt cannot start duplicate runs.
+ */
+async function emitMessageFailedTriggers(
+  account: ChannelAccountRecord,
+  ev: NormalizedStatusEvent,
+  msgRows: Array<Record<string, unknown>>,
+): Promise<void> {
+  try {
+    const first = msgRows[0] ?? {};
+    const conversationId = (first.conversation_id as string | null) ?? null;
+    const reason =
+      [ev.errorCode, ev.errorMessage].filter(Boolean).join(": ") || "Delivery failed";
+
+    let contactId: string | null = null;
+    if (conversationId) {
+      const { data: conversation } = await supabaseAdmin
+        .from("conversations" as never)
+        .select("contact_id")
+        .eq("id", conversationId)
+        .maybeSingle();
+      contactId = ((conversation as { contact_id?: string | null } | null)?.contact_id) ?? null;
+    }
+
+    const { enqueueEventRuns, configMatches } = await import("@/lib/workflows/fanout.server");
+    await enqueueEventRuns(supabaseAdmin as never, {
+      workspaceId: account.workspaceId,
+      eventType: "trigger.message.failed",
+      payload: {
+        message: {
+          id: (first.id as string | undefined) ?? null,
+          external_message_id: ev.externalMessageId,
+          status: "failed",
+        },
+        contact: contactId ? { id: contactId } : null,
+        contact_id: contactId,
+        conversation_id: conversationId,
+        channel_id: account.id,
+        failure_reason: reason,
+      },
+      idempotencyKey: `msg_failed:${ev.externalMessageId}`,
+      matches: (cfg) =>
+        configMatches(cfg, "channel_id", account.id) &&
+        configMatches(cfg, "failure_reason", reason),
+    });
+  } catch {
+    /* trigger fan-out is best-effort by design */
   }
 }
 

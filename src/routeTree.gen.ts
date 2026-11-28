@@ -362,7 +362,9 @@ import { Route as ApiPublicHooksScheduledSocialRouteImport } from './routes/api/
 import { Route as ApiPublicHooksSlaScanRouteImport } from './routes/api/public/hooks/sla-scan'
 import { Route as ApiPublicHooksSocialInboxSyncRouteImport } from './routes/api/public/hooks/social-inbox-sync'
 import { Route as ApiPublicHooksTaskRemindersRouteImport } from './routes/api/public/hooks/task-reminders'
+import { Route as ApiPublicHooksWorkflowDateTriggersRouteImport } from './routes/api/public/hooks/workflow-date-triggers'
 import { Route as ApiPublicHooksWorkflowQueueRouteImport } from './routes/api/public/hooks/workflow-queue'
+import { Route as ApiPublicHooksWorkflowWaitsRouteImport } from './routes/api/public/hooks/workflow-waits'
 import { Route as ApiPublicInstagramCallbackRouteImport } from './routes/api/public/instagram/callback'
 import { Route as ApiPublicMessengerCallbackRouteImport } from './routes/api/public/messenger/callback'
 import { Route as ApiPublicOauthAuthorizeRouteImport } from './routes/api/public/oauth/authorize'
@@ -429,6 +431,7 @@ import { Route as ApiPublicWebhooksTelegramAccountIdRouteImport } from './routes
 import { Route as ApiPublicWebhooksViberAccountIdRouteImport } from './routes/api/public/webhooks/viber.$accountId'
 import { Route as ApiPublicWebhooksWechatAccountIdRouteImport } from './routes/api/public/webhooks/wechat.$accountId'
 import { Route as ApiPublicWidgetConfigWidgetIdRouteImport } from './routes/api/public/widget/config.$widgetId'
+import { Route as ApiPublicWorkflowsResumeWaitTokenRouteImport } from './routes/api/public/workflows/resume.$waitToken'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -2427,10 +2430,22 @@ const ApiPublicHooksTaskRemindersRoute =
     path: '/api/public/hooks/task-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksWorkflowDateTriggersRoute =
+  ApiPublicHooksWorkflowDateTriggersRouteImport.update({
+    id: '/api/public/hooks/workflow-date-triggers',
+    path: '/api/public/hooks/workflow-date-triggers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksWorkflowQueueRoute =
   ApiPublicHooksWorkflowQueueRouteImport.update({
     id: '/api/public/hooks/workflow-queue',
     path: '/api/public/hooks/workflow-queue',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksWorkflowWaitsRoute =
+  ApiPublicHooksWorkflowWaitsRouteImport.update({
+    id: '/api/public/hooks/workflow-waits',
+    path: '/api/public/hooks/workflow-waits',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicInstagramCallbackRoute =
@@ -2805,6 +2820,12 @@ const ApiPublicWidgetConfigWidgetIdRoute =
     path: '/api/public/widget/config/$widgetId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWorkflowsResumeWaitTokenRoute =
+  ApiPublicWorkflowsResumeWaitTokenRouteImport.update({
+    id: '/api/public/workflows/resume/$waitToken',
+    path: '/api/public/workflows/resume/$waitToken',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -3154,7 +3175,9 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/sla-scan': typeof ApiPublicHooksSlaScanRoute
   '/api/public/hooks/social-inbox-sync': typeof ApiPublicHooksSocialInboxSyncRoute
   '/api/public/hooks/task-reminders': typeof ApiPublicHooksTaskRemindersRoute
+  '/api/public/hooks/workflow-date-triggers': typeof ApiPublicHooksWorkflowDateTriggersRoute
   '/api/public/hooks/workflow-queue': typeof ApiPublicHooksWorkflowQueueRoute
+  '/api/public/hooks/workflow-waits': typeof ApiPublicHooksWorkflowWaitsRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/messenger/callback': typeof ApiPublicMessengerCallbackRoute
   '/api/public/oauth/authorize': typeof ApiPublicOauthAuthorizeRoute
@@ -3224,6 +3247,7 @@ export interface FileRoutesByFullPath {
   '/api/public/webhooks/viber/$accountId': typeof ApiPublicWebhooksViberAccountIdRoute
   '/api/public/webhooks/wechat/$accountId': typeof ApiPublicWebhooksWechatAccountIdRoute
   '/api/public/widget/config/$widgetId': typeof ApiPublicWidgetConfigWidgetIdRoute
+  '/api/public/workflows/resume/$waitToken': typeof ApiPublicWorkflowsResumeWaitTokenRoute
   '/integrations/marketplace/$providerId/': typeof AuthenticatedIntegrationsMarketplaceProviderIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -3564,7 +3588,9 @@ export interface FileRoutesByTo {
   '/api/public/hooks/sla-scan': typeof ApiPublicHooksSlaScanRoute
   '/api/public/hooks/social-inbox-sync': typeof ApiPublicHooksSocialInboxSyncRoute
   '/api/public/hooks/task-reminders': typeof ApiPublicHooksTaskRemindersRoute
+  '/api/public/hooks/workflow-date-triggers': typeof ApiPublicHooksWorkflowDateTriggersRoute
   '/api/public/hooks/workflow-queue': typeof ApiPublicHooksWorkflowQueueRoute
+  '/api/public/hooks/workflow-waits': typeof ApiPublicHooksWorkflowWaitsRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/messenger/callback': typeof ApiPublicMessengerCallbackRoute
   '/api/public/oauth/authorize': typeof ApiPublicOauthAuthorizeRoute
@@ -3634,6 +3660,7 @@ export interface FileRoutesByTo {
   '/api/public/webhooks/viber/$accountId': typeof ApiPublicWebhooksViberAccountIdRoute
   '/api/public/webhooks/wechat/$accountId': typeof ApiPublicWebhooksWechatAccountIdRoute
   '/api/public/widget/config/$widgetId': typeof ApiPublicWidgetConfigWidgetIdRoute
+  '/api/public/workflows/resume/$waitToken': typeof ApiPublicWorkflowsResumeWaitTokenRoute
   '/integrations/marketplace/$providerId': typeof AuthenticatedIntegrationsMarketplaceProviderIdIndexRoute
 }
 export interface FileRoutesById {
@@ -3987,7 +4014,9 @@ export interface FileRoutesById {
   '/api/public/hooks/sla-scan': typeof ApiPublicHooksSlaScanRoute
   '/api/public/hooks/social-inbox-sync': typeof ApiPublicHooksSocialInboxSyncRoute
   '/api/public/hooks/task-reminders': typeof ApiPublicHooksTaskRemindersRoute
+  '/api/public/hooks/workflow-date-triggers': typeof ApiPublicHooksWorkflowDateTriggersRoute
   '/api/public/hooks/workflow-queue': typeof ApiPublicHooksWorkflowQueueRoute
+  '/api/public/hooks/workflow-waits': typeof ApiPublicHooksWorkflowWaitsRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/messenger/callback': typeof ApiPublicMessengerCallbackRoute
   '/api/public/oauth/authorize': typeof ApiPublicOauthAuthorizeRoute
@@ -4057,6 +4086,7 @@ export interface FileRoutesById {
   '/api/public/webhooks/viber/$accountId': typeof ApiPublicWebhooksViberAccountIdRoute
   '/api/public/webhooks/wechat/$accountId': typeof ApiPublicWebhooksWechatAccountIdRoute
   '/api/public/widget/config/$widgetId': typeof ApiPublicWidgetConfigWidgetIdRoute
+  '/api/public/workflows/resume/$waitToken': typeof ApiPublicWorkflowsResumeWaitTokenRoute
   '/_authenticated/integrations/marketplace/$providerId/': typeof AuthenticatedIntegrationsMarketplaceProviderIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -4409,7 +4439,9 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sla-scan'
     | '/api/public/hooks/social-inbox-sync'
     | '/api/public/hooks/task-reminders'
+    | '/api/public/hooks/workflow-date-triggers'
     | '/api/public/hooks/workflow-queue'
+    | '/api/public/hooks/workflow-waits'
     | '/api/public/instagram/callback'
     | '/api/public/messenger/callback'
     | '/api/public/oauth/authorize'
@@ -4479,6 +4511,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/viber/$accountId'
     | '/api/public/webhooks/wechat/$accountId'
     | '/api/public/widget/config/$widgetId'
+    | '/api/public/workflows/resume/$waitToken'
     | '/integrations/marketplace/$providerId/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -4819,7 +4852,9 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sla-scan'
     | '/api/public/hooks/social-inbox-sync'
     | '/api/public/hooks/task-reminders'
+    | '/api/public/hooks/workflow-date-triggers'
     | '/api/public/hooks/workflow-queue'
+    | '/api/public/hooks/workflow-waits'
     | '/api/public/instagram/callback'
     | '/api/public/messenger/callback'
     | '/api/public/oauth/authorize'
@@ -4889,6 +4924,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/viber/$accountId'
     | '/api/public/webhooks/wechat/$accountId'
     | '/api/public/widget/config/$widgetId'
+    | '/api/public/workflows/resume/$waitToken'
     | '/integrations/marketplace/$providerId'
   id:
     | '__root__'
@@ -5241,7 +5277,9 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sla-scan'
     | '/api/public/hooks/social-inbox-sync'
     | '/api/public/hooks/task-reminders'
+    | '/api/public/hooks/workflow-date-triggers'
     | '/api/public/hooks/workflow-queue'
+    | '/api/public/hooks/workflow-waits'
     | '/api/public/instagram/callback'
     | '/api/public/messenger/callback'
     | '/api/public/oauth/authorize'
@@ -5311,6 +5349,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/viber/$accountId'
     | '/api/public/webhooks/wechat/$accountId'
     | '/api/public/widget/config/$widgetId'
+    | '/api/public/workflows/resume/$waitToken'
     | '/_authenticated/integrations/marketplace/$providerId/'
   fileRoutesById: FileRoutesById
 }
@@ -5407,7 +5446,9 @@ export interface RootRouteChildren {
   ApiPublicHooksSlaScanRoute: typeof ApiPublicHooksSlaScanRoute
   ApiPublicHooksSocialInboxSyncRoute: typeof ApiPublicHooksSocialInboxSyncRoute
   ApiPublicHooksTaskRemindersRoute: typeof ApiPublicHooksTaskRemindersRoute
+  ApiPublicHooksWorkflowDateTriggersRoute: typeof ApiPublicHooksWorkflowDateTriggersRoute
   ApiPublicHooksWorkflowQueueRoute: typeof ApiPublicHooksWorkflowQueueRoute
+  ApiPublicHooksWorkflowWaitsRoute: typeof ApiPublicHooksWorkflowWaitsRoute
   ApiPublicInstagramCallbackRoute: typeof ApiPublicInstagramCallbackRoute
   ApiPublicMessengerCallbackRoute: typeof ApiPublicMessengerCallbackRoute
   ApiPublicOauthAuthorizeRoute: typeof ApiPublicOauthAuthorizeRoute
@@ -5468,6 +5509,7 @@ export interface RootRouteChildren {
   ApiPublicWebhooksViberAccountIdRoute: typeof ApiPublicWebhooksViberAccountIdRoute
   ApiPublicWebhooksWechatAccountIdRoute: typeof ApiPublicWebhooksWechatAccountIdRoute
   ApiPublicWidgetConfigWidgetIdRoute: typeof ApiPublicWidgetConfigWidgetIdRoute
+  ApiPublicWorkflowsResumeWaitTokenRoute: typeof ApiPublicWorkflowsResumeWaitTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -7943,11 +7985,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksTaskRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/workflow-date-triggers': {
+      id: '/api/public/hooks/workflow-date-triggers'
+      path: '/api/public/hooks/workflow-date-triggers'
+      fullPath: '/api/public/hooks/workflow-date-triggers'
+      preLoaderRoute: typeof ApiPublicHooksWorkflowDateTriggersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/workflow-queue': {
       id: '/api/public/hooks/workflow-queue'
       path: '/api/public/hooks/workflow-queue'
       fullPath: '/api/public/hooks/workflow-queue'
       preLoaderRoute: typeof ApiPublicHooksWorkflowQueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/workflow-waits': {
+      id: '/api/public/hooks/workflow-waits'
+      path: '/api/public/hooks/workflow-waits'
+      fullPath: '/api/public/hooks/workflow-waits'
+      preLoaderRoute: typeof ApiPublicHooksWorkflowWaitsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/instagram/callback': {
@@ -8410,6 +8466,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/widget/config/$widgetId'
       fullPath: '/api/public/widget/config/$widgetId'
       preLoaderRoute: typeof ApiPublicWidgetConfigWidgetIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/workflows/resume/$waitToken': {
+      id: '/api/public/workflows/resume/$waitToken'
+      path: '/api/public/workflows/resume/$waitToken'
+      fullPath: '/api/public/workflows/resume/$waitToken'
+      preLoaderRoute: typeof ApiPublicWorkflowsResumeWaitTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -9369,7 +9432,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksSlaScanRoute: ApiPublicHooksSlaScanRoute,
   ApiPublicHooksSocialInboxSyncRoute: ApiPublicHooksSocialInboxSyncRoute,
   ApiPublicHooksTaskRemindersRoute: ApiPublicHooksTaskRemindersRoute,
+  ApiPublicHooksWorkflowDateTriggersRoute:
+    ApiPublicHooksWorkflowDateTriggersRoute,
   ApiPublicHooksWorkflowQueueRoute: ApiPublicHooksWorkflowQueueRoute,
+  ApiPublicHooksWorkflowWaitsRoute: ApiPublicHooksWorkflowWaitsRoute,
   ApiPublicInstagramCallbackRoute: ApiPublicInstagramCallbackRoute,
   ApiPublicMessengerCallbackRoute: ApiPublicMessengerCallbackRoute,
   ApiPublicOauthAuthorizeRoute: ApiPublicOauthAuthorizeRoute,
@@ -9436,6 +9502,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicWebhooksViberAccountIdRoute: ApiPublicWebhooksViberAccountIdRoute,
   ApiPublicWebhooksWechatAccountIdRoute: ApiPublicWebhooksWechatAccountIdRoute,
   ApiPublicWidgetConfigWidgetIdRoute: ApiPublicWidgetConfigWidgetIdRoute,
+  ApiPublicWorkflowsResumeWaitTokenRoute:
+    ApiPublicWorkflowsResumeWaitTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
