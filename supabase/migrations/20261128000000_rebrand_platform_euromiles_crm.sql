@@ -69,4 +69,13 @@ BEGIN
        SET publisher_name = 'EuroMilesCRM'
      WHERE lower(coalesce(publisher_name, '')) IN ('wacrm', 'swiffer');
   END IF;
+  -- 4. Ensure any legacy `ai_providers` rows with `kind = 'lovable'` point directly
+  --    at Google Gemini rather than any retired gateway URL.
+  IF to_regclass('public.ai_providers') IS NOT NULL THEN
+    UPDATE public.ai_providers
+       SET base_url = 'https://generativelanguage.googleapis.com/v1beta',
+           name = CASE WHEN lower(coalesce(name, '')) LIKE '%lovable%' THEN 'Google Gemini' ELSE name END
+     WHERE kind = 'lovable'
+        OR base_url ILIKE '%lovable.dev%';
+  END IF;
 END $$;

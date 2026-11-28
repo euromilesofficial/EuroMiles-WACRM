@@ -75,7 +75,7 @@ type Ctx = {
 
 const RealtimeContext = createContext<Ctx | null>(null);
 
-const OFFLINE_KEY = "lovable.realtime.offlineQueue.v1";
+const OFFLINE_KEY = "euromiles_crm.realtime.offlineQueue.v1";
 
 function loadQueue(): OfflineOp[] {
   try {

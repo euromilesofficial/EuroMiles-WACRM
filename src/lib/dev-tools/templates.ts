@@ -292,7 +292,7 @@ await ctx.storage.set("config", config);`,
   {
     title: "Call the AI Gateway",
     language: "typescript",
-    description: "Invoke Lovable AI with the built-in provider abstraction.",
+    description: "Invoke the configured AI provider with the built-in abstraction.",
     code:
 `const reply = await ctx.api.ai.chat({
   model: "google/gemini-3.8-flash",

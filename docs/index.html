@@ -10916,7 +10916,7 @@ WHERE scope = 'platform' AND key = 'setup_complete';</code></pre>
       X-Frame-Options: DENY               (or CSP frame-ancestors)
       Referrer-Policy: strict-origin-when-cross-origin
       Permissions-Policy: geolocation=(), microphone=(), camera=()
-      Content-Security-Policy: default-src &#39;self&#39;; connect-src &#39;self&#39; https://*.supabase.co https://*.lovable.dev https://connector-gateway.lovable.dev; img-src &#39;self&#39; data: blob: https:; style-src &#39;self&#39; &#39;unsafe-inline&#39;; script-src &#39;self&#39;; frame-ancestors &#39;none&#39;
+      Content-Security-Policy: default-src &#39;self&#39;; connect-src &#39;self&#39; https://*.supabase.co wss://*.supabase.co https://api.openai.com https://generativelanguage.googleapis.com; img-src &#39;self&#39; data: blob: https:; style-src &#39;self&#39; &#39;unsafe-inline&#39;; script-src &#39;self&#39;; frame-ancestors &#39;none&#39;
       </code></pre>
       <p>Notes: CSP needs a nonce or <code>&#39;unsafe-inline&#39;</code> for TanStack&#39;s SSR script; the embeddable live-chat widget page must allow <code>frame-ancestors *</code> on the widget route only.</p>
       <h4>3.2 High — <code>SECURITY DEFINER</code> helpers exposed to anon</h4>

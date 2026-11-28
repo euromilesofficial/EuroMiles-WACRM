@@ -902,7 +902,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "ai",
     category: "AI",
     label: "AI classify",
-    description: "Classify text into labels via Lovable AI.",
+    description: "Classify text into labels via your configured AI provider.",
     icon: "Bot",
     inputs: [
       { key: "text", label: "Text expression", type: "textarea", required: true },
