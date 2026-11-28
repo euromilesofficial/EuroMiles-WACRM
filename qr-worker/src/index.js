@@ -1,6 +1,6 @@
 /**
- * WACRM WhatsApp QR worker — HTTP surface.
- * Implements docs/whatsapp-qr-worker-contract.md (Direction 1).
+ * EuroMilesCRM WhatsApp QR worker — HTTP surface.
+ * Implements docs/index.html#doc-whatsapp-qr-worker-contract (Direction 1).
  */
 import express from 'express';
 import { config } from './config.js';

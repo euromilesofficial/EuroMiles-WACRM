@@ -366,7 +366,7 @@ function GeneralPanel() {
           <Input
             value={d.primary_url ?? ""}
             onChange={(e) => patch({ primary_url: e.target.value })}
-            placeholder="https://app.wacrm.com"
+            placeholder="https://app.euromilescrm.com"
             aria-invalid={touched && !!errors["primary_url"]}
           />
           <FieldError show={touched} message={errors["primary_url"]} />
@@ -1338,7 +1338,7 @@ function AnalyticsPanel() {
                     ? "GTM-XXXXXXX"
                     : provider === "posthog"
                       ? "phc_..."
-                      : "wacrm.app"
+                      : "euromilescrm.com"
               }
               disabled={provider === "none"}
             />

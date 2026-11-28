@@ -112,7 +112,7 @@ export async function fetchLinkMetadata(url: string): Promise<LinkMetadata> {
         redirect: "manual",
         signal: controller.signal,
         headers: {
-          "User-Agent": "WACRMLinkPreview/1.0 (+https://wacrm.app)",
+          "User-Agent": "EuroMilesCRMLinkPreview/1.0 (+https://euromilescrm.com)",
           Accept: "text/html,application/xhtml+xml",
         },
       });

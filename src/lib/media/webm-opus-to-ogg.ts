@@ -229,7 +229,7 @@ function opusHead(channels: number, preSkip: number, sampleRate: number): Uint8A
 }
 
 function opusTags(): Uint8Array {
-  const vendor = new TextEncoder().encode("WACRM");
+  const vendor = new TextEncoder().encode("EuroMilesCRM");
   const tags = new Uint8Array(8 + 4 + vendor.length + 4);
   tags.set([0x4f, 0x70, 0x75, 0x73, 0x54, 0x61, 0x67, 0x73], 0); // "OpusTags"
   const view = new DataView(tags.buffer);

@@ -85,8 +85,8 @@ interface Props {
   onClose?: () => void;
 }
 
-const STORAGE_PREFIX = "wacrm.widget.";
-const OUTBOX_PREFIX = "wacrm.widget.outbox.";
+const STORAGE_PREFIX = "euromiles-crm.widget.";
+const OUTBOX_PREFIX = "euromiles-crm.widget.outbox.";
 const EMOJIS = [
   "😀",
   "😁",
@@ -178,7 +178,7 @@ export interface VisitorIdentity {
   phone: string;
 }
 
-const VISITOR_PREFIX = "wacrm.widget.visitor.";
+const VISITOR_PREFIX = "euromiles-crm.widget.visitor.";
 function visitorKey(chatbotId: string) {
   return `${VISITOR_PREFIX}${chatbotId}`;
 }
@@ -203,7 +203,7 @@ function writeVisitor(chatbotId: string, v: VisitorIdentity | null) {
 }
 
 /** Stable per-browser key so repeat visits map to a single visitor row. */
-const BROWSER_KEY = "wacrm.widget.browserKey";
+const BROWSER_KEY = "euromiles-crm.widget.browserKey";
 function readBrowserKey(): string | undefined {
   if (typeof window === "undefined") return undefined;
   try {
@@ -793,7 +793,7 @@ export function LiveChatWidget({
       onClose();
       return;
     }
-    window.parent?.postMessage({ wacrm: "close" }, "*");
+    window.parent?.postMessage({ euromilesCrm: "close" }, "*");
   }, [onClose]);
 
   const initials = useMemo(() => {
@@ -982,7 +982,7 @@ export function LiveChatWidget({
   return (
     <div
       className="relative flex h-full min-h-0 w-full flex-col bg-background text-foreground"
-      style={{ ["--wacrm-accent" as string]: accent }}
+      style={{ ["--euromiles-crm-accent" as string]: accent }}
       onDragEnter={onDragEnter}
       onDragOver={(e) => e.preventDefault()}
       onDragLeave={onDragLeave}
@@ -1181,11 +1181,11 @@ export function LiveChatWidget({
                 },
               ].map((f) => (
                 <div key={f.key}>
-                  <label htmlFor={`wacrm-${f.key}`} className="mb-1 block text-xs font-medium">
+                  <label htmlFor={`euromiles-crm-${f.key}`} className="mb-1 block text-xs font-medium">
                     {f.label} <span className="text-destructive">*</span>
                   </label>
                   <input
-                    id={`wacrm-${f.key}`}
+                    id={`euromiles-crm-${f.key}`}
                     type={f.type}
                     required
                     autoComplete={f.autoComplete}
@@ -1587,11 +1587,11 @@ export function LiveChatWidget({
                   </button>
                 ))}
               </div>
-              <label htmlFor="wacrm-rating-comment" className="sr-only">
+              <label htmlFor="euromiles-crm-rating-comment" className="sr-only">
                 Additional feedback
               </label>
               <textarea
-                id="wacrm-rating-comment"
+                id="euromiles-crm-rating-comment"
                 placeholder="Tell us more (optional)"
                 rows={3}
                 value={ratingComment}

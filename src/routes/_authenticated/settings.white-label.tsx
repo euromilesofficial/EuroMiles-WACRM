@@ -153,8 +153,8 @@ function DomainSection({ workspaceId }: { workspaceId: string }) {
                 that hostname with your hosting provider.
               </li>
               <li>
-                Add a TXT record for <code className="font-mono">_wacrm.{domain}</code> with value{" "}
-                <code className="font-mono">wacrm-verify={workspaceId}</code>.
+                Add a TXT record for <code className="font-mono">_euromiles-crm.{domain}</code> with value{" "}
+                <code className="font-mono">euromiles-crm-verify={workspaceId}</code>.
               </li>
             </ul>
             {savedDomain !== domain && (

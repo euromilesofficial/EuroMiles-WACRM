@@ -366,7 +366,7 @@ function Hero() {
 }
 
 /* ============================================================ */
-/* Inbox demo — interactive mini UI for "Why WACRM" card 01    */
+/* Inbox demo — interactive mini UI for "Why EuroMilesCRM" card 01    */
 /* ============================================================ */
 function InboxDemo() {
   const tabs = ["All", "WhatsApp", "Instagram", "Email", "Messenger"] as const;
@@ -1153,13 +1153,13 @@ function FeatureCardAutomations() {
   return (
     <div className="mt-4 overflow-hidden rounded-control border border-border bg-muted/20 px-2 py-2.5">
       <style>{`
-        @keyframes wacrm-dash{to{stroke-dashoffset:-18}}
-        @keyframes wacrm-glow{0%,100%{opacity:1}50%{opacity:.55}}
-        @keyframes wacrm-dot{0%,100%{r:2.5;opacity:.9}50%{r:4;opacity:1}}
-        .wf{animation:wacrm-dash 1s linear infinite;stroke-dasharray:5 3.5}
-        .wfs{animation:wacrm-dash 1.7s linear infinite;stroke-dasharray:5 3.5}
-        .wg{animation:wacrm-glow 2.4s ease-in-out infinite}
-        .wd{animation:wacrm-dot 1.8s ease-in-out infinite}
+        @keyframes emcrm-dash{to{stroke-dashoffset:-18}}
+        @keyframes emcrm-glow{0%,100%{opacity:1}50%{opacity:.55}}
+        @keyframes emcrm-dot{0%,100%{r:2.5;opacity:.9}50%{r:4;opacity:1}}
+        .wf{animation:emcrm-dash 1s linear infinite;stroke-dasharray:5 3.5}
+        .wfs{animation:emcrm-dash 1.7s linear infinite;stroke-dasharray:5 3.5}
+        .wg{animation:emcrm-glow 2.4s ease-in-out infinite}
+        .wd{animation:emcrm-dot 1.8s ease-in-out infinite}
       `}</style>
       <svg viewBox="0 0 256 182" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
         <defs>
@@ -2725,7 +2725,7 @@ function Features() {
             </div>
           </div>
 
-          {/* Four pillars — why teams pick WACRM, folded into Platform Features */}
+          {/* Four pillars — why teams pick EuroMilesCRM, folded into Platform Features */}
           <div className="container-marketing border-t border-border pt-12 pb-8 md:pt-16 md:pb-12">
             <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 md:divide-x md:divide-border">
               {pillars.map(({ icon: Icon, title, desc }) => (
@@ -5447,7 +5447,7 @@ function PlatformEcosystemMockup({ active = 0 }: { active?: number }) {
                           Production Key
                         </p>
                         <p className="truncate font-mono text-xs  text-muted-foreground">
-                          wacrm_live_••••••••3f2a
+                          emcrm_live_••••••••3f2a
                         </p>
                       </div>
                       <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-medium text-primary dark:bg-emerald-500/15 dark:text-emerald-300">
@@ -5467,7 +5467,7 @@ function PlatformEcosystemMockup({ active = 0 }: { active?: number }) {
                           conversation.created
                         </p>
                         <p className="truncate font-mono text-xs  text-muted-foreground">
-                          https://yourapp.com/webhooks/wacrm
+                          https://yourapp.com/webhooks/euromiles-crm
                         </p>
                       </div>
                       <span className="size-2 shrink-0 rounded-full bg-emerald-500" />
@@ -5705,10 +5705,10 @@ function PlatformOverviewBento() {
                 }}
               >
                 <style>{`
-                  @keyframes wacrm-ch-l { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-                  @keyframes wacrm-ch-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-                  .wacrm-ch-row-l { animation: wacrm-ch-l 16s linear infinite !important; animation-iteration-count: infinite !important; }
-                  .wacrm-ch-row-r { animation: wacrm-ch-r 16s linear infinite !important; animation-iteration-count: infinite !important; }
+                  @keyframes emcrm-ch-l { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+                  @keyframes emcrm-ch-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+                  .emcrm-ch-row-l { animation: emcrm-ch-l 16s linear infinite !important; animation-iteration-count: infinite !important; }
+                  .emcrm-ch-row-r { animation: emcrm-ch-r 16s linear infinite !important; animation-iteration-count: infinite !important; }
                 `}</style>
                 {[
                   [
@@ -5723,7 +5723,7 @@ function PlatformOverviewBento() {
                 ].map((row, i) => (
                   <div
                     key={i}
-                    className={`flex w-max gap-2 ${i === 0 ? "wacrm-ch-row-l" : "wacrm-ch-row-r"}`}
+                    className={`flex w-max gap-2 ${i === 0 ? "emcrm-ch-row-l" : "emcrm-ch-row-r"}`}
                   >
                     {[...row, ...row, ...row, ...row].map((c, j) => (
                       <span
@@ -5807,10 +5807,10 @@ function PlatformOverviewBento() {
                 }}
               >
                 <style>{`
-                  @keyframes wacrm-ch-l { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-                  @keyframes wacrm-ch-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-                  .wacrm-ch-row-l { animation: wacrm-ch-l 16s linear infinite !important; animation-iteration-count: infinite !important; }
-                  .wacrm-ch-row-r { animation: wacrm-ch-r 16s linear infinite !important; animation-iteration-count: infinite !important; }
+                  @keyframes emcrm-ch-l { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+                  @keyframes emcrm-ch-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+                  .emcrm-ch-row-l { animation: emcrm-ch-l 16s linear infinite !important; animation-iteration-count: infinite !important; }
+                  .emcrm-ch-row-r { animation: emcrm-ch-r 16s linear infinite !important; animation-iteration-count: infinite !important; }
                 `}</style>
                 {[
                   [
@@ -5824,7 +5824,7 @@ function PlatformOverviewBento() {
                 ].map((row, i) => (
                   <div
                     key={i}
-                    className={`flex w-max gap-2 ${i === 0 ? "wacrm-ch-row-l" : "wacrm-ch-row-r"}`}
+                    className={`flex w-max gap-2 ${i === 0 ? "emcrm-ch-row-l" : "emcrm-ch-row-r"}`}
                   >
                     {[...row, ...row, ...row, ...row].map((c, j) => (
                       <span
@@ -7880,7 +7880,7 @@ function Pricing() {
                   <div className="mt-auto border-t border-border row-bleed-marketing">
                     {contactSales ? (
                       <a
-                        href={`mailto:${supportEmail ?? "sales@wacrm.com"}?subject=Enterprise%20inquiry`}
+                        href={`mailto:${supportEmail ?? "sales@euromilescrm.com"}?subject=Enterprise%20inquiry`}
                         {...ctaAttrs(`plan-${p.code}`, "home-pricing", "pricing_click", cta)}
                         data-analytics-plan={p.code}
                         className="px-6 py-6 sm:-mx-4 sm:-mb-4 sm:px-8 flex items-center justify-between gap-2 text-base font-semibold  transition-colors hover:bg-muted"
@@ -8003,7 +8003,7 @@ function MarketingSection() {
               href="https://codecanyon.net/item/swiftchat-the-ultimate-aipowered-messaging-communication-saas-platform/61419649"
               target="_blank"
               rel="noreferrer"
-              {...ctaAttrs("download-wacrm", "download-section")}
+              {...ctaAttrs("download-euromiles-crm", "download-section")}
               className="group mt-10 inline-flex min-h-16 items-center justify-center gap-2.5 rounded-control bg-primary px-12 py-4 text-sm font-semibold text-background transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
             >
               Download <Brand />

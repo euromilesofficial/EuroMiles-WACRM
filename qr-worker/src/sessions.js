@@ -1,7 +1,7 @@
 /**
  * Baileys session manager.
  *
- * One long-lived WhatsApp socket per WACRM session id. Auth credentials are
+ * One long-lived WhatsApp socket per EuroMilesCRM session id. Auth credentials are
  * persisted per session under config.authDir so a worker restart reconnects
  * without a new QR scan.
  */
@@ -26,7 +26,7 @@ const QR_TTL_MS = 60_000;
 const RECONNECT_BACKOFF_MS = [3_000, 10_000, 30_000, 60_000, 120_000];
 
 /** Written next to the Baileys credentials so a restart knows the tenant. */
-const SESSION_META_FILE = 'wacrm-session.json';
+const SESSION_META_FILE = 'euromiles-crm-session.json';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -144,7 +144,7 @@ export async function startSession(sessionId, workspaceId, { reconnect = false }
     version,
     auth: state,
     printQRInTerminal: false,
-    browser: ['WACRM', 'Chrome', '1.0.0'],
+    browser: ['EuroMilesCRM', 'Chrome', '1.0.0'],
     markOnlineOnConnect: false,
     syncFullHistory: false,
   });

@@ -34,9 +34,9 @@ export class HostedDomainResolutionError extends Error {
 // white-label domain pins `readActiveOrgId()` to that domain's workspace and
 // makes every explicit organization switch appear to revert immediately.
 const PLATFORM_HOSTNAMES = new Set([
-  "wrapcoders.bid",
-  "www.wrapcoders.bid",
-  "wrapcoders.bid",
+  "euromilescrm.com",
+  "www.euromilescrm.com",
+  "app.euromilescrm.com",
 ]);
 
 export async function getHostedDomainBrand(hostname: string): Promise<HostedDomainBrand | null> {

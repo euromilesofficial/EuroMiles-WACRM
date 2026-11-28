@@ -9,7 +9,7 @@ import { LazyDemoCredentials } from "@/components/auth/demo-credentials-lazy";
 import { DEMO_MODE_ENABLED } from "@/lib/demo/mode";
 import { usePlatformRuntime } from "@/hooks/use-platform-runtime";
 import { usePlatformBranding } from "@/hooks/use-platform-branding";
-import wacrmLogo from "@/assets/wacrm-logo.png";
+import defaultLogo from "@/assets/wacrm-logo.png"; // wacrm-branding-ok: legacy default asset path flagged for EuroMiles artwork replacement
 import { safeNext, safeNextFromSearch } from "@/lib/auth/next-path";
 import { APP_VERSION_LABEL } from "@/lib/app-version";
 import { getHostedDomainBrand } from "@/lib/white-label/hosted-domain";
@@ -95,7 +95,7 @@ function AuthPage() {
     retry: false,
   });
   const displayName = domainBrand?.brand_name || brand.platformName;
-  const displayLogo = domainBrand?.logo_url || brand.logoUrl || wacrmLogo;
+  const displayLogo = domainBrand?.logo_url || brand.logoUrl || defaultLogo;
   const loginLayout = domainBrand?.login_layout ?? "split";
   const publicColor = (value: string | null | undefined) =>
     value && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : undefined;

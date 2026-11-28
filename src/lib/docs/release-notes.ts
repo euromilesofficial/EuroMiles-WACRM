@@ -58,7 +58,7 @@ export const CURRENT_RELEASE_NOTES: ReleaseNotes = {
       title: "Upgrade notes",
       items: [
         "Apply all pending migrations with: npx supabase db push --include-all --yes.",
-        "Set WACRM_VERSION=7.3.4 in .env if you pin the version for Docker builds.",
+        "Set EUROMILES_CRM_VERSION=7.3.4 in .env if you pin the version for Docker builds.",
         "Read docs/releases/v7.3.4.md for detailed changes and verification notes.",
       ],
     },

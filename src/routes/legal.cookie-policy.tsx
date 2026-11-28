@@ -76,7 +76,7 @@ function CookiePolicyPage() {
       <h2>6. Contact us</h2>
       <p>
         If you have questions about this Cookie Policy, contact us at{" "}
-        <a href="mailto:privacy@wacrm.app">privacy@wacrm.app</a>.
+        <a href="mailto:privacy@euromilescrm.com">privacy@euromilescrm.com</a>.
       </p>
     </LegalPageShell>
   );

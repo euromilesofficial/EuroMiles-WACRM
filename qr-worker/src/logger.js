@@ -6,7 +6,7 @@ export const logger = pino({
   redact: {
     paths: [
       'req.headers.authorization',
-      'req.headers["x-wacrm-signature"]',
+      'req.headers["x-euromiles-crm-signature"]',
       'qr',
       '*.qr',
     ],

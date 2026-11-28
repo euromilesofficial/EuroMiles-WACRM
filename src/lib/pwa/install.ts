@@ -10,7 +10,7 @@ export interface BeforeInstallPromptEvent extends Event {
 
 declare global {
   interface Window {
-    __wacrmInstallPrompt?: BeforeInstallPromptEvent | null;
+    __euromilesCrmInstallPrompt?: BeforeInstallPromptEvent | null;
   }
 }
 
@@ -21,11 +21,11 @@ export function initInstallPromptCapture(): () => void {
   if (typeof window === "undefined") return () => undefined;
   const onPrompt = (e: Event) => {
     e.preventDefault();
-    window.__wacrmInstallPrompt = e as BeforeInstallPromptEvent;
+    window.__euromilesCrmInstallPrompt = e as BeforeInstallPromptEvent;
     window.dispatchEvent(new Event(INSTALL_PROMPT_EVENT));
   };
   const onInstalled = () => {
-    window.__wacrmInstallPrompt = null;
+    window.__euromilesCrmInstallPrompt = null;
     window.dispatchEvent(new Event(INSTALLED_EVENT));
   };
   window.addEventListener("beforeinstallprompt", onPrompt);

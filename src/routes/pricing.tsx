@@ -107,7 +107,7 @@ function PricingPage() {
               <span aria-hidden className="hidden size-1 rounded-full bg-border sm:inline-block" />
               <span>Need something bigger?</span>
               <a
-                href={`mailto:${supportEmail ?? "sales@wacrm.com"}`}
+                href={`mailto:${supportEmail ?? "sales@euromilescrm.com"}`}
                 className="font-medium text-primary hover:underline"
                 {...ctaAttrs("talk-to-sales", "pricing-footer")}
               >
@@ -179,7 +179,7 @@ function PricingPage() {
             </div>
             <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
               <a
-                href={`mailto:${supportEmail ?? "support@wacrm.app"}`}
+                href={`mailto:${supportEmail ?? "support@euromilescrm.com"}`}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Contact helpdesk <ArrowRight className="size-4" aria-hidden />
@@ -452,7 +452,7 @@ function Pricing() {
                   <div className="mt-auto border-t border-border row-bleed-marketing">
                     {contactSales ? (
                       <a
-                        href={`mailto:${supportEmail ?? "sales@wacrm.com"}?subject=Enterprise%20inquiry`}
+                        href={`mailto:${supportEmail ?? "sales@euromilescrm.com"}?subject=Enterprise%20inquiry`}
                         {...ctaAttrs(`plan-${p.code}`, "home-pricing", "pricing_click", cta)}
                         data-analytics-plan={p.code}
                         className="px-6 py-6 sm:-mx-4 sm:-mb-4 sm:px-8 flex items-center justify-between gap-2 text-base font-semibold  transition-colors hover:bg-muted"

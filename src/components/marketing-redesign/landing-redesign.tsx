@@ -109,14 +109,12 @@ export function LandingRedesign() {
                 <Link className="signal-btn acid" to="/auth" search={{ mode: "sign-up" }}>
                   Start your workspace <ArrowRight />
                 </Link>
-                <a
+                <Link
                   className="signal-watch"
-                  href="https://demo.wacrm.wrapcoders.bid/"
-                  target="_blank"
-                  rel="noreferrer"
+                  to="/demo-login"
                 >
                   <Play /> Watch it in action
-                </a>
+                </Link>
               </div>
             </div>
             <CommandCenter />

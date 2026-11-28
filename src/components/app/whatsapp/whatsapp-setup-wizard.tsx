@@ -150,7 +150,7 @@ export function WhatsAppSetupWizard({ workspaceId, onDone }: WizardProps) {
   const test = useTestChannelAccount(workspaceId);
 
   const webhookUrl = useMemo(() => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://wrapcoders.bid";
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://app.euromilescrm.com";
     return `${origin}/api/public/webhooks/whatsapp`;
   }, []);
 
@@ -445,7 +445,7 @@ export function WhatsAppSetupWizard({ workspaceId, onDone }: WizardProps) {
               required
               value={displayName}
               onChange={setDisplayName}
-              placeholder="Wrapcoders Support"
+              placeholder="EuroMilesCRM Support"
               hint="Internal label shown across the app."
             />
             <Field

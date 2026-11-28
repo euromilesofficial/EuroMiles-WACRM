@@ -1,5 +1,5 @@
 -- ============================================================================
--- WACRM — purge demo accounts and everything they own.
+-- EuroMilesCRM — purge demo accounts and everything they own.
 --
 -- Run this ONCE against a database that is going into production mode
 -- (APP_MODE=production). It removes:

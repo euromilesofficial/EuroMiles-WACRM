@@ -413,8 +413,8 @@ function SigningPanel() {
         <CardContent className="space-y-3 text-sm">
           <p>Attach these headers to each request:</p>
           <CodeBlock
-            text={`X-WACRM-Timestamp: 1731523200
-X-WACRM-Signature: sha256=<hex>
+            text={`X-EuroMiles-CRM-Timestamp: 1731523200
+X-EuroMiles-CRM-Signature: sha256=<hex>
 
 signature = HMAC_SHA256(secret, "\${timestamp}.\${method}.\${path}.\${body}")`}
           />
@@ -436,7 +436,7 @@ signature = HMAC_SHA256(secret, "\${timestamp}.\${method}.\${path}.\${body}")`}
         <CardContent className="space-y-3 text-sm">
           <CodeBlock
             text={`// Outbound (${BRAND_NAME} → your server)
-Header: X-WACRM-Signature: t=<ts>,v1=<hex>
+Header: X-EuroMiles-CRM-Signature: t=<ts>,v1=<hex>
 
 expected = HMAC_SHA256(endpoint_secret, "\${t}.\${raw_body}")
 timingSafeEqual(v1, expected) === true`}

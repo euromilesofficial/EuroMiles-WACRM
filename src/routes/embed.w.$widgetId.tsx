@@ -15,11 +15,11 @@ type WidgetWindowState = "open" | "minimized" | "maximized";
 type WidgetSize = "open" | "maximized";
 
 function windowStateKey(widgetId: string) {
-  return `wacrm.widget.window.${widgetId}`;
+  return `euromiles-crm.widget.window.${widgetId}`;
 }
 
 function windowSizeKey(widgetId: string) {
-  return `wacrm.widget.size.${widgetId}`;
+  return `euromiles-crm.widget.size.${widgetId}`;
 }
 
 function readWindowState(widgetId: string): WidgetWindowState {
@@ -116,7 +116,7 @@ function WidgetEmbed() {
 
   useEffect(() => {
     if (state.status !== "ready") return;
-    window.parent.postMessage({ wacrm: "window-state", state: windowState }, "*");
+    window.parent.postMessage({ euromilesCrm: "window-state", state: windowState }, "*");
   }, [state.status, windowState]);
 
   const changeWindowState = (next: WidgetWindowState) => {

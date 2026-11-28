@@ -118,7 +118,7 @@ export const Route = createFileRoute("/api/public/social/youtube-callback")({
           const params: Record<string, string> = { social_connected: "1", social_platform: "YouTube" };
           if (!token.refresh_token && !existing?.id) {
             params.social_warning =
-              "Connected, but Google did not return a refresh token, so the connection will expire in about an hour. Remove WACRM from your Google account permissions and connect again.";
+              "Connected, but Google did not return a refresh token, so the connection will expire in about an hour. Remove EuroMilesCRM from your Google account permissions and connect again.";
           }
           return back(origin, state.returnTo, params);
         } catch (e) {

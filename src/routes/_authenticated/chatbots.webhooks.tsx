@@ -311,10 +311,10 @@ function WebhookEditor({
             <Input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://example.com/webhooks/wacrm"
+              placeholder="https://example.com/webhooks/euromiles-crm"
             />
             <p className="text-xs text-muted-foreground">
-              We POST signed JSON. Verify <code>x-wacrm-signature</code> using HMAC-SHA256(secret,
+              We POST signed JSON. Verify <code>x-euromiles-crm-signature</code> using HMAC-SHA256(secret,
               `${"{"}ts{"}"}.body).
             </p>
           </div>

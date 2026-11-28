@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>WACRM — Changelog v7.3.4</title>
-<meta name="description" content="Release history for WACRM — omnichannel inbox, WhatsApp templates, CRM, automation and security updates across every version." />
+<title>EuroMilesCRM — Changelog v7.3.4</title>
+<meta name="description" content="Release history for EuroMilesCRM — omnichannel inbox, WhatsApp templates, CRM, automation and security updates across every version." />
 <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -12,9 +12,9 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="logo">W</span>
+    <span class="logo">E</span>
     <div>
-      <div class="brand-name">WACRM Docs</div>
+      <div class="brand-name">EuroMilesCRM Docs</div>
       <div class="brand-ver">v7.3.4 · Changelog</div>
     </div>
   </div>
@@ -39,7 +39,7 @@
   <main class="content" id="content">
     <section id="changelog">
       <h1>Changelog <span class="badge">v7.3.4</span></h1>
-      <p class="lead">Every notable change to WACRM, newest first.</p>
+      <p class="lead">Every notable change to EuroMilesCRM, newest first.</p>
       <p><a class="btn" href="/api/public/changelog.pdf" download>&#8681; Download v7.3.4 release notes (PDF)</a></p>
 
       <h3>Version 7.3.4 <span class="badge success">Current</span></h3>
@@ -59,7 +59,7 @@
         <li>Deploy the WhatsApp QR worker to Fly.io; QR-linked WhatsApp numbers now appear in the inbox account selector.</li>
         <li>Demo mode: a new Customization Canvas lets evaluators live-preview brand colors, fonts and theme presets instantly via local storage, with zero database writes.</li>
       </ul>
-      <p><strong>Upgrade:</strong> Apply all pending migrations with <code>npx supabase db push --include-all --yes</code>. If you pin the version for Docker builds, set <code>WACRM_VERSION=7.3.4</code> in <code>.env</code>. See <a href="/api/public/changelog.pdf">downloadable v7.3.4 release notes</a>.</p>
+      <p><strong>Upgrade:</strong> Apply all pending migrations with <code>npx supabase db push --include-all --yes</code>. If you pin the version for Docker builds, set <code>EUROMILES_CRM_VERSION=7.3.4</code> in <code>.env</code>. See <a href="/api/public/changelog.pdf">downloadable v7.3.4 release notes</a>.</p>
 
       <h3>Version 7.2.3</h3>
       <p><em>November 5, 2026 · Gmail channel, voice-to-text, first-run setup, super-admin recovery.</em></p>
@@ -77,7 +77,7 @@
         <li>The read tick turns blue in the conversation list, not just in the message bubble, and the empty strip under conversations with no labels, assignee or unread badge is gone.</li>
         <li>Publishing a plugin is now two clearly marked steps — create the listing, then add the code — with an explanation that plugin code is linked as an HTTPS CommonJS bundle rather than uploaded.</li>
       </ul>
-      <p><strong>Upgrade:</strong> Apply all pending migrations with <code>npx supabase db push --include-all --yes</code>. If you pin the version for Docker builds, set <code>WACRM_VERSION=7.2.3</code> in <code>.env</code>. See <a href="/api/public/changelog.pdf">downloadable v7.2.3 release notes</a>.</p>
+      <p><strong>Upgrade:</strong> Apply all pending migrations with <code>npx supabase db push --include-all --yes</code>. If you pin the version for Docker builds, set <code>EUROMILES_CRM_VERSION=7.2.3</code> in <code>.env</code>. See <a href="/api/public/changelog.pdf">downloadable v7.2.3 release notes</a>.</p>
 
       <h3>Version 7.0.1</h3>
       <p><em>October 31, 2026 · AI reply quality, rich link previews, live chat and knowledge base.</em></p>
@@ -154,10 +154,10 @@
       <p><strong>Upgrade note:</strong> Apply migration <code>20261018150000_auto_assign_role_on_workspace_invite.sql</code> to fix existing invited-member permissions. Email Templates changes affect only the Super Admin editor and saved setting; outgoing transactional email (welcome/verify/reset/invite/billing) does not yet read from it.</p>
 
       <h3>Unreleased <span class="badge">Updated October 18, 2026</span></h3>
-      <p>In progress: replace the active Lovable Cloud authentication, connector and AI gateway paths with WACRM-owned configuration and direct provider APIs. This work has passed local checks but has not been deployed or released. See the <a href="./UNRELEASED.md">running change record and rollout checklist</a>.</p>
+      <p>In progress: replace the active Lovable Cloud authentication, connector and AI gateway paths with EuroMilesCRM-owned configuration and direct provider APIs. This work has passed local checks but has not been deployed or released. See the <a href="./UNRELEASED.md">running change record and rollout checklist</a>.</p>
       <ul>
         <li>Use Supabase Auth directly for sign-in; remove the Lovable auth broker, preview auth storage, error reporting, email event route and active App User Connector gateway client.</li>
-        <li>Connect Google Workspace and Google Booking Calendar through WACRM OAuth callbacks, encrypted server-side refresh tokens and direct Gmail, Drive, Calendar and Contacts APIs. Connect Microsoft 365 Booking Calendar through WACRM OAuth and Microsoft Graph.</li>
+        <li>Connect Google Workspace and Google Booking Calendar through EuroMilesCRM OAuth callbacks, encrypted server-side refresh tokens and direct Gmail, Drive, Calendar and Contacts APIs. Connect Microsoft 365 Booking Calendar through EuroMilesCRM OAuth and Microsoft Graph.</li>
         <li>Route AI requests to configured providers directly. Continue to read legacy <code>lovable</code> AI provider records through the Gemini adapter without deleting existing records.</li>
         <li>Replace the Lovable Vite wrapper with direct Vite, React, Tailwind, TanStack Start and Nitro configuration in <code>vite.config.mts</code>. The default build target is now <code>node-server</code>; specify <code>NITRO_PRESET=cloudflare-module</code> for Cloudflare.</li>
         <li>Remove obsolete Lovable SDK dependencies and active gateway setup copy; use local backup and Resend email defaults.</li>
@@ -281,13 +281,13 @@
 
       <h3>Version 5.0.0</h3>
 
-      <p><strong>Rebrand — WACRM end to end</strong> <span class="badge">5.0.0</span></p>
+      <p><strong>Rebrand — EuroMilesCRM end to end</strong> <span class="badge">5.0.0</span></p>
       <ul>
-        <li>App-wide sweep: 500+ retired-brand references replaced across 130+ files, including the SDK/CLI package name (<code>@wacrm/sdk</code>, <code>@wacrm/cli</code>), the outbound webhook signature header (<code>x-wacrm-signature</code>), the public API host, environment variable prefixes, the mobile app's bundle identifier and package name, the Docker image name, and the nginx site config.</li>
+        <li>App-wide sweep: 500+ retired-brand references replaced across 130+ files, including the SDK/CLI package name (<code>@euromiles-crm/sdk</code>, <code>@euromiles-crm/cli</code>), the outbound webhook signature header (<code>x-euromiles-crm-signature</code>), the public API host, environment variable prefixes, the mobile app's bundle identifier and package name, the Docker image name, and the nginx site config.</li>
         <li>Fixed two pages left broken by an earlier, incomplete rebrand pass: the homepage meta title and the About page description had the brand name silently deleted rather than replaced — both now interpolate the brand name correctly.</li>
         <li>Canonical, share-link and Open Graph URLs that pointed at a placeholder preview address now point at the real production domain.</li>
-        <li><strong>Database rebrand:</strong> the platform-wide brand name setting, workspace white-label overrides, marketplace plugin publisher names, integration docs URLs and taglines, plugin category copy, a stray column default, and two pg_cron scheduled job names all now read WACRM.</li>
-        <li>The documentation portal — this changelog, the docs index, status and support pages, including the header logo mark — reads WACRM throughout.</li>
+        <li><strong>Database rebrand:</strong> the platform-wide brand name setting, workspace white-label overrides, marketplace plugin publisher names, integration docs URLs and taglines, plugin category copy, a stray column default, and two pg_cron scheduled job names all now read EuroMilesCRM.</li>
+        <li>The documentation portal — this changelog, the docs index, status and support pages, including the header logo mark — reads EuroMilesCRM throughout.</li>
         <li>Browser storage keys fold forward automatically from either retired brand namespace into the current one on first load (storage schema bumped), so active organization, workspace, favorites and preferences survive the upgrade with nothing for the user to redo.</li>
         <li>The legacy-brand template scanner (Super Admin &rarr; notification template preview) and the outbound-branding and database rebrand CI guards were updated to flag the retired names instead of the current one, so stale copy can't quietly creep back in.</li>
       </ul>
@@ -321,7 +321,7 @@
 
       <h3>Version 4.2.2</h3>
       <ul>
-        <li>The product is now WACRM end to end — app UI, documentation portal, changelog, deployment manifests, SDK/CLI package names, and stored marketplace copy — with browser storage keys migrated automatically so active organization, workspace, and preferences survive the rename.</li>
+        <li>The product is now EuroMilesCRM end to end — app UI, documentation portal, changelog, deployment manifests, SDK/CLI package names, and stored marketplace copy — with browser storage keys migrated automatically so active organization, workspace, and preferences survive the rename.</li>
         <li>Fixed outbound messages stalling in “queued”: composite WhatsApp thread keys now resolve to the correct recipient, with automatic retry for messages stuck longer than 20 seconds.</li>
         <li>Unsupported WhatsApp media types (WebP images, WebM audio) are delivered as documents instead of failing with a media upload error; voice notes record as OGG/Opus.</li>
         <li>Attachments and downloads work across the app — outbound media creates attachment records visible in the conversation, media lightbox, and CRM profile, with blob-based downloads plus an explicit error state and retry.</li>
@@ -418,7 +418,7 @@
     </section>
 
     <footer class="footer">
-      <div>© 2026 WACRM · v7.3.4 · Built by <a href="https://wrapcoders.com/" target="_blank" rel="noopener">WRAPCODERS</a></div>
+      <div>© 2026 EuroMilesCRM · v7.3.4 · Built by EuroMiles</div>
       <div>
         <a href="./index.html">Docs</a> ·
         <a href="./changelog.html">Changelog</a> ·

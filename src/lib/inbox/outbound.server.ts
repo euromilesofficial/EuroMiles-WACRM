@@ -1069,7 +1069,7 @@ export async function deliverInboxMessage(args: {
  * Push a reaction (or its removal, with an empty emoji) to the message's
  * external channel. `useReactToMessage` already writes `metadata.reactions`
  * locally so the UI updates instantly — this is what actually makes that
- * reaction show up on the customer's app; without it, reacting in WACRM only
+ * reaction show up on the customer's app; without it, reacting in EuroMilesCRM only
  * ever changed our own copy of the message.
  *
  * Channel coverage:

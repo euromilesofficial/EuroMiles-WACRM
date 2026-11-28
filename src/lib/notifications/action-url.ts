@@ -31,8 +31,8 @@ export function notificationActionUrl(notification: Pick<NotificationRow, "actio
     try { return new URL(path).href; } catch { return null; }
   }
   if (!path.startsWith("/") || path.startsWith("//")) return null;
-  const url = new URL(path, "https://wacrm.local");
-  if (url.origin !== "https://wacrm.local") return null;
+  const url = new URL(path, "https://euromiles-crm.local");
+  if (url.origin !== "https://euromiles-crm.local") return null;
   if (projectTaskId && projectId) url.searchParams.set("taskId", projectTaskId);
   else if (taskId) url.searchParams.set("taskId", taskId);
   if (conversationId && url.pathname === "/inbox") url.searchParams.set("conversationId", conversationId);

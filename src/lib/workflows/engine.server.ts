@@ -630,7 +630,7 @@ export async function executeNode(
       const body = JSON.stringify(input.payload ?? null);
       const headers: Record<string, string> = {
         "content-type": "application/json",
-        "user-agent": "wacrm-workflow-webhook/1",
+        "user-agent": "euromiles-crm-workflow-webhook/1",
       };
       const extra = parseJsonObject(input.headers);
       for (const [k, v] of Object.entries(extra)) {

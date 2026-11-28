@@ -16,8 +16,8 @@ export const requireTenantAccess = createMiddleware({ type: "function" })
     const headers = request?.headers;
     
     // We expect the client to send these headers via attachSupabaseAuthFresh
-    const orgId = headers?.get("x-wacrm-org-id");
-    const workspaceId = headers?.get("x-wacrm-workspace-id");
+    const orgId = headers?.get("x-euromiles-crm-org-id");
+    const workspaceId = headers?.get("x-euromiles-crm-workspace-id");
 
     if (!orgId && !workspaceId) {
       return next({

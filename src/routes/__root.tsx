@@ -41,7 +41,7 @@ import { RouteProgressBar } from "@/components/app/route-progress-bar";
 
 import { initInstallPromptCapture } from "@/lib/pwa/install";
 
-const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var t=localStorage.getItem('wacrm:theme');if(t!=='light'&&t!=='dark'&&t!=='system')t='system';var r=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var e=document.documentElement;e.classList.remove('light','dark');e.classList.add(r);e.dataset.theme=r;e.dataset.colorMode=t;e.style.colorScheme=r}catch(e){}})()`;
+const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var t=localStorage.getItem('euromiles-crm:theme');if(t!=='light'&&t!=='dark'&&t!=='system')t='system';var r=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var e=document.documentElement;e.classList.remove('light','dark');e.classList.add(r);e.dataset.theme=r;e.dataset.colorMode=t;e.style.colorScheme=r}catch(e){}})()`;
 
 /**
  * Strip TanStack pathless layout segments (leading underscore, e.g.

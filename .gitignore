@@ -53,6 +53,9 @@ playwright/.cache
 *.tsbuildinfo
 .tscache
 
+# Supabase CLI linked project temp metadata
+supabase/.temp/
+
 # Migration recovery snapshots (temporary, may contain sensitive dumps)
 .migration-recovery/
 

@@ -59,16 +59,16 @@ async function readLoaderSettings(widgetId: string): Promise<LoaderSettings> {
 }
 
 function loader(widgetId: string, origin: string, pos: LauncherPosition, delayMs: number): string {
-  return `/* WACRM chat widget loader */
+  return `/* EuroMilesCRM chat widget loader */
 (function(){
-  if (window.__wacrmWidget && window.__wacrmWidget.loaded) return;
-  window.__wacrmWidget = { loaded: true, widgetId: ${JSON.stringify(widgetId)} };
+  if (window.__euromilesCrmWidget && window.__euromilesCrmWidget.loaded) return;
+  window.__euromilesCrmWidget = { loaded: true, widgetId: ${JSON.stringify(widgetId)} };
   var origin = ${JSON.stringify(origin)};
   var wid = ${JSON.stringify(widgetId)};
-  var cfg = Object.assign({ delayMs: ${JSON.stringify(delayMs)} }, window.WACRMChatConfig || {});
+  var cfg = Object.assign({ delayMs: ${JSON.stringify(delayMs)} }, window.EuroMilesCRMChatConfig || {});
   var src = origin + "/embed/w/" + wid + "?url=" + encodeURIComponent(location.href) + "&ref=" + encodeURIComponent(document.referrer||"") + (cfg.locale ? "&lang=" + encodeURIComponent(cfg.locale) : "");
   var wrap = document.createElement("div");
-  wrap.id = "wacrm-widget-root";
+  wrap.id = "euromiles-crm-widget-root";
   var transition = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "0s" : ".42s cubic-bezier(.16,1,.3,1)";
   wrap.style.cssText = "position:fixed;inset:${wrapInset(pos)};width:min(420px,100vw);height:min(720px,100vh);z-index:2147483000;pointer-events:none;transition:width " + transition + ",height " + transition + ",border-radius " + transition + ",box-shadow " + transition + ";";
   var iframe = document.createElement("iframe");
@@ -79,7 +79,7 @@ function loader(widgetId: string, origin: string, pos: LauncherPosition, delayMs
   wrap.appendChild(iframe);
   window.addEventListener("message", function(e){
     if (e.source !== iframe.contentWindow || !e.data || typeof e.data !== "object") return;
-    var state = e.data.wacrm === "close" ? "minimized" : e.data.wacrm === "window-state" ? e.data.state : null;
+    var state = e.data.euromilesCrm === "close" ? "minimized" : e.data.euromilesCrm === "window-state" ? e.data.state : null;
     if (state === "maximized") {
       wrap.style.width = "100vw";
       wrap.style.height = "100vh";

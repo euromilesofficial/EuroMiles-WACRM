@@ -18,15 +18,10 @@
  * actually meant to link to.
  */
 export const ALLOWED_PREVIEW_HOSTS: readonly string[] = [
+  "euromilescrm.com",
   "codecanyon.net",
   "envato.com",
   "themeforest.net",
-  "wrapmarket.com",
-  "wrapcoders.com",
-  // Envato serves marketplace thumbnails and favicons from this separate CDN
-  // domain, not from codecanyon.net/envato.com themselves — confirmed by
-  // fetching a real CodeCanyon portfolio page. Without this, every CodeCanyon
-  // preview card would have no image.
   "envato-static.com",
 ];
 

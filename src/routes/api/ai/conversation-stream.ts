@@ -195,7 +195,7 @@ export const Route = createFileRoute("/api/ai/conversation-stream")({
             parts: [{ type: "text", text: h.content }],
           })) as UIMessage[],
           headers: {
-            "X-WACRM-User-Message-Id": (userRow as { id?: string } | null)?.id ?? "",
+            "X-EuroMiles-CRM-User-Message-Id": (userRow as { id?: string } | null)?.id ?? "",
           },
         });
       },

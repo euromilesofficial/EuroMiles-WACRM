@@ -1,9 +1,9 @@
-# fly.toml app configuration file generated for wacrm-qr-worker on 2026-11-12T13:57:25+06:00
+# fly.toml app configuration file for euromiles-crm-qr-worker
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
 
-app = 'wacrm-qr-worker'
+app = 'euromiles-crm-qr-worker'
 primary_region = 'sin'
 
 [build]
@@ -11,7 +11,7 @@ primary_region = 'sin'
   HOST = '0.0.0.0'
   NODE_ENV = 'production'
   PORT = '8787'
-  WACRM_WEBHOOK_URL = 'https://wrapcoders.bid/api/public/whatsapp/qr-webhook'
+  EUROMILES_CRM_WEBHOOK_URL = 'https://app.example.com/api/public/whatsapp/qr-webhook'
   WA_AUTH_DIR = '/data/auth'
 
 [[mounts]]

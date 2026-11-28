@@ -29,11 +29,11 @@ VALUES (
     "--sidebar-border": "oklch(0.20 0.007 240)",
     "--radius": "0.75rem"
   }'::jsonb,
-  'wacrm',
+  'EuroMilesCRM',
   true,
   true,
   true
 )
-ON CONFLICT (slug) DO UPDATE SET is_default = true, is_public = true, is_featured = true;
+ON CONFLICT (slug) DO UPDATE SET publisher_name = 'EuroMilesCRM', is_default = true, is_public = true, is_featured = true;
 
 NOTIFY pgrst, 'reload schema';

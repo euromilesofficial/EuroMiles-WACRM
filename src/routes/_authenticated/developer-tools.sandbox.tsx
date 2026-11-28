@@ -117,11 +117,11 @@ function SandboxPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <pre className="rounded-control border border-border bg-muted/40 p-3 font-mono text-xs overflow-x-auto">{`WACRM_API_BASE=https://sandbox.wacrm.dev/api/v1
-WACRM_SANDBOX_ID=${sandboxId}
-WACRM_LOG_LEVEL=debug`}</pre>
+          <pre className="rounded-control border border-border bg-muted/40 p-3 font-mono text-xs overflow-x-auto">{`EUROMILES_CRM_API_BASE=https://sandbox.euromilescrm.com/api/v1
+EUROMILES_CRM_SANDBOX_ID=${sandboxId}
+EUROMILES_CRM_LOG_LEVEL=debug`}</pre>
           <p className="text-xs text-muted-foreground mt-2">
-            Bind your CLI to this sandbox with <code>wacrm link {sandboxId}</code>.
+            Bind your CLI to this sandbox with <code>euromiles-crm link {sandboxId}</code>.
           </p>
         </CardContent>
       </Card>

@@ -1,15 +1,15 @@
 /**
  * Canonical documentation links.
  *
- * The static docs site (docs/*.html) is published alongside the app on the
- * public site, not bundled into the SPA — so in-app links must use the
- * absolute docs base URL, otherwise /docs/*.html 404s.
+ * The static docs site (docs/*.html) is copied into `.output/public/docs`
+ * during the build, so relative `/docs/*.html` URLs resolve directly against
+ * the current deployment origin.
  *
  * Every docs link in the app MUST be built with `docsUrl()` (or the
  * `DOCS_LINKS` shortcuts derived from it) so there is exactly one place that
- * knows the docs host, filenames, and hash format.
+ * knows the docs path, filenames, and hash format.
  */
-export const DOCS_BASE_URL = "https://wrapcoders.bid/docs";
+export const DOCS_BASE_URL = "/docs";
 
 /** Pages that exist in the static docs site. */
 export type DocsPage = "index" | "changelog" | "status" | "support";

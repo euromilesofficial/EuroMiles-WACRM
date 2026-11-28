@@ -314,18 +314,18 @@ export const verifyCustomDomain = createServerFn({ method: "POST" })
     if (readError) throw readError;
     const domain = config?.custom_domain as string | null | undefined;
     if (!domain) throw new Error("Save the custom domain before verifying it");
-    const expected = `wacrm-verify=${workspaceId}`;
+    const expected = `euromiles-crm-verify=${workspaceId}`;
     let records: string[][];
     try {
       const { resolveTxt } = await import("node:dns/promises");
-      records = await resolveTxt(`_wacrm.${domain}`);
+      records = await resolveTxt(`_euromiles-crm.${domain}`);
     } catch {
       throw new Error(
-        `No TXT record found for _wacrm.${domain}. DNS changes may take time to appear.`,
+        `No TXT record found for _euromiles-crm.${domain}. DNS changes may take time to appear.`,
       );
     }
     if (!records.some((parts) => parts.join("").trim() === expected)) {
-      throw new Error(`TXT record _wacrm.${domain} must contain ${expected}`);
+      throw new Error(`TXT record _euromiles-crm.${domain} must contain ${expected}`);
     }
     const { supabaseAdmin } = await import("@/lib/demo/admin-write-guard.server");
     const { data: claimed, error: claimError } = await sbAny(supabaseAdmin)

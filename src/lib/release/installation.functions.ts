@@ -1,5 +1,5 @@
 /**
- * WACRM — CodeCanyon Installation & Release Toolkit
+ * EuroMilesCRM — Installation & Release Toolkit
  *
  * Server functions powering the installation wizard, license activation,
  * update checker, demo seeder, and one-click health / optimization reports.
@@ -35,7 +35,7 @@ export type ProbeReport = {
   generated_at: string;
 };
 
-// WACRM release channel manifest. Bumped on every published tag.
+// EuroMilesCRM release channel manifest. Bumped on every published tag.
 export const WACRM_RELEASE = {
   product: BRAND_NAME,
   version: APP_VERSION,
@@ -43,8 +43,8 @@ export const WACRM_RELEASE = {
   channel: "stable" as "stable" | "beta" | "nightly",
   min_node: "20.0.0",
   min_postgres: "15.0",
-  license_server: "https://licenses.wacrm.app/v1/verify",
-  update_feed: "https://releases.wacrm.app/v1/manifest.json",
+  license_server: "https://licenses.euromilescrm.com/v1/verify",
+  update_feed: "https://releases.euromilescrm.com/v1/manifest.json",
 };
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -813,15 +813,15 @@ export type SeedResult = {
 };
 
 const SAMPLE_CONTACTS = [
-  { first_name: "Ada", last_name: "Lovelace", email: "ada@wacrm.demo", phone: "+15551000101" },
-  { first_name: "Grace", last_name: "Hopper", email: "grace@wacrm.demo", phone: "+15551000102" },
-  { first_name: "Alan", last_name: "Turing", email: "alan@wacrm.demo", phone: "+15551000103" },
-  { first_name: "Katherine", last_name: "Johnson", email: "kj@wacrm.demo", phone: "+15551000104" },
+  { first_name: "Ada", last_name: "Lovelace", email: "ada@euromilescrm.demo", phone: "+15551000101" },
+  { first_name: "Grace", last_name: "Hopper", email: "grace@euromilescrm.demo", phone: "+15551000102" },
+  { first_name: "Alan", last_name: "Turing", email: "alan@euromilescrm.demo", phone: "+15551000103" },
+  { first_name: "Katherine", last_name: "Johnson", email: "kj@euromilescrm.demo", phone: "+15551000104" },
 ];
 
 /**
  * Sample data is a demo-mode feature. In production it never writes: the
- * contacts are fictional (`@wacrm.demo`) and would pollute a real workspace's
+ * contacts are fictional (`@euromilescrm.demo`) and would pollute a real workspace's
  * CRM, so both seeding entry points refuse instead of trusting the UI to hide
  * the option.
  */
@@ -1244,7 +1244,7 @@ export const getDocumentationPackage = createServerFn({ method: "GET" }).handler
       { path: "docs/codecanyon-release.md", title: "CodeCanyon Release Checklist", bytes: 18_432 },
     ];
     return {
-      package_name: `wacrm-docs-v${WACRM_RELEASE.version}.zip`,
+      package_name: `euromiles-crm-docs-v${WACRM_RELEASE.version}.zip`,
       version: WACRM_RELEASE.version,
       generated_at: new Date().toISOString(),
       files,
