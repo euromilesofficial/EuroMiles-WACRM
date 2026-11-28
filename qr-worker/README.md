@@ -1,9 +1,10 @@
 # EuroMilesCRM WhatsApp QR Worker
 
 Stateful companion service that holds the long-lived WhatsApp (Baileys) sockets
-EuroMilesCRM's serverless backend cannot host. The full HTTP contract is in the docs
-site under **WhatsApp QR Worker ↔ EuroMilesCRM HTTP Contract**
-(`docs/index.html#doc-whatsapp-qr-worker-contract`). It works in both
+EuroMilesCRM's serverless backend cannot host. The full HTTP contract is in
+[`docs/whatsapp-qr-worker-contract.md`](../docs/whatsapp-qr-worker-contract.md)
+(**WhatsApp QR Worker ↔ EuroMilesCRM HTTP Contract**), also published on the docs
+site at `docs/index.html#doc-whatsapp-qr-worker-contract`. It works in both
 directions:
 
 - **App → worker**: `POST /sessions`, `GET /sessions/:id/qr`, `DELETE /sessions/:id`,

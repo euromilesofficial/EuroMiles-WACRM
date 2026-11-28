@@ -3,7 +3,7 @@
   "version": "7.3.4",
   "private": true,
   "type": "module",
-  "description": "Stateful WhatsApp (Baileys) QR worker for EuroMilesCRM. Implements docs/index.html#doc-whatsapp-qr-worker-contract",
+  "description": "Stateful WhatsApp (Baileys) QR worker for EuroMilesCRM. Implements docs/whatsapp-qr-worker-contract.md",
   "main": "src/index.js",
   "engines": {
     "node": ">=20"
