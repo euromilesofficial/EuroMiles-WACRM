@@ -8,20 +8,48 @@ import react from "@vitejs/plugin-react";
 
 // Keep existing deployment targets; use a standalone Node server by default.
 const explicitPreset = process.env.NITRO_PRESET || (process.env.VERCEL ? "vercel" : undefined);
-const nodeMiddleware = process.env.DEPLOY_TARGET === "node" || explicitPreset === "node-middleware" || explicitPreset === "node";
-const preset = nodeMiddleware ? "node-middleware" : process.env.NETLIFY === "true" ? "netlify" : explicitPreset || "node-server";
+const nodeMiddleware =
+  process.env.DEPLOY_TARGET === "node" ||
+  explicitPreset === "node-middleware" ||
+  explicitPreset === "node";
+const preset = nodeMiddleware
+  ? "node-middleware"
+  : process.env.NETLIFY === "true"
+    ? "netlify"
+    : explicitPreset || "node-server";
 
-export default defineConfig(({ command }) => ({
-  base: process.env.PUBLIC_BASE_URL || "/",
-  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) }, dedupe: ["react", "react-dom", "@tanstack/react-router", "@tanstack/react-start"] },
-  plugins: [
-    tailwindcss(),
-    tsconfigPaths({ projects: ["./tsconfig.json"] }),
-    tanstackStart({
-      importProtection: { behavior: "error", client: { files: ["**/server/**"], specifiers: ["server-only"] } },
-      server: { entry: "server", ...(nodeMiddleware ? { preset: "node-middleware" as const } : {}) },
-    }),
-    ...(command === "build" ? [nitro({ preset, ...(preset === "netlify" ? { noExternals: ["tslib"] } : {}) })] : []),
-    react(),
-  ],
-}));
+export default defineConfig(({ command, mode }) => {
+  const isProdBuild =
+    command === "build" && mode !== "development" && process.env.INCLUDE_DEV_ROUTES !== "true";
+
+  return {
+    base: process.env.PUBLIC_BASE_URL || "/",
+    resolve: {
+      alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+      dedupe: ["react", "react-dom", "@tanstack/react-router", "@tanstack/react-start"],
+    },
+    plugins: [
+      tailwindcss(),
+      tsconfigPaths({ projects: ["./tsconfig.json"] }),
+      tanstackStart({
+        importProtection: {
+          behavior: "error",
+          client: { files: ["**/server/**"], specifiers: ["server-only"] },
+        },
+        router: {
+          ...(isProdBuild
+            ? { routeFileIgnorePattern: "^(dev\\..*|.*-probe\\.tsx)$" }
+            : {}),
+        },
+        server: {
+          entry: "server",
+          ...(nodeMiddleware ? { preset: "node-middleware" as const } : {}),
+        },
+      }),
+      ...(command === "build"
+        ? [nitro({ preset, ...(preset === "netlify" ? { noExternals: ["tslib"] } : {}) })]
+        : []),
+      react(),
+    ],
+  };
+});

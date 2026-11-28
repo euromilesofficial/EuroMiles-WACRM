@@ -42,7 +42,7 @@ export const Route = createFileRoute("/_authenticated/testing-dashboard")({
     ],
   }),
   component: TestingDashboard,
-  errorComponent: ({ error, reset }) => {
+  errorComponent: function TestingDashboardError({ error, reset }) {
     const router = useRouter();
     return (
       <div className="p-6">

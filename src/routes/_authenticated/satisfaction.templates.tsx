@@ -16,12 +16,12 @@ type Tpl = { id: string; name: string; description: string | null; survey_type: 
 
 function TemplatesPage() {
   const listFn = useServerFn(listTemplates);
-  const useFn = useServerFn(useTemplate);
+  const applyTemplateFn = useServerFn(useTemplate);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data = [] } = useQuery({ queryKey: ["satisfaction-templates"], queryFn: () => listFn() });
   const use = useMutation({
-    mutationFn: (id: string) => useFn({ data: { template_id: id } }),
+    mutationFn: (id: string) => applyTemplateFn({ data: { template_id: id } }),
     onSuccess: () => { toast.success("Survey created from template"); qc.invalidateQueries({ queryKey: ["satisfaction-surveys"] }); navigate({ to: "/satisfaction" }); },
     onError: (e: Error) => toast.error(e.message),
   });
