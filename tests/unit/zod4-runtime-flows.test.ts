@@ -6,6 +6,11 @@ import {
   platformFieldErrors,
   validatePlatformSettingValue,
 } from "@/lib/admin/platform-settings-validation";
+import {
+  currencyAmount,
+  nonNegativeInt,
+  positiveNumber,
+} from "@/shared/forms/validation";
 import { Route as QrWebhookRoute } from "@/routes/api/public/whatsapp/qr-webhook";
 import { Route as BookingBookRoute } from "@/routes/api/public/booking/book";
 import { Route as WidgetTrackRoute } from "@/routes/api/public/widget/track";
@@ -309,5 +314,28 @@ describe("Zod v4 runtime validation & end-to-end flow verification", () => {
     expect(insertedQrDeliveries).toHaveLength(1);
     expect(updatedQrSessions).toHaveLength(1);
     expect(updatedQrSessions[0]?.status).toBe("awaiting_scan");
+  });
+
+  it("validates shared form primitives (positiveNumber, nonNegativeInt, currencyAmount) custom error copy under Zod v4", () => {
+    const posInvalid = positiveNumber("Seats").safeParse("not-a-number");
+    expect(posInvalid.success).toBe(false);
+    if (!posInvalid.success) {
+      expect(posInvalid.error.issues[0]?.message).toBe("Seats must be a number");
+    }
+    expect(positiveNumber("Seats").safeParse("12")).toEqual({ success: true, data: 12 });
+
+    const intInvalid = nonNegativeInt("Quantity").safeParse("abc");
+    expect(intInvalid.success).toBe(false);
+    if (!intInvalid.success) {
+      expect(intInvalid.error.issues[0]?.message).toBe("Quantity must be a number");
+    }
+    expect(nonNegativeInt("Quantity").safeParse("0")).toEqual({ success: true, data: 0 });
+
+    const amtInvalid = currencyAmount.safeParse("xyz");
+    expect(amtInvalid.success).toBe(false);
+    if (!amtInvalid.success) {
+      expect(amtInvalid.error.issues[0]?.message).toBe("Enter an amount");
+    }
+    expect(currencyAmount.safeParse("499.95")).toEqual({ success: true, data: 499.95 });
   });
 });
