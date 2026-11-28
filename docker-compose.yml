@@ -22,7 +22,7 @@ x-app-env: &app-env
 
 services:
   app:
-    image: wacrm/app:${WACRM_VERSION:-6.8.9}
+    image: wacrm/app:${WACRM_VERSION:-7.3.4}
     build:
       context: .
       dockerfile: Dockerfile
@@ -30,7 +30,7 @@ services:
         VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
         VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
         VITE_APP_ENV: production
-        APP_VERSION: ${WACRM_VERSION:-6.8.9}
+        APP_VERSION: ${WACRM_VERSION:-7.3.4}
     environment: *app-env
     env_file:
       - .env.production

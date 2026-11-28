@@ -24,7 +24,7 @@ ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_PUBLISHABLE_KEY
 ARG VITE_APP_ENV=production
 ARG VITE_APP_MODE=production
-ARG APP_VERSION=6.8.9
+ARG APP_VERSION=7.3.4
 ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
     VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY \
     VITE_APP_ENV=$VITE_APP_ENV \
@@ -38,7 +38,7 @@ RUN npm run build
 
 # ---------- 3. Runtime ----------
 FROM node:20-alpine AS runtime
-ARG APP_VERSION=6.8.9
+ARG APP_VERSION=7.3.4
 LABEL org.opencontainers.image.title="WACRM" \
       org.opencontainers.image.description="WACRM omnichannel messaging platform" \
       org.opencontainers.image.version="$APP_VERSION" \
