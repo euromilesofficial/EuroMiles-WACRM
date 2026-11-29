@@ -1686,6 +1686,242 @@ export async function executeNode(
       });
     }
 
+    case "action.whatsapp.archive_conversation": {
+      if (ctx.dryRun) return { simulated: true, input };
+      const conversationId = resolveConversationId(input, vars);
+      if (!conversationId) throw new Error("Choose a conversation for this step.");
+      const reason = String(input.reason ?? "").trim();
+      const { data: current, error: readErr } = await ctx.supabase
+        .from("conversations")
+        .select("id, metadata")
+        .eq("id", conversationId)
+        .eq("workspace_id", ctx.workspaceId)
+        .maybeSingle();
+      if (readErr) throw new Error(readErr.message);
+      if (!current) throw new Error("Conversation not found in this workspace.");
+      const metadata = { ...((current as { metadata?: Record<string, unknown> }).metadata ?? {}) };
+      if (reason) metadata.archived_reason = reason;
+      const { error } = await sbAny(ctx.supabase)
+        .from("conversations")
+        .update({ is_archived: true, metadata, updated_at: new Date().toISOString() })
+        .eq("id", conversationId)
+        .eq("workspace_id", ctx.workspaceId);
+      if (error) throw new Error(error.message);
+      return { conversation_id: conversationId, archived: true };
+    }
+
+    case "action.crm.handoff": {
+      if (ctx.dryRun) return { simulated: true, input };
+      const conversationId = resolveConversationId(input, vars);
+      if (!conversationId) throw new Error("Choose a conversation for this step.");
+      const assigneeId = String(input.assignee_id ?? "").trim();
+      const teamId = String(input.team_id ?? "").trim();
+      const priority = String(input.priority ?? "").trim();
+      if (priority && !["low", "normal", "high", "urgent"].includes(priority)) {
+        throw new Error(`"${priority}" is not a valid priority. Use low, normal, high or urgent.`);
+      }
+      // Same tenant check as action.whatsapp.assign_conversation: an id from
+      // another workspace must never land on this conversation.
+      if (assigneeId) {
+        const { data: member } = await sbAny(ctx.supabase)
+          .from("workspace_members")
+          .select("user_id")
+          .eq("workspace_id", ctx.workspaceId)
+          .eq("user_id", assigneeId)
+          .eq("status", "active")
+          .maybeSingle();
+        if (!member) throw new Error("The chosen assignee is not an active member of this workspace.");
+      }
+      const changes: Record<string, unknown> = { ai_enabled: false, updated_at: new Date().toISOString() };
+      if (assigneeId || teamId) {
+        changes.handoff_state = "human";
+        changes.assigned_to = assigneeId || null;
+        changes.assigned_team_id = teamId || null;
+        changes.assigned_at = new Date().toISOString();
+      } else {
+        // No specific person or team named: the conversation enters the human
+        // queue rather than being assigned to nobody.
+        changes.handoff_state = "queued";
+      }
+      if (priority) changes.priority = priority;
+      const { data, error } = await sbAny(ctx.supabase)
+        .from("conversations")
+        .update(changes)
+        .eq("id", conversationId)
+        .eq("workspace_id", ctx.workspaceId)
+        .select("id")
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) throw new Error("Conversation not found in this workspace.");
+      const { logEvent } = await import("@/lib/handoff/handoff.functions");
+      await logEvent(ctx.supabase as never, {
+        workspace_id: ctx.workspaceId,
+        conversation_id: conversationId,
+        kind: assigneeId ? "transfer_agent" : "queue_enter",
+        to_user_id: assigneeId || null,
+        reason: "workflow",
+        note: `Workflow handoff${ctx.workflowId ? ` (automation ${ctx.workflowId})` : ""}`,
+      });
+      return { conversation_id: conversationId, assigned_to: assigneeId || null, assigned_team_id: teamId || null };
+    }
+
+    case "action.lead.create": {
+      if (ctx.dryRun) return { skipped: true, node: node.type };
+      const contactId = String(input.contact_id ?? "").trim();
+      const extraFields = (input.fields && typeof input.fields === "object" ? input.fields : {}) as Record<string, unknown>;
+      // Known lead columns are written directly; anything else goes into custom_fields,
+      // same split as action.deal.update.
+      const LEAD_COLUMNS = new Set([
+        "first_name", "last_name", "full_name", "email", "phone",
+        "company_name", "job_title", "rating", "notes", "next_follow_up_at",
+      ]);
+      const changes: Record<string, unknown> = {};
+      const extra: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(extraFields)) {
+        if (LEAD_COLUMNS.has(k)) changes[k] = v;
+        else extra[k] = v;
+      }
+      if (contactId) {
+        const { data: contact, error: cErr } = await ctx.supabase
+          .from("contacts")
+          .select("first_name, last_name, email, phone")
+          .eq("id", contactId)
+          .eq("workspace_id", ctx.workspaceId)
+          .maybeSingle();
+        if (cErr) throw new Error(cErr.message);
+        if (!contact) throw new Error("Contact not found in this workspace.");
+        const c = contact as { first_name: string | null; last_name: string | null; email: string | null; phone: string | null };
+        // Explicit values in `fields` win; otherwise seed the lead from the contact.
+        changes.first_name ??= c.first_name;
+        changes.last_name ??= c.last_name;
+        changes.email ??= c.email;
+        changes.phone ??= c.phone;
+        changes.full_name ??= [c.first_name, c.last_name].filter(Boolean).join(" ") || null;
+      }
+      const ownerId = String(input.owner_id ?? "").trim();
+      if (ownerId) {
+        const { data: member } = await sbAny(ctx.supabase)
+          .from("workspace_members")
+          .select("user_id")
+          .eq("workspace_id", ctx.workspaceId)
+          .eq("user_id", ownerId)
+          .eq("status", "active")
+          .maybeSingle();
+        if (!member) throw new Error("The chosen owner is not an active member of this workspace.");
+      }
+      const score = input.score === undefined || input.score === null || input.score === "" ? undefined : Number(input.score);
+      if (score !== undefined && !Number.isFinite(score)) throw new Error("Lead score must be a number.");
+      const { data, error } = await sbAny(ctx.supabase)
+        .from("leads")
+        .insert({
+          workspace_id: ctx.workspaceId,
+          source: String(input.source ?? "").trim() || null,
+          owner_id: ownerId || null,
+          score: score ?? 0,
+          ...changes,
+          custom_fields: extra,
+        })
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      return { lead_id: (data as { id: string }).id };
+    }
+
+    case "action.database.update": {
+      if (ctx.dryRun) return { skipped: true, node: node.type };
+      const table = String(input.table ?? "").trim();
+      // A workflow-authored table name is user input, not a developer's literal —
+      // restrict it to the CRM's own workspace-scoped tables rather than trusting
+      // whatever string ends up in the node config.
+      const ALLOWED_TABLES = new Set(["contacts", "deals", "leads", "conversations", "tasks", "notes", "companies"]);
+      if (!ALLOWED_TABLES.has(table)) {
+        throw new Error(`"${table}" is not a table this step may update. Allowed: ${[...ALLOWED_TABLES].join(", ")}.`);
+      }
+      const matchRaw = input.match;
+      const match =
+        matchRaw && typeof matchRaw === "object" && !Array.isArray(matchRaw)
+          ? { ...(matchRaw as Record<string, unknown>) }
+          : null;
+      if (!match || Object.keys(match).length === 0) {
+        throw new Error("Match (JSON) must have at least one field — an empty match would touch every row.");
+      }
+      // The tenant is always this workflow's own workspace, regardless of what
+      // the match JSON says.
+      delete match.workspace_id;
+      const valuesRaw = input.values;
+      if (!valuesRaw || typeof valuesRaw !== "object" || Array.isArray(valuesRaw)) {
+        throw new Error("Values (JSON) must be an object.");
+      }
+      const values = { ...(valuesRaw as Record<string, unknown>) };
+      // A step may change a row's fields, never move it to another workspace or
+      // swap its primary key.
+      delete values.workspace_id;
+      delete values.id;
+      if (Object.keys(values).length === 0) throw new Error("Values (JSON) has no fields to write.");
+
+      const findMatching = async () => {
+        let q = sbAny(ctx.supabase).from(table).select("id").eq("workspace_id", ctx.workspaceId);
+        for (const [k, v] of Object.entries(match)) q = q.eq(k, v as never);
+        return q;
+      };
+
+      if (input.upsert) {
+        const { data: existing, error: findErr } = await findMatching();
+        if (findErr) throw new Error(findErr.message);
+        if (Array.isArray(existing) && existing.length > 0) {
+          let upd = sbAny(ctx.supabase).from(table).update(values).eq("workspace_id", ctx.workspaceId);
+          for (const [k, v] of Object.entries(match)) upd = upd.eq(k, v as never);
+          const { data, error } = await upd.select("id");
+          if (error) throw new Error(error.message);
+          return { rows_affected: Array.isArray(data) ? data.length : 0, mode: "updated" };
+        }
+        const { data, error } = await sbAny(ctx.supabase)
+          .from(table)
+          .insert({ ...match, ...values, workspace_id: ctx.workspaceId })
+          .select("id");
+        if (error) throw new Error(error.message);
+        return { rows_affected: Array.isArray(data) ? data.length : 0, mode: "inserted" };
+      }
+
+      let upd = sbAny(ctx.supabase).from(table).update(values).eq("workspace_id", ctx.workspaceId);
+      for (const [k, v] of Object.entries(match)) upd = upd.eq(k, v as never);
+      const { data, error } = await upd.select("id");
+      if (error) throw new Error(error.message);
+      return { rows_affected: Array.isArray(data) ? data.length : 0 };
+    }
+
+    case "action.slack.notify": {
+      if (ctx.dryRun) return { simulated: true, input };
+      const webhookUrl = String(input.webhook_url ?? "").trim();
+      let parsed: URL;
+      try {
+        parsed = new URL(webhookUrl);
+      } catch {
+        throw new Error("Slack webhook URL is not a valid URL.");
+      }
+      // The URL is config a workspace admin typed in, but it still drives a
+      // server-side outbound fetch — restrict it to Slack's own Incoming
+      // Webhook host so this step cannot be repurposed to hit internal infra.
+      if (parsed.protocol !== "https:" || parsed.hostname !== "hooks.slack.com") {
+        throw new Error("Slack webhook URL must be an https://hooks.slack.com/... Incoming Webhook URL.");
+      }
+      const text = String(input.text ?? "").trim();
+      if (!text) throw new Error("Message is required for this step.");
+      const body: Record<string, unknown> = { text };
+      if (input.channel) body.channel = String(input.channel).trim();
+      if (Array.isArray(input.blocks)) body.blocks = input.blocks;
+      const res = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const detail = await res.text().catch(() => "");
+        throw new Error(`Slack webhook responded ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ""}`);
+      }
+      return { delivered: true };
+    }
+
     default:
       // No implementation exists for this node yet. Failing loudly is better than
       // reporting success for a step that did nothing. This applies to dry runs too,

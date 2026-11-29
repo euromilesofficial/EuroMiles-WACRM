@@ -198,7 +198,8 @@ export const upsertBusinessHours = createServerFn({ method: "POST" })
 
 // ==================== Handoff actions ====================
 
-async function logEvent(
+/** Exported so the workflow engine's own handoff action can log the same audit trail. */
+export async function logEvent(
   supabase: import("@supabase/supabase-js").SupabaseClient,
   row: Record<string, unknown>,
 ) {
