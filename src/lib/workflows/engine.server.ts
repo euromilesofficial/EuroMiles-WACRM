@@ -9,6 +9,7 @@ import {
 } from "./logic-eval";
 import { AI_NODE_HANDLERS } from "./ai-eval.server";
 import { interpolate as sharedInterpolate } from "./variables";
+import { assignNodeOutput } from "./node-outputs";
 import { sbAny } from "@/lib/supabase/untyped";
 import { startCampaignForWorkflow, stopCampaignForWorkflow } from "./marketing-actions.server";
 
@@ -230,7 +231,17 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
           timeoutMs,
           `Node ${node.type} timed out after ${timeoutMs}ms`,
         );
-        variables[node.id] = output ?? null;
+        // Addressed through the namespace helper: a node whose id collides with
+        // an engine namespace (`trigger`, `contact`, …) is stored under
+        // `nodes.<id>` instead of silently overwriting the trigger payload.
+        const write = assignNodeOutput(variables, node.id, output);
+        if (write.shadowed) {
+          console.warn(
+            "[workflows] node id %s shadows a reserved variable namespace; its output is only available as {{%s}}",
+            node.id,
+            write.path,
+          );
+        }
 
         await supabase
           .from("workflow_run_steps")

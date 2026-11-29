@@ -17,8 +17,15 @@ export type FanoutOptions = {
   eventType: string;
   payload: Record<string, unknown>;
   idempotencyKey?: string | null;
-  /** Optional per-automation filter over `trigger_config` (channel, reason, …). */
-  matches?: (triggerConfig: Record<string, unknown>) => boolean;
+  /**
+   * Optional per-automation filter over `trigger_config` (channel, reason, …).
+   *
+   * `triggerGraph` is the automation's stored graph, passed through so a caller
+   * can fall back to the trigger node's own config when `trigger_config` is
+   * empty — the builder writes some settings only into the node (see
+   * `date-triggers.server.ts` for the same pattern).
+   */
+  matches?: (triggerConfig: Record<string, unknown>, triggerGraph?: unknown) => boolean;
   /** Hard ceiling on how many automations one event may fan out to. */
   limit?: number;
 };
@@ -34,7 +41,7 @@ export async function enqueueEventRuns(
 
   let query = db
     .from("automations")
-    .select("id, workspace_id, version, trigger_config")
+    .select("id, workspace_id, version, trigger_config, graph")
     .eq("status", "active")
     .eq("trigger_type", options.eventType);
   if (options.workspaceId) query = query.eq("workspace_id", options.workspaceId);
@@ -47,12 +54,13 @@ export async function enqueueEventRuns(
     workspace_id: string;
     version: number | null;
     trigger_config: Record<string, unknown> | null;
+    graph: unknown;
   }>);
 
   const result: FanoutResult = { enqueued: 0, matched: rows.length, filtered: 0, deduped: 0 };
   const selected = rows.filter((a) => {
     if (!options.matches) return true;
-    const ok = options.matches((a.trigger_config ?? {}) as Record<string, unknown>);
+    const ok = options.matches((a.trigger_config ?? {}) as Record<string, unknown>, a.graph);
     if (!ok) result.filtered++;
     return ok;
   });

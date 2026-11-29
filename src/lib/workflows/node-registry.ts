@@ -242,6 +242,26 @@ export const NODE_REGISTRY: NodeDefinition[] = [
 
   // ─── Time Triggers ───────────────────────────────────────────
   {
+    type: "trigger.link.clicked",
+    kind: "trigger",
+    category: "Marketing",
+    label: "Link clicked",
+    description:
+      "Fires when a tracked link in an outbound message is tapped. Links in campaign template variables and workflow messages are wrapped automatically when link tracking is configured.",
+    icon: "MousePointerClick",
+    inputs: [
+      { key: "link_label", label: "Link label contains", type: "text", placeholder: "any link" },
+      { key: "url_contains", label: "Target URL contains", type: "text", placeholder: "example.com/pricing" },
+    ],
+    outputSchema: {
+      url: "string",
+      link_label: "string",
+      clicked_at: "string",
+      contact: "object",
+      campaign: "object",
+    },
+  },
+  {
     type: "trigger.schedule.once",
     kind: "trigger",
     category: "Schedule",
@@ -923,19 +943,6 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     outputSchema: { label: "string", provider_kind: "string", model: "string" },
   },
   {
-    type: "ai.summarize",
-    kind: "ai",
-    category: "AI",
-    label: "AI summarize",
-    description: "Produce a short summary of the input text.",
-    icon: "Sparkles",
-    inputs: [
-      { key: "text", label: "Text", type: "textarea", required: true },
-      { key: "max_words", label: "Max words", type: "number", placeholder: "80" },
-    ],
-    outputSchema: { summary: "string" },
-  },
-  {
     type: "ai.generate_reply",
     kind: "ai",
     category: "AI",
@@ -1080,6 +1087,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     icon: "FileText",
     inputs: [
       { key: "conversation", label: "Conversation", type: "textarea", required: true },
+      // The AI handler falls back to `text` when `conversation` is empty, so the
+      // plain-text case is offered explicitly instead of needing the trick.
+      { key: "text", label: "Or plain text", type: "textarea" },
       { key: "style", label: "Style", type: "select", options: [
         { value: "bullet-points", label: "Bullet points" },
         { value: "paragraph", label: "Paragraph" },
@@ -1426,19 +1436,6 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     icon: "Smartphone",
     inputs: [
       { key: "contact_id", label: "Contact", type: "reference", reference: "contact", required: true },
-      { key: "body", label: "Message body", type: "textarea", required: true },
-    ],
-    outputSchema: { message_id: "string", status: "string" },
-  },
-  {
-    type: "action.livechat.send_message",
-    kind: "action",
-    category: "Omnichannel",
-    label: "Send Live Chat message",
-    description: "Push a message to the customer's active Live Chat session.",
-    icon: "MessageCircle",
-    inputs: [
-      { key: "conversation_id", label: "Conversation", type: "reference", reference: "conversation", required: true },
       { key: "body", label: "Message body", type: "textarea", required: true },
     ],
     outputSchema: { message_id: "string", status: "string" },

@@ -22,9 +22,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
-  CHATBOT_SUPPRESSION_DEFAULT,
-  CHATBOT_SUPPRESSION_PREF_KEY,
-} from "@/lib/workflows/resume-settings";
+  mergePreferences,
+  parseWorkspacePreferences,
+  suppressesChatbotOnResume,
+  type WorkspacePreferences,
+} from "@/lib/workspace/preferences";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -524,24 +526,39 @@ function InvitationsTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
 
 /* ------------------------------ Preferences ------------------------------ */
 
+/**
+ * Form state for the preferences tab.
+ *
+ * Typed from the schema rather than inferred, so the radix `Select`'s plain
+ * `string` cannot be assigned into an enum field without a deliberate cast.
+ */
+type PreferencesForm = {
+  default_view: NonNullable<WorkspacePreferences["default_view"]>;
+  density: NonNullable<WorkspacePreferences["density"]>;
+  week_start: NonNullable<WorkspacePreferences["week_start"]>;
+  suppressChatbotOnResume: boolean;
+};
+
 function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean }) {
-  const prefs = (ws.preferences ?? {}) as Record<string, unknown>;
-  const [form, setForm] = useState({
-    default_view: (prefs.default_view as string) ?? "dashboard",
-    density: (prefs.density as string) ?? "comfortable",
-    week_start: (prefs.week_start as string) ?? "monday",
-    suppressChatbotOnResume:
-      typeof prefs[CHATBOT_SUPPRESSION_PREF_KEY] === "boolean"
-        ? (prefs[CHATBOT_SUPPRESSION_PREF_KEY] as boolean)
-        : CHATBOT_SUPPRESSION_DEFAULT,
+  const prefs = parseWorkspacePreferences(ws.preferences);
+  const [form, setForm] = useState<PreferencesForm>({
+    default_view: prefs.default_view ?? "dashboard",
+    density: prefs.density ?? "comfortable",
+    week_start: prefs.week_start ?? "monday",
+    suppressChatbotOnResume: suppressesChatbotOnResume(prefs),
   });
   const mut = useUpdateWorkspace(ws.id);
 
   async function save() {
     try {
       const { suppressChatbotOnResume, ...rest } = form;
+      // Merge through the schema so unknown keys survive and every known value
+      // is validated before it is written.
       await mut.mutateAsync({
-        preferences: { ...prefs, ...rest, [CHATBOT_SUPPRESSION_PREF_KEY]: suppressChatbotOnResume },
+        preferences: mergePreferences(ws.preferences, {
+          ...rest,
+          automation_resume_suppresses_chatbot: suppressChatbotOnResume,
+        }),
       });
       toast.success("Preferences saved");
     } catch (e) {
@@ -561,7 +578,9 @@ function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
           <Label>Default landing</Label>
           <Select
             value={form.default_view}
-            onValueChange={(v) => setForm({ ...form, default_view: v })}
+            onValueChange={(v) =>
+              setForm({ ...form, default_view: v as PreferencesForm["default_view"] })
+            }
             disabled={!canEdit}
           >
             <SelectTrigger>
@@ -579,7 +598,7 @@ function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
           <Label>UI density</Label>
           <Select
             value={form.density}
-            onValueChange={(v) => setForm({ ...form, density: v })}
+            onValueChange={(v) => setForm({ ...form, density: v as PreferencesForm["density"] })}
             disabled={!canEdit}
           >
             <SelectTrigger>
@@ -595,7 +614,7 @@ function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
           <Label>Week starts on</Label>
           <Select
             value={form.week_start}
-            onValueChange={(v) => setForm({ ...form, week_start: v })}
+            onValueChange={(v) => setForm({ ...form, week_start: v as PreferencesForm["week_start"] })}
             disabled={!canEdit}
           >
             <SelectTrigger>

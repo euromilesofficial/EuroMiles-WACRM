@@ -192,18 +192,42 @@ describe("registry entries for the new node types", () => {
     });
   });
 
-  it("does not add a link-click trigger (no click tracking exists in the codebase)", () => {
-    expect(NODE_REGISTRY.some((n) => n.type === "trigger.link.clicked")).toBe(false);
+  it("registers a link-click trigger now that click tracking exists", () => {
+    // Click tracking was built for real (link_clicks table + signed tokens +
+    // /api/public/links/click/:token), so the trigger is no longer a stub.
+    const trigger = NODE_REGISTRY.find((n) => n.type === "trigger.link.clicked");
+    expect(trigger).toBeTruthy();
+    expect(trigger?.kind).toBe("trigger");
+    expect((trigger?.inputs ?? []).map((i) => i.key)).toEqual(["link_label", "url_contains"]);
+    expect(trigger?.outputSchema).toMatchObject({ url: "string", clicked_at: "string" });
   });
 
-  it("adds no new duplicate registry types (two pre-existing duplicates are known)", () => {
-    // `ai.summarize` and `action.livechat.send_message` were already registered
-    // twice before this change; flagged for a cleanup PR rather than silently
-    // edited here, since this branch is additive only.
-    const KNOWN_DUPLICATES = ["ai.summarize", "action.livechat.send_message"];
+  it("has no duplicate registry types", () => {
+    // The two pre-existing duplicates (`ai.summarize`,
+    // `action.livechat.send_message`) were removed: each pair had one definition
+    // whose inputs the single engine handler ignored, which is how
+    // `send_message` lost `conversation_id`.
     const seen = new Map<string, number>();
     for (const { type } of NODE_REGISTRY) seen.set(type, (seen.get(type) ?? 0) + 1);
-    const duplicates = [...seen.entries()].filter(([, n]) => n > 1).map(([t]) => t).sort();
-    expect(duplicates).toEqual([...KNOWN_DUPLICATES].sort());
+    const duplicates = [...seen.entries()].filter(([, n]) => n > 1).map(([t]) => t);
+    expect(duplicates).toEqual([]);
+  });
+
+  it("keeps one ai.summarize definition that accepts both conversation and plain text", () => {
+    const def = NODE_REGISTRY_BY_TYPE["ai.summarize"];
+    expect(def).toBeTruthy();
+    expect((def.inputs ?? []).map((i) => i.key)).toEqual(
+      expect.arrayContaining(["conversation", "text"]),
+    );
+  });
+
+  it("keeps the livechat send_message definition the handler actually implements", () => {
+    // `runLivechatAction` reads `body`/`sender` and targets the trigger's
+    // visitor — it never reads `conversation_id`, so offering that field was a
+    // lie about what the node does.
+    const def = NODE_REGISTRY_BY_TYPE["action.livechat.send_message"];
+    expect(def).toBeTruthy();
+    expect((def.inputs ?? []).map((i) => i.key)).not.toContain("conversation_id");
+    expect((def.inputs ?? []).map((i) => i.key)).toEqual(expect.arrayContaining(["body"]));
   });
 });

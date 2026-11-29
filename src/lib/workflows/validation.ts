@@ -1,5 +1,6 @@
 import type { WorkflowGraph } from "./types";
 import { NODE_REGISTRY_BY_TYPE } from "./node-registry";
+import { isReservedVariableKey } from "./node-outputs";
 
 export type ValidationIssue = {
   level: "error" | "warning";
@@ -19,6 +20,31 @@ export function validateGraph(graph: WorkflowGraph): ValidationIssue[] {
   const triggers = nodes.filter((n) => NODE_REGISTRY_BY_TYPE[n.type]?.kind === "trigger");
   if (triggers.length === 0) issues.push({ level: "error", message: "Workflow needs at least one trigger." });
   if (triggers.length > 1) issues.push({ level: "warning", message: "Multiple triggers detected — only the first will fire." });
+
+  // Duplicate ids make the engine's variable bag ambiguous and the step log
+  // unreadable, so they are an error rather than a warning.
+  const seenIds = new Map<string, number>();
+  for (const n of nodes) seenIds.set(n.id, (seenIds.get(n.id) ?? 0) + 1);
+  for (const [id, count] of seenIds) {
+    if (count > 1) {
+      issues.push({ level: "error", nodeId: id, message: `Duplicate node id "${id}" (${count} nodes).` });
+    }
+  }
+
+  // A node id that matches an engine namespace cannot own the flat variable
+  // key: the engine stores its output under `nodes.<id>` instead, so any
+  // `{{id.field}}` reference in the graph reads engine state, not the node.
+  // Warn (not error): the run is correct either way, but the graph's
+  // references are probably wrong.
+  for (const n of nodes) {
+    if (isReservedVariableKey(n.id)) {
+      issues.push({
+        level: "warning",
+        nodeId: n.id,
+        message: `Node id "${n.id}" collides with a reserved variable name; its output is only reachable as {{nodes.${n.id}.…}}. Rename the node.`,
+      });
+    }
+  }
 
   const nodeIds = new Set(nodes.map((n) => n.id));
   for (const e of edges) {

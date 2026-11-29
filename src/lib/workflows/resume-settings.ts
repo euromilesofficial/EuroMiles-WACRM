@@ -10,6 +10,7 @@
  * preferences. Reading it never throws and always falls back to the documented
  * default.
  */
+import { suppressesChatbotOnResume } from "@/lib/workspace/preferences";
 
 /** `workspaces.preferences` key. */
 export const CHATBOT_SUPPRESSION_PREF_KEY = "automation_resume_suppresses_chatbot";
@@ -31,12 +32,10 @@ export const CHATBOT_SUPPRESSION_DEFAULT = true;
  * type) resolves to the default rather than throwing.
  */
 export function parseResumeSuppressesChatbot(preferences: unknown): boolean {
-  if (!preferences || typeof preferences !== "object" || Array.isArray(preferences)) {
-    return CHATBOT_SUPPRESSION_DEFAULT;
-  }
-  const value = (preferences as Record<string, unknown>)[CHATBOT_SUPPRESSION_PREF_KEY];
-  if (typeof value === "boolean") return value;
-  return CHATBOT_SUPPRESSION_DEFAULT;
+  // The shape of `workspaces.preferences` is owned by
+  // `@/lib/workspace/preferences`; this is the workflow-facing name for one of
+  // its keys.
+  return suppressesChatbotOnResume(preferences);
 }
 
 /**

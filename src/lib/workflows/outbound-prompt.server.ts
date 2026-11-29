@@ -11,6 +11,7 @@
  * and the step output records `sent: false` with the reason.
  */
 import { sbAny } from "@/lib/supabase/untyped";
+import { trackLinksInText } from "@/lib/tracking/links.server";
 import type { SupabaseLike } from "./engine.server";
 
 export type PromptSendInput = {
@@ -34,8 +35,15 @@ export async function sendWorkflowPrompt(
   supabase: SupabaseLike,
   input: PromptSendInput,
 ): Promise<PromptSendResult> {
-  const text = String(input.text ?? "").trim();
-  if (!text) return { sent: false, reason: "no_text" };
+  const rawText = String(input.text ?? "").trim();
+  if (!rawText) return { sent: false, reason: "no_text" };
+  // Wrap any http(s) links so a tap is recorded and can fire
+  // `trigger.link.clicked`. No-op when link tracking is not configured.
+  const text = trackLinksInText(rawText, {
+    workspaceId: input.workspaceId,
+    contactId: input.contactId ?? null,
+    conversationId: input.conversationId ?? null,
+  }).text;
   if (!input.contactId) return { sent: false, reason: "no_contact" };
 
   const db = sbAny(supabase);

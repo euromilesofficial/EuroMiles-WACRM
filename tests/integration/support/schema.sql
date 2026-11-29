@@ -129,6 +129,30 @@ CREATE TABLE IF NOT EXISTS public.message_outbox (
   CONSTRAINT message_outbox_idem UNIQUE (workspace_id, idempotency_key)
 );
 
+-- ── Campaign tables (only the columns the link-click path touches) ──────────
+-- Stubs of the base schema, added for `link_clicks`, whose foreign keys
+-- reference them. Same shape as the base migration: `campaign_recipients` has no
+-- `workspace_id` of its own (it is scoped through its campaign), which is
+-- exactly why the click table carries `workspace_id` explicitly.
+CREATE TABLE IF NOT EXISTS public.campaigns (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
+  name text NOT NULL DEFAULT 'Campaign',
+  status text NOT NULL DEFAULT 'draft',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.campaign_recipients (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  campaign_id uuid NOT NULL REFERENCES public.campaigns(id) ON DELETE CASCADE,
+  contact_id uuid NOT NULL REFERENCES public.contacts(id) ON DELETE CASCADE,
+  variant text,
+  status text NOT NULL DEFAULT 'pending',
+  message_id uuid,
+  clicked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- ── Workflow tables (columns copied from the base migrations) ───────────────
 CREATE TABLE IF NOT EXISTS public.automations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -422,6 +422,7 @@ import { Route as ApiPublicHooksBillingRollupRouteImport } from './routes/api/pu
 import { Route as ApiPublicIntegrationsGmailChannelCallbackRouteImport } from './routes/api/public/integrations.gmail-channel.callback'
 import { Route as ApiPublicIntegrationsGoogleWorkspaceCallbackRouteImport } from './routes/api/public/integrations.google-workspace.callback'
 import { Route as ApiPublicIntegrationsWebhookInstallIdRouteImport } from './routes/api/public/integrations.webhook.$installId'
+import { Route as ApiPublicLinksClickTokenRouteImport } from './routes/api/public/links/click.$token'
 import { Route as ApiPublicV1ContactsIdRouteImport } from './routes/api/public/v1/contacts.$id'
 import { Route as ApiPublicWebhooksBillingProviderRouteImport } from './routes/api/public/webhooks/billing.$provider'
 import { Route as ApiPublicWebhooksEmailAccountIdRouteImport } from './routes/api/public/webhooks/email.$accountId'
@@ -2767,6 +2768,12 @@ const ApiPublicIntegrationsWebhookInstallIdRoute =
     path: '/api/public/integrations/webhook/$installId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicLinksClickTokenRoute =
+  ApiPublicLinksClickTokenRouteImport.update({
+    id: '/api/public/links/click/$token',
+    path: '/api/public/links/click/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicV1ContactsIdRoute = ApiPublicV1ContactsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -3238,6 +3245,7 @@ export interface FileRoutesByFullPath {
   '/api/public/integrations/gmail-channel/callback': typeof ApiPublicIntegrationsGmailChannelCallbackRoute
   '/api/public/integrations/google-workspace/callback': typeof ApiPublicIntegrationsGoogleWorkspaceCallbackRoute
   '/api/public/integrations/webhook/$installId': typeof ApiPublicIntegrationsWebhookInstallIdRoute
+  '/api/public/links/click/$token': typeof ApiPublicLinksClickTokenRoute
   '/api/public/v1/contacts/$id': typeof ApiPublicV1ContactsIdRoute
   '/api/public/webhooks/billing/$provider': typeof ApiPublicWebhooksBillingProviderRoute
   '/api/public/webhooks/email/$accountId': typeof ApiPublicWebhooksEmailAccountIdRoute
@@ -3651,6 +3659,7 @@ export interface FileRoutesByTo {
   '/api/public/integrations/gmail-channel/callback': typeof ApiPublicIntegrationsGmailChannelCallbackRoute
   '/api/public/integrations/google-workspace/callback': typeof ApiPublicIntegrationsGoogleWorkspaceCallbackRoute
   '/api/public/integrations/webhook/$installId': typeof ApiPublicIntegrationsWebhookInstallIdRoute
+  '/api/public/links/click/$token': typeof ApiPublicLinksClickTokenRoute
   '/api/public/v1/contacts/$id': typeof ApiPublicV1ContactsIdRoute
   '/api/public/webhooks/billing/$provider': typeof ApiPublicWebhooksBillingProviderRoute
   '/api/public/webhooks/email/$accountId': typeof ApiPublicWebhooksEmailAccountIdRoute
@@ -4077,6 +4086,7 @@ export interface FileRoutesById {
   '/api/public/integrations/gmail-channel/callback': typeof ApiPublicIntegrationsGmailChannelCallbackRoute
   '/api/public/integrations/google-workspace/callback': typeof ApiPublicIntegrationsGoogleWorkspaceCallbackRoute
   '/api/public/integrations/webhook/$installId': typeof ApiPublicIntegrationsWebhookInstallIdRoute
+  '/api/public/links/click/$token': typeof ApiPublicLinksClickTokenRoute
   '/api/public/v1/contacts/$id': typeof ApiPublicV1ContactsIdRoute
   '/api/public/webhooks/billing/$provider': typeof ApiPublicWebhooksBillingProviderRoute
   '/api/public/webhooks/email/$accountId': typeof ApiPublicWebhooksEmailAccountIdRoute
@@ -4502,6 +4512,7 @@ export interface FileRouteTypes {
     | '/api/public/integrations/gmail-channel/callback'
     | '/api/public/integrations/google-workspace/callback'
     | '/api/public/integrations/webhook/$installId'
+    | '/api/public/links/click/$token'
     | '/api/public/v1/contacts/$id'
     | '/api/public/webhooks/billing/$provider'
     | '/api/public/webhooks/email/$accountId'
@@ -4915,6 +4926,7 @@ export interface FileRouteTypes {
     | '/api/public/integrations/gmail-channel/callback'
     | '/api/public/integrations/google-workspace/callback'
     | '/api/public/integrations/webhook/$installId'
+    | '/api/public/links/click/$token'
     | '/api/public/v1/contacts/$id'
     | '/api/public/webhooks/billing/$provider'
     | '/api/public/webhooks/email/$accountId'
@@ -5340,6 +5352,7 @@ export interface FileRouteTypes {
     | '/api/public/integrations/gmail-channel/callback'
     | '/api/public/integrations/google-workspace/callback'
     | '/api/public/integrations/webhook/$installId'
+    | '/api/public/links/click/$token'
     | '/api/public/v1/contacts/$id'
     | '/api/public/webhooks/billing/$provider'
     | '/api/public/webhooks/email/$accountId'
@@ -5501,6 +5514,7 @@ export interface RootRouteChildren {
   ApiPublicIntegrationsGmailChannelCallbackRoute: typeof ApiPublicIntegrationsGmailChannelCallbackRoute
   ApiPublicIntegrationsGoogleWorkspaceCallbackRoute: typeof ApiPublicIntegrationsGoogleWorkspaceCallbackRoute
   ApiPublicIntegrationsWebhookInstallIdRoute: typeof ApiPublicIntegrationsWebhookInstallIdRoute
+  ApiPublicLinksClickTokenRoute: typeof ApiPublicLinksClickTokenRoute
   ApiPublicWebhooksBillingProviderRoute: typeof ApiPublicWebhooksBillingProviderRoute
   ApiPublicWebhooksEmailAccountIdRoute: typeof ApiPublicWebhooksEmailAccountIdRoute
   ApiPublicWebhooksLineAccountIdRoute: typeof ApiPublicWebhooksLineAccountIdRoute
@@ -8405,6 +8419,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIntegrationsWebhookInstallIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/links/click/$token': {
+      id: '/api/public/links/click/$token'
+      path: '/api/public/links/click/$token'
+      fullPath: '/api/public/links/click/$token'
+      preLoaderRoute: typeof ApiPublicLinksClickTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/contacts/$id': {
       id: '/api/public/v1/contacts/$id'
       path: '/$id'
@@ -9493,6 +9514,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicIntegrationsGoogleWorkspaceCallbackRoute,
   ApiPublicIntegrationsWebhookInstallIdRoute:
     ApiPublicIntegrationsWebhookInstallIdRoute,
+  ApiPublicLinksClickTokenRoute: ApiPublicLinksClickTokenRoute,
   ApiPublicWebhooksBillingProviderRoute: ApiPublicWebhooksBillingProviderRoute,
   ApiPublicWebhooksEmailAccountIdRoute: ApiPublicWebhooksEmailAccountIdRoute,
   ApiPublicWebhooksLineAccountIdRoute: ApiPublicWebhooksLineAccountIdRoute,

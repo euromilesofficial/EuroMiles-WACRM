@@ -184,8 +184,16 @@ class PgQuery implements PromiseLike<PgResponse<unknown>> {
     this.filters.push(values.length ? { sql: `(${sql})`, multi: values } : { sql: `(${sql})` });
     return this;
   }
-  not(): never {
-    throw UNSUPPORTED(".not()");
+  /**
+   * Only the shape the analytics engine uses: `.not(column, "is", null)` for
+   * "this column must be set" (e.g. a click attributed to a campaign).
+   */
+  not(column: string, operator: string, value: unknown) {
+    if (operator !== "is" || value !== null) {
+      throw UNSUPPORTED(`.not(${column}, ${operator}, …)`);
+    }
+    this.filters.push({ sql: `${quote(column)} IS NOT NULL` });
+    return this;
   }
   single() {
     this.shape = "single";
