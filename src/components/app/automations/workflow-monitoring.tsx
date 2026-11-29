@@ -12,6 +12,7 @@ import {
   deadLetterJob,
   resumeWorkflowRun,
   cancelWorkflowRun,
+  getWorkflowResumeUrl,
 } from "@/lib/workflows/workflows.functions";
 import { useZonedDateFormatter } from "@/hooks/use-timezone";
 import {
@@ -30,6 +31,7 @@ import {
   X,
   Skull,
   ShieldAlert,
+  Copy,
 } from "lucide-react";
 
 type RunRow = {
@@ -860,6 +862,7 @@ function ParkedPanel({ run, onSettled }: { run: RunRow; onSettled: () => void })
   const [confirmingCancel, setConfirmingCancel] = React.useState(false);
   const resumeFn = useServerFn(resumeWorkflowRun);
   const cancelFn = useServerFn(cancelWorkflowRun);
+  const resumeUrlFn = useServerFn(getWorkflowResumeUrl);
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["wf-mon-runs"] });
@@ -896,7 +899,25 @@ function ParkedPanel({ run, onSettled }: { run: RunRow; onSettled: () => void })
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const busy = resumeMut.isPending || cancelMut.isPending;
+  const copyUrlMut = useMutation({
+    mutationFn: () => resumeUrlFn({ data: { runId: run.id } }),
+    onSuccess: async (r) => {
+      if (!r.ok) {
+        toast.error(r.message);
+        return;
+      }
+      const fullUrl = new URL(r.path, window.location.origin).toString();
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        toast.success("Resume URL copied to clipboard");
+      } catch {
+        toast.error("Couldn't copy automatically — URL: " + fullUrl);
+      }
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const busy = resumeMut.isPending || cancelMut.isPending || copyUrlMut.isPending;
   const kind = run.wait_kind ?? "wait";
   const kindLabel =
     kind === "question" ? "an answer" : kind === "reply" ? "a reply" : "an API callback";
@@ -918,6 +939,16 @@ function ParkedPanel({ run, onSettled }: { run: RunRow; onSettled: () => void })
         )}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
+        {kind === "api_call" && (
+          <button
+            onClick={() => copyUrlMut.mutate()}
+            disabled={busy}
+            title="Copy the callback URL an external system can POST to resume this run"
+            className="text-[11px] px-2 py-1 rounded-control border border-violet-500/40 bg-surface hover:bg-muted disabled:opacity-50 inline-flex items-center gap-1"
+          >
+            <Copy className="w-3 h-3" /> Copy resume URL
+          </button>
+        )}
         <button
           onClick={() => resumeMut.mutate()}
           disabled={busy}
