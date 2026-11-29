@@ -63,6 +63,38 @@ export const runWorkflow = createServerFn({ method: "POST" })
     };
   });
 
+/* ------------------------ Operator intervention on a park ------------------ */
+
+/**
+ * Resume a parked run from the monitoring UI.
+ *
+ * `mode: "expire"` ends the wait down its timeout branch (the same path the
+ * sweeper takes) — an operator can stop waiting, but cannot invent the
+ * customer's answer. `mode: "continue"` is accepted for internal callers with a
+ * real payload.
+ *
+ * Runs through the caller's own client, so RLS decides which runs they may
+ * touch.
+ */
+export const resumeWorkflowRun = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v: unknown) =>
+    z.object({ runId: z.string().uuid(), mode: z.enum(["expire", "continue"]).default("expire") }).parse(v),
+  )
+  .handler(async ({ data, context }) => {
+    const { resumeRunAsOperator } = await import("./resume.server");
+    return resumeRunAsOperator(context.supabase, data.runId, { mode: data.mode });
+  });
+
+/** Cancel a parked run (clears the wait, marks it `cancelled`). */
+export const cancelWorkflowRun = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v: unknown) => z.object({ runId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const { cancelParkedRun } = await import("./resume.server");
+    return cancelParkedRun(context.supabase, data.runId);
+  });
+
 /* --------------------------- Resume URL for a run -------------------------- */
 
 /**

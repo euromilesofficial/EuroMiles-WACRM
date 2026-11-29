@@ -324,6 +324,100 @@ export async function mintResumePathForRun(
   }
 }
 
+/* ──────────────────────── Operator intervention (admin) ───────────────────── */
+
+export type OperatorResumeMode = "expire" | "continue";
+
+export type OperatorOutcome =
+  | { ok: true; runId: string; status: string }
+  | { ok: false; code: "not_found" | "not_waiting" | "failed"; message: string };
+
+/**
+ * Resumes a parked run on an operator's behalf.
+ *
+ * `mode: "expire"` (the default, and the only mode the UI exposes) ends the
+ * wait down its **timeout branch** — the same path the sweeper takes. That is
+ * deliberate: an operator cannot invent the customer's reply, and forwarding an
+ * empty answer through `control.ask_question` would fail validation and send
+ * the customer another re-prompt. "Stop waiting and continue" is the honest
+ * intervention available here.
+ *
+ * `mode: "continue"` exists for callers that *do* have a payload (e.g. an
+ * internal tool replaying a real API response through the public endpoint
+ * instead). It is not offered in the monitoring UI.
+ */
+export async function resumeRunAsOperator(
+  supabase: SupabaseLike,
+  runId: string,
+  options: { mode?: OperatorResumeMode; now?: Date } = {},
+): Promise<OperatorOutcome> {
+  const id = String(runId ?? "").trim();
+  if (!id) return { ok: false, code: "not_found", message: "Run not found" };
+
+  const { data, error } = await sbAny(supabase)
+    .from("workflow_runs")
+    .select(WAIT_COLUMNS)
+    .eq("id", id)
+    .eq("status", "waiting")
+    .maybeSingle();
+  if (error) return { ok: false, code: "failed", message: error.message };
+  if (!data) return { ok: false, code: "not_waiting", message: "This run is not waiting" };
+
+  const run = snapshotWaitingRun(data as WaitingRunRow);
+  if (!(await claimRun(supabase, run))) {
+    return { ok: false, code: "not_waiting", message: "This run is no longer waiting" };
+  }
+
+  const timedOut = (options.mode ?? "expire") === "expire";
+  try {
+    const result = await resumeClaimedRun(supabase, run, {
+      body: { manual: true, operator: true },
+      timed_out: timedOut,
+    });
+    return { ok: true, runId: run.id, status: result.status };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    await failRun(supabase, run.id, message);
+    return { ok: false, code: "failed", message };
+  }
+}
+
+/**
+ * Cancels a parked run: clears the wait, marks it `cancelled`.
+ *
+ * Deliberately refuses finished runs — cancelling a completed run would rewrite
+ * history. Returns `not_waiting` so the UI can refresh instead of pretending.
+ */
+export async function cancelParkedRun(
+  supabase: SupabaseLike,
+  runId: string,
+  options: { now?: Date } = {},
+): Promise<OperatorOutcome> {
+  const id = String(runId ?? "").trim();
+  if (!id) return { ok: false, code: "not_found", message: "Run not found" };
+  const now = options.now ?? new Date();
+
+  const { data, error } = await sbAny(supabase)
+    .from("workflow_runs")
+    .update({
+      status: "cancelled",
+      finished_at: now.toISOString(),
+      error: { message: "Cancelled by operator while parked" },
+      waiting_node_id: null,
+      wait_kind: null,
+      wait_expires_at: null,
+      wait_meta: null,
+    })
+    .eq("id", id)
+    .eq("status", "waiting")
+    .select("id");
+
+  if (error) return { ok: false, code: "failed", message: error.message };
+  const updated = Array.isArray(data) ? data.length : data ? 1 : 0;
+  if (updated === 0) return { ok: false, code: "not_waiting", message: "This run is not waiting" };
+  return { ok: true, runId: id, status: "cancelled" };
+}
+
 /* ───────────────────────────── Timeout sweeper ────────────────────────────── */
 
 export type SweepResult = {

@@ -21,6 +21,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import {
+  CHATBOT_SUPPRESSION_DEFAULT,
+  CHATBOT_SUPPRESSION_PREF_KEY,
+} from "@/lib/workflows/resume-settings";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -526,12 +530,19 @@ function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
     default_view: (prefs.default_view as string) ?? "dashboard",
     density: (prefs.density as string) ?? "comfortable",
     week_start: (prefs.week_start as string) ?? "monday",
+    suppressChatbotOnResume:
+      typeof prefs[CHATBOT_SUPPRESSION_PREF_KEY] === "boolean"
+        ? (prefs[CHATBOT_SUPPRESSION_PREF_KEY] as boolean)
+        : CHATBOT_SUPPRESSION_DEFAULT,
   });
   const mut = useUpdateWorkspace(ws.id);
 
   async function save() {
     try {
-      await mut.mutateAsync({ preferences: { ...prefs, ...form } });
+      const { suppressChatbotOnResume, ...rest } = form;
+      await mut.mutateAsync({
+        preferences: { ...prefs, ...rest, [CHATBOT_SUPPRESSION_PREF_KEY]: suppressChatbotOnResume },
+      });
       toast.success("Preferences saved");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Save failed");
@@ -595,6 +606,28 @@ function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
               <SelectItem value="sunday">Sunday</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+      </div>
+
+      <div className="rounded-control border border-border p-3">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <Label htmlFor="suppress-chatbot-on-resume" className="text-sm">
+              Automations answer alone when they resume
+            </Label>
+            <p className="text-xs text-muted-foreground mt-1 max-w-prose">
+              When a WhatsApp reply resumes a parked automation (a "wait for reply" or
+              "ask a question" step), skip the chatbot for that message so the customer
+              gets one answer instead of two. Turn this off if you deliberately run a
+              chatbot alongside automations.
+            </p>
+          </div>
+          <Switch
+            id="suppress-chatbot-on-resume"
+            checked={form.suppressChatbotOnResume}
+            onCheckedChange={(v) => setForm({ ...form, suppressChatbotOnResume: v })}
+            disabled={!canEdit}
+          />
         </div>
       </div>
 

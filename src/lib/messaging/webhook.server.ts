@@ -761,8 +761,22 @@ export async function processInboundMessage(
   // the chatbot on it, or it would answer the agent instead of the customer.
   if (!isOutboundEcho && ev.type === "text" && ev.text?.trim()) {
     // The parked workflow consumed this turn; answering as well would send the
-    // customer two different replies to one message.
-    if (resumedWorkflow) return;
+    // customer two different replies to one message. Workspaces that run the
+    // chatbot alongside automations can turn this off
+    // (workspaces.preferences.automation_resume_suppresses_chatbot).
+    if (resumedWorkflow) {
+      let suppress = true;
+      try {
+        const { workspaceSuppressesChatbotOnResume } = await import(
+          "@/lib/workflows/resume-settings.server"
+        );
+        suppress = await workspaceSuppressesChatbotOnResume(supabaseAdmin, account.workspaceId);
+      } catch {
+        // Default to suppressing: a duplicate reply is worse than a quiet one.
+        suppress = true;
+      }
+      if (suppress) return;
+    }
     try {
       await runWhatsAppChatbot({ provider, account, ev, conversationId, contactId });
     } catch (err) {

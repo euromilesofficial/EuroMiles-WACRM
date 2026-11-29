@@ -47,6 +47,9 @@ CREATE TABLE IF NOT EXISTS public.workspaces (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid REFERENCES public.organizations(id) ON DELETE CASCADE,
   name text NOT NULL DEFAULT 'Test workspace',
+  -- Added by 20260717101218 in the real schema; the resume behaviour setting
+  -- lives here under preferences.automation_resume_suppresses_chatbot.
+  preferences jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 

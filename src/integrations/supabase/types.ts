@@ -22230,6 +22230,13 @@ export type Database = {
       workflow_runs: {
         Row: {
           automation_id: string;
+          // Added by 20261128120000_workflow_suspend_resume_and_date_triggers:
+          // the parked-run columns plus the contact link the inbound webhook
+          // matches on. Re-generate this file (`supabase gen types`) once that
+          // migration is applied to a project; the hand edit exists so the
+          // monitoring UI can select the columns before then.
+          contact_id: string | null;
+          conversation_id: string | null;
           duration_ms: number | null;
           error: Json | null;
           finished_at: string | null;
@@ -22240,10 +22247,16 @@ export type Database = {
           status: string;
           trigger_source: string | null;
           version: number;
+          wait_expires_at: string | null;
+          wait_kind: string | null;
+          wait_meta: Json | null;
+          waiting_node_id: string | null;
           workspace_id: string;
         };
         Insert: {
           automation_id: string;
+          contact_id?: string | null;
+          conversation_id?: string | null;
           duration_ms?: number | null;
           error?: Json | null;
           finished_at?: string | null;
@@ -22254,10 +22267,16 @@ export type Database = {
           status?: string;
           trigger_source?: string | null;
           version?: number;
+          wait_expires_at?: string | null;
+          wait_kind?: string | null;
+          wait_meta?: Json | null;
+          waiting_node_id?: string | null;
           workspace_id: string;
         };
         Update: {
           automation_id?: string;
+          contact_id?: string | null;
+          conversation_id?: string | null;
           duration_ms?: number | null;
           error?: Json | null;
           finished_at?: string | null;
@@ -22268,6 +22287,10 @@ export type Database = {
           status?: string;
           trigger_source?: string | null;
           version?: number;
+          wait_expires_at?: string | null;
+          wait_kind?: string | null;
+          wait_meta?: Json | null;
+          waiting_node_id?: string | null;
           workspace_id?: string;
         };
         Relationships: [
@@ -22276,6 +22299,20 @@ export type Database = {
             columns: ["automation_id"];
             isOneToOne: false;
             referencedRelation: "automations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workflow_runs_contact_id_fkey";
+            columns: ["contact_id"];
+            isOneToOne: false;
+            referencedRelation: "contacts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workflow_runs_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
             referencedColumns: ["id"];
           },
           {

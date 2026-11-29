@@ -379,6 +379,79 @@ describe.skipIf(!PG_URL)("workflow waits on real Postgres", () => {
     });
   });
 
+  it("resumes a parked run on an operator's behalf, down the timeout branch", async () => {
+    const target = await makeContact("000000007");
+    const automationId = await makeAutomation(questionGraph, "Operator resume");
+    const parked = await startRun(automationId, questionGraph, target);
+
+    const { resumeRunAsOperator } = await import("@/lib/workflows/resume.server");
+    const outcome = await resumeRunAsOperator(db as never, parked.runId, { mode: "expire" });
+    expect(outcome).toMatchObject({ ok: true, status: "success" });
+
+    const row = await runRow(parked.runId);
+    expect(row.status).toBe("success");
+    expect(row.waiting_node_id).toBeNull();
+    const [askStep] = await sql(
+      `SELECT output FROM public.workflow_run_steps WHERE run_id = $1 AND node_id = 'ask'`,
+      [parked.runId],
+    );
+    expect(askStep.output as Record<string, unknown>).toMatchObject({ gave_up: true, timed_out: true });
+
+    // Nothing left to resume: the row is no longer `waiting`.
+    expect(await resumeRunAsOperator(db as never, parked.runId)).toMatchObject({
+      ok: false,
+      code: "not_waiting",
+    });
+  });
+
+  it("cancels a parked run and takes it out of the reply-matching set", async () => {
+    const target = await makeContact("000000008");
+    const automationId = await makeAutomation(questionGraph, "Operator cancel");
+    const parked = await startRun(automationId, questionGraph, target);
+
+    const { cancelParkedRun, resumeParkedRunForMessage } = await import("@/lib/workflows/resume.server");
+    expect(await cancelParkedRun(db as never, parked.runId)).toMatchObject({ ok: true, status: "cancelled" });
+
+    const row = await runRow(parked.runId);
+    expect(row.status).toBe("cancelled");
+    expect(row.finished_at).not.toBeNull();
+    expect(row.wait_expires_at).toBeNull();
+    expect(row.wait_meta).toBeNull();
+    expect(row.waiting_node_id).toBeNull();
+
+    // A late reply must not resurrect a cancelled run.
+    expect(
+      await resumeParkedRunForMessage(db as never, {
+        workspaceId,
+        contactId: target.contactId,
+        conversationId: target.conversationId,
+        text: "BK-777777",
+      }),
+    ).toMatchObject({ resumed: false });
+
+    // The sweeper ignores it too.
+    const { sweepExpiredWaits } = await import("@/lib/workflows/resume.server");
+    const before = await runRow(parked.runId);
+    await sweepExpiredWaits(db as never);
+    expect((await runRow(parked.runId)).status).toBe(before.status);
+  });
+
+  it("reads the chatbot-suppression preference from real workspace jsonb", async () => {
+    const { workspaceSuppressesChatbotOnResume } = await import("@/lib/workflows/resume-settings.server");
+
+    // Default: nothing stored yet.
+    expect(await workspaceSuppressesChatbotOnResume(db as never, workspaceId)).toBe(true);
+
+    await sql(`UPDATE public.workspaces SET preferences = $1::jsonb WHERE id = $2`, [
+      JSON.stringify({ automation_resume_suppresses_chatbot: false, density: "compact" }),
+      workspaceId,
+    ]);
+    expect(await workspaceSuppressesChatbotOnResume(db as never, workspaceId)).toBe(false);
+
+    await sql(`UPDATE public.workspaces SET preferences = '{}'::jsonb WHERE id = $1`, [workspaceId]);
+    expect(await workspaceSuppressesChatbotOnResume(db as never, workspaceId)).toBe(true);
+  });
+
   it("marks a parked queue job terminal so the lease never hands it out again", async () => {
     const target = await makeContact("000000006");
     const automationId = await makeAutomation(questionGraph, "Queued park");

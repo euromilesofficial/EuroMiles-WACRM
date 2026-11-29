@@ -77,6 +77,31 @@ function apiCallGraph(): WorkflowGraph {
   };
 }
 
+/** trigger → logic.wait_for_reply → set_variable. */
+function replyGraph(): WorkflowGraph {
+  return {
+    nodes: [
+      { id: "n_start", type: "trigger.manual", position: { x: 0, y: 0 }, config: {} },
+      {
+        id: "wait",
+        type: "logic.wait_for_reply",
+        position: { x: 1, y: 0 },
+        config: { timeout: 24, timeout_unit: "hours", prompt: "Still interested?" },
+      },
+      {
+        id: "after",
+        type: "logic.set_variable",
+        position: { x: 2, y: 0 },
+        config: { name: "replied", value: "{{wait.replied}}" },
+      },
+    ],
+    edges: [
+      { id: "e1", source: "n_start", target: "wait" },
+      { id: "e2", source: "wait", target: "after" },
+    ],
+  };
+}
+
 function seed(db: FakeDb, graph: WorkflowGraph) {
   db.rows("automations").push({
     id: AUTOMATION_ID,
@@ -419,6 +444,101 @@ describe("suspend/resume primitive", () => {
       const outcome = await resumeRunByToken(db as never, started.wait!.token!, {});
       expect(outcome.ok).toBe(false);
       if (!outcome.ok) expect(outcome.message).toContain("WORKFLOW_RESUME_HMAC_SECRET");
+    });
+  });
+
+  describe("operator intervention", () => {
+    it("resumes on an operator's behalf down the timeout branch", async () => {
+      const graph = questionGraph();
+      seed(db, graph);
+      const parked = await startRun(db, graph);
+
+      const { resumeRunAsOperator } = await import("@/lib/workflows/resume.server");
+      const outcome = await resumeRunAsOperator(db as never, parked.runId, { mode: "expire" });
+
+      expect(outcome).toMatchObject({ ok: true, status: "success" });
+      const run = db.rows("workflow_runs")[0];
+      expect(run.status).toBe("success");
+      // The operator cannot answer for the customer: the node takes its
+      // timeout branch rather than pretending an answer arrived.
+      const askStep = db.rows("workflow_run_steps").find((s) => s.node_id === "ask");
+      expect(askStep?.output).toMatchObject({ gave_up: true, timed_out: true });
+      expect((run.output as Record<string, unknown>).booking_ref ?? undefined).toBeUndefined();
+    });
+
+    it("can continue a `reply` wait with a manual payload", async () => {
+      const graph = replyGraph();
+      seed(db, graph);
+      const parked = await startRun(db, graph);
+
+      const { resumeRunAsOperator } = await import("@/lib/workflows/resume.server");
+      const outcome = await resumeRunAsOperator(db as never, parked.runId, { mode: "continue" });
+      expect(outcome).toMatchObject({ ok: true, status: "success" });
+      const output = db.rows("workflow_runs")[0].output as Record<string, unknown>;
+      expect((output.resume as Record<string, unknown>).body).toMatchObject({ manual: true });
+      // No text was supplied, so the node honestly reports "not replied".
+      expect((output.wait as Record<string, unknown>).replied).toBe(false);
+    });
+
+    it("re-parks a `question` wait in `continue` mode, which is why the UI does not offer it", async () => {
+      // An empty manual body fails validation, so the node re-prompts and parks
+      // again. Documented rather than hidden: the monitoring UI only exposes
+      // `mode: "expire"`, and this test pins that reason.
+      const graph = questionGraph();
+      seed(db, graph);
+      const parked = await startRun(db, graph);
+
+      const { resumeRunAsOperator } = await import("@/lib/workflows/resume.server");
+      const outcome = await resumeRunAsOperator(db as never, parked.runId, { mode: "continue" });
+      expect(outcome).toMatchObject({ ok: true, status: "waiting" });
+      expect(db.rows("workflow_runs")[0].status).toBe("waiting");
+    });
+
+    it("refuses to resume a run that is not waiting", async () => {
+      const graph = questionGraph();
+      seed(db, graph);
+      await startRun(db, graph);
+      db.rows("workflow_runs")[0].status = "success";
+
+      const { resumeRunAsOperator } = await import("@/lib/workflows/resume.server");
+      expect(await resumeRunAsOperator(db as never, db.rows("workflow_runs")[0].id as string)).toMatchObject({
+        ok: false,
+        code: "not_waiting",
+      });
+    });
+
+    it("cancels a parked run and clears the wait", async () => {
+      const graph = questionGraph();
+      seed(db, graph);
+      const parked = await startRun(db, graph);
+
+      const { cancelParkedRun } = await import("@/lib/workflows/resume.server");
+      expect(await cancelParkedRun(db as never, parked.runId)).toMatchObject({ ok: true, status: "cancelled" });
+
+      const run = db.rows("workflow_runs")[0];
+      expect(run.status).toBe("cancelled");
+      expect(run.waiting_node_id).toBeNull();
+      expect(run.wait_kind).toBeNull();
+      expect(run.wait_expires_at).toBeNull();
+      expect(run.wait_meta).toBeNull();
+      expect(run.finished_at).toBeTruthy();
+
+      // A cancelled run is no longer a resume candidate for a reply…
+      const { resumeParkedRunForMessage } = await import("@/lib/workflows/resume.server");
+      expect(
+        await resumeParkedRunForMessage(db as never, {
+          workspaceId: WORKSPACE_ID,
+          contactId: CONTACT_ID,
+          conversationId: CONVERSATION_ID,
+          text: "ORD-123456",
+        }),
+      ).toMatchObject({ resumed: false, reason: "no_match" });
+
+      // …and cancelling twice is reported, not silently ignored.
+      expect(await cancelParkedRun(db as never, parked.runId)).toMatchObject({
+        ok: false,
+        code: "not_waiting",
+      });
     });
   });
 
