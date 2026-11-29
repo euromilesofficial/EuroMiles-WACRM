@@ -30,6 +30,13 @@ import { validateGraph, type ValidationIssue } from "@/lib/workflows/validation"
 import { EMPTY_GRAPH, type WorkflowGraph, type WorkflowNode, type WorkflowEdge } from "@/lib/workflows/types";
 import { useWorkflowHistory } from "@/hooks/use-workflow-history";
 import { CustomNode, type WFNodeData } from "./custom-node";
+import {
+  fromFlowGraph as fromReactFlow,
+  newEdgeId,
+  runStatusMap,
+  toFlowGraph as toReactFlow,
+} from "@/lib/workflows/builder-graph";
+import { normaliseBranchId } from "@/lib/workflows/branches";
 import { NodePalette } from "./node-palette";
 import { NodeInspector } from "./node-inspector";
 import { TemplateGallery } from "./template-gallery";
@@ -61,45 +68,6 @@ const UNAVAILABLE_REASON =
   "This workflow belongs to a different workspace, so it’s read-only here. Switch organization from the sidebar to edit it.";
 
 const nodeTypes = { wf: CustomNode };
-
-function toReactFlow(graph: WorkflowGraph, invalidIds: Set<string>): { nodes: Node<WFNodeData>[]; edges: Edge[] } {
-  return {
-    nodes: graph.nodes.map((n) => ({
-      id: n.id,
-      type: "wf",
-      position: n.position,
-      data: { type: n.type, label: n.label, config: n.config, hasError: invalidIds.has(n.id) },
-    })),
-    edges: graph.edges.map((e) => ({
-      id: e.id,
-      source: e.source,
-      target: e.target,
-      label: e.branch,
-      type: "default",
-      animated: true,
-      markerEnd: { type: MarkerType.ArrowClosed },
-      style: { strokeWidth: 2, strokeDasharray: "6 4" },
-    })),
-  };
-}
-
-function fromReactFlow(nodes: Node<WFNodeData>[], edges: Edge[]): WorkflowGraph {
-  return {
-    nodes: nodes.map((n) => ({
-      id: n.id,
-      type: n.data.type,
-      position: n.position,
-      config: n.data.config ?? {},
-      label: n.data.label,
-    })),
-    edges: edges.map((e) => ({
-      id: e.id,
-      source: e.source,
-      target: e.target,
-      branch: typeof e.label === "string" ? e.label : undefined,
-    })),
-  };
-}
 
 const genId = () => `n_${Math.random().toString(36).slice(2, 10)}`;
 
@@ -208,7 +176,13 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
   const errorCount = issues.filter((i) => i.level === "error").length;
   const warnCount = issues.filter((i) => i.level === "warning").length;
 
-  const { nodes, edges } = React.useMemo(() => toReactFlow(history.graph, invalidIds), [history.graph, invalidIds]);
+  // Per-node results from the last test run, so the canvas itself shows what
+  // fired and what the branch routing skipped. (The drawer has the detail.)
+  const [runStatuses, setRunStatuses] = React.useState<Record<string, ReturnType<typeof runStatusMap>[string]>>({});
+  const { nodes, edges } = React.useMemo(
+    () => toReactFlow(history.graph, invalidIds, runStatuses),
+    [history.graph, invalidIds, runStatuses],
+  );
   const selectedNode = selectedId ? history.graph.nodes.find((n) => n.id === selectedId) ?? null : null;
 
   // The workflow may load (RLS allows it) while the active tenant points at a
@@ -471,8 +445,34 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
     (conn: Connection) => {
       if (!allowEdit()) return;
       if (!conn.source || !conn.target || conn.source === conn.target) return;
+      // The source handle *is* the branch (`builder-graph.ts` maps
+      // sourceHandle ⟷ graph.edges[].branch), so an edge dragged from the
+      // "False" handle becomes a false-branch edge.
+      const branch = normaliseBranchId(conn.sourceHandle) || undefined;
+      // One edge per (source, branch): two edges claiming the same branch make
+      // the path ambiguous. Validation flags it too; refusing here keeps the
+      // canvas from ever getting into that state.
+      const duplicate = edges.some(
+        (e) => e.source === conn.source && normaliseBranchId(e.sourceHandle) === (branch ?? ""),
+      );
+      if (duplicate) {
+        toast.error(
+          branch
+            ? `The "${branch}" branch is already connected. Remove that connection first.`
+            : "These two nodes are already connected.",
+        );
+        return;
+      }
       const next = addEdge(
-        { ...conn, id: `e_${Math.random().toString(36).slice(2, 9)}`, type: "default", animated: true, markerEnd: { type: MarkerType.ArrowClosed } },
+        {
+          ...conn,
+          sourceHandle: branch ?? null,
+          label: branch,
+          id: newEdgeId(conn.source, conn.target, branch),
+          type: "default",
+          animated: true,
+          markerEnd: { type: MarkerType.ArrowClosed },
+        },
         edges,
       );
       history.commit(fromReactFlow(nodes, next));
@@ -582,6 +582,15 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  // A badge only means something for the graph it was produced from, so any
+  // edit clears them rather than leaving a stale "✓" on changed logic.
+  const graphRef = React.useRef(history.graph);
+  React.useEffect(() => {
+    if (graphRef.current === history.graph) return;
+    graphRef.current = history.graph;
+    setRunStatuses({});
+  }, [history.graph]);
+
   const testRunFn = useServerFn(testRunWorkflow);
   const [testOpen, setTestOpen] = React.useState(false);
   const [simulateOpen, setSimulateOpen] = React.useState(false);
@@ -594,9 +603,10 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
           input,
         },
       }),
-    onSuccess: () => {
+    onSuccess: (result) => {
       setSimulateOpen(false);
       setTestOpen(true);
+      setRunStatuses(runStatusMap(result.steps));
     },
     onError: (err: Error) => toast.error(err.message),
   });

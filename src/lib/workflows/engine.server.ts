@@ -9,7 +9,8 @@ import {
 } from "./logic-eval";
 import { AI_NODE_HANDLERS } from "./ai-eval.server";
 import { interpolate as sharedInterpolate } from "./variables";
-import { assignNodeOutput } from "./node-outputs";
+import { assignNodeOutput, readNodeOutput } from "./node-outputs";
+import { createBranchTracker } from "./branch-plan";
 import { sbAny } from "@/lib/supabase/untyped";
 import { startCampaignForWorkflow, stopCampaignForWorkflow } from "./marketing-actions.server";
 
@@ -152,13 +153,48 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
   let finalStatus: WorkflowRunStatus = "success";
   let runError: { message: string; nodeId?: string } | null = null;
 
+  // Branch routing. Nodes are visited in BFS order, so a source is decided
+  // before its targets; `outputOf` reads the variable bag, which on a resumed
+  // run is the snapshot persisted at park time — so the second pass reaches the
+  // same conclusions the first one did. See `branch-plan.ts`.
+  const branchTracker = createBranchTracker({
+    edges: graph.edges ?? [],
+    isTrigger: (n) => String(n.type ?? "").startsWith("trigger."),
+    outputOf: (nodeId) => readNodeOutput(variables, nodeId),
+  });
+
   for (let i = 0; i < ordered.length; i++) {
     const node = ordered[i];
+
+    // Decide this node even when it ran on a previous pass: the verdict is what
+    // its own targets are judged against.
+    const decision = branchTracker.visit(node);
 
     // A resumed run re-enters at the node that parked it. Everything before
     // that node already ran — and may have had side effects (sent a message,
     // called an API, written a record) — so it must not run a second time.
     if (resuming && i < startIndex) continue;
+
+    // Not reached: the branch taken upstream did not lead here. Recorded as a
+    // skipped step rather than silently omitted, so the run log and the
+    // builder's per-node results show *why* a node did not fire.
+    if (!decision.run) {
+      await supabase.from("workflow_run_steps").insert({
+        run_id: runId,
+        workspace_id: automation.workspace_id,
+        node_id: node.id,
+        node_type: node.type,
+        status: "skipped" satisfies StepStatus,
+        sort_order: i,
+        output: {
+          skipped: true,
+          reason: "branch",
+          taken_branch: decision.takenBranch ?? null,
+          decided_by: decision.skippedBy ?? null,
+        } as any,
+      });
+      continue;
+    }
 
     const stepStart = Date.now();
 
@@ -620,6 +656,9 @@ export async function executeNode(
       const body = (resume.body ?? {}) as Record<string, unknown>;
       const text = String(body.text ?? body.message ?? body.answer ?? body.body ?? "").trim();
       return {
+        // `branch` is what the engine routes on: without it, a graph wired
+        // "Timed out → chase the customer" could never take that path.
+        branch: resume.timed_out === true ? "timeout" : "replied",
         replied: !resume.timed_out && text.length > 0,
         timed_out: resume.timed_out === true,
         text,
@@ -645,6 +684,7 @@ export async function executeNode(
 
       const resume = vars.resume as { body?: Record<string, unknown>; timed_out?: boolean; at?: string };
       return {
+        branch: resume.timed_out === true ? "timeout" : "received",
         received: resume.timed_out !== true,
         timed_out: resume.timed_out === true,
         body: (resume.body ?? {}) as Record<string, unknown>,

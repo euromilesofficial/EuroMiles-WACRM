@@ -3,13 +3,17 @@ import { Handle, Position, type NodeProps } from "reactflow";
 import * as Icons from "lucide-react";
 import { NODE_REGISTRY_BY_TYPE } from "@/lib/workflows/node-registry";
 import { ChannelIcon } from "@/components/app/inbox/channel-icon";
+import { branchesForNode, type BranchSpec } from "@/lib/workflows/branches";
+import type { WFNodeData } from "@/lib/workflows/builder-graph";
 import { nodeChannel } from "./node-channel";
 
-export type WFNodeData = {
-  type: string;
-  label?: string;
-  config: Record<string, unknown>;
-  hasError?: boolean;
+export type { WFNodeData };
+
+/** Handle + caption colours per branch tone. */
+const BRANCH_TONE: Record<BranchSpec["tone"], string> = {
+  positive: "!bg-emerald-500",
+  negative: "!bg-rose-500",
+  neutral: "!bg-primary",
 };
 
 const KIND_STYLES: Record<string, string> = {
@@ -25,6 +29,12 @@ export const CustomNode = React.memo(function CustomNode({ data, selected }: Nod
   const kind = def?.kind ?? "action";
   const isTrigger = kind === "trigger";
   const tone = KIND_STYLES[kind];
+  // Branch handles come from the shared registry helper, so the canvas can only
+  // offer paths the engine can actually route to.
+  const branches = React.useMemo(
+    () => branchesForNode(data.type, data.config ?? {}),
+    [data.type, data.config],
+  );
 
   const accent = tone.split(" ").filter((c) => c.startsWith("from-")).join(" ");
 
@@ -37,6 +47,32 @@ export const CustomNode = React.memo(function CustomNode({ data, selected }: Nod
         data.hasError ? "border-rose-500/60" : "border-border",
       ].join(" ")}
     >
+      {data.runStatus && (
+        // Result of the last test run, on the node itself: the drawer has the
+        // detail, this is the map of what happened where.
+        <span
+          title={`Last test run: ${data.runStatus}`}
+          className={[
+            "absolute -right-2 -top-2 z-10 grid h-5 w-5 place-items-center rounded-full border-2 border-background text-[10px] font-bold text-white shadow",
+            data.runStatus === "success"
+              ? "bg-emerald-500"
+              : data.runStatus === "failed"
+                ? "bg-rose-500"
+                : data.runStatus === "skipped"
+                  ? "bg-muted-foreground"
+                  : "bg-sky-500",
+          ].join(" ")}
+        >
+          {data.runStatus === "success"
+            ? "✓"
+            : data.runStatus === "failed"
+              ? "✕"
+              : data.runStatus === "skipped"
+                ? "–"
+                : "…"}
+        </span>
+      )}
+
       {/* Inner wrapper clips the accent strip to the rounded corners. Handles stay outside it. */}
       <div className="overflow-hidden rounded-control">
         <div className={`h-1 w-full bg-gradient-to-r ${accent}`} />
@@ -77,11 +113,38 @@ export const CustomNode = React.memo(function CustomNode({ data, selected }: Nod
           className="!h-3 !w-3 !border-2 !border-background !bg-primary"
         />
       )}
-      <Handle
-        type="source"
-        position={Position.Right}
-        className="!h-3 !w-3 !border-2 !border-background !bg-primary"
-      />
+
+      {branches.length === 0 ? (
+        <Handle
+          type="source"
+          position={Position.Right}
+          className="!h-3 !w-3 !border-2 !border-background !bg-primary"
+        />
+      ) : (
+        // One output handle per branch. Dragging from "False" creates an edge
+        // whose `sourceHandle` — and therefore `graph.edges[].branch` — is
+        // "false", which is exactly what the engine routes on.
+        branches.map((b, i) => {
+          const top = ((i + 1) / (branches.length + 1)) * 100;
+          return (
+            <React.Fragment key={b.id}>
+              <Handle
+                id={b.id}
+                type="source"
+                position={Position.Right}
+                style={{ top: `${top}%` }}
+                className={`!h-3 !w-3 !border-2 !border-background ${BRANCH_TONE[b.tone]}`}
+              />
+              <span
+                className="pointer-events-none absolute right-3 -translate-y-1/2 text-[10px] font-medium text-muted-foreground"
+                style={{ top: `${top}%` }}
+              >
+                {b.label}
+              </span>
+            </React.Fragment>
+          );
+        })
+      )}
     </div>
   );
 });
