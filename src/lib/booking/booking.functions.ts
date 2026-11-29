@@ -13,6 +13,46 @@ async function getWorkspaceId(userId: string): Promise<string> {
   return resolveBookingWorkspaceId(userId);
 }
 
+export type AppointmentTriggerPhase = "created" | "cancelled" | "rescheduled" | "no_show";
+
+/**
+ * Fans an appointment lifecycle event out to automations.
+ *
+ * `trigger.appointment.*` and `trigger.booking.*` are two registered node
+ * types for the same real-world events (a pre-existing registry duplicate —
+ * same shape as the `ai.summarize` dedupe, but left as two distinct
+ * `trigger_type` strings here rather than removing either, since a graph may
+ * already be wired to one or the other). `no_show` only exists under the
+ * `booking.*` name. Exported standalone (not inlined in the createServerFn
+ * handlers below) so it can be driven directly in a test against a real
+ * Postgres connection, without going through the TanStack Start request
+ * pipeline those handlers need.
+ *
+ * Never throws: a fan-out failure must not fail the appointment mutation
+ * that already committed. Callers wrap it in try/catch anyway as the visible
+ * signal of that intent; this function also swallows internally as a second
+ * line of defense.
+ */
+export async function emitAppointmentTriggers(
+  supabase: unknown,
+  workspaceId: string,
+  phase: AppointmentTriggerPhase,
+  payload: Record<string, unknown>,
+): Promise<void> {
+  try {
+    const { enqueueEventRuns } = await import("@/lib/workflows/fanout.server");
+    const eventTypes =
+      phase === "no_show"
+        ? ["trigger.booking.no_show"]
+        : [`trigger.appointment.${phase}`, `trigger.booking.${phase}`];
+    for (const eventType of eventTypes) {
+      await enqueueEventRuns(supabase as never, { workspaceId, eventType, payload });
+    }
+  } catch (e) {
+    console.error(`[booking] trigger fan-out (${phase}) failed`, e);
+  }
+}
+
 
 /* ---------------- Event Types ---------------- */
 
@@ -265,6 +305,21 @@ export const createAppointment = createServerFn({ method: "POST" })
     } catch (e) {
       console.error("[booking] notify(confirmation) failed", e);
     }
+    {
+      const { supabaseAdmin } = await import("@/lib/demo/admin-write-guard.server");
+      await emitAppointmentTriggers(supabaseAdmin, workspaceId, "created", {
+        appointment: {
+          id: row.id,
+          event_type_id: data.event_type_id,
+          host_id: hostId,
+          customer_name: data.customer_name,
+          customer_email: data.customer_email,
+          start_at: data.start_at,
+          end_at: data.end_at,
+          source_channel: data.source_channel,
+        },
+      });
+    }
     return row;
   });
 
@@ -295,6 +350,12 @@ export const cancelAppointment = createServerFn({ method: "POST" })
     } catch (e) {
       console.error("[booking] notify(cancel) failed", e);
     }
+    {
+      const { supabaseAdmin } = await import("@/lib/demo/admin-write-guard.server");
+      await emitAppointmentTriggers(supabaseAdmin, workspaceId, "cancelled", {
+        appointment: { id: data.id, reason: data.reason ?? null },
+      });
+    }
     return { ok: true };
   });
 
@@ -322,6 +383,12 @@ export const rescheduleAppointment = createServerFn({ method: "POST" })
     } catch (e) {
       console.error("[booking] notify(reschedule) failed", e);
     }
+    {
+      const { supabaseAdmin } = await import("@/lib/demo/admin-write-guard.server");
+      await emitAppointmentTriggers(supabaseAdmin, workspaceId, "rescheduled", {
+        appointment: { id: data.id, start_at: data.start_at, end_at: data.end_at },
+      });
+    }
     return { ok: true };
   });
 
@@ -335,6 +402,10 @@ export const markNoShow = createServerFn({ method: "POST" })
       .update({ status: "no_show" })
       .eq("id", data.id).eq("workspace_id", workspaceId);
     if (error) throw new Error(error.message);
+    {
+      const { supabaseAdmin } = await import("@/lib/demo/admin-write-guard.server");
+      await emitAppointmentTriggers(supabaseAdmin, workspaceId, "no_show", { appointment: { id: data.id } });
+    }
     return { ok: true };
   });
 
