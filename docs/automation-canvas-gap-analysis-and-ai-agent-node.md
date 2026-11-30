@@ -702,6 +702,60 @@ Sheets → §9's bug finding). Three items need more than a checkmark:
   just a new node type — flag to Arena as a bigger lift than items 27/28
   read at first.
 
+## 13. "200 Ready to Deploy n8n AI Agents" (PDF, 103 pages, read in full) — verdict and 4 real new items
+
+User-supplied catalog of ~200 template descriptions across Sales/IT-Ops/
+Marketing/Support categories. Read every entry rather than sampling.
+Enumerating feasibility per-template would be noise, not useful — nearly
+all 200 are combinations of the same ~15 primitives (AI Agent + tools,
+RAG, webhook triggers, Telegram/WhatsApp/Slack, Google Workspace, specific
+SaaS CRUD) already tracked in §1–12. Once the AI Agent node, Sub-workflows,
+Google Workspace wiring, Notion, RAG, Code node, Split Out/Aggregate,
+Merge, and Webhook+Respond are built, the large majority of these 200
+become buildable in spirit — not literal clones, since many lean on
+scraping/voice/video vendors (Apify, Bright Data, VAPI, ElevenLabs,
+Klap, Leonardo.ai, Veo3) this product has no reason to integrate with
+directly.
+
+**Four genuinely new items, not covered by anything already in this doc:**
+
+31. **AI media generation (image/video/voice) as its own action-node
+    category.** Every `ai.*` node we have is text-in, text-out. A
+    meaningful slice of this catalog (viral video generation, AI image
+    generation, voice synthesis for voice-based booking/support agents)
+    needs image/video/voice *generation*, not just text reasoning — a
+    different provider class (DALL-E/image models, text-to-speech) from
+    what `ai.generate_reply`/`ai.summarize`/etc. call today. Worth a
+    decision on which 1-2 providers to support first rather than chasing
+    the whole catalog's vendor list.
+32. **Browser-control as an agent tool type.** Several templates give the
+    AI Agent control of a remote browser (navigate, click, fill forms) to
+    complete a task no API covers — a different tool category from the
+    HTTP/action-node tools already in the §3 tool allow-list design.
+    Lower priority than the others here; flag for later, not v1.
+33. **True parallel fan-out/fan-in, distinct from Split Out.** One
+    template pattern runs several independent, long-running branches
+    *simultaneously* and waits for all to finish before continuing
+    (`Promise.all`, not per-item iteration). Our engine currently walks
+    edges one at a time; this needs the runner itself to support starting
+    multiple branches concurrently and joining on completion — a different
+    engine capability from both Split Out (item 28, per-item fan-out) and
+    Merge (item 27, combine two branches' *data*). Worth noting as
+    related to but distinct from both.
+34. **Meta-automation: workflows that manage the platform's own
+    automations.** A real recurring pattern here: back up all workflows to
+    Git/Drive on a schedule, alert on any workflow's error centrally, get
+    a dashboard of all workflows via the platform's own API, even query
+    workflow metadata with an AI agent. This needs an internal
+    read/write API surface over `automations`/`workflow_versions` that an
+    automation itself can call — the self-referential counterpart to
+    exposing automations to *external* MCP clients (item 16): here the
+    *consumer* is another automation inside the same product, not an
+    outside AI client. Worth deciding whether to build this as part of
+    item 16's MCP-server work (reuse the same API) or as a separate,
+    simpler internal tool — likely the former, since the capability is
+    the same, only the caller differs.
+
 ## Suggested build order for Arena
 
 1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
