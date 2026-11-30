@@ -756,6 +756,65 @@ directly.
     simpler internal tool — likely the former, since the capability is
     the same, only the caller differs.
 
+## 14. Visual redesign: match n8n's canvas style — supersedes the earlier 4-kind-color recommendation
+
+User asked explicitly: nodes, branches, trees, links, and icons should
+look like n8n's own canvas. This is a real direction change, not an
+addition — it **replaces** the 4-color semantic-kind-token recommendation
+in `WORKFLOW_CANVAS_VISUAL_REVIEW.md` (trigger=emerald/action=sky/
+logic=amber/ai=fuchsia on every node). Arena should build to the spec
+below instead of that earlier one. The published mockup
+(`project/Main.dc.html` in the artifact) now reflects this throughout —
+every node type restyled, not just the AI Agent.
+
+**What changed, concretely:**
+
+- **No colored top-strip bar, no kind-tinted icon chip.** n8n nodes are a
+  flat white card; the node's own identity comes from its real, full-color
+  brand icon (WhatsApp's green bubble, Slack's four-color mark, Gmail's
+  red envelope) sitting directly in the card — not a 4-way category color
+  system. Generic/non-branded nodes (If, HTTP Request, Code) use a plain
+  gray-stroke icon with no background tint at all.
+- **Card shape**: white `#fff`, border `1.5px solid #dcdfe4`, radius
+  `10px`, faint shadow `0 1px 2px rgba(20,20,30,0.04)`. Compact — roughly
+  200×68px for a simple one-line node, taller only when the node genuinely
+  needs more (If's 3 outputs, the Goal node's extra line).
+- **Connectors**: left input is a small gray triangle/chevron notch
+  against the node's edge (not a circle); right output is a small white
+  circle with a gray ring, sitting half outside the edge. Branch-specific
+  outputs (If's true/false/error) keep their own dot, colored only when
+  the branch itself is semantically different (error stays
+  `#e8573f`/red-orange; true/false stay neutral gray, following n8n's own
+  choice to leave ordinary branches uncolored and reserve color for
+  something that actually needs to stand out).
+- **Edges**: flat gray `#b9bcc5`, elbow-joined (routed at right angles with
+  small rounded corners) rather than a single straight diagonal, matching
+  n8n's orthogonal-routing look. A small square "+" affordance sits on a
+  connection to show where a node can be inserted inline — shown statically
+  in the mockup on one edge as a reference; Arena should make it a
+  real hover affordance, not a permanent fixture.
+- **Cluster sub-node ports** (the AI Agent idiom from §3): dashed
+  connector, a small rotated-square ("diamond") joint where the dashed
+  line leaves the root node, label above the line, circular sub-node
+  below — this was already right in the previous mockup version, kept
+  as-is, just re-skinned to the new neutral palette.
+- **Run-status and pinned-test-data badges, the dashed Goal node, the
+  sticky note, minimap, and zoom controls** all kept their existing
+  behavior, re-skinned to the new neutral gray/white palette instead of
+  the old 4-color one.
+
+**What Arena should do with `custom-node.tsx` / `workflow-builder.tsx` /
+`node-palette.tsx`**: replace `KIND_STYLES`'s 4-color lookup (and its
+mirror in the minimap's `nodeColor` and in `node-palette.tsx`/
+`quick-add-picker.tsx`) with a per-node-type icon registry — each node
+type in `node-registry.ts` gets its own icon (a real brand SVG where one
+exists — WhatsApp, Slack, Gmail — and a plain gray-stroke generic icon
+otherwise), not a 4-way kind color. This is a bigger change than the
+color-token consolidation `WORKFLOW_CANVAS_VISUAL_REVIEW.md` asked for;
+treat that doc as superseded by this section for anything about node
+color, and still valid for anything it said that isn't about color (none
+of its other points conflict with this).
+
 ## Suggested build order for Arena
 
 1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
