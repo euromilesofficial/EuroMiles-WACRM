@@ -626,7 +626,7 @@ an open question in §3 item 3, re-confirmed here as a real n8n primitive
     more than one expression. Needs a sandboxing decision before building
     (n8n's Code node runs in a restricted JS vm) — this is a security
     surface, not just a feature to add.
-27. **No Merge node** (combine two branches' data by index or key — e.g.
+27. **No Merge node** (icon reference confirmed against a real n8n screenshot: a converging-funnel symbol in a plain gray circle, same neutral style as every other generic node — no special treatment needed beyond §14's icon spec) (combine two branches' data by index or key — e.g.
     join a CRM lookup result with the original trigger payload into one
     item). Nothing in `node-registry.ts` does this; a graph can branch but
     has no way to rejoin two branches' data into one item afterward.
