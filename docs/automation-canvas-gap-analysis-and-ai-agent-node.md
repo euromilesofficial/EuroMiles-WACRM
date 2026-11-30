@@ -262,6 +262,95 @@ above A/B split and sticky notes** — it's cheaper than versioning UI and
 closes the single largest visible gap against the product people will
 compare this to first.
 
+## 6. n8n's key-concept glossary — what's worth integrating
+
+Fetched docs.n8n.io's glossary (40 terms, 5 sections) plus a deep follow-up on
+its Model Context Protocol pages. Filtered to what's genuinely new versus
+what §1–5 already cover, and to what applies to *our* product (skipped
+edition/entitlement/license/queue-mode — that's n8n's own packaging and
+self-host scaling, not a canvas or automation concept).
+
+**Already covered, confirmed by the glossary's own wording, no change needed:**
+tool approval (matches our per-tool approval design exactly — n8n's own term
+for it is "tool approval"); cluster/root/sub-node (matches the idiom already
+built into the mockup); draft/publish (matches our existing draft→live model).
+
+**New, genuinely worth building:**
+
+16. **MCP (Model Context Protocol) support — both directions.** This is the
+    biggest new idea here, bigger in scope than anything in §3.
+    - *As a client*: let the AI Agent node's tool allow-list (§3 item 3)
+      include not just our own action nodes, but tools exposed by an
+      **external MCP server** — e.g. a customer's own internal system, or a
+      third-party MCP registry entry. n8n does this via a "Tool +" panel on
+      the Agent node with two paths: pick from a registry (search by
+      service name), or paste a connection URL + credentials manually for
+      anything not in the registry. Each attached server gets an
+      include/exclude filter so the agent doesn't see every tool the server
+      has, only the ones the workflow author picked.
+    - *As a server*: expose EuroMilesCRM's own automations (and CRM data) to
+      an external MCP client — meaning a customer could point Claude Desktop
+      or Claude Code at their own EuroMilesCRM workspace and have it search,
+      build, and run automations, or read/write CRM records, through a
+      conversational AI client instead of only the canvas UI. n8n's version
+      is opt-in **per workflow** ("Available in MCP" toggle, plus a
+      bulk/auto-expose option at the project level) — a workflow not
+      flagged stays invisible to MCP clients except for its name/description
+      showing up in search. Two server modes exist in n8n and are worth the
+      same split here: one **instance-wide server** (broad access to every
+      MCP-enabled automation, OAuth-authenticated per user, revocable per
+      client) and a narrower **per-automation trigger node** that exposes
+      only that one automation's own actions as its own small MCP server —
+      useful when a customer wants to hand one specific capability to an
+      external agent without exposing the whole workspace.
+    - Security pattern worth copying exactly: OAuth with scoped,
+      granted-at-connect-time permissions (read-only is a real option, not
+      all-or-nothing), per-client revoke from a settings page, and a
+      documented **gap in n8n's own model worth avoiding** — their
+      search tool leaks every accessible workflow's name/description
+      regardless of the MCP-enabled flag. Ours should scope search results
+      to only MCP-enabled automations, not just block the detail/write
+      calls.
+17. **Skills — reusable, named instruction bundles, separate from a one-off
+    system prompt.** n8n lets an agent attach a "skill": stored instructions
+    plus optional reference files, shareable across agents, importable from
+    a public GitHub repo. Maps cleanly onto our AI Agent node's system
+    prompt (§3 item 2): instead of writing the prompt fresh per automation,
+    a workspace could maintain a small library of named skills ("Sales
+    qualification," "Refund triage") and attach one to any Agent node,
+    edited in one place instead of copy-pasted across automations that need
+    the same behavior.
+18. **Data table — lightweight structured storage scoped to a workspace,
+    with no migration.** A simple tabular store (typed columns: string/
+    number/boolean/date) read and written from a dedicated node, without
+    needing a new Supabase table or a developer. Real value for this
+    product specifically: a workspace could track something automation-
+    specific (a dedupe list, a small lookup table, counters) without
+    filing a request for a schema change. Worth scoping as genuinely
+    lightweight — n8n's own docs call it suited to "light-to-moderate"
+    storage, not a database replacement.
+19. **Evaluation — dataset-based testing for AI nodes, distinct from a
+    single test run.** Run a saved set of test cases (input → expected
+    output) through an AI node or Agent and get pass/fail or a scored
+    metric, so a prompt or model change can be checked for regressions
+    before publishing. Different from the existing pinned-test-data item
+    (§2 item 6, one sample run) — this is many cases at once, checked
+    against expectations, specifically for AI nodes where "did it still
+    work" isn't just success/failure but "did it still decide correctly."
+20. **AI Chain as a cheaper, simpler tier below the full Agent node.** The
+    glossary draws a sharp line: an **agent** chooses its own steps and can
+    have memory; a **chain** is a fixed sequence of AI calls with no
+    autonomy and no persistent memory. Worth offering both: not every
+    automation that needs AI reasoning needs the full tool-calling,
+    multi-step Agent node from §3 — a chain (call model A, feed its output
+    to model B, done) is simpler to build, cheaper to run, and easier for a
+    workspace to audit, for the cases that don't need branching autonomy.
+
+Not pursued: binary-data/expression-syntax internals (our own `{{...}}`
+interpolation already exists, this would just be verifying our data model
+against n8n's `json`/`binary` split — worth a quick check but not a feature
+gap); hosting/licensing/queue-mode (packaging and infra, not canvas scope).
+
 ## Suggested build order for Arena
 
 1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
