@@ -270,10 +270,39 @@ what §1–5 already cover, and to what applies to *our* product (skipped
 edition/entitlement/license/queue-mode — that's n8n's own packaging and
 self-host scaling, not a canvas or automation concept).
 
-**Already covered, confirmed by the glossary's own wording, no change needed:**
-tool approval (matches our per-tool approval design exactly — n8n's own term
-for it is "tool approval"); cluster/root/sub-node (matches the idiom already
-built into the mockup); draft/publish (matches our existing draft→live model).
+**Status check, corrected 2026-12-01**: "already covered" below means *designed
+to match* — none of it is built in real engine code yet, same as every other
+item in this doc. Only the base primitives (canvas, node, trigger node,
+workflow, credential, editor, expression/variable, execution, project/
+workspace, draft/publish via `automation_status`) predate this research and
+are genuinely implemented. Tool approval, the cluster/root/sub-node idiom, AI
+memory, and everything else here are spec'd or mocked up only.
+
+**Design matches confirmed against the glossary's wording, not yet built:**
+tool approval (n8n's own term for exactly our per-tool approval design);
+cluster/root/sub-node (matches the idiom already drawn in the mockup);
+draft/publish semantics (matches our real `automation_status` enum).
+
+**Two more gaps, missed on the first pass through this glossary — not in §1–5
+or the "new" list below, going back through all 40 terms a second time:**
+
+21. **Standalone "agent," separate from the in-workflow AI Agent node.** n8n
+    treats these as two different things: the AI Agent node (§3) lives
+    inside one workflow's graph. A n8n "agent" is a project-level entity in
+    its own right — reachable via chat, a channel integration, or a
+    schedule, not just as a step inside an automation someone else
+    triggers. We have no equivalent concept at all, not even designed: every
+    AI capability in this doc so far assumes it's a node inside a graph.
+    Worth a real decision: does EuroMilesCRM want "an agent you can just
+    chat with directly" as its own first-class object (e.g. a sales agent a
+    rep opens and talks to, that happens to also share the same tool/
+    approval/memory machinery as the in-workflow node), or is every agent
+    always triggered by a workflow in this product? Different scope, not a
+    detail of §3.
+22. **Sub-agent delegation.** One published agent hands part of a task to
+    another published agent (n8n: "sub-agent"). Only matters once item 21
+    exists — an in-workflow Agent node calling a sub-automation as a tool
+    (§3 item 3) already covers the workflow-graph equivalent of this.
 
 **New, genuinely worth building:**
 
