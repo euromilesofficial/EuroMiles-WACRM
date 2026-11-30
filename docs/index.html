@@ -175,7 +175,7 @@
         <div class="card"><h4>Omnichannel Inbox</h4><p>WhatsApp Cloud API, Instagram, Messenger, Email, SMS, Live Chat — unified thread with realtime sync, media lightbox, template picker, and per-agent assignment.</p></div>
         <div class="card"><h4>Smart CRM</h4><p>Contacts, companies, deals, pipelines, activities, notes, and a full timeline view. Bulk import/export, custom fields, and duplicate detection.</p></div>
         <div class="card"><h4>AI Assistant</h4><p>RAG-powered chat backed by multiple providers (Gemini, GPT-4o, Claude). Custom prompts, tool integrations, and a provider-gateway abstraction layer.</p></div>
-        <div class="card"><h4>Workflow Builder</h4><p>Visual no-code automation on React Flow with triggers (webhook, schedule, inbox event), conditions, branching, and multi-step action nodes.</p></div>
+        <div class="card"><h4>Workflow Builder</h4><p>Visual no-code automation on React Flow with triggers (webhook, schedule, inbox event), conditions, branching, and multi-step action nodes. Long-running steps park and resume; the contract is documented in <a href="./workflow-suspend-resume-contract.md"><code>docs/workflow-suspend-resume-contract.md</code></a>.</p></div>
         <div class="card"><h4>Marketing</h4><p>Broadcast campaigns, drip sequences with Pause/Resume/Activate actions, audience segments, A/B testing, and click-through analytics.</p></div>
         <div class="card"><h4>Billing &amp; SaaS</h4><p>Plan management, subscription lifecycle, per-workspace overrides, Stripe integration, invoice PDF print, and a self-serve upgrade/downgrade wizard.</p></div>
         <div class="card"><h4>Business Intelligence</h4><p>Real-time dashboards, KPI widgets, revenue forecasts, and exportable reports with workspace-currency support (ZAR, EUR, GBP, and 50+ currencies).</p></div>
@@ -6203,7 +6203,7 @@ WHERE scope = 'platform' AND key = 'setup_complete';</code></pre>
       <tr>
       <td>Workflow Nodes</td>
       <td><code>src/lib/workflows/node-registry.ts</code></td>
-      <td>Booking triggers + actions</td>
+      <td>Booking triggers + actions. Suspend/resume (park, wait, expire, reply) is specified in <a href="./workflow-suspend-resume-contract.md"><code>workflow-suspend-resume-contract.md</code></a></td>
       </tr>
       </tbody></table>
       <h3>Data Model</h3>
