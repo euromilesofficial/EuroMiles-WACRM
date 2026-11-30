@@ -19,10 +19,7 @@ import { validateGraph } from "@/lib/workflows/validation";
  *
  * These tests make that drift impossible to reintroduce quietly.
  */
-const UNIMPLEMENTED = [
-  "action.call.initiate",
-  "action.slack.notify",
-].sort();
+const UNIMPLEMENTED = ["action.call.initiate"].sort();
 
 const repo = (rel: string) => readFileSync(path.resolve(rel), "utf8");
 
@@ -82,14 +79,15 @@ describe("node availability", () => {
     const graph = {
       nodes: [
         { id: "t", type: "trigger.manual", position: { x: 0, y: 0 }, config: {} },
-        { id: "h", type: "action.slack.notify", position: { x: 1, y: 0 }, config: {} },
+        { id: "h", type: "action.call.initiate", position: { x: 1, y: 0 }, config: {} },
       ],
       edges: [{ id: "e1", source: "t", target: "h" }],
     };
     const errors = validateGraph(graph).filter((i) => i.level === "error");
-    // `action.slack.notify` is still unimplemented (no Slack integration in the
-    // engine); the handoff node that used to stand here now runs for real.
-    expect(errors.map((i) => i.message)).toContain(`"Slack notification": ${UNAVAILABLE_NODE_MESSAGE}`);
+    // `action.call.initiate` is still unimplemented (no telephony provider in
+    // the engine); `action.slack.notify`, which used to stand here, now runs
+    // for real.
+    expect(errors.map((i) => i.message)).toContain(`"Initiate call": ${UNAVAILABLE_NODE_MESSAGE}`);
   });
 
   it("does not complain about implemented nodes", () => {
@@ -102,8 +100,17 @@ describe("node availability", () => {
           position: { x: 1, y: 0 },
           config: { contact_id: "{{contact.id}}", body: "hi" },
         },
+        {
+          id: "s",
+          type: "action.slack.notify",
+          position: { x: 2, y: 0 },
+          config: { webhook_url: "https://hooks.slack.com/services/x", text: "hi" },
+        },
       ],
-      edges: [{ id: "e1", source: "t", target: "a" }],
+      edges: [
+        { id: "e1", source: "t", target: "a" },
+        { id: "e2", source: "a", target: "s" },
+      ],
     };
     expect(validateGraph(graph).filter((i) => i.level === "error")).toEqual([]);
   });

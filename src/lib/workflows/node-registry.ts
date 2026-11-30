@@ -1065,8 +1065,6 @@ export const NODE_REGISTRY: NodeDefinition[] = [
   },
   {
     type: "action.slack.notify",
-    // Registered but NOT implemented in executeNode — see `implemented`.
-    implemented: false,
     kind: "action",
     category: "Notifications",
     label: "Slack notification",
