@@ -380,6 +380,41 @@ interpolation already exists, this would just be verifying our data model
 against n8n's `json`/`binary` split — worth a quick check but not a feature
 gap); hosting/licensing/queue-mode (packaging and infra, not canvas scope).
 
+## 7. "Seamless App Connections" — not a real named feature, checked anyway
+
+The user asked whether we're building n8n's "Seamless App Connections"
+feature. Searched directly (web search plus n8n's features and integrations
+pages, Zapier's features page): no product uses this exact phrase. It isn't
+a real, copyable feature name.
+
+Checked the closest real thing — n8n's actual claim ("connect 500+/2,900
+apps out of the box") — against what we actually have in the real codebase:
+
+- **Already real, not mocked**: ~15 deep channel integrations (WhatsApp,
+  Instagram, Messenger, Telegram, Viber, LINE, WeChat, Email, SMS, etc. —
+  `src/components/app/settings/api-config-sections.ts`), real OAuth for
+  Google/Microsoft Calendar (`src/lib/booking/providers/*.server.ts`), and
+  the generic fallback node n8n itself relies on for anything outside its
+  native catalog: `action.http.request` / `action.webhook.send`
+  (`node-registry.ts`).
+- **Real gap**: the generic HTTP node has no credential abstraction. Auth
+  goes into a raw JSON headers field, retyped per node, per automation —
+  nothing named, saved, reusable, or rotatable, unlike n8n's "credential"
+  concept (glossary §6) which is exactly this: a stored, reusable
+  authentication object a node references instead of re-entering secrets.
+- **Not the same system**: `src/lib/oauth/` (`oauth_clients`, "Connected
+  applications") is EuroMilesCRM acting as an OAuth *provider* — third
+  parties authenticating into us — the opposite direction from a user
+  connecting an automation *out* to some third-party API.
+
+23. **Saved connections for the generic HTTP/webhook node.** Name a
+    connection once (base URL + auth — API key, Bearer token, or Basic),
+    store it, and reference it from any `action.http.request` node across
+    any automation instead of pasting raw headers each time. This is the
+    actual buildable piece of what "seamless connections" is getting at —
+    not a 2,900-app marketplace, which is the wrong scope for a vertical
+    CRM and a different product-category decision, not a canvas gap.
+
 ## Suggested build order for Arena
 
 1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
