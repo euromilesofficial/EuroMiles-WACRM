@@ -211,6 +211,57 @@ Design, matching the industry pattern (HubSpot Breeze, Zapier/Make AI builders):
    match the mockup's example (trigger → condition → action → wait-and-check),
    which is the realistic ceiling for a first version.
 
+## 5. n8n's own features page — what applies to our canvas, what doesn't
+
+Fetched https://n8n.io/features/ directly and filtered its claimed feature
+list down to what's actually in-scope for *our* automation module/canvas
+(excluding n8n's self-hosting, RBAC/SSO/audit-log, secrets-vault, and
+compliance claims — those are platform/infra decisions, not canvas features,
+and out of scope for this doc).
+
+**Already covered by items 1–9 above or the mockup** — create-with-AI (§4),
+visual canvas with per-step I/O, agents standalone-or-embedded (§3), human
+approvals (§3 item 6), workflow versioning (item 7).
+
+**New, not yet in this doc:**
+
+10. **Template gallery for whole automations.** n8n leads with "choose from
+    thousands of templates." Distinct from the per-field AI assist in §4 —
+    this is pre-built, complete automations (a real onboarding sequence, a
+    real abandoned-something follow-up) a user picks and customizes, not
+    generates from a prompt. Cheap relative to its value; worth an explicit
+    item of its own rather than folding into §4.
+11. **Per-node execution inspector — actual input/output values, not just a
+    status badge.** The run-status check/cross on a node (already built) says
+    *whether* a step succeeded; it doesn't show *what data* went in or out.
+    n8n's "trace what happened" is a click-through to the real payload at
+    each node for a given run. This is the single biggest debugging-UX gap
+    between what we have and what n8n has — worth prioritizing above the
+    A/B split and sticky-note items in the original list.
+12. **Replay a past run.** Pick a historical execution and step through it
+    node-by-node (n8n: "turn back time") — distinct from #11 (inspecting one
+    run's data) in that it's about navigating *which* past run you're
+    looking at, with the same per-node detail. Needs #11 built first.
+13. **Live-updating run visualization.** Watching a run's node badges update
+    in real time while it's still executing, not just seeing the final
+    success/fail state after the fact. Natural pairing with #11/#12 once the
+    run-event stream exists on the client.
+14. **Cross-automation analytics dashboard.** "Success rates and impact
+    across all workflows in one place" — this is the same gap as item 9 in
+    the original list (HubSpot's Health tab), confirmed independently by a
+    second product; not a new item, just corroboration it's worth doing.
+15. **Environment promotion (dev → staging → production) with validate-
+    before-promote.** Bigger scope than anything else here — implies
+    multiple environments per workspace, not just draft/published on one.
+    Flagging as real but likely v2: EuroMilesCRM's current model (one
+    workspace, draft/live) would need an explicit decision before this is
+    worth building, not something to default into.
+
+Revised priority given this audit: **#11 (per-node I/O inspector) now ranks
+above A/B split and sticky notes** — it's cheaper than versioning UI and
+closes the single largest visible gap against the product people will
+compare this to first.
+
 ## Suggested build order for Arena
 
 1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
@@ -222,5 +273,12 @@ Design, matching the industry pattern (HubSpot Breeze, Zapier/Make AI builders):
    as-tool question settled first (does a "call another automation" primitive
    already exist anywhere in the engine? If not, that's a prerequisite, not
    part of the agent node itself).
-4. A/B split node, sticky notes, pinned test data, versioning UI, health
-   dashboard — roughly in that order, none blocking the others.
+4. Per-node execution inspector (§5 item 11) — bumped up after the n8n
+   features audit; cheap, and closes the biggest debugging-UX gap.
+5. A/B split node, sticky notes, pinned test data, versioning UI, health
+   dashboard, template gallery (§5 item 10) — roughly in that order, none
+   blocking the others.
+6. Replay past runs (§5 item 12) and live-updating run view (§5 item 13) —
+   both build on #4, do them after.
+7. Environment promotion (§5 item 15) — defer; needs a product decision on
+   whether EuroMilesCRM gets multiple environments per workspace at all.
