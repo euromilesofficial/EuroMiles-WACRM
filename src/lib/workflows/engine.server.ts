@@ -14,6 +14,7 @@ import { createBranchTracker } from "./branch-plan";
 import { sbAny } from "@/lib/supabase/untyped";
 import { startCampaignForWorkflow, stopCampaignForWorkflow } from "./marketing-actions.server";
 import { planChannelAttempts } from "./omnichannel-plan";
+import { cascadeReplied, cascadeResumeIndex, planCascade } from "./cascade-plan";
 import { planDatabaseUpdate } from "./database-update-plan";
 
 /**
@@ -1825,6 +1826,165 @@ export async function executeNode(
       const insert = await sbAny(ctx.supabase).from(plan.table.name).insert(insertRow).select("id");
       if (insert.error) throw new Error(`Creating a ${plan.table.label.toLowerCase()} row failed: ${insert.error.message}`);
       return { rows_affected: 1, table: plan.table.name, created: true };
+    }
+
+    /* ── Multi-park: a cascade waits once per step ────────────────────────
+     * Unlike every other node, this one parks more than once. The step it is
+     * waiting after travels in the wait metadata (`meta.step`), which the
+     * engine persists in `workflow_runs.wait_meta` and restores into
+     * `vars.__wait` on resume — so the run state IS the park metadata, and no
+     * new table or column is needed. `control.ask_question` already carries
+     * `attempts` the same way.
+     */
+    case "action.omnichannel.cascade": {
+      const plan = planCascade(input.steps);
+      if (!plan.ok) throw new Error(plan.error);
+
+      const contactId = String(input.contact_id ?? "").trim();
+      if (!contactId) throw new Error("Choose the contact this cascade should reach.");
+
+      const { data: contactRow, error: contactErr } = await sbAny(ctx.supabase)
+        .from("contacts")
+        .select("id, name, phone, whatsapp, email")
+        .eq("id", contactId)
+        .eq("workspace_id", ctx.workspaceId)
+        .maybeSingle();
+      if (contactErr) throw new Error(contactErr.message);
+      if (!contactRow) throw new Error("That contact does not exist in this workspace.");
+      const contact = contactRow as { name?: string | null; phone?: string | null; whatsapp?: string | null; email?: string | null };
+
+      if (ctx.dryRun) {
+        return {
+          simulated: true,
+          branch: "replied",
+          replied: false,
+          channel_used: plan.steps[0]?.channel ?? null,
+          steps_completed: 0,
+          planned: plan.steps.map((s) => ({ channel: s.channel, wait_hours: s.waitHours })),
+          task_id: null,
+        };
+      }
+
+      const wait = (vars.__wait ?? {}) as { nodeId?: string; step?: number };
+      const resumedHere = wait.nodeId === node.id && !!vars.resume;
+
+      let index = resumedHere ? cascadeResumeIndex(wait as Record<string, unknown>, plan.steps.length) : 0;
+      const sent: Array<{ step: number; channel: string; message_id: string | null }> = [];
+      const failed: Array<{ step: number; channel: string; reason: string }> = [];
+
+      if (resumedHere) {
+        const reply = cascadeReplied(vars.resume);
+        if (reply.replied) {
+          // Someone answered: stop the chain where it is. Nothing else is sent.
+          return {
+            branch: "replied",
+            replied: true,
+            reply_text: reply.text,
+            channel_used: plan.steps[index]?.channel ?? null,
+            steps_completed: index + 1,
+            task_id: null,
+            // The earlier steps' sends belong in this run's log too — a cascade
+            // whose first channel refused is worth seeing even when it worked.
+            sent,
+            failed,
+          };
+        }
+        // Timed out: the next step is the one after the one we were waiting on.
+        index += 1;
+      }
+
+      const sendStep = async (step: (typeof plan.steps)[number], at: number) => {
+        const type =
+          step.channel === "whatsapp"
+            ? "action.whatsapp.send_template"
+            : step.channel === "email"
+              ? "action.email.send"
+              : "action.sms.send";
+        const config =
+          step.channel === "whatsapp"
+            ? { contact_id: contactId, template_id: step.templateId, body: step.body }
+            : step.channel === "email"
+              ? { to: contact.email, subject: step.subject, html: step.body }
+              : { contact_id: contactId, body: step.body };
+        try {
+          const result = (await executeNode({ id: `${node.id}:step${at + 1}`, type, config }, {}, ctx)) as Record<
+            string,
+            unknown
+          >;
+          const messageId =
+            String(result.message_id ?? "") ||
+            String((result.result as { messageId?: string } | undefined)?.messageId ?? "");
+          sent.push({ step: at + 1, channel: step.channel, message_id: messageId || null });
+        } catch (err) {
+          // A channel that refuses is not the end of the cascade — that is the
+          // point of having the next one. Record it and move on.
+          failed.push({
+            step: at + 1,
+            channel: step.channel,
+            reason: err instanceof Error ? err.message : String(err),
+          });
+        }
+      };
+
+      while (index < plan.steps.length) {
+        const step = plan.steps[index];
+        await sendStep(step, index);
+
+        if (step.waitHours > 0) {
+          // Park. `step` records which step we are waiting after, so the resume
+          // pass knows to move on to the next one.
+          throw new WorkflowSuspendSignal({
+            nodeId: node.id,
+            kind: "reply",
+            timeoutMs: Math.max(1, Math.round(step.waitHours * 60 * 60 * 1000)),
+            meta: { nodeId: node.id, step: index, cascade: true },
+          });
+        }
+        index += 1;
+      }
+
+      // Every step is used up, and nobody answered.
+      let taskId: string | null = null;
+      const onNoReply = String(input.on_no_reply ?? "create_task");
+      if (onNoReply === "create_task" || onNoReply === "notify_only") {
+        const title =
+          onNoReply === "create_task"
+            ? `Follow up with ${contact.name || "contact"} — cascade got no reply`
+            : "Cascade finished with no reply";
+        const body = `No reply after ${plan.steps.length} step(s) (${plan.steps.map((s) => s.channel).join(" → ")}).`;
+        if (onNoReply === "create_task") {
+          const task = (await executeNode(
+            {
+              id: `${node.id}:task`,
+              type: "action.task.create",
+              config: {
+                title,
+                priority: "normal",
+                ...(String(input.assignee_id ?? "").trim() ? { assignee_id: String(input.assignee_id).trim() } : {}),
+              },
+            },
+            {},
+            ctx,
+          )) as Record<string, unknown>;
+          taskId = String(task.task_id ?? task.id ?? "") || null;
+        } else {
+          await executeNode(
+            { id: `${node.id}:notify`, type: "action.notify.internal", config: { title, body } },
+            {},
+            ctx,
+          );
+        }
+      }
+
+      return {
+        branch: "exhausted",
+        replied: false,
+        channel_used: sent.length ? sent[sent.length - 1].channel : null,
+        steps_completed: plan.steps.length,
+        task_id: taskId,
+        sent,
+        failed,
+      };
     }
 
     case "action.omnichannel.send": {

@@ -21,7 +21,6 @@ import { validateGraph } from "@/lib/workflows/validation";
  */
 const UNIMPLEMENTED = [
   "action.call.initiate",
-  "action.omnichannel.cascade",
   "action.slack.notify",
 ].sort();
 

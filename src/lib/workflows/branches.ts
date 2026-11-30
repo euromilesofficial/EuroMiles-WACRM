@@ -112,6 +112,14 @@ export function branchesForNode(
         { id: "timeout", label: "Timed out", tone: "negative" },
       ];
 
+    // A cascade ends in exactly one of two ways, and the follow-ups differ: a
+    // reply hands back to normal flow, a silence needs an owner.
+    case "action.omnichannel.cascade":
+      return [
+        { id: "replied", label: "Contact replied", tone: "positive" },
+        { id: "exhausted", label: "No reply", tone: "negative" },
+      ];
+
     // Deliberately distinct outcomes: "an agent took it" and "nobody was free"
     // want different follow-ups (the second one usually needs a message to the
     // customer), so the node routes.

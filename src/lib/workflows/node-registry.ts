@@ -1565,25 +1565,41 @@ export const NODE_REGISTRY: NodeDefinition[] = [
   },
   {
     type: "action.omnichannel.cascade",
-    // Registered but NOT implemented in executeNode — see `implemented`.
-    implemented: false,
     kind: "action",
     category: "Omnichannel",
     label: "Multi-channel cascade",
-    description: "Try channels one-by-one with a wait between each. Stops as soon as the contact replies. Falls through to CRM handoff if all fail.",
+    description:
+      "Send on one channel, wait for a reply, then try the next. Each step parks the run, so a reply hours later still stops the chain. Routes to a \"replied\" or \"exhausted\" branch.",
     icon: "Waypoints",
     async: true,
     inputs: [
       { key: "contact_id", label: "Contact", type: "reference", reference: "contact", required: true },
-      { key: "steps", label: "Cascade steps (JSON)", type: "json", required: true, helpText: `e.g. [{"channel":"instagram","body":"Hi {{contact.name}}","wait_hours":24},{"channel":"whatsapp","body":"Following up","wait_hours":24},{"channel":"email","subject":"Checking in","body":"Hi there","wait_hours":48}]` },
-      { key: "on_no_reply", label: "On all-no-reply", type: "select", options: [
-        { value: "create_task", label: "Create CRM task + notify sales" },
-        { value: "notify_only", label: "Notify sales only" },
-        { value: "nothing", label: "Do nothing" },
-      ] },
-      { key: "assignee_id", label: "Assign task to", type: "reference", reference: "user" },
+      {
+        key: "steps",
+        label: "Cascade steps (JSON)",
+        type: "json",
+        required: true,
+        helpText: `e.g. [{"channel":"whatsapp","template_id":"…","body":"Hi {{contact.name}}","wait_hours":24},{"channel":"email","subject":"Checking in","body":"Hi there","wait_hours":48},{"channel":"sms","body":"Last try","wait_hours":0}]`,
+      },
+      {
+        key: "on_no_reply",
+        label: "When every step is used up",
+        type: "select",
+        options: [
+          { value: "create_task", label: "Create a CRM task for whoever owns the contact" },
+          { value: "notify_only", label: "Notify the team only" },
+          { value: "nothing", label: "Do nothing (route the \"exhausted\" branch yourself)" },
+        ],
+      },
+      { key: "assignee_id", label: "Assign the task to", type: "reference", reference: "user" },
     ],
-    outputSchema: { replied: "boolean", channel_used: "string", steps_completed: "number", task_id: "string" },
+    outputSchema: {
+      replied: "boolean",
+      channel_used: "string",
+      steps_completed: "number",
+      task_id: "string",
+      branch: "string",
+    },
   },
 
   // ─── Live Chat Triggers ──────────────────────────────────────
