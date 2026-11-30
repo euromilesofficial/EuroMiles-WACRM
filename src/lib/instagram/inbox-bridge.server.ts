@@ -186,6 +186,21 @@ export async function mirrorInstagramMessage(
       console.warn("[instagram-bridge] message insert failed:", error.message);
       return null;
     }
+
+    // Automations listening on an inbound message. Instagram has no parked-run
+    // resume path and no chatbot on this bridge, so nothing has answered yet.
+    if (msg.direction === "inbound") {
+      const { emitInboundMessageTriggers } = await import("@/lib/workflows/inbound-triggers.server");
+      await emitInboundMessageTriggers(admin as never, {
+        workspaceId: account.workspace_id,
+        channel: "instagram",
+        conversationId,
+        externalMessageId: msg.providerMessageId ?? null,
+        text: msg.body || null,
+        messageType: msg.mediaUrl ? "media" : "text",
+        repliedAlready: false,
+      });
+    }
     return conversationId;
   } catch (err) {
     console.error("[instagram-bridge] mirror failed:", err);

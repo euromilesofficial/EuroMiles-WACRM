@@ -296,6 +296,22 @@ export async function processUpdate(
     console.warn("[telegram-webhook] message insert failed:", msgErr.message);
   }
 
+  // Automations listening on an inbound message. Telegram has no parked-run
+  // resume path, so only the chatbot competes for the turn.
+  if (!msgErr) {
+    const { emitInboundMessageTriggers } = await import("@/lib/workflows/inbound-triggers.server");
+    await emitInboundMessageTriggers(admin as never, {
+      workspaceId: account.workspace_id,
+      channel: "telegram",
+      conversationId,
+      contactId,
+      externalMessageId: providerMessageId,
+      text: text || null,
+      messageType: mediaType ? "media" : "text",
+      repliedAlready: false,
+    });
+  }
+
   if (text.trim() && from.is_bot !== true && chat.type === "private") {
     try {
       await runTelegramChatbot(admin, account, { conversationId, contactId, chatId, text });

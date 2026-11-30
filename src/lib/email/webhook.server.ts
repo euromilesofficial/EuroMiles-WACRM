@@ -471,6 +471,19 @@ export async function processInboundEmail(
     ) {
       throw new Error(msgErr.message);
     }
+
+    const { emitInboundMessageTriggers } = await import("@/lib/workflows/inbound-triggers.server");
+    await emitInboundMessageTriggers(admin as never, {
+      workspaceId: account.workspace_id,
+      channel: "email",
+      conversationId,
+      contactId,
+      externalMessageId: mail.messageId ?? null,
+      text: body || mail.text || null,
+      messageType: "text",
+      repliedAlready: false,
+      extra: { subject: mail.subject ?? null, from: mail.from ?? null },
+    });
   }
 
   // Each file becomes its own media message, rendered like WhatsApp media.

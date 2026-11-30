@@ -757,6 +757,25 @@ export async function processInboundMessage(
     }
   }
 
+  // Automations listening on an inbound message. `replied_already` says whether
+  // a parked run already consumed this turn, so the graph — not this function —
+  // decides whether answering again is wanted. An echo is the agent's own
+  // message and must never look like an inbound one.
+  if (!isOutboundEcho) {
+    const { emitInboundMessageTriggers } = await import("@/lib/workflows/inbound-triggers.server");
+    await emitInboundMessageTriggers(supabaseAdmin as never, {
+      workspaceId: account.workspaceId,
+      channel: "whatsapp",
+      conversationId,
+      contactId,
+      messageId,
+      externalMessageId: ev.externalMessageId,
+      text: ev.text ?? null,
+      messageType: ev.type ?? null,
+      repliedAlready: resumedWorkflow,
+    });
+  }
+
   // An echo is the agent's own reply, sent from their phone — never trigger
   // the chatbot on it, or it would answer the agent instead of the customer.
   if (!isOutboundEcho && ev.type === "text" && ev.text?.trim()) {
@@ -911,7 +930,7 @@ export async function processStatusEvent(
   // outbox-sent ones in `external_message_id` — match either.
   const { data: msgRows } = await supabaseAdmin
     .from("messages" as never)
-    .select("id, status, delivered_at, read_at, conversation_id")
+    .select("id, status, delivered_at, read_at, conversation_id, message_type, metadata")
     .eq("workspace_id", account.workspaceId)
     .or(
       `external_message_id.eq."${ev.externalMessageId}",provider_message_id.eq."${ev.externalMessageId}"`,
@@ -936,6 +955,33 @@ export async function processStatusEvent(
       .from("messages" as never)
       .update(messagePatch as never)
       .eq("id", raw.id as string);
+  }
+
+  // Delivered/read receipts reach automations too. `advance` ordering is the
+  // update side's problem; here it only matters that one message row matched and
+  // that the fan-out is keyed per message + status, so a provider retry cannot
+  // start the same automation twice.
+  if (ev.status === "delivered" || ev.status === "read") {
+    const first = ((msgRows ?? []) as Array<Record<string, unknown>>)[0];
+    if (first) {
+      const { emitDeliveryReceiptTriggers } = await import(
+        "@/lib/workflows/inbound-triggers.server"
+      );
+      const metadata = (first.metadata ?? {}) as Record<string, unknown>;
+      await emitDeliveryReceiptTriggers(supabaseAdmin as never, {
+        workspaceId: account.workspaceId,
+        channel: "whatsapp",
+        status: ev.status,
+        messageId: (first.id as string) ?? null,
+        conversationId: (first.conversation_id as string | null) ?? null,
+        externalMessageId: ev.externalMessageId,
+        isTemplate: String(first.message_type ?? "") === "template",
+        templateName:
+          (metadata.template_name as string | undefined) ??
+          ((metadata.template as { name?: string } | undefined)?.name ?? null),
+        occurredAt: ev.timestamp,
+      });
+    }
   }
 
   // Fire `trigger.message.failed` workflow automations. Best-effort: a trigger

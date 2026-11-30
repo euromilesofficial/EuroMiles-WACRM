@@ -4,11 +4,12 @@
 **Question:** of the trigger node types the builder offers, which ones can actually
 start a run today?
 
-The answer is now **33 of 52**. The other **19** can be selected, published and
+The answer is now **44 of 52**. The other **8** can be selected, published and
 listed, and will never fire.
 
-Group B (the ten CRM lifecycle triggers) was wired after the first pass of this
-audit; see [Wired by database trigger](#wired-by-database-trigger-10).
+Both passes after the first audit are recorded below: Group B (the ten CRM
+lifecycle triggers, wired by database trigger) and Group A (inbound messages and
+delivery receipts, wired in the channel webhooks).
 
 ---
 
@@ -19,7 +20,7 @@ if one of them names it:
 
 | # | Mechanism | Entry point | Who uses it |
 |---|---|---|---|
-| 1 | Event fan-out | `enqueueEventRuns(supabase, { workspaceId, eventType, payload })` — `src/lib/workflows/fanout.server.ts:35` | Booking, link clicks, failed messages |
+| 1 | Event fan-out | `enqueueEventRuns(supabase, { workspaceId, eventType, payload })` — `src/lib/workflows/fanout.server.ts:35` | Booking, link clicks, failed messages, inbound messages, delivery receipts |
 | 2 | Direct queue insert | `workflow_queue` row with `status='queued'` and a real `automation_id` — `wf_queue_lease` leases nothing else | Live chat automations, helpdesk SLA |
 | 3 | Direct event row | `workflow_events` insert with `event_type` | Annual date fields |
 | 4 | Database trigger | `public.wf_crm_lifecycle_enqueue()` on the CRM tables — `supabase/migrations/20261128140000_crm_lifecycle_workflow_triggers.sql` | The ten CRM lifecycle triggers |
@@ -32,7 +33,7 @@ a run.
 
 ---
 
-## Wired (33)
+## Wired (44)
 
 ### By application code (23)
 
@@ -113,37 +114,35 @@ belongs with whatever gives the engine a pinned connection.
 
 ---
 
-## Not wired (19)
+### Wired in the channel webhooks (11)
 
-### A. Inbound channel messages — the webhook already exists, it just never fans out (11)
+`src/lib/workflows/inbound-triggers.server.ts` fans an inbound message out to
+`trigger.message.received`, `trigger.omnichannel.message.received` and the
+channel-specific node, and a delivery receipt out to
+`trigger.message.delivered` / `trigger.message.read` / `trigger.template.delivered`.
 
-`trigger.message.received`, `trigger.omnichannel.message.received`,
-`trigger.livechat.message.received`, `trigger.email.received`,
-`trigger.sms.received`, `trigger.instagram.message.received`,
-`trigger.messenger.message.received`, `trigger.telegram.message.received`,
-`trigger.message.delivered`, `trigger.message.read`, `trigger.template.delivered`.
+| Channel | Node | Inbound `*.message.received` | Receipts |
+|---|---|---|---|
+| WhatsApp | `src/lib/messaging/webhook.server.ts` (`processInboundMessage`, `processStatusEvent`) | ✅ + omnichannel | ✅ delivered / read / template |
+| Messenger | `src/lib/messenger/webhook.server.ts` | ✅ + channel node | ✅ delivered / read |
+| Instagram | `src/lib/instagram/inbox-bridge.server.ts` | ✅ + channel node | — |
+| Telegram | `src/lib/telegram/webhook.server.ts` | ✅ + channel node | — |
+| Email | `src/lib/email/webhook.server.ts` | ✅ + channel node | — |
+| SMS | `src/lib/sms/webhook.server.ts` | ✅ + channel node | — |
+| Live chat | `src/lib/livechat/inbox-bridge.server.ts` | ✅ + channel node | — |
 
-Every one of these has a live ingest handler that stores the message and stops:
+Two rules hold everywhere: an echo of the agent's own reply is never an inbound
+message, and **`replied_already` is always in the payload**. WhatsApp is the only
+channel with a parked-run resume path, so it is the only one where the flag can be
+`true`; a redelivered provider webhook cannot start the same automation twice
+(the fan-out is idempotency-keyed per message, and per message + status for
+receipts).
 
-* WhatsApp: `processInboundMessage` — `src/lib/messaging/webhook.server.ts:578`.
-  It resumes a **parked** run (`:735`) and can dispatch the **chatbot** (`:781`),
-  but never starts a new automation. This is the sharpest gap in the file: the
-  keyword template (`templates.ts:93`, "keyword HELP") is buildable today and
-  inert.
-* Messenger: `src/lib/messenger/webhook.server.ts:470` stores the row with
-  `metadata.event_type` and returns.
-* Delivery receipts: `processStatusEvent` — `webhook.server.ts:871` updates
-  status monotonically and stops there.
+Receipts are wired where the codebase has a per-message receipt path: WhatsApp
+status events and Messenger delivery/read receipts. Telegram, Instagram, email and
+SMS have no per-message receipt handler in this codebase to hang them on yet.
 
-**Insertion point:** after the resume block in `processInboundMessage` and after
-the status update in `processStatusEvent`, both wrapped the way
-`emitAppointmentTriggers` is — never throw, log on failure, never fail ingestion
-for a workflow problem.
-
-**Decision needed before this is written** (see
-[Open question](#open-question-one-message-two-engines)).
-
-### B. ~~CRM lifecycle mutations~~ — done, see above
+## Not wired (8)
 
 ### C. Time-based (3)
 
@@ -184,49 +183,42 @@ directly; date fields write event rows; the CRM lifecycle set is a database
 trigger). Neither view alone is right, which is why this audit names the mechanism
 in its tables.
 
-## Open question: one message, two engines
+## The "one message, two engines" question — decided
 
-Wiring `trigger.message.received` in `processInboundMessage` puts a third consumer
-on the same inbound text. Today the file already arbitrates between two:
+Wiring `trigger.message.received` puts a third consumer on the same inbound text:
+a parked run may resume and answer, the chatbot may answer (suppressed when the
+parked run did, via `workspaces.preferences.automation_resume_suppresses_chatbot`),
+and now an automation may answer too.
 
-1. a parked run may resume and answer; and
-2. the chatbot may answer — suppressed when (1) happened, controlled by
-   `workspaces.preferences.automation_resume_suppresses_chatbot`
-   (`src/lib/workflows/resume-settings.server.ts`).
-
-Adding a keyword automation that replies turns two possible replies into three.
-The existing setting is chatbot-specific, so it does not express this case. The
-honest options:
-
-* **Fire and accept the risk** — the workspace author is responsible for not wiring
-  a replying automation next to a replying chatbot.
-* **Extend the existing suppression** — one preference, "at most one automatic
-  reply per inbound message", applied to resumed runs, chatbot, and
-  `message.received` automations alike. Predictable, but it silently drops
-  automations a user built on purpose.
-* **Fire, and mark the run** — enqueue with a payload field
-  (`replied_already: true/false`) so a graph can branch on it, leaving the policy to
-  the graph author.
-
-This is a product decision, not an implementation detail, so it is left open rather
-than guessed at.
+**Decision: fire, and let the graph decide.** The payload always carries
+`replied_already`, so an automation can branch on whether a parked run already
+consumed the turn instead of this code silently dropping a run the workspace
+author built on purpose. No new preference, no global policy: the graph is the
+place where "answer anyway / stay quiet" belongs, because only the graph knows
+what its reply would say.
 
 ---
 
 ## Suggested order
 
-1. **`trigger.message.received`** once the open question above is answered — it is
-   the trigger every shipped messaging template uses.
-2. **Delivery receipts** (`message.delivered` / `read` / `template.delivered`) —
-   same file, same wrapper, no reply risk at all.
-3. **Group C** (schedules) — needs a sweep and a decision about `schedule.delay`.
-4. **Group D** — only alongside the provider or route they belong to.
+1. **Group C** (schedules) — needs a sweep and a decision about `schedule.delay`.
+2. **Group D** — only alongside the provider or route they belong to.
+3. **Receipts for Telegram / Instagram / email / SMS** — no per-message receipt
+   handler exists on those channels yet, so this is a feature, not wiring.
 
 Until then, the builder should probably stop offering triggers that cannot fire in
 its palette — a hidden node is annoying, a node that silently does nothing is
 worse.
 
 ## Verification
+
+`tests/integration/inbound-triggers.postgres.test.ts` (6 tests, real Postgres)
+covers the inbound and receipt fan-out: the generic pair plus the channel node
+once per message, `replied_already` and the resolved `contact_id` in the payload,
+idempotency for a redelivered message, paused automations left alone,
+`template.delivered` only when the message was a template, and read as its own
+receipt. `tests/unit/inbound-trigger-events.test.ts` (13 tests) pins the channel →
+event-type mapping and that the fan-out never throws.
 
 `tests/integration/crm-lifecycle-triggers.postgres.test.ts` (9 tests, real
 Postgres) covers the ten lifecycle triggers: the right event per table and
