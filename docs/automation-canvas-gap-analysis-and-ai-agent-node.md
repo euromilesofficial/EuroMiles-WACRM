@@ -476,6 +476,54 @@ listed as top use cases on the page, but neither is this product's vertical
 secops platform. Not recommending these; noting only so it's a deliberate
 skip, not an oversight.
 
+## 9. Google Workspace (Sheets/Docs/Drive) — real marketplace, disconnected from the canvas
+
+The user asked specifically about Google Sheets/Docs/Drive. Traced it
+through the real code rather than guessing:
+
+- **A real, separate "Integrations marketplace" exists**
+  (`src/lib/integrations/providers.ts`,
+  `src/routes/_authenticated/integrations.*`) with genuine OAuth2 for
+  Google Workspace. Calendar, Drive, and Contacts each have working
+  server-side runtime (`google-api-runtime.server.ts`): Drive can list and
+  upload files, Calendar lists/creates events, Contacts lists/upserts.
+- **Google Sheets is declared but not implemented — a real bug.** The
+  marketplace entry claims `hasServerRuntime: true` and lists read_range /
+  append_rows / update_range actions plus a "new or updated row" trigger,
+  with a tagline promising "automate row-based workflows." The runtime
+  dispatcher (`runGoogleApiAction`) only branches on `google-calendar`,
+  `google-drive`, `google-contacts` — there is no `google-sheets` branch at
+  all. Calling any Sheets action today hits the unsupported-action throw.
+  This is advertised as working in the UI and isn't; worth fixing
+  independent of anything else in this doc.
+- **Google Docs doesn't exist anywhere** — not a marketplace listing, not a
+  runtime function, nothing.
+- **The real problem: this marketplace and the automation canvas are two
+  disconnected systems.** `node-registry.ts` has zero Google-anything node
+  types. A workspace can connect Google Sheets/Drive/Calendar/Contacts in
+  Settings, but none of them can be dragged onto the workflow canvas as a
+  trigger or action — connecting an app in the marketplace does nothing for
+  automations. Even if Sheets' runtime existed, its "new row" trigger has
+  no emit call site anywhere in the codebase — the same dead-trigger
+  pattern already catalogued for 19 other types in
+  `docs/workflow-trigger-wiring-audit.md`, just not previously counted
+  because it lives in a different registry than the one that audit covered.
+
+25. **Wire the existing Google Workspace marketplace into the automation
+    engine.** Not a from-scratch integration — the OAuth, credentials, and
+    (for Calendar/Drive/Contacts) working API calls already exist. What's
+    missing is the bridge: register `action.google_sheets.append_row` /
+    `.read_range` / `.update_range`, `action.google_drive.upload_file` /
+    `.list_files`, `action.google_calendar.create_event`,
+    `action.google_contacts.upsert` as real node types in
+    `node-registry.ts` that call into `google-api-runtime.server.ts`
+    (after fixing the missing Sheets branch), and wire `watch_rows` to a
+    real poll/emit path the way `trigger.contact.date_field`'s sweep works.
+    This is cheap relative to its value — the hard part (OAuth, API client,
+    credential storage) is already built and working for three of the four
+    apps; only the canvas-facing node layer and the Sheets runtime gap are
+    missing.
+
 ## Suggested build order for Arena
 
 1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
