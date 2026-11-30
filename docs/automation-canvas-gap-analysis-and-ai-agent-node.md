@@ -415,6 +415,67 @@ apps out of the box") — against what we actually have in the real codebase:
     not a 2,900-app marketplace, which is the wrong scope for a vertical
     CRM and a different product-category decision, not a canvas gap.
 
+## 8. n8n use-cases blog audit — mapped against our real node set
+
+Source (marketing content, no actual workflow definitions, figures
+unsourced — treated as a list of use-case categories only, not evidence):
+kuchoriyatechsoft.com's "n8n Workflow Automation Use Cases." Ten generic use
+cases, mapped against what's actually in `node-registry.ts` and the engine
+today, not assumed:
+
+**Already implemented for real, confirmed against the code:**
+- *CRM workflow automation* (sync contacts/orders/payments) — this is
+  exactly `wf_crm_lifecycle_enqueue` (the ten CRM lifecycle triggers already
+  shipped) plus `action.database.update`.
+- *Lead management* (enrich, score, route) — `lead.create`,
+  `ai.classify_lead`, and the real skill-based handoff router
+  (`wa-handoff-routing.server.ts`) already cover scoring and routing; field
+  enrichment is possible today via `action.http.request` against any
+  enrichment API (subject to the saved-credential gap, item 23).
+- *Embedded workflow automation* (a SaaS product's own customers build
+  automations inside it, multi-tenant) — this is not a gap, it's the core
+  product: EuroMilesCRM's whole workspace-scoped builder already *is* this.
+- *Business app & data connectivity* (move data between systems) — the
+  generic `action.http.request`/`action.webhook.send` fallback already
+  covers anything with an HTTP API, same caveat as item 23.
+
+**Already a known, documented gap — not new, cross-referencing:**
+- *SaaS backend prototyping* (build an endpoint fast, respond to callers) —
+  this needs `trigger.webhook`/`trigger.api` to actually work as a public,
+  synchronous-response route. The pre-existing `docs/workflow-trigger-
+  wiring-audit.md` already flags exactly this (Group D: "no public route
+  exists"). Same gap, independently surfaced by a second source.
+
+**Designed, not yet built:**
+- *AI Agent workflows* (bot answers routine questions, routes complex ones
+  to a human) — this is §3's AI Agent node plus the real handoff router for
+  the human-escalation half.
+- *Cross-department workflows* (handoff between teams, escalation) — the
+  error-branch pattern (§ mockup) and the real handoff router cover the
+  mechanism; nothing new here beyond what's already in this doc.
+
+24. **RAG (retrieval-augmented generation) — search internal docs/files to
+    answer questions, with embeddings kept current automatically.** The
+    page lists this as a top-5 use case. We have nothing here: no vector
+    store, no embeddings pipeline, no document-search node. Related to but
+    bigger than the "knowledge base" item already noted as agent-feature
+    deferred-to-v2 (§3's "what not to build yet," and the glossary's
+    knowledge-base term in §6) — a knowledge base is the agent *consuming*
+    a small set of uploaded files; RAG as described here implies an
+    ongoing pipeline that keeps embeddings in sync as source documents
+    change. Flagging as its own item since it's bigger scope than a single
+    agent's attached files: worth a real decision (build a managed
+    embeddings/vector-search service, or defer entirely) before promising
+    it, not something to fold into the Agent node by default.
+
+**Explicitly out of scope, not gaps to chase:** IT operations automation
+(server health, provisioning, backup verification) and security operations
+automation (threat detection, access reviews, audit-log analysis) are both
+listed as top use cases on the page, but neither is this product's vertical
+— EuroMilesCRM is a sales/marketing/support CRM, not an IT-ops or
+secops platform. Not recommending these; noting only so it's a deliberate
+skip, not an oversight.
+
 ## Suggested build order for Arena
 
 1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
