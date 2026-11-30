@@ -657,6 +657,51 @@ advice (few-shot, temperature, role assignment), and n8n-vs-Zapier-vs-Make
 business comparisons are course content for a human learner, not product
 features — nothing to build from that material.
 
+## 12. "Master n8n with 17 Nodes" (PDF, user-supplied, full text) — confirms and refines, three real additions
+
+Second PDF, 39 pages, exhaustively named: Schedule Trigger, Event Trigger,
+Sub-workflows, Split Out, Aggregate, Edit Fields, If, Switch, Code, HTTP
+Request, Loop, Webhook + Respond to Webhook, AI Agent, Tools, Structured
+Output Parser, Google Sheets. 14 of 17 just confirm items already in this
+doc (Schedule/Event triggers → trigger-wiring-audit's Groups A/C; Edit
+Fields → `logic.set_variable`; If/Switch → `logic.if`/`logic.switch`; Code
+→ item 26; Split Out/Aggregate → item 28; HTTP Request → real;
+AI Agent/Tools/Structured Output Parser → §3, confirms the design closely,
+including the "parse final output only, not intermediate tool calls" nuance
+worth keeping in mind when Arena builds the output-parser sub-node; Google
+Sheets → §9's bug finding). Three items need more than a checkmark:
+
+- **Sub-workflow mechanics, now concrete enough to resolve the open
+  question in §3 item 3.** The child workflow gets an explicit
+  "callable by" access-control setting (don't expose every automation as a
+  callable tool by default — opt-in per automation, same instinct as the
+  MCP opt-in in item 16); the caller can reference the child four ways
+  (by ID, a saved parameter set, a local file, or a URL); inputs map
+  automatically when the child declares structured fields; and execution
+  history should link parent-and-child runs for debugging. Worth building
+  to this shape rather than inventing a thinner version.
+- **Respond to Webhook is a distinct, separate piece from the webhook
+  trigger itself** — refines the existing `trigger.webhook`/`trigger.api`
+  gap (trigger-wiring-audit Group D, also item in §8). It's not enough to
+  make the trigger fire; a synchronous caller (a form, another system
+  expecting a reply) needs the workflow to send back a *shaped* response
+  — custom JSON/text/redirect/status code — not just an empty 200. Model
+  this as a distinct node (same split n8n uses), not a config flag on the
+  trigger.
+- **Our `logic.loop` doesn't actually do what n8n's Loop does — bigger gap
+  than item 28 implied.** Checked `node-registry.ts` directly: the node's
+  own description says it "materializes the array only... per-item
+  sub-graph re-execution is not implied." n8n's Loop Over Items batches N
+  items and re-runs the *downstream nodes* once per batch until a "done"
+  exit, which is how rate-limited API calls, paginated fetches, and
+  "message 500 contacts without getting banned" patterns actually work.
+  Split Out (fan one item's array into N separate items, each walking the
+  rest of the graph independently) has the same real requirement
+  underneath it. This is likely an engine-level change (the runner needs
+  to support re-entering a sub-portion of the graph per item/batch), not
+  just a new node type — flag to Arena as a bigger lift than items 27/28
+  read at first.
+
 ## Suggested build order for Arena
 
 1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
