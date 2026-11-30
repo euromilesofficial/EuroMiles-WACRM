@@ -112,6 +112,16 @@ export function branchesForNode(
         { id: "timeout", label: "Timed out", tone: "negative" },
       ];
 
+    // Deliberately distinct outcomes: "an agent took it" and "nobody was free"
+    // want different follow-ups (the second one usually needs a message to the
+    // customer), so the node routes.
+    case "action.crm.handoff":
+      return [
+        { id: "assigned", label: "Agent assigned", tone: "positive" },
+        { id: "queued", label: "Queued", tone: "neutral" },
+        { id: "unassigned", label: "Nobody available", tone: "negative" },
+      ];
+
     case "control.wait_for_api_call":
     case "control.resume_from_api":
       return [

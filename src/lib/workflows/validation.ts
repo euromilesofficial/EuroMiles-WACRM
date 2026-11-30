@@ -2,6 +2,7 @@ import type { WorkflowGraph } from "./types";
 import { NODE_REGISTRY_BY_TYPE } from "./node-registry";
 import { isReservedVariableKey } from "./node-outputs";
 import { branchesForNode, normaliseBranchId } from "./branches";
+import { UNAVAILABLE_NODE_MESSAGE, isNodeImplemented } from "./node-availability";
 
 export type ValidationIssue = {
   level: "error" | "warning";
@@ -94,6 +95,17 @@ export function validateGraph(graph: WorkflowGraph): ValidationIssue[] {
       issues.push({ level: "error", nodeId: n.id, message: `Unknown node type: ${n.type}` });
       continue;
     }
+    // Registered but not wired into `executeNode`: the run fails at this step,
+    // so it blocks publish rather than being discovered in production.
+    if (!isNodeImplemented(def)) {
+      issues.push({
+        level: "error",
+        nodeId: n.id,
+        message: `"${def.label}": ${UNAVAILABLE_NODE_MESSAGE}`,
+      });
+      continue;
+    }
+
     if (def.kind !== "trigger" && !reachable.has(n.id)) {
       issues.push({
         level: "error",

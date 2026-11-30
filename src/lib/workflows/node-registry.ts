@@ -25,6 +25,17 @@ export type NodeDefinition = {
   label: string;
   description: string;
   icon: string; // lucide-react icon name
+  /**
+   * `false` marks a node the palette must not offer as usable: it is registered
+   * (so existing graphs still render and are named correctly) but
+   * `executeNode` has no case for it and throws "is not supported yet". Omitted
+   * means implemented.
+   *
+   * `tests/unit/workflow-node-handlers.test.ts` scans the engine for a handler
+   * for every type that does not set this, so the two cannot drift apart
+   * silently — which is exactly how eight of these were offered for months.
+   */
+  implemented?: boolean;
   inputs?: FieldSchema[];
   /** Output schema shape (for downstream variable mapping) */
   outputSchema?: Record<string, "string" | "number" | "boolean" | "object" | "array">;
@@ -727,34 +738,55 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "action",
     category: "WhatsApp",
     label: "Archive conversation",
-    description: "Archive or close a conversation.",
+    description: "Archive a conversation, optionally marking it resolved.",
     icon: "Archive",
     inputs: [
       { key: "conversation_id", label: "Conversation", type: "reference", reference: "conversation", required: true },
-      { key: "reason", label: "Reason", type: "text" },
+      { key: "reason", label: "Reason", type: "text", helpText: "Stored on the conversation for whoever reviews it later." },
+      { key: "also_resolve", label: "Mark resolved too", type: "boolean" },
     ],
+    outputSchema: { conversation_id: "string", archived: "boolean", resolved: "boolean" },
   },
   {
     type: "action.crm.handoff",
     kind: "action",
     category: "WhatsApp",
     label: "Handoff to human",
-    description: "Pause bot replies and route the conversation to a human agent or team.",
+    description:
+      "Stop the bot answering and route the conversation to a person: an agent the workspace routing rules pick, a specific agent, or the handoff queue.",
     icon: "Headphones",
     inputs: [
       { key: "conversation_id", label: "Conversation", type: "reference", reference: "conversation", required: true },
-      { key: "assignee_id", label: "Assign to agent", type: "reference", reference: "user" },
-      { key: "team_id", label: "Assign to team", type: "reference", reference: "team" },
-      { key: "priority", label: "Priority", type: "select", options: [
-        { value: "low", label: "Low" },
-        { value: "normal", label: "Normal" },
-        { value: "high", label: "High" },
-        { value: "urgent", label: "Urgent" },
-      ] },
+      {
+        key: "mode",
+        label: "Route to",
+        type: "select",
+        options: [
+          { value: "auto", label: "Whoever is free (workspace routing rules)" },
+          { value: "agent", label: "A specific agent" },
+          { value: "queue", label: "The handoff queue" },
+        ],
+        helpText: "\"Whoever is free\" uses the strategy set in Messaging → Handoff settings.",
+      },
+      { key: "assignee_id", label: "Agent", type: "reference", reference: "user", helpText: "Only used when routing to a specific agent." },
+      { key: "reason", label: "Reason shown to the agent", type: "text", placeholder: "Customer asked for a human" },
+      { key: "required_skills", label: "Required skills", type: "text", placeholder: "billing, spanish" },
+      {
+        key: "priority",
+        label: "Set conversation priority",
+        type: "select",
+        helpText: "Leave blank to keep whatever priority the conversation has.",
+        options: [
+          { value: "low", label: "Low" },
+          { value: "normal", label: "Normal" },
+          { value: "high", label: "High" },
+          { value: "urgent", label: "Urgent" },
+        ],
+      },
+      { key: "pause_bot", label: "Stop the chatbot on this thread", type: "boolean", helpText: "On by default. The workspace setting can also do this." },
       { key: "note", label: "Internal note", type: "textarea", placeholder: "Context for the agent picking this up" },
-      { key: "pause_bot", label: "Pause chatbot", type: "boolean" },
     ],
-    outputSchema: { handoff_id: "string", assignee_id: "string" },
+    outputSchema: { handoff_state: "string", assignee_id: "string", queue_position: "number", branch: "string" },
   },
 
 
@@ -793,16 +825,22 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "action",
     category: "CRM",
     label: "Create lead",
-    description: "Create a new lead in the CRM.",
+    description:
+      "Create a lead in the CRM, filling anything left blank from the contact. A lead with the same email in this workspace is reused instead of duplicated.",
     icon: "UserSearch",
     inputs: [
       { key: "contact_id", label: "Contact", type: "reference", reference: "contact" },
+      { key: "name", label: "Full name", type: "text", placeholder: "{{contact.name}}" },
+      { key: "email", label: "Email", type: "text", placeholder: "{{contact.email}}" },
+      { key: "phone", label: "Phone", type: "text", placeholder: "{{contact.phone}}" },
+      { key: "company", label: "Company", type: "text" },
       { key: "source", label: "Source", type: "text", placeholder: "whatsapp" },
       { key: "score", label: "Lead score", type: "number" },
       { key: "owner_id", label: "Owner", type: "reference", reference: "user" },
+      { key: "notes", label: "Notes", type: "textarea" },
       { key: "fields", label: "Extra fields (JSON)", type: "json" },
     ],
-    outputSchema: { lead_id: "string" },
+    outputSchema: { lead_id: "string", created: "boolean", duplicate: "boolean" },
   },
   {
     type: "action.contact.add_tag",
@@ -1027,6 +1065,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
   },
   {
     type: "action.slack.notify",
+    // Registered but NOT implemented in executeNode — see `implemented`.
+    implemented: false,
     kind: "action",
     category: "Notifications",
     label: "Slack notification",
@@ -1044,15 +1084,40 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "action",
     category: "Integrations",
     label: "Database update",
-    description: "Update rows in a platform table (RLS-scoped).",
+    description:
+      "Update rows in one of this workspace's CRM tables, always scoped to the workspace. Only the tables listed under \"Match\" can be written; anything else is refused with the list of valid names.",
     icon: "Database",
     inputs: [
-      { key: "table", label: "Table", type: "text", required: true, placeholder: "contacts" },
-      { key: "match", label: "Match (JSON)", type: "json", required: true, helpText: "e.g. { id: '{{contact.id}}' }" },
-      { key: "values", label: "Values (JSON)", type: "json", required: true },
-      { key: "upsert", label: "Upsert", type: "boolean" },
+      {
+        key: "table",
+        label: "Table",
+        type: "select",
+        required: true,
+        options: [
+          { value: "contacts", label: "Contacts" },
+          { value: "companies", label: "Companies" },
+          { value: "deals", label: "Deals" },
+          { value: "leads", label: "Leads" },
+          { value: "tasks", label: "Tasks" },
+          { value: "conversations", label: "Conversations" },
+        ],
+      },
+      {
+        key: "match",
+        label: "Match rows where (JSON)",
+        type: "json",
+        required: true,
+        helpText: "e.g. { \"id\": \"{{contact.id}}\" }. Required: a node with no match condition would rewrite the whole table.",
+      },
+      { key: "values", label: "Set these fields (JSON)", type: "json", required: true, helpText: "e.g. { \"status\": \"qualified\" }" },
+      {
+        key: "upsert",
+        label: "Create the row if nothing matches",
+        type: "boolean",
+        helpText: "Off by default: a workflow that matches nothing should say so, not silently create data.",
+      },
     ],
-    outputSchema: { rows_affected: "number" },
+    outputSchema: { rows_affected: "number", table: "string", created: "boolean" },
   },
 
   // ─── AI Nodes ────────────────────────────────────────────────
@@ -1369,7 +1434,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "action",
     category: "Omnichannel",
     label: "Send message (smart channel)",
-    description: "Send a message via the contact's preferred channel with automatic fallback.",
+    description:
+      "Send on the channel that will actually reach this contact: the preferred one, then the fallbacks, then WhatsApp / email / SMS. Channels with no sender or no credentials are skipped and reported, not retried forever.",
     icon: "Send",
     inputs: [
       { key: "contact_id", label: "Contact", type: "reference", reference: "contact", required: true },
@@ -1385,8 +1451,26 @@ export const NODE_REGISTRY: NodeDefinition[] = [
         { value: "livechat", label: "Live Chat" },
       ] },
       { key: "fallback_channels", label: "Fallback channels (comma-separated)", type: "text", placeholder: "whatsapp,email,sms" },
+      {
+        key: "template_id",
+        label: "WhatsApp template",
+        type: "text",
+        helpText: "Required for a WhatsApp send: workflows may only use approved templates.",
+      },
+      {
+        key: "subject",
+        label: "Email subject",
+        type: "text",
+        helpText: "Required for an email send if that is the channel that ends up being used.",
+      },
     ],
-    outputSchema: { channel_used: "string", message_id: "string", status: "string" },
+    outputSchema: {
+      channel_used: "string",
+      message_id: "string",
+      status: "string",
+      fallback_used: "boolean",
+      attempts: "object",
+    },
   },
   {
     type: "action.instagram.send_message",
@@ -1442,6 +1526,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
   },
   {
     type: "action.call.initiate",
+    // Registered but NOT implemented in executeNode — see `implemented`.
+    implemented: false,
     kind: "action",
     category: "Omnichannel",
     label: "Initiate call",
@@ -1479,6 +1565,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
   },
   {
     type: "action.omnichannel.cascade",
+    // Registered but NOT implemented in executeNode — see `implemented`.
+    implemented: false,
     kind: "action",
     category: "Omnichannel",
     label: "Multi-channel cascade",

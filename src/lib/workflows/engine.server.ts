@@ -13,6 +13,8 @@ import { assignNodeOutput, readNodeOutput } from "./node-outputs";
 import { createBranchTracker } from "./branch-plan";
 import { sbAny } from "@/lib/supabase/untyped";
 import { startCampaignForWorkflow, stopCampaignForWorkflow } from "./marketing-actions.server";
+import { planChannelAttempts } from "./omnichannel-plan";
+import { planDatabaseUpdate } from "./database-update-plan";
 
 /**
  * Shared workflow execution primitive.
@@ -1686,209 +1688,366 @@ export async function executeNode(
       });
     }
 
-    case "action.whatsapp.archive_conversation": {
-      if (ctx.dryRun) return { simulated: true, input };
+    case "action.crm.handoff": {
+      if (ctx.dryRun) return { skipped: true, node: node.type };
       const conversationId = resolveConversationId(input, vars);
-      if (!conversationId) throw new Error("Choose a conversation for this step.");
+      if (!conversationId) throw new Error("Choose a conversation for this handoff.");
+
+      const mode = String(input.mode ?? "auto").trim() || "auto";
+      const assigneeId = String(input.assignee_id ?? "").trim();
+      if (mode === "agent" && !assigneeId) {
+        throw new Error("Choose the agent to hand this conversation to.");
+      }
+      if (!["auto", "agent", "queue"].includes(mode)) {
+        throw new Error(`Unknown handoff mode "${mode}".`);
+      }
+
+      // Scope check first: the routing helpers look the conversation up by id
+      // alone, so a workflow must not be able to hand off another tenant's
+      // thread. Same pattern as `action.whatsapp.assign_conversation`.
+      const { data: convo, error: convoErr } = await sbAny(ctx.supabase)
+        .from("conversations")
+        .select("id, assigned_to, metadata")
+        .eq("id", conversationId)
+        .eq("workspace_id", ctx.workspaceId)
+        .maybeSingle();
+      if (convoErr) throw new Error(convoErr.message);
+      if (!convo) throw new Error("That conversation does not exist in this workspace.");
+
+      const requiredSkills = String(input.required_skills ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const reason = String(input.reason ?? "").trim() || "Workflow handoff";
+      const actorUserId =
+        String(((vars.actor ?? {}) as { userId?: unknown }).userId ?? "").trim() || null;
+
+      const { routeWaHandoff, assignWaHandoffToTarget } = await import(
+        "@/lib/messaging/wa-handoff-routing.server"
+      );
+      const outcome =
+        mode === "agent"
+          ? await assignWaHandoffToTarget(ctx.supabase as never, {
+              workspaceId: ctx.workspaceId,
+              conversationId,
+              target: { type: "agent", agentId: assigneeId },
+              reason,
+              requiredSkills,
+              actorId: actorUserId,
+            })
+          : mode === "queue"
+            ? await assignWaHandoffToTarget(ctx.supabase as never, {
+                workspaceId: ctx.workspaceId,
+                conversationId,
+                target: { type: "queue" },
+                reason,
+                requiredSkills,
+                actorId: actorUserId,
+              })
+            : await routeWaHandoff(ctx.supabase as never, {
+                workspaceId: ctx.workspaceId,
+                conversationId,
+                reason,
+                requiredSkills,
+                actorId: actorUserId,
+              });
+
+      // Node-level extras the router does not own. Best-effort and merged, so a
+      // concurrent writer's keys are not dropped.
+      const priority = String(input.priority ?? "").trim();
+      const pauseBot = input.pause_bot !== false;
+      const note = String(input.note ?? "").trim();
+      const patch: Record<string, unknown> = {};
+      if (priority) patch.priority = priority;
+      if (pauseBot || note) {
+        const meta = { ...((convo.metadata ?? {}) as Record<string, unknown>) };
+        if (pauseBot) meta.wa_bot_paused = true;
+        if (note) meta.wa_handoff_note = note;
+        patch.metadata = meta;
+      }
+      if (Object.keys(patch).length > 0) {
+        const { error } = await sbAny(ctx.supabase)
+          .from("conversations")
+          .update(patch)
+          .eq("id", conversationId)
+          .eq("workspace_id", ctx.workspaceId);
+        if (error) throw new Error(`Handoff saved, but updating the conversation failed: ${error.message}`);
+      }
+
+      return {
+        // `branch` is what the engine routes on (see branches.ts).
+        branch: outcome.status === "assigned" ? "assigned" : outcome.status === "queued" ? "queued" : "unassigned",
+        handoff_state: outcome.status,
+        assignee_id: outcome.agentId,
+        queue_position: outcome.queuePosition,
+        reason: outcome.reason,
+        strategy: outcome.strategy,
+        eligible_agents: outcome.eligibleAgents,
+      };
+    }
+
+    case "action.database.update": {
+      if (ctx.dryRun) return { skipped: true, node: node.type };
+      const plan = planDatabaseUpdate({ table: input.table, match: input.match, values: input.values });
+      if (!plan.ok) throw new Error(plan.error);
+
+      const changes: Record<string, unknown> = { ...plan.values };
+      if (plan.table.hasUpdatedAt) changes.updated_at = new Date().toISOString();
+
+      // `workspace_id` is always injected here, never read from the config: the
+      // allow-listed tables are workspace-scoped, and this is what keeps a graph
+      // from reaching another tenant's rows.
+      let updateQuery = sbAny(ctx.supabase)
+        .from(plan.table.name)
+        .update(changes)
+        .eq("workspace_id", ctx.workspaceId);
+      for (const [column, value] of Object.entries(plan.match)) {
+        updateQuery = updateQuery.eq(column, value);
+      }
+      const { data, error } = await updateQuery.select("id");
+      if (error) throw new Error(`Updating ${plan.table.name} failed: ${error.message}`);
+
+      const updated = (data ?? []) as Array<{ id?: string }>;
+      if (updated.length > 0) {
+        return { rows_affected: updated.length, table: plan.table.name, created: false };
+      }
+
+      if (input.upsert !== true) {
+        const condition = Object.entries(plan.match)
+          .map(([column, value]) => `${column} = ${JSON.stringify(value)}`)
+          .join(", ");
+        throw new Error(
+          `No ${plan.table.label.toLowerCase()} row matched ${condition}. Turn on "Create the row if nothing matches" if this step is meant to create one.`,
+        );
+      }
+
+      const insertRow = { workspace_id: ctx.workspaceId, ...plan.match, ...plan.values };
+      const insert = await sbAny(ctx.supabase).from(plan.table.name).insert(insertRow).select("id");
+      if (insert.error) throw new Error(`Creating a ${plan.table.label.toLowerCase()} row failed: ${insert.error.message}`);
+      return { rows_affected: 1, table: plan.table.name, created: true };
+    }
+
+    case "action.omnichannel.send": {
+      const contactId = String(input.contact_id ?? "").trim();
+      const body = String(input.body ?? "").trim();
+      if (!contactId) throw new Error("Choose the contact this message should reach.");
+      if (!body) throw new Error("Write the message to send.");
+
+      const { data: contact, error: contactErr } = await sbAny(ctx.supabase)
+        .from("contacts")
+        .select("id, phone, whatsapp, email")
+        .eq("id", contactId)
+        .eq("workspace_id", ctx.workspaceId)
+        .maybeSingle();
+      if (contactErr) throw new Error(contactErr.message);
+      if (!contact) throw new Error("That contact does not exist in this workspace.");
+      const row = contact as { phone?: string | null; whatsapp?: string | null; email?: string | null };
+
+      const templateId = String(input.template_id ?? "").trim();
+      const subject = String(input.subject ?? "").trim();
+      const plan = planChannelAttempts({
+        preferredChannel: input.preferred_channel as string | undefined,
+        fallbackChannels: input.fallback_channels as string | undefined,
+        hasWhatsappTemplate: Boolean(templateId),
+        hasEmailSubject: Boolean(subject),
+        contactPhone: row.whatsapp ?? row.phone ?? null,
+        contactEmail: row.email ?? null,
+      });
+
+      const skipped: Array<{ channel: string; reason: string }> = [];
+      const failed: Array<{ channel: string; reason: string }> = [];
+
+      for (const attempt of plan) {
+        if (!attempt.feasible) {
+          skipped.push({ channel: attempt.channel, reason: attempt.reason });
+          continue;
+        }
+
+        // Test mode: stop at the first channel that would have been tried, and
+        // say which one, instead of reporting a send that did not happen.
+        if (ctx.dryRun) {
+          return {
+            channel_used: attempt.channel,
+            message_id: null,
+            status: "simulated",
+            fallback_used: skipped.length > 0,
+            attempts: { skipped, failed },
+          };
+        }
+
+        // Each channel is the existing, separately-written node for that channel.
+        // Reusing them means "smart channel" cannot drift from "send email".
+        const delegate = (type: string, config: Record<string, unknown>) =>
+          executeNode({ id: `${node.id}:${attempt.channel}`, type, config }, {}, ctx);
+
+        try {
+          const result = (await delegate(
+            attempt.channel === "whatsapp"
+              ? "action.whatsapp.send_template"
+              : attempt.channel === "email"
+                ? "action.email.send"
+                : "action.sms.send",
+            attempt.channel === "whatsapp"
+              ? { contact_id: contactId, template_id: templateId, body }
+              : attempt.channel === "email"
+                ? { to: row.email, subject, html: body }
+                : { contact_id: contactId, body },
+          )) as Record<string, unknown>;
+
+          const messageId =
+            String(result.message_id ?? "") ||
+            String((result.result as { messageId?: string } | undefined)?.messageId ?? "");
+          return {
+            channel_used: attempt.channel,
+            message_id: messageId || null,
+            status: "sent",
+            fallback_used: skipped.length > 0,
+            attempts: { skipped, failed },
+          };
+        } catch (err) {
+          failed.push({
+            channel: attempt.channel,
+            reason: err instanceof Error ? err.message : String(err),
+          });
+        }
+      }
+
+      // Every channel was unusable or refused. Report all of it at once: a run
+      // log that mentions only the last channel hides why the first one failed.
+      const detail = [
+        ...skipped.map((s) => `${s.channel}: ${s.reason}`),
+        ...failed.map((f) => `${f.channel}: ${f.reason}`),
+      ].join("; ");
+      throw new Error(`Could not send on any channel. ${detail || "No channels were configured."}`);
+    }
+
+    case "action.whatsapp.archive_conversation": {
+      if (ctx.dryRun) return { skipped: true, node: node.type };
+      const conversationId = resolveConversationId(input, vars);
+      if (!conversationId) throw new Error("Choose a conversation to archive.");
+
+      const alsoResolve = input.also_resolve === true;
       const reason = String(input.reason ?? "").trim();
-      const { data: current, error: readErr } = await ctx.supabase
+      const { data: convo, error: convoErr } = await sbAny(ctx.supabase)
         .from("conversations")
         .select("id, metadata")
         .eq("id", conversationId)
         .eq("workspace_id", ctx.workspaceId)
         .maybeSingle();
-      if (readErr) throw new Error(readErr.message);
-      if (!current) throw new Error("Conversation not found in this workspace.");
-      const metadata = { ...((current as { metadata?: Record<string, unknown> }).metadata ?? {}) };
-      if (reason) metadata.archived_reason = reason;
+      if (convoErr) throw new Error(convoErr.message);
+      if (!convo) throw new Error("That conversation does not exist in this workspace.");
+
+      const patch: Record<string, unknown> = { is_archived: true };
+      if (alsoResolve) {
+        patch.status = "resolved";
+        patch.resolved_at = new Date().toISOString();
+      }
+      if (reason) {
+        patch.metadata = {
+          ...((convo.metadata ?? {}) as Record<string, unknown>),
+          wa_archive_reason: reason,
+        };
+      }
+
       const { error } = await sbAny(ctx.supabase)
         .from("conversations")
-        .update({ is_archived: true, metadata, updated_at: new Date().toISOString() })
+        .update(patch)
         .eq("id", conversationId)
         .eq("workspace_id", ctx.workspaceId);
       if (error) throw new Error(error.message);
-      return { conversation_id: conversationId, archived: true };
-    }
-
-    case "action.crm.handoff": {
-      if (ctx.dryRun) return { simulated: true, input };
-      const conversationId = resolveConversationId(input, vars);
-      if (!conversationId) throw new Error("Choose a conversation for this step.");
-      const assigneeId = String(input.assignee_id ?? "").trim();
-      const teamId = String(input.team_id ?? "").trim();
-      const priority = String(input.priority ?? "").trim();
-      if (priority && !["low", "normal", "high", "urgent"].includes(priority)) {
-        throw new Error(`"${priority}" is not a valid priority. Use low, normal, high or urgent.`);
-      }
-      // Same tenant check as action.whatsapp.assign_conversation: an id from
-      // another workspace must never land on this conversation.
-      if (assigneeId) {
-        const { data: member } = await sbAny(ctx.supabase)
-          .from("workspace_members")
-          .select("user_id")
-          .eq("workspace_id", ctx.workspaceId)
-          .eq("user_id", assigneeId)
-          .eq("status", "active")
-          .maybeSingle();
-        if (!member) throw new Error("The chosen assignee is not an active member of this workspace.");
-      }
-      const changes: Record<string, unknown> = { ai_enabled: false, updated_at: new Date().toISOString() };
-      if (assigneeId || teamId) {
-        changes.handoff_state = "human";
-        changes.assigned_to = assigneeId || null;
-        changes.assigned_team_id = teamId || null;
-        changes.assigned_at = new Date().toISOString();
-      } else {
-        // No specific person or team named: the conversation enters the human
-        // queue rather than being assigned to nobody.
-        changes.handoff_state = "queued";
-      }
-      if (priority) changes.priority = priority;
-      const { data, error } = await sbAny(ctx.supabase)
-        .from("conversations")
-        .update(changes)
-        .eq("id", conversationId)
-        .eq("workspace_id", ctx.workspaceId)
-        .select("id")
-        .maybeSingle();
-      if (error) throw new Error(error.message);
-      if (!data) throw new Error("Conversation not found in this workspace.");
-      const { logEvent } = await import("@/lib/handoff/handoff.functions");
-      await logEvent(ctx.supabase as never, {
-        workspace_id: ctx.workspaceId,
-        conversation_id: conversationId,
-        kind: assigneeId ? "transfer_agent" : "queue_enter",
-        to_user_id: assigneeId || null,
-        reason: "workflow",
-        note: `Workflow handoff${ctx.workflowId ? ` (automation ${ctx.workflowId})` : ""}`,
-      });
-      return { conversation_id: conversationId, assigned_to: assigneeId || null, assigned_team_id: teamId || null };
+      return { conversation_id: conversationId, archived: true, resolved: alsoResolve };
     }
 
     case "action.lead.create": {
       if (ctx.dryRun) return { skipped: true, node: node.type };
+
       const contactId = String(input.contact_id ?? "").trim();
-      const extraFields = (input.fields && typeof input.fields === "object" ? input.fields : {}) as Record<string, unknown>;
-      // Known lead columns are written directly; anything else goes into custom_fields,
-      // same split as action.deal.update.
-      const LEAD_COLUMNS = new Set([
-        "first_name", "last_name", "full_name", "email", "phone",
-        "company_name", "job_title", "rating", "notes", "next_follow_up_at",
-      ]);
-      const changes: Record<string, unknown> = {};
-      const extra: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(extraFields)) {
-        if (LEAD_COLUMNS.has(k)) changes[k] = v;
-        else extra[k] = v;
-      }
+      const clean = (v: unknown) => String(v ?? "").trim();
+
+      // Anything left blank can come from the contact — that is the common case
+      // ("this conversation is a lead"), and it saves the author from repeating
+      // variables they already have.
+      let contact: Record<string, unknown> | null = null;
       if (contactId) {
-        const { data: contact, error: cErr } = await ctx.supabase
+        const { data, error } = await sbAny(ctx.supabase)
           .from("contacts")
-          .select("first_name, last_name, email, phone")
+          .select("id, name, email, phone")
           .eq("id", contactId)
           .eq("workspace_id", ctx.workspaceId)
           .maybeSingle();
-        if (cErr) throw new Error(cErr.message);
-        if (!contact) throw new Error("Contact not found in this workspace.");
-        const c = contact as { first_name: string | null; last_name: string | null; email: string | null; phone: string | null };
-        // Explicit values in `fields` win; otherwise seed the lead from the contact.
-        changes.first_name ??= c.first_name;
-        changes.last_name ??= c.last_name;
-        changes.email ??= c.email;
-        changes.phone ??= c.phone;
-        changes.full_name ??= [c.first_name, c.last_name].filter(Boolean).join(" ") || null;
+        if (error) throw new Error(error.message);
+        if (!data) throw new Error("That contact does not exist in this workspace.");
+        contact = data as Record<string, unknown>;
       }
-      const ownerId = String(input.owner_id ?? "").trim();
-      if (ownerId) {
-        const { data: member } = await sbAny(ctx.supabase)
-          .from("workspace_members")
-          .select("user_id")
+
+      const fullName = clean(input.name) || clean(contact?.name);
+      const email = (clean(input.email) || clean(contact?.email)).toLowerCase();
+      const phone = clean(input.phone) || clean(contact?.phone);
+      const company = clean(input.company);
+      if (!fullName && !email && !phone) {
+        throw new Error("A lead needs a name, an email or a phone number.");
+      }
+
+      // Reuse instead of duplicating: an email is the natural key here, and a
+      // workflow firing twice (a retry, a re-run) must not create twins.
+      if (email) {
+        const { data: existing, error: dupErr } = await sbAny(ctx.supabase)
+          .from("leads")
+          .select("id")
           .eq("workspace_id", ctx.workspaceId)
-          .eq("user_id", ownerId)
-          .eq("status", "active")
+          .is("deleted_at", null)
+          .ilike("email", email)
           .maybeSingle();
-        if (!member) throw new Error("The chosen owner is not an active member of this workspace.");
+        if (dupErr) throw new Error(dupErr.message);
+        if (existing) {
+          return { lead_id: (existing as { id: string }).id, created: false, duplicate: true };
+        }
       }
-      const score = input.score === undefined || input.score === null || input.score === "" ? undefined : Number(input.score);
-      if (score !== undefined && !Number.isFinite(score)) throw new Error("Lead score must be a number.");
+
+      const scoreRaw = input.score;
+      const score = scoreRaw === undefined || scoreRaw === null || scoreRaw === "" ? 0 : Number(scoreRaw);
+      if (!Number.isFinite(score)) throw new Error("Lead score must be a number.");
+
+      const extra = input.fields;
+      const customFields =
+        extra && typeof extra === "object" && !Array.isArray(extra)
+          ? (extra as Record<string, unknown>)
+          : {};
+
+      const insert: Record<string, unknown> = {
+        workspace_id: ctx.workspaceId,
+        status: "new",
+        score: Math.trunc(score),
+        custom_fields: customFields,
+      };
+      if (fullName) {
+        insert.full_name = fullName;
+        const [first, ...rest] = fullName.split(/\s+/);
+        insert.first_name = first;
+        if (rest.length) insert.last_name = rest.join(" ");
+      }
+      if (email) insert.email = email;
+      if (phone) insert.phone = phone;
+      if (company) insert.company_name = company;
+      const source = clean(input.source);
+      if (source) insert.source = source;
+      const ownerId = clean(input.owner_id);
+      if (ownerId) insert.owner_id = ownerId;
+      const notes = clean(input.notes);
+      if (notes) insert.notes = notes;
+      const actorUserId =
+        String(((vars.actor ?? {}) as { userId?: unknown }).userId ?? "").trim();
+      if (actorUserId) insert.created_by = actorUserId;
+
       const { data, error } = await sbAny(ctx.supabase)
         .from("leads")
-        .insert({
-          workspace_id: ctx.workspaceId,
-          source: String(input.source ?? "").trim() || null,
-          owner_id: ownerId || null,
-          score: score ?? 0,
-          ...changes,
-          custom_fields: extra,
-        })
+        .insert(insert)
         .select("id")
         .single();
       if (error) throw new Error(error.message);
-      return { lead_id: (data as { id: string }).id };
+      return { lead_id: (data as { id: string }).id, created: true, duplicate: false };
     }
 
-    case "action.database.update": {
-      if (ctx.dryRun) return { skipped: true, node: node.type };
-      const table = String(input.table ?? "").trim();
-      // A workflow-authored table name is user input, not a developer's literal —
-      // restrict it to the CRM's own workspace-scoped tables rather than trusting
-      // whatever string ends up in the node config.
-      const ALLOWED_TABLES = new Set(["contacts", "deals", "leads", "conversations", "tasks", "notes", "companies"]);
-      if (!ALLOWED_TABLES.has(table)) {
-        throw new Error(`"${table}" is not a table this step may update. Allowed: ${[...ALLOWED_TABLES].join(", ")}.`);
-      }
-      const matchRaw = input.match;
-      const match =
-        matchRaw && typeof matchRaw === "object" && !Array.isArray(matchRaw)
-          ? { ...(matchRaw as Record<string, unknown>) }
-          : null;
-      if (!match || Object.keys(match).length === 0) {
-        throw new Error("Match (JSON) must have at least one field — an empty match would touch every row.");
-      }
-      // The tenant is always this workflow's own workspace, regardless of what
-      // the match JSON says.
-      delete match.workspace_id;
-      const valuesRaw = input.values;
-      if (!valuesRaw || typeof valuesRaw !== "object" || Array.isArray(valuesRaw)) {
-        throw new Error("Values (JSON) must be an object.");
-      }
-      const values = { ...(valuesRaw as Record<string, unknown>) };
-      // A step may change a row's fields, never move it to another workspace or
-      // swap its primary key.
-      delete values.workspace_id;
-      delete values.id;
-      if (Object.keys(values).length === 0) throw new Error("Values (JSON) has no fields to write.");
-
-      const findMatching = async () => {
-        let q = sbAny(ctx.supabase).from(table).select("id").eq("workspace_id", ctx.workspaceId);
-        for (const [k, v] of Object.entries(match)) q = q.eq(k, v as never);
-        return q;
-      };
-
-      if (input.upsert) {
-        const { data: existing, error: findErr } = await findMatching();
-        if (findErr) throw new Error(findErr.message);
-        if (Array.isArray(existing) && existing.length > 0) {
-          let upd = sbAny(ctx.supabase).from(table).update(values).eq("workspace_id", ctx.workspaceId);
-          for (const [k, v] of Object.entries(match)) upd = upd.eq(k, v as never);
-          const { data, error } = await upd.select("id");
-          if (error) throw new Error(error.message);
-          return { rows_affected: Array.isArray(data) ? data.length : 0, mode: "updated" };
-        }
-        const { data, error } = await sbAny(ctx.supabase)
-          .from(table)
-          .insert({ ...match, ...values, workspace_id: ctx.workspaceId })
-          .select("id");
-        if (error) throw new Error(error.message);
-        return { rows_affected: Array.isArray(data) ? data.length : 0, mode: "inserted" };
-      }
-
-      let upd = sbAny(ctx.supabase).from(table).update(values).eq("workspace_id", ctx.workspaceId);
-      for (const [k, v] of Object.entries(match)) upd = upd.eq(k, v as never);
-      const { data, error } = await upd.select("id");
-      if (error) throw new Error(error.message);
-      return { rows_affected: Array.isArray(data) ? data.length : 0 };
-    }
 
     case "action.slack.notify": {
       if (ctx.dryRun) return { simulated: true, input };

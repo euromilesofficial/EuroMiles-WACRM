@@ -120,6 +120,11 @@ class PgQuery implements PromiseLike<PgResponse<unknown>> {
     this.filters.push(value === null ? { sql: `${quote(column)} IS NULL` } : { sql: `${quote(column)} = $N`, value });
     return this;
   }
+  /** PostgREST `.ilike` — case-insensitive match on the literal pattern. */
+  ilike(column: string, pattern: string) {
+    this.filters.push({ sql: `${quote(column)} ILIKE $N`, value: pattern });
+    return this;
+  }
   neq(column: string, value: unknown) {
     this.filters.push({ sql: `${quote(column)} <> $N`, value });
     return this;
