@@ -598,6 +598,65 @@ missing feature. Then wire all of Tier 1 into the canvas (cheapest, real
 code already exists). Notion and Google Docs (Tier 3) are the only
 genuinely new integration work in this list.
 
+## 11. "The Ultimate n8n Starter Kit" (PDF, 36 pages) — audited against real code
+
+User-supplied PDF, extracted and read in full (not a technical spec — a
+beginner course covering triggers/nodes/expressions/error-handling/AI
+agents at a conceptual level). Checked every concrete node/feature it names
+against `node-registry.ts` and the engine directly, not assumed.
+
+**Already covered, confirmed:** triggers/actions/conditions (core engine
+model), Edit Fields/Set-equivalent (`logic.set_variable`), HTTP Request
+(`action.http.request`), manual vs. production execution modes, OAuth2/API
+key/Basic auth as credential types (API key and Bearer already supported on
+the generic HTTP node per item 23; Basic Auth works the same way — header
+value, not a distinct mechanism), the AI node family (summarization/Q&A/
+basic-LLM-chain map to our existing single-call `ai.*` nodes and the AI
+Chain tier already recommended as item 20), sub-workflow-as-tool (already
+an open question in §3 item 3, re-confirmed here as a real n8n primitive
+— still unresolved, not newly found).
+
+**New gaps, found by checking the actual node registry, not assumed:**
+
+26. **No free-form code/script node.** `logic.expression` is a single
+    safe-expression evaluator ("evaluate a safe expression and expose the
+    result as a variable") — not n8n's Code node, which runs multi-line
+    custom JavaScript (loops, array filtering, arbitrary transforms) and
+    returns a full item array. Real gap for anyone whose transform needs
+    more than one expression. Needs a sandboxing decision before building
+    (n8n's Code node runs in a restricted JS vm) — this is a security
+    surface, not just a feature to add.
+27. **No Merge node** (combine two branches' data by index or key — e.g.
+    join a CRM lookup result with the original trigger payload into one
+    item). Nothing in `node-registry.ts` does this; a graph can branch but
+    has no way to rejoin two branches' data into one item afterward.
+28. **No Split Out / Aggregate / Limit.** Split Out turns one item's array
+    field into N separate items (fan-out for per-item processing — e.g. a
+    deal with 5 line items becomes 5 items); Aggregate is the reverse
+    (group many items back into one); Limit caps how many items pass
+    through. `logic.loop` iterates but doesn't produce fanned-out items
+    downstream the way Split Out does. All three are basic, frequently-used
+    n8n primitives with no equivalent here.
+29. **No workflow-level Error Workflow.** Distinct from the per-node
+    four-way error policy already designed for the AI Agent node (§3 item
+    7): n8n lets you assign a *different whole workflow* to run whenever
+    *any* unhandled error occurs in a given workflow (via Workflow
+    Settings), not just route to an error branch within the same graph.
+    Worth deciding whether the four-way per-node policy should generalize
+    to every node type (not just the Agent node) before or alongside this.
+30. **No `$workflow` / `$env` equivalent in expressions.** Our
+    `{{upstream.output}}` style interpolation (confirmed real, used
+    throughout) only reaches node output data. n8n also exposes the
+    workflow's own metadata (name, id) and instance environment variables
+    inside any expression. Minor compared to 26–29, but cheap once the
+    expression engine is being touched for other reasons.
+
+**Not pursued, correctly out of scope:** the PDF's AI-agent theory (reactive
+vs. goal-based vs. utility-based vs. learning agents), prompting technique
+advice (few-shot, temperature, role assignment), and n8n-vs-Zapier-vs-Make
+business comparisons are course content for a human learner, not product
+features — nothing to build from that material.
+
 ## Suggested build order for Arena
 
 1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
