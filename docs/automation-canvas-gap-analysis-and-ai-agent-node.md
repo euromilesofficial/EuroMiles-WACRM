@@ -13,11 +13,6 @@ full) and ElmapiCMS's real shadcn/OKLCH token system (already the subject of
 HubSpot, Braze, Customer.io, Salesforce Flow, ActiveCampaign, LangGraph, Langdock,
 Gumloop, Oracle, Kore.ai.
 
-A visual mockup of the full feature set below (canvas, AI Agent node inspector,
-Analytics tab, prompt-to-flow generator) exists as a private Claude artifact —
-ask the user for the link/screenshots if you need the visual reference; it isn't
-fetchable directly since it's not shared publicly.
-
 ---
 
 ## 1. What EuroMilesCRM already has (confirmed by reading the real code, not assumed)
@@ -104,6 +99,34 @@ engine's existing suspend/resume contract: an agent node's tool-call loop is
 just several `executeNode` calls chained server-side within one node
 execution, same transactional shape as the cascade node already shipped.
 
+### Visual idiom: cluster node, not a config panel (confirmed against real n8n screenshots)
+
+The user supplied real n8n screenshots of its AI Agent node. The pattern: the
+Agent is a normal-width root node on the canvas, with **dashed connectors
+hanging below it to separate, connectable sub-nodes** — Chat Model (required,
+marked with a red asterisk), Memory, one or more Tool nodes (each its own
+circle, fanning out from a single "Tool" port), and an Output Parser. Clicking
+the Agent itself shows only what's genuinely the agent's own setting (system
+prompt / instructions, max iterations); clicking a sub-node shows that
+sub-node's own settings (which model, which tool's config, the output schema).
+
+This is a real architectural choice, not cosmetic: model/tools/output-shape
+become visible, swappable canvas objects instead of hidden form fields, and an
+empty, unwired port (e.g. Memory in the mockup, left as an empty dashed "+"
+since memory is explicitly deferred to v2) is itself informative — it shows
+what's *not* configured without anyone having to open a panel to find out.
+
+**Build it this way**: the Agent node type registers 4 port kinds (`model`,
+`memory`, `tool` [repeatable], `output_parser`), each resolved to a connected
+sub-node id at save time, not inlined into the Agent node's own `config`. The
+canvas mockup (`project/Main.dc.html` in the published artifact) shows the
+exact layout: port labels directly under the Agent's bottom edge, straight
+dashed drop-lines to each sub-node, sub-node circles below that. The field set
+in the numbered list below (1–9) still holds — it's just split between "lives
+on the Agent node" (prompt, max steps, error policy, cost ceiling, structured-
+output *toggle*) and "lives on a sub-node" (which model + fallback, which
+tools + their approval flags, the output schema's actual field list).
+
 ### Field set to build (priority order, synthesized from n8n, Make, Langdock, Gumloop — not invented)
 
 1. **Model + fallback model.** Model picker (whatever AI provider gateway
@@ -166,7 +189,7 @@ for any prompt/generate-workflow path; `ai-automations-panel.tsx` only
 *suggests* automations from activity, it doesn't build a graph from free text.
 Full mockup is the third artboard in the published canvas mockup
 (`AIGenerate.dc.html`, linked from a new "Generate with AI" toolbar button on
-the main canvas — see the artifact link note at the top of this doc).
+the main canvas).
 
 Design, matching the industry pattern (HubSpot Breeze, Zapier/Make AI builders):
 
