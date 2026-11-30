@@ -1,0 +1,203 @@
+# Automation canvas: competitive gap analysis + AI agent node design
+
+Written 2026-12-01. Covers three things the user asked for as product manager: (1)
+what MailPurse (the newsletter/email-automation script already licensed) and
+ElmapiCMS show about visual module design, (2) where EuroMilesCRM's workflow
+canvas stands against enterprise automation tools, (3) a concrete design for an
+"AI agent" node — one that can reason and call tools mid-run, not a fixed single
+AI action.
+
+Research basis: MailPurse's real `automation-builder.jsx` (2731 lines, read in
+full) and ElmapiCMS's real shadcn/OKLCH token system (already the subject of
+`WORKFLOW_CANVAS_VISUAL_REVIEW.md`); deep web research across n8n, Zapier, Make,
+HubSpot, Braze, Customer.io, Salesforce Flow, ActiveCampaign, LangGraph, Langdock,
+Gumloop, Oracle, Kore.ai.
+
+A visual mockup of the full feature set below (canvas, AI Agent node inspector,
+Analytics tab, prompt-to-flow generator) exists as a private Claude artifact —
+ask the user for the link/screenshots if you need the visual reference; it isn't
+fetchable directly since it's not shared publicly.
+
+---
+
+## 1. What EuroMilesCRM already has (confirmed by reading the real code, not assumed)
+
+- React Flow canvas, 4 semantic node kinds (trigger/action/logic/ai), branch
+  routing via `branches.ts` (static true/false, dynamic switch/decision-tree
+  cases up to 12), run-status badge on the node itself, minimap, zoom controls —
+  see `WORKFLOW_CANVAS_VISUAL_REVIEW.md` for the color-duplication fix already
+  handed to Arena.
+- A real condition/logic library (`logic-eval.ts`): compare text/number/date,
+  contains/starts_with/ends_with, regex, and/or/not, decision tree, switch,
+  expression, set_variable — broader than MailPurse's condition node already.
+- `workflow-monitoring.tsx`: run-level dashboard (running/retry/scheduled/
+  dead-letter/paused counts, a runs-over-time bar chart).
+- AI node types already registered: classify, generate_reply, summarize,
+  sentiment, intent, crm_note, email, rewrite, translate, categorize,
+  classify_lead, extract, followup, decision — each a **single fixed AI call**,
+  not an agent that can loop and call tools.
+
+## 2. Confirmed gaps, in priority order
+
+1. **No AI Agent node** (tool-calling, multi-step reasoning). Every existing
+   `ai.*` node is one fixed call. This is the headline gap — see §3 below.
+2. **No per-node funnel/drop-off analytics.** `workflow-monitoring.tsx` has
+   run-level stats but nothing keyed by `node_id` the way MailPurse's Analytics
+   tab does (`funnel` array, drop-off at each step). This is real, user-visible
+   value and MailPurse — a CodeCanyon script — already has it. Cheap to be
+   behind on this.
+3. **No re-entry policy / frequency cap.** HubSpot defaults re-enrollment to
+   *off* specifically to stop runaway repeat-sends; MailPurse has the same plus
+   an explicit days-based frequency cap. Nothing in `automations` table or UI
+   does this today — a workspace could flood one contact if a trigger fires
+   repeatedly. Worth checking against the CRM-lifecycle trigger rate-limit
+   brake already shipped (`euromiles.crm_trigger_rate_limit`), which guards a
+   different failure mode (self-feeding graphs), not repeat-enrollment of the
+   same person.
+4. **No goal/exit condition decoupled from the branch tree.** HubSpot and
+   ActiveCampaign both let you define "if this becomes true, pull the record
+   out of the automation entirely, whatever branch it's in." Nothing in
+   `node-registry.ts` does this — `logic.if`/`logic.switch` only route, they
+   don't exit.
+5. **No A/B/n split node.** Every product surveyed has one (HubSpot "Random
+   distribution by percentage," Make/Braze/Customer.io/ActiveCampaign variants).
+   Two real design choices to make deliberately, not default into:
+   - **Auto-pick-winner or not** — Braze/Customer.io auto-pick; ActiveCampaign
+     deliberately never does, treating that as a separate feature. Worth
+     choosing on purpose.
+   - **Hide interim per-path stats until the test concludes** — Braze's
+     "Winning Path" does this specifically to stop people from peeking and
+     stopping early on a biased partial result. Worth copying regardless of
+     which default above is picked.
+6. **No pinned/sample test data per node.** n8n lets you pin a node's output so
+   downstream nodes use fixed sample data during manual test runs instead of
+   re-triggering real side effects. For a CRM this matters more than most
+   products surveyed — a test run that actually sends a WhatsApp message or
+   emails a real contact is a real support complaint waiting to happen.
+7. **No workflow versioning UI**, despite `workflow_versions` already existing
+   as a table (`src/lib/workflows/workflows.functions.ts` writes to it) — found
+   no canvas-level version history/restore UI reading it back. n8n's
+   canvas-preview-per-version is the bar; even a plain list-and-restore would
+   close most of the gap.
+8. **No sticky notes / canvas documentation.** n8n and Zapier Canvas both treat
+   this as baseline. Cheap to add: a text annotation node type that doesn't
+   participate in execution.
+9. **No workflow-portfolio health view.** HubSpot's Health tab (flagged
+   "needs review," "unused 90+ days") is a fleet-level view once a workspace
+   has dozens of automations — lower priority than 1–7, note for later.
+
+## 3. The AI Agent node — design, for Arena to build
+
+### Why this is different from every existing `ai.*` node
+
+Every current AI node type is one deterministic call: input in, one output out,
+same shape as `logic.compare_text`. An **agent** node is a bounded, local loop:
+it can call tools (any of the engine's own action nodes, or a whole sub-
+automation) more than once, decide what to do next based on each tool's result,
+and only then hand a structured result back to the rest of the graph. The outer
+canvas stays a deterministic workflow; the agent node is a self-contained pocket
+of agentic dynamism with a hard ceiling on how far it can run.
+
+This is exactly the LangGraph "workflows vs. agents" distinction — n8n's own
+AI Agent node is a small LangGraph-style loop embedded as one node. Matches the
+engine's existing suspend/resume contract: an agent node's tool-call loop is
+just several `executeNode` calls chained server-side within one node
+execution, same transactional shape as the cascade node already shipped.
+
+### Field set to build (priority order, synthesized from n8n, Make, Langdock, Gumloop — not invented)
+
+1. **Model + fallback model.** Model picker (whatever AI provider gateway
+   `BUILD_SPEC.md` already names); a fallback model/provider that engages
+   automatically on timeout/rate-limit/error, one retry, then fail — Make's
+   "fallback connection" pattern.
+2. **System prompt / instructions**, with the same `{{upstream.output}}`-style
+   variable interpolation the rest of the builder's text fields already use.
+3. **Tool allow-list — explicit, scoped, not blanket access.** The agent may
+   only call action nodes the workflow author has explicitly connected to it
+   (same idiom as n8n's Tool sub-nodes): don't expose every registered action
+   to every agent by default. Include the ability to name a whole sub-
+   automation as a callable tool (reuses whatever sub-workflow/"execute
+   workflow" primitive gets built, if it doesn't exist yet — check with Arena).
+4. **Max steps.** Hard numeric ceiling on the tool-call loop, default ~25
+   (Langdock's exact default), min 1, max 100. This is a safety ceiling against
+   runaway cost/infinite loops, not a quality knob — frame it that way in the
+   UI copy.
+5. **Structured output schema.** Named, typed fields (string/number/boolean/
+   array + description) the agent's final answer must conform to, so a
+   downstream `logic.if`/`logic.switch` can branch on it reliably. This is the
+   field that makes an agent interoperate safely with the rest of a
+   deterministic graph — without it, nothing downstream has anything solid to
+   key off. Auto-retry once on malformed output before failing (n8n's
+   "auto-fixing output parser" pattern).
+6. **Per-tool human-approval flag.** Not a single global "ask permission"
+   toggle on the agent — a flag on each individual tool the agent is allowed
+   to call, so e.g. "look up CRM record" runs free while "send WhatsApp
+   message" or "update deal stage" pauses for a human. Routes through whatever
+   the existing handoff/approval primitive is (`wa-handoff-routing.server.ts`
+   territory, or a new lightweight approval queue if that doesn't fit).
+7. **Error-handling policy**, reusing the same four-way vocabulary worth
+   standardizing across the whole engine, not just this node: **Stop** the run
+   / **Continue via a dedicated error branch** / **Continue silently** /
+   **Retry** (n attempts, backoff). n8n and Langdock both converge on this
+   exact four-way split independently — treat it as the de facto standard.
+8. **Cost ceiling.** Per-run token/spend cap, with alert thresholds (Langdock:
+   50/75/90%) — AI inference is metered spend in a way the rest of the engine's
+   deterministic nodes never had to account for; this should probably plug into
+   whatever billing/credits model the product already has for AI nodes
+   generally, not just this one.
+9. **Execution trace specific to the agent** — a readable step-by-step log of
+   what the agent called and why, separate from the generic node run-status
+   badge (Make's "Reasoning" tab is the clearest example of this done well).
+
+### What NOT to build yet (explicitly deferred, not forgotten)
+
+Memory/context persistence across runs, knowledge-base/RAG attachment, and
+multi-agent delegation (agent-calls-agent) are all real patterns in the
+research but are v2 territory — the field set above (1–9) is what makes a
+single agent node safe and useful inside a deterministic canvas; those three
+make agents more capable but aren't required to ship a first version safely.
+
+---
+
+## 4. Prompt-to-flow AI generator (added after the mockup, per the user's direct ask)
+
+Not in the codebase at all today — confirmed by grep across `workflow-builder-ui`
+for any prompt/generate-workflow path; `ai-automations-panel.tsx` only
+*suggests* automations from activity, it doesn't build a graph from free text.
+Full mockup is the third artboard in the published canvas mockup
+(`AIGenerate.dc.html`, linked from a new "Generate with AI" toolbar button on
+the main canvas — see the artifact link note at the top of this doc).
+
+Design, matching the industry pattern (HubSpot Breeze, Zapier/Make AI builders):
+
+1. **Prompt box**, not a modal — shown either as the canvas's empty state or
+   via the toolbar button on an existing graph. Free text + a couple of
+   example-prompt chips to seed first-time use.
+2. **AI proposes, never commits directly.** The result renders as dashed,
+   clearly-marked "AI suggested" ghost nodes on the canvas — same node cards,
+   visually distinct border/label — with three actions: **Use this flow**
+   (commits the nodes as normal, fully editable ones), **Regenerate** (new
+   attempt from the same prompt), **Edit prompt** (revise and retry). Nothing
+   touches `automations`/`workflow_queue` until "Use this flow" is clicked.
+3. Reuses the same structured-output idea as the AI Agent node (§3): the
+   generation call should return a typed graph shape (node list + edges) the
+   builder already knows how to render — not raw prose the UI has to parse
+   per response.
+4. Scope for v1: generate trigger + up to ~5 downstream nodes from one prompt.
+   Don't try to one-shot a whole multi-branch, multi-AB-split automation —
+   match the mockup's example (trigger → condition → action → wait-and-check),
+   which is the realistic ceiling for a first version.
+
+## Suggested build order for Arena
+
+1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
+   cheap, both real production gaps, neither blocked on a design decision.
+2. Goal/exit node (item 4) — needs one decision: does an exit remove the run
+   from `workflow_queue` outright or mark it completed-early? Small, answerable
+   quickly.
+3. AI Agent node (§3) — the big one. Needs the tool-allow-list and sub-workflow-
+   as-tool question settled first (does a "call another automation" primitive
+   already exist anywhere in the engine? If not, that's a prerequisite, not
+   part of the agent node itself).
+4. A/B split node, sticky notes, pinned test data, versioning UI, health
+   dashboard — roughly in that order, none blocking the others.
