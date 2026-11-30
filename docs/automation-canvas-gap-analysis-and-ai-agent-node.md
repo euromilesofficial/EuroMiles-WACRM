@@ -524,6 +524,80 @@ through the real code rather than guessing:
     apps; only the canvas-facing node layer and the Sheets runtime gap are
     missing.
 
+## 10. App connector priority list (Gmail, Outlook, Notion, Zoom, Teams, Meet + the rest)
+
+User asked for Gmail, Drive, Outlook, Notion, plus Zoom/Teams/Google Meet
+meeting links. Traced every one through the real code rather than guessing.
+Same pattern as §9 repeats across the whole marketplace: `runtime.server.ts`
+(the generic dispatcher all OAuth2 marketplace providers are supposed to go
+through) has **zero per-provider branches at all** — only Google
+Calendar/Drive/Contacts get real API calls, via a separate file
+(`google-api-runtime.server.ts`) that isn't part of the generic dispatcher.
+Every other OAuth2 marketplace entry is declared with a full capability
+list and `hasServerRuntime: true` and has no implementation behind it.
+
+**Tier 1 — real, working code exists today; wire into `node-registry.ts`, don't rebuild:**
+- **Gmail** — `src/lib/email/gmail.server.ts` has a real, working
+  `sendGmailEmail`, message/attachment fetch, token refresh/revoke. Used
+  today for the email channel, not exposed as an automation node.
+- **Google Calendar** — real create/list/update/cancel event calls.
+- **Google Drive** — real list/upload file calls.
+- **Google Contacts** — real list/upsert calls.
+- **Zoom** — `src/lib/booking/providers/meeting/zoom.server.ts` has a
+  real, working `createMeeting` call with a genuine access token exchange
+  — but it's scoped inside the booking module's meeting-link generator,
+  not callable as a general automation action. Needs generalizing, not
+  building from scratch.
+- **Microsoft Teams (meeting link)** and **Google Meet (meeting link)** —
+  same situation as Zoom: real code in
+  `src/lib/booking/providers/meeting/{teams,google-meet}.server.ts`,
+  booking-scoped only. The user's "get Zoom/Teams/Meet meetings" ask is
+  **already solved for the booking flow**; what's missing is the same
+  capability as a standalone action node any automation can call, not
+  only one triggered by a booking.
+- **Slack (incoming webhook)** — `action.slack.notify` already works today
+  as a real automation node. This fully covers "post a message to Slack"
+  already; no new work needed for that specific capability.
+
+**Tier 2 — advertised in the Integrations marketplace, `hasServerRuntime:
+true`, but no actual implementation exists — same bug class as the Google
+Sheets finding in §9, confirmed across the rest of the marketplace:**
+- **Google Sheets** (read/append/update rows, new-row trigger) — bug
+  already documented in §9.
+- **Microsoft Teams — channel messaging** (`post_message`) — distinct from
+  the meeting-link generator above; this is "post an alert to a Teams
+  channel," and it's declared but not implemented.
+- **Microsoft 365 / Outlook** (`send_mail`, `list_files`) — declared, not
+  implemented. This is the user's "Outlook" ask specifically — currently
+  not real anywhere.
+- **Slack (OAuth, `post_message`/`slash_command`)** — declared, not
+  implemented, but lower priority: the existing real webhook-based
+  `action.slack.notify` already covers the common case (post a message).
+  Only worth fixing if slash-command *triggers* or richer OAuth scopes
+  (reading channel history) become a real need.
+- **Discord** — same pattern, declared and not implemented.
+
+**Tier 3 — not present anywhere in the codebase, genuinely net-new:**
+- **Notion** — zero references anywhere. Real demand across verticals
+  (shared docs, lightweight CRM-adjacent databases, team wikis) — worth
+  adding: page create/update, database row create/query as actions, plus
+  a Notion-as-knowledge-base angle that ties into the RAG item (§8 item 24)
+  if that gets built.
+- **Google Docs** — zero references anywhere, not even a marketplace
+  listing. Create/append/export as actions.
+- **Google Meet as a standalone connector** — today it only exists buried
+  in the booking meeting-link generator (Tier 1); promoting it to its own
+  marketplace entry + node, independent of booking, is lower effort than
+  it looks since the OAuth and API call already exist, just needs the same
+  generalization as Zoom/Teams above.
+
+**Recommended build order for this section specifically**: fix the Tier 2
+bugs first (Sheets, Teams channel messaging, Outlook) since they're
+advertised as working and aren't — that's a trust problem, not just a
+missing feature. Then wire all of Tier 1 into the canvas (cheapest, real
+code already exists). Notion and Google Docs (Tier 3) are the only
+genuinely new integration work in this list.
+
 ## Suggested build order for Arena
 
 1. Per-node funnel analytics (item 2) and re-entry/frequency-cap (item 3) — both
