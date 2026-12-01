@@ -11,6 +11,7 @@
  */
 import { sbAny } from "@/lib/supabase/untyped";
 import type { SupabaseLike } from "./engine.server";
+import { blockedByReentry, contactOfPayload, parseReentryPolicy } from "./reentry.server";
 
 export type FanoutOptions = {
   workspaceId?: string;
@@ -30,7 +31,14 @@ export type FanoutOptions = {
   limit?: number;
 };
 
-export type FanoutResult = { enqueued: number; matched: number; filtered: number; deduped: number };
+export type FanoutResult = {
+  enqueued: number;
+  matched: number;
+  filtered: number;
+  deduped: number;
+  /** Automations skipped because this contact hit their trigger's re-entry cap. */
+  reentryBlocked: number;
+};
 
 export async function enqueueEventRuns(
   supabase: SupabaseLike,
@@ -57,8 +65,14 @@ export async function enqueueEventRuns(
     graph: unknown;
   }>);
 
-  const result: FanoutResult = { enqueued: 0, matched: rows.length, filtered: 0, deduped: 0 };
-  const selected = rows.filter((a) => {
+  const result: FanoutResult = {
+    enqueued: 0,
+    matched: rows.length,
+    filtered: 0,
+    deduped: 0,
+    reentryBlocked: 0,
+  };
+  let selected = rows.filter((a) => {
     if (!options.matches) return true;
     const ok = options.matches((a.trigger_config ?? {}) as Record<string, unknown>, a.graph);
     if (!ok) result.filtered++;
@@ -66,6 +80,31 @@ export async function enqueueEventRuns(
   });
   result.matched = selected.length;
   if (selected.length === 0) return result;
+
+  // Re-entry cap: "at most N runs per contact per window", set on the trigger
+  // node. Only automations that opted in are checked, so an unlimited
+  // automation costs nothing.
+  const contactId = contactOfPayload(options.payload);
+  if (contactId) {
+    const policies = new Map(
+      selected
+        .map((a) => [a.id, parseReentryPolicy(a.trigger_config)] as const)
+        .filter(([, policy]) => policy.limit !== null),
+    );
+    if (policies.size > 0) {
+      const blocked = await blockedByReentry(supabase, {
+        workspaceId: options.workspaceId ?? selected[0].workspace_id,
+        contactId,
+        policies,
+      });
+      if (blocked.size > 0) {
+        selected = selected.filter((a) => !blocked.has(a.id));
+        result.reentryBlocked = blocked.size;
+        result.matched = selected.length;
+        if (selected.length === 0) return result;
+      }
+    }
+  }
 
   let toInsert = selected.map((a) => ({
     workspace_id: a.workspace_id,

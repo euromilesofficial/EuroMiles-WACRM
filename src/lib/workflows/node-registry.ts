@@ -82,6 +82,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
         { value: "regex", label: "Regex" },
       ] },
       { key: "channel_id", label: "Channel", type: "reference", reference: "channel" },
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
     ],
     outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
@@ -1352,6 +1354,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     inputs: [
       { key: "channels", label: "Channels (comma-separated)", type: "text", placeholder: "whatsapp,instagram,email,sms" },
       { key: "keyword", label: "Keyword filter", type: "text" },
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
     ],
     outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
@@ -1362,6 +1366,10 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Instagram DM received",
     description: "Fires on inbound Instagram Direct Message.",
     icon: "Instagram",
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
     outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
@@ -1371,6 +1379,10 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Messenger message received",
     description: "Fires on inbound Facebook Messenger message.",
     icon: "MessageSquare",
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
     outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
@@ -1380,6 +1392,10 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Telegram message received",
     description: "Fires on inbound Telegram message.",
     icon: "Send",
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
     outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
@@ -1389,6 +1405,10 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Email received",
     description: "Fires on inbound email to a shared inbox.",
     icon: "Mail",
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
     outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
@@ -1398,6 +1418,10 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "SMS received",
     description: "Fires on inbound SMS message.",
     icon: "Smartphone",
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
     outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
@@ -1407,6 +1431,10 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Live Chat message received",
     description: "Fires on inbound Live Chat message from the website widget.",
     icon: "MessageCircle",
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
     outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
