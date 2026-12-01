@@ -42,11 +42,14 @@ import { NodeInspector } from "./node-inspector";
 import { TemplateGallery } from "./template-gallery";
 import { QuickAddPicker } from "./quick-add-picker";
 import { SimulateRunDialog } from "./simulate-run-dialog";
+import { FunnelPanel } from "./funnel-panel";
+import { useAutomationFunnel } from "./use-automation-funnel";
 import { useLayout } from "@/shared/contexts/layout-context";
 import type { WorkflowTemplate } from "@/lib/workflows/templates";
 import {
   Undo2, Redo2, Save, Rocket, LayoutTemplate, AlertTriangle, CheckCircle2,
   Loader2, ArrowLeft, History, Copy as CopyIcon, Play, X as XIcon, Zap, Share2, MoreHorizontal,
+  BarChart3,
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -594,6 +597,14 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
   const testRunFn = useServerFn(testRunWorkflow);
   const [testOpen, setTestOpen] = React.useState(false);
   const [simulateOpen, setSimulateOpen] = React.useState(false);
+  const [funnelOpen, setFunnelOpen] = React.useState(false);
+  // Counted server-side, from workflow_run_steps; the panel only paints it.
+  const funnel = useAutomationFunnel({
+    automationId: workflowId,
+    workspaceId: automation?.workspace_id ?? null,
+    graph: history.graph,
+    enabled: funnelOpen,
+  });
   const testMutation = useMutation({
     mutationFn: async (input: Record<string, unknown>) =>
       testRunFn({
@@ -746,6 +757,15 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
             </DropdownMenuContent>
           </DropdownMenu>
           <ValidationBadge errors={errorCount} warnings={warnCount} />
+          <button
+            onClick={() => setFunnelOpen((open) => !open)}
+            aria-pressed={funnelOpen}
+            title="Where did runs stop? Per-node counts from the last 30 days"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-control border border-border bg-surface text-xs font-medium hover:bg-muted transition"
+          >
+            <BarChart3 className="w-3.5 h-3.5" />
+            Funnel
+          </button>
           <button
             onClick={() => setSimulateOpen(true)}
             disabled={readOnly || errorCount > 0 || testMutation.isPending}
@@ -925,6 +945,15 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
 
       <TemplateGallery open={showTemplates} onClose={() => setShowTemplates(false)} onApply={applyTemplate} />
       <QuickAddPicker open={showQuickAdd} onClose={() => setShowQuickAdd(false)} onPick={addPresetNode} />
+      {funnelOpen && (
+        <FunnelPanel
+          funnel={funnel.funnel}
+          labels={funnel.labels}
+          loading={funnel.loading}
+          error={funnel.error}
+          onClose={() => setFunnelOpen(false)}
+        />
+      )}
       <SimulateRunDialog
         open={simulateOpen}
         onClose={() => setSimulateOpen(false)}

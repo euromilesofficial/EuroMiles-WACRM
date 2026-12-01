@@ -3,7 +3,7 @@
   "version": "7.3.4",
   "private": true,
   "homepage": "https://app.example.com",
-  "description": "EuroMilesCRM – Multi-tenant WhatsApp CRM, Omnichannel Inbox, and AI Automation platform.",
+  "description": "EuroMilesCRM \u2013 Multi-tenant WhatsApp CRM, Omnichannel Inbox, and AI Automation platform.",
   "author": "EuroMiles",
   "type": "commonjs",
   "main": "eslint.config.mjs",
@@ -77,7 +77,8 @@
     "db:push:dry": "node scripts/db-push.mjs --dry-run",
     "postinstall": "node scripts/install-fast-tsc.mjs",
     "build:cloudflare": "node scripts/build-cloudflare.mjs",
-    "deploy:cloudflare": "node scripts/copy-docs-to-output.mjs && node scripts/deploy-cloudflare.mjs"
+    "deploy:cloudflare": "node scripts/copy-docs-to-output.mjs && node scripts/deploy-cloudflare.mjs",
+    "typecheck:touched": "tsc-classic --noEmit -p tsconfig.touched.json"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.12",
