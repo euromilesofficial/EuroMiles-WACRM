@@ -306,8 +306,22 @@ export function redactSecrets(bag: VariableBag, scoped: ScopedVariable[]): Varia
 
 /** Static suggestions surfaced in the expression builder. */
 export const MERGE_FIELD_SUGGESTIONS: Array<{ group: string; path: string; description: string }> = [
-  { group: "Trigger", path: "trigger.message.text", description: "Incoming message text" },
-  { group: "Trigger", path: "trigger.message.from", description: "Sender phone number" },
+  { group: "Trigger", path: "trigger.text", description: "Incoming message text" },
+  { group: "Trigger", path: "trigger.channel", description: "whatsapp / messenger / instagram / telegram / email / sms / livechat" },
+  { group: "Trigger", path: "trigger.contact_id", description: "Contact who sent the message" },
+  { group: "Trigger", path: "trigger.conversation_id", description: "Conversation the message belongs to" },
+  { group: "Trigger", path: "trigger.message_id", description: "Stored inbox message id" },
+  { group: "Trigger", path: "trigger.occurred_at", description: "When the event happened (ISO 8601)" },
+  {
+    group: "Trigger",
+    path: "trigger.replied_already",
+    description:
+      "true when a parked workflow run had already answered this message — branch on it to avoid a second automatic reply",
+  },
+  { group: "Trigger", path: "trigger.status", description: "Delivery receipts: delivered or read" },
+  { group: "Trigger", path: "trigger.is_template", description: "Delivery receipts: the message was an approved template" },
+  { group: "Trigger", path: "trigger.message.text", description: "Incoming message text (legacy alias of trigger.text)" },
+  { group: "Trigger", path: "trigger.message.from", description: "Sender phone number (legacy alias)" },
   { group: "Trigger", path: "trigger.event", description: "Trigger event name" },
   { group: "Contact", path: "contact.id", description: "Contact ID" },
   { group: "Contact", path: "contact.name", description: "Contact full name" },

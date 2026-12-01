@@ -77,8 +77,7 @@ function deliveryPayload(mid: string) {
 describe.skipIf(!PG_URL)("Messenger ingest → workflow triggers", () => {
   let pool: Pool | undefined;
   let db: PgSnap;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let sql: (text: string, values?: unknown[]) => Promise<any[]>;
+  let sql: (text: string, values?: unknown[]) => Promise<Array<Record<string, unknown>>>;
   let workspaceId: string;
 
   const rows = async (query: string, values: unknown[] = []) => sql(query, values);
@@ -105,7 +104,7 @@ describe.skipIf(!PG_URL)("Messenger ingest → workflow triggers", () => {
     scoped.pathname = `/${DB_NAME}`;
     pool = new Pool({ connectionString: scoped.toString(), max: 4 });
     db = new PgSnap(pool);
-    sql = async (text, values = []) => (await pool!.query(text, values)).rows as Record<string, unknown>[];
+    sql = async (text, values = []) => (await pool!.query(text, values)).rows;
 
     await sql(readFileSync(path.resolve("tests/integration/support/schema.sql"), "utf8"));
     await sql(`
@@ -175,8 +174,9 @@ describe.skipIf(!PG_URL)("Messenger ingest → workflow triggers", () => {
       );
     `);
 
-    workspaceId = (await rows(`INSERT INTO public.workspaces (name) VALUES ('messenger') RETURNING id`))[0]
-      .id as string;
+    workspaceId = String(
+      (await rows(`INSERT INTO public.workspaces (name) VALUES ('messenger') RETURNING id`))[0].id,
+    );
 
     await rows(
       `INSERT INTO public.messenger_accounts (workspace_id, page_id, page_name, status, access_token_ciphertext)
@@ -243,7 +243,7 @@ describe.skipIf(!PG_URL)("Messenger ingest → workflow triggers", () => {
         text: "do you ship to Pune?",
         replied_already: false,
       });
-      expect((rowsForTrigger[0].input.contact_id as string) ?? null).toEqual(expect.any(String));
+      expect(String(rowsForTrigger[0].input.contact_id ?? "")).toEqual(expect.any(String));
     }
   });
 

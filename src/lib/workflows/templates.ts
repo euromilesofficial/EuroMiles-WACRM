@@ -231,6 +231,72 @@ export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
     },
   },
   {
+    id: "answer-only-when-silent",
+    name: "Answer only if nobody already did",
+    description:
+      "Reply to an inbound message only when no parked run has answered it yet. The inbound payload carries replied_already for exactly this: a message can reach a resumed run, the chatbot and this automation, and this graph opts out of being the second reply.",
+    category: "WhatsApp",
+    icon: "PauseCircle",
+    graph: {
+      nodes: [
+        { id: "n1", type: "trigger.message.received", position: t(60, 160), config: {} },
+        {
+          id: "n2",
+          type: "logic.not",
+          position: t(360, 160),
+          config: { expression: "{{trigger.replied_already}}" },
+        },
+        {
+          id: "n3",
+          type: "action.whatsapp.send_message",
+          position: t(660, 80),
+          config: {
+            contact_id: "{{trigger.contact_id}}",
+            body: "Thanks for getting in touch, {{contact.name}}. A teammate will pick this up shortly.",
+          },
+        },
+      ],
+      // logic.not is a plain pass/fail gate: a false result ends the run, so a
+      // message somebody already answered simply stays quiet.
+      edges: [
+        { id: "e1", source: "n1", target: "n2" },
+        { id: "e2", source: "n2", target: "n3" },
+      ],
+    },
+  },
+  {
+    id: "template-delivered-followup",
+    name: "Follow up when a template lands",
+    description:
+      "When an approved template is delivered but the contact stays quiet, create a task for the owning agent. Uses trigger.template.delivered, which fires only for template messages — not for every delivery.",
+    category: "Follow-up",
+    icon: "PackageCheck",
+    graph: {
+      nodes: [
+        { id: "n1", type: "trigger.template.delivered", position: t(60, 160), config: {} },
+        {
+          id: "n2",
+          type: "logic.wait_for_reply",
+          position: t(360, 160),
+          config: { contact_id: "{{trigger.contact_id}}", timeout: 24, unit: "hours" },
+        },
+        {
+          id: "n3",
+          type: "action.task.create",
+          position: t(660, 260),
+          config: {
+            title: "{{contact.name}} was sent {{trigger.template_name}} and has not replied",
+            priority: "normal",
+          },
+        },
+      ],
+      edges: [
+        { id: "e1", source: "n1", target: "n2" },
+        { id: "e2", source: "n2", target: "n3", branch: "timeout" },
+      ],
+    },
+  },
+  {
     id: "blank",
     name: "Blank workflow",
     description: "Start from scratch.",

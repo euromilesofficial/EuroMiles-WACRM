@@ -70,7 +70,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "trigger",
     category: "WhatsApp",
     label: "New message",
-    description: "Fires when a customer sends an inbound WhatsApp message.",
+    description:
+      "Fires when a customer sends an inbound message on any channel. The payload carries replied_already — true if a parked workflow run had already answered — so a graph can decide whether a second automatic reply is wanted.",
     icon: "MessageCircle",
     inputs: [
       { key: "keyword", label: "Keyword filter", type: "text", placeholder: "e.g. HELP" },
@@ -82,7 +83,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       ] },
       { key: "channel_id", label: "Channel", type: "reference", reference: "channel" },
     ],
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.message.delivered",
@@ -92,7 +93,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     description: "Fires when an outbound message is delivered to the recipient.",
     icon: "CheckCheck",
     inputs: [{ key: "channel_id", label: "Channel", type: "reference", reference: "channel" }],
-    outputSchema: { message: "object", contact: "object" },
+    outputSchema: { channel: "string", status: "string", contact_id: "string", conversation_id: "string", message_id: "string", is_template: "boolean", template_name: "string", occurred_at: "string" },
   },
   {
     type: "trigger.message.read",
@@ -102,7 +103,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     description: "Fires when the recipient reads (blue-ticks) an outbound message.",
     icon: "Eye",
     inputs: [{ key: "channel_id", label: "Channel", type: "reference", reference: "channel" }],
-    outputSchema: { message: "object", contact: "object" },
+    outputSchema: { channel: "string", status: "string", contact_id: "string", conversation_id: "string", message_id: "string", is_template: "boolean", template_name: "string", occurred_at: "string" },
   },
   {
     type: "trigger.template.delivered",
@@ -115,7 +116,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "template_id", label: "Template", type: "reference", reference: "wa_template" },
       { key: "channel_id", label: "Channel", type: "reference", reference: "channel" },
     ],
-    outputSchema: { message: "object", template: "object", contact: "object" },
+    outputSchema: { channel: "string", status: "string", contact_id: "string", conversation_id: "string", message_id: "string", is_template: "boolean", template_name: "string", occurred_at: "string" },
   },
   {
     type: "trigger.conversation.created",
@@ -1352,7 +1353,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "channels", label: "Channels (comma-separated)", type: "text", placeholder: "whatsapp,instagram,email,sms" },
       { key: "keyword", label: "Keyword filter", type: "text" },
     ],
-    outputSchema: { channel: "string", message: "object", contact: "object", conversation: "object" },
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.instagram.message.received",
@@ -1361,7 +1362,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Instagram DM received",
     description: "Fires on inbound Instagram Direct Message.",
     icon: "Instagram",
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.messenger.message.received",
@@ -1370,7 +1371,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Messenger message received",
     description: "Fires on inbound Facebook Messenger message.",
     icon: "MessageSquare",
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.telegram.message.received",
@@ -1379,7 +1380,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Telegram message received",
     description: "Fires on inbound Telegram message.",
     icon: "Send",
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.email.received",
@@ -1388,7 +1389,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Email received",
     description: "Fires on inbound email to a shared inbox.",
     icon: "Mail",
-    outputSchema: { email: "object", contact: "object", conversation: "object" },
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.sms.received",
@@ -1397,7 +1398,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "SMS received",
     description: "Fires on inbound SMS message.",
     icon: "Smartphone",
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.livechat.message.received",
@@ -1406,7 +1407,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Live Chat message received",
     description: "Fires on inbound Live Chat message from the website widget.",
     icon: "MessageCircle",
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.call.completed",
