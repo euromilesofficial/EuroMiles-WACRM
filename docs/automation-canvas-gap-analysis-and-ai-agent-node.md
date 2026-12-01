@@ -835,3 +835,61 @@ of its other points conflict with this).
    both build on #4, do them after.
 7. Environment promotion (§5 item 15) — defer; needs a product decision on
    whether EuroMilesCRM gets multiple environments per workspace at all.
+
+## 15. Exact visual idiom corrections (verified against the n8n reference mockup fix)
+
+Re-checked the four n8n reference screenshots against our own canvas mockup and
+found the mockup itself was still missing the idiom in several concrete,
+implementable ways. These are exact, not stylistic suggestions — build to these
+values.
+
+1. **Trigger node shape**: `border-radius: 45px 10px 10px 45px` (fully rounded
+   left edge, normal right edge) — not the same rounded-rect as other nodes.
+
+2. **AI Agent cluster ports** (the thing still not rendered anywhere in real
+   code): below the AI Agent node, one port per sub-connection —
+   Chat Model (required, label gets a literal red `*`), Memory, Tool
+   (repeatable — multiple sub-nodes fan out from the same port, side by side),
+   Output Parser. Each port: a small rotated-square "diamond" connector dot at
+   the node's bottom edge, a dashed vertical line (`border-left: 1.6px dashed`)
+   dropping ~26-30px, then a small circular sub-node (36-40px diameter, white
+   fill, 1.5px border) with a brand/concept icon inside, label below. An
+   unfilled port shows a small square "+" instead of a circle. Sub-nodes get
+   their own green checkmark badge when executed, independent of the parent
+   node's badge.
+
+3. **Execution state is a border color, not a floating badge.** Executed node
+   = `border-color: #16a34a` (green) on the whole node, plus a small checkmark
+   circle at **bottom-right**, overlapping the border (`right: -7px; bottom:
+   -7px`) — not top-right. Error state is the same pattern in red, with the
+   word "Error" next to the failing output port and a red-outlined add-button
+   on that branch.
+
+4. **Connector handles**: every edge gets a small filled grey circle
+   (`6px`, `#9aa0ad`) at its start and a small triangle arrowhead
+   (`border-left: 6px solid #b9bcc5`, transparent top/bottom) at its end,
+   flush against the next node's input edge. Plain lines with no handles is
+   not the idiom.
+
+5. **Branch nodes get literal inline "true"/"false" chips** right at the
+   node's output edge (small grey pill, `#f1f2f5` bg, `#596273` text,
+   ~9.5px font) — in addition to, not instead of, any domain-specific branch
+   label pill further down the canvas (e.g. "High-Intent Lead").
+
+6. **Every open branch end gets a trailing "+" add-node tile**
+   (20x20px, 1.3px border, 5px radius) — a chain that just stops with no
+   add-affordance is not the idiom.
+
+7. **Node subtitle convention**: `<verb>: <object>` lowercase, taken from the
+   node's actual configured operation — e.g. `append: nurture list`,
+   `sendMessage: team`, `create: event` — not a generic category description.
+
+8. **Still open, not yet fixed even in the mockup**: edge routing is straight
+   orthogonal line segments (absolutely-positioned divs), not the real
+   elbow/bezier SVG path routing n8n uses. Fixing this means switching the
+   canvas's edge-rendering to SVG `<path>` with rounded corners — a real
+   rendering change, not a CSS tweak. Flagged here so it isn't silently
+   skipped when this section is implemented.
+
+None of this needs design judgment — it's copy-exact from the reference
+screenshots and the corrected mockup. Build it to these values, not to taste.
