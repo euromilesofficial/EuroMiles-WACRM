@@ -11,12 +11,6 @@ import { ChannelIcon } from "@/components/app/inbox/channel-icon";
 import { nodeChannel } from "./node-channel";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-const KIND_COLORS: Record<string, string> = {
-  trigger: "text-emerald-600 bg-emerald-500/10",
-  action: "text-sky-600 bg-sky-500/10",
-  logic: "text-amber-600 bg-amber-500/10",
-  ai: "text-fuchsia-600 bg-fuchsia-500/10",
-};
 
 export const NodePalette = React.memo(function NodePalette({ onAdd }: { onAdd: (def: NodeDefinition) => void }) {
   const [q, setQ] = React.useState("");
@@ -66,7 +60,8 @@ export const NodePalette = React.memo(function NodePalette({ onAdd }: { onAdd: (
       // Real brand logo for channel nodes. Everything else keeps the simple icon.
       <ChannelIcon channel={nodeChannel(n.type)} boxed className="w-7 h-7 shrink-0" />
     ) : (
-      <div className={`w-7 h-7 rounded-control grid place-items-center shrink-0 ${KIND_COLORS[n.kind]}`}>
+      // §14: a plain gray-stroke icon, no tinted chip — the icon is the identity.
+      <div className="w-7 h-7 rounded-control grid place-items-center shrink-0 text-[#6c7482]">
         <Icon className="w-3.5 h-3.5" />
       </div>
     );

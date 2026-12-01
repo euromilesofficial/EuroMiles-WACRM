@@ -41,6 +41,8 @@ import { NodePalette } from "./node-palette";
 import { NodeInspector } from "./node-inspector";
 import { TemplateGallery } from "./template-gallery";
 import { QuickAddPicker } from "./quick-add-picker";
+import { ElbowEdge } from "./custom-edge";
+import { CanvasActionsContext, type CanvasAddTarget } from "./canvas-actions";
 import { SimulateRunDialog } from "./simulate-run-dialog";
 import { FunnelPanel } from "./funnel-panel";
 import { useAutomationFunnel } from "./use-automation-funnel";
@@ -71,6 +73,8 @@ const UNAVAILABLE_REASON =
   "This workflow belongs to a different workspace, so it’s read-only here. Switch organization from the sidebar to edit it.";
 
 const nodeTypes = { wf: CustomNode };
+// §14/§15.8: edges are real SVG paths with rounded elbows, not default beziers.
+const edgeTypes = { elbow: ElbowEdge };
 
 const genId = () => `n_${Math.random().toString(36).slice(2, 10)}`;
 
@@ -152,6 +156,12 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
   const [saveState, setSaveState] = React.useState<"idle" | "saving" | "saved" | "error">("idle");
   const [showTemplates, setShowTemplates] = React.useState(false);
   const [showQuickAdd, setShowQuickAdd] = React.useState(false);
+  // §15.6 / §14: which output the add-tile was clicked on, so the node picked in
+  // the quick-add ends up connected to it instead of floating loose.
+  const [pendingAnchor, setPendingAnchor] = React.useState<CanvasAddTarget | null>(null);
+  // Set when the "+" on an edge is used: the new node is spliced into that edge
+  // rather than appended after a node.
+  const [pendingEdgeId, setPendingEdgeId] = React.useState<string | null>(null);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const clipboard = React.useRef<WorkflowNode | null>(null);
   const initialized = React.useRef(false);
@@ -187,6 +197,7 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
     [history.graph, invalidIds, runStatuses],
   );
   const selectedNode = selectedId ? history.graph.nodes.find((n) => n.id === selectedId) ?? null : null;
+
 
   // The workflow may load (RLS allows it) while the active tenant points at a
   // different workspace — every write would then be scoped wrong. Rather than
@@ -233,6 +244,25 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
   React.useEffect(() => {
     readOnlyReasonRef.current = readOnlyReason;
   }, [readOnlyReason]);
+
+  // §14: the "+" that appears on hover over a connection opens the same quick-add,
+  // and the picked node is spliced into that edge. The handler rides on the canvas
+  // edge only — `fromReactFlow` drops it when the graph is saved.
+  const canvasEdges = React.useMemo(
+    () =>
+      edges.map((edge) => ({
+        ...edge,
+        data: {
+          onInsert: (edgeId: string) => {
+            if (!allowEdit()) return;
+            setPendingEdgeId(edgeId);
+            setPendingAnchor(null);
+            setShowQuickAdd(true);
+          },
+        },
+      })),
+    [edges, allowEdit],
+  );
 
 
 
@@ -472,8 +502,7 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
           sourceHandle: branch ?? null,
           label: branch,
           id: newEdgeId(conn.source, conn.target, branch),
-          type: "default",
-          animated: true,
+          type: "elbow",
           markerEnd: { type: MarkerType.ArrowClosed },
         },
         edges,
@@ -497,13 +526,45 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
   const addPresetNode = React.useCallback(
     (type: string, label: string, config: Record<string, unknown>) => {
       if (!allowEdit()) return;
-      const pos = { x: 200 + Math.random() * 220, y: 160 + Math.random() * 140 };
+      const anchorNode = pendingAnchor
+        ? history.graph.nodes.find((n) => n.id === pendingAnchor.nodeId)
+        : undefined;
+      const pos = anchorNode
+        ? { x: anchorNode.position.x + 260, y: anchorNode.position.y + 40 }
+        : { x: 200 + Math.random() * 220, y: 160 + Math.random() * 140 };
       const newNode: WorkflowNode = { id: genId(), type, position: pos, config, label };
-      history.commit((g) => ({ ...g, nodes: [...g.nodes, newNode] }));
+      const spliceId = pendingEdgeId;
+      const spliceEdge = spliceId ? history.graph.edges.find((e) => e.id === spliceId) : undefined;
+      history.commit((g) => {
+        const nodes = [...g.nodes, newNode];
+        if (spliceEdge) {
+          // Edge "+": keep the branch on the first hop, drop the original edge.
+          const head = {
+            id: newEdgeId(spliceEdge.source, newNode.id, spliceEdge.branch),
+            source: spliceEdge.source,
+            target: newNode.id,
+            branch: spliceEdge.branch,
+          };
+          const tail = { id: newEdgeId(newNode.id, spliceEdge.target), source: newNode.id, target: spliceEdge.target };
+          return {
+            ...g,
+            nodes,
+            edges: [...g.edges.filter((e) => e.id !== spliceEdge.id), head, tail],
+          };
+        }
+        if (!anchorNode) return { ...g, nodes };
+        // Connecting on pick is the whole point of the trailing add tile: a new node
+        // that appears unattached is not what the tile offered.
+        const branch = pendingAnchor?.handle ?? undefined;
+        const edge = { id: newEdgeId(anchorNode.id, newNode.id, branch), source: anchorNode.id, target: newNode.id, branch };
+        return { ...g, nodes, edges: [...g.edges, edge] };
+      });
       setSelectedId(newNode.id);
       toast.success(`${label} added`);
+      setPendingAnchor(null);
+      setPendingEdgeId(null);
     },
-    [history, allowEdit],
+    [history, allowEdit, pendingAnchor, pendingEdgeId],
   );
 
 
@@ -837,10 +898,13 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
       <div className="flex-1 flex min-h-0">
         {readOnly ? null : <NodePalette onAdd={(def) => addNode(def)} />}
 
+        <CanvasActionsContext.Provider
+          value={{ requestAdd: (target) => { if (allowEdit()) { setPendingAnchor(target); setShowQuickAdd(true); } } }}
+        >
         <div ref={wrapperRef} className="flex-1 relative" onDrop={onDrop} onDragOver={onDragOver}>
           <ReactFlow
             nodes={rfNodes}
-            edges={edges}
+            edges={canvasEdges}
             nodeTypes={nodeTypes}
             onNodesChange={onNodesChange}
             onNodeDragStop={onNodeDragStop}
@@ -858,7 +922,8 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
             minZoom={0.2}
             onlyRenderVisibleElements
             maxZoom={2}
-            defaultEdgeOptions={{ type: "default", animated: true }}
+            defaultEdgeOptions={{ type: "elbow" }}
+            edgeTypes={edgeTypes}
             className="bg-background"
           >
             <Background variant={BackgroundVariant.Dots} gap={20} size={1} className="!bg-background opacity-60" />
@@ -872,10 +937,8 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
               pannable
               zoomable
               className="!bg-surface !border !border-border !rounded-control overflow-hidden"
-              nodeColor={(n) => {
-                const kind = NODE_REGISTRY_BY_TYPE[(n.data as WFNodeData)?.type]?.kind ?? "action";
-                return kind === "trigger" ? "#10b981" : kind === "logic" ? "#f59e0b" : kind === "ai" ? "#d946ef" : "#0ea5e9";
-              }}
+              // §14: no kind colours anywhere, the minimap included.
+              nodeColor={(n) => ((n.data as WFNodeData)?.runStatus === "failed" ? "#e8573f" : "#c7cbd3")}
               maskColor="hsl(var(--background) / 0.6)"
             />
 
@@ -928,6 +991,7 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
             </div>
           )}
         </div>
+        </CanvasActionsContext.Provider>
 
         {selectedNode && (
           <NodeInspector
@@ -944,7 +1008,15 @@ function BuilderInner({ workflowId }: { workflowId: string }) {
       </div>
 
       <TemplateGallery open={showTemplates} onClose={() => setShowTemplates(false)} onApply={applyTemplate} />
-      <QuickAddPicker open={showQuickAdd} onClose={() => setShowQuickAdd(false)} onPick={addPresetNode} />
+      <QuickAddPicker
+        open={showQuickAdd}
+        onClose={() => {
+          setShowQuickAdd(false);
+          setPendingAnchor(null);
+          setPendingEdgeId(null);
+        }}
+        onPick={addPresetNode}
+      />
       {funnelOpen && (
         <FunnelPanel
           funnel={funnel.funnel}
