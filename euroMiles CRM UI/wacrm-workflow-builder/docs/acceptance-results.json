@@ -1,0 +1,163 @@
+{
+  "WB-001": [
+    "NOT-TESTED",
+    "blank-canvas empty state not automated in this pass"
+  ],
+  "WB-002": [
+    "NOT-TESTED",
+    "drag/connect/undo determinism not automated"
+  ],
+  "WB-003": [
+    "NOT-TESTED",
+    "incompatible-port rejection not automated"
+  ],
+  "WB-004": [
+    "NOT-TESTED",
+    "cycle blocking is client-side only; server validation BLOCKED-BACKEND"
+  ],
+  "WB-005": [
+    "NOT-TESTED",
+    "guard built; covered by tests/guard.py (run separately)"
+  ],
+  "WB-006": [
+    "PASS",
+    "status before='Draft' after='Draft'"
+  ],
+  "WB-007": [
+    "NOT-TESTED",
+    "publish preflight exists; CAS conflict needs backend"
+  ],
+  "WB-008": [
+    "BLOCKED-BACKEND",
+    "pinned in-flight runs need an execution store"
+  ],
+  "WB-009": [
+    "NOT-TESTED",
+    "no restorable (non-current) version in seed data"
+  ],
+  "WB-010": [
+    "PASS",
+    "7 nodes keyboard-focusable; Enter opens settings"
+  ],
+  "WB-011": [
+    "PASS",
+    "Save is disabled with no tool allow-listed"
+  ],
+  "WB-012": [
+    "PASS",
+    "no tool invoked when none allow-listed"
+  ],
+  "WB-013": [
+    "PASS",
+    "run stopped at step limit 1"
+  ],
+  "WB-014": [
+    "PASS",
+    "write tool defaults to approval and pauses the run"
+  ],
+  "WB-015": [
+    "BLOCKED-BACKEND",
+    "output parser repair needs a model"
+  ],
+  "WB-016": [
+    "NOT-TESTED",
+    "AI proposal is ghost until accepted; not automated"
+  ],
+  "WB-017": [
+    "BLOCKED-BACKEND",
+    "server schema validation for proposals"
+  ],
+  "WB-018": [
+    "NOT-TESTED",
+    "AI builder cancel/regenerate not automated"
+  ],
+  "WB-019": [
+    "BLOCKED-BACKEND",
+    "real agent trace needs a model"
+  ],
+  "WB-020": [
+    "PASS",
+    "test toast states no real sends"
+  ],
+  "WB-021": [
+    "NOT-TESTED",
+    "pinned test data not built"
+  ],
+  "WB-022": [
+    "NOT-TESTED",
+    "live-test confirmation not built"
+  ],
+  "WB-023": [
+    "BLOCKED-BACKEND",
+    "re-entry enforcement needs event store"
+  ],
+  "WB-024": [
+    "BLOCKED-BACKEND",
+    "recursion guard needs runtime"
+  ],
+  "WB-025": [
+    "BLOCKED-BACKEND",
+    "idempotent writes need connectors"
+  ],
+  "WB-026": [
+    "PASS",
+    "executions labelled simulated, per-step detail present"
+  ],
+  "WB-027": [
+    "BLOCKED-BACKEND",
+    "durable waits need a worker"
+  ],
+  "WB-028": [
+    "BLOCKED-BACKEND",
+    "webhook signature needs public endpoint"
+  ],
+  "WB-029": [
+    "BLOCKED-BACKEND",
+    "scheduler with DST needs runtime"
+  ],
+  "WB-030": [
+    "PASS",
+    "connection status labelled simulated (not verified operations)"
+  ],
+  "WB-031": [
+    "BLOCKED-BACKEND",
+    "OAuth expiry needs provider"
+  ],
+  "WB-032": [
+    "BLOCKED-BACKEND",
+    "secret storage needs vault"
+  ],
+  "WB-033": [
+    "BLOCKED-BACKEND",
+    "tenant isolation needs backend"
+  ],
+  "WB-034": [
+    "BLOCKED-BACKEND",
+    "SSRF guard needs server HTTP node"
+  ],
+  "WB-035": [
+    "NOT-TESTED",
+    "metric denominators not automated"
+  ],
+  "WB-036": [
+    "BLOCKED-BACKEND",
+    "A/B allocation not built"
+  ],
+  "WB-037": [
+    "PASS",
+    "reduced-motion rule present in styles.css"
+  ],
+  "WB-038": [
+    "NOT-TESTED",
+    "failure-state recovery not automated"
+  ],
+  "WB-039": [
+    "BLOCKED-BACKEND",
+    "durable release commit needs backend"
+  ],
+  "WB-040": [
+    "NOT-TESTED",
+    "audit log UI not built; client-only audit is not authoritative"
+  ],
+  "_page_errors": []
+}

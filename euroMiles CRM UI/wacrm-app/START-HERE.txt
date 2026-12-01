@@ -1,0 +1,112 @@
+WACRM Website CMS — start here
+==============================
+
+TL;DR
+  Double-click  WACRM-CMS.html.  That is the whole app: one self-contained file,
+  no install, no build, no server, no internet. 4.75 MB.
+
+How to run it — pick one
+------------------------
+  1. Just look at it (recommended)
+       WACRM-CMS.html                 ← double-click
+
+  2. Serve it locally (some browsers prefer http:// to file://)
+       python3 serve.py               → http://localhost:4173
+       (zero packages; Python 3 only)
+
+  3. Work on the source
+       npm ci                         ← exact versions, ~5 s
+       npm run build                  → rebuilds WACRM-CMS.html + the zip
+       open WACRM-CMS.html
+     NOTE: `npm run dev` (Vite, :5173) currently fails with a React hooks-order
+     error that only the dev build enforces. The built file is the verified
+     path; see README §19.
+
+What is built
+-------------
+  Overview            sidebar → Overview            #/overview        M1
+  Sites & Domains     sidebar → Sites & Domains     #/sites           M2
+  Pages & Routes      sidebar → Pages               #/pages           M3
+  Visual Builder      sidebar → Visual Builder      #/builder         M4
+    + AI              build a page from a prompt, or rewrite copy in-canvas
+  Block Library       sidebar → Block Library       #/library         M5
+  Theme Studio        sidebar → Theme Studio        #/theme           M6 / M6.1
+
+  Everything else in the sidebar (Layouts & Templates, Menus, Media, Forms,
+  Publishing, SEO, Localization, Security, Settings) renders a placeholder that
+  states what the module will contain. Publishing belongs to Module 11 alone —
+  nothing in this build publishes.
+
+States — reachable, not decorative
+----------------------------------
+  Beaker icon, top right → Default / Loading skeletons / Empty (no data in
+  range) / Error — service down / Publish conflict / Permission denied (Viewer).
+
+  Save paths are compare-and-swap: a stale save returns 409 and opens the
+  conflict modal. Theme Studio saves a DRAFT only.
+
+Which file is which
+-------------------
+  WACRM-CMS.html    the built, runnable app   ← the one you open
+  index.html        Vite's dev entry; opened from disk it explains itself and
+                    forwards to WACRM-CMS.html
+  src/              React 19 + TypeScript source
+  scripts/          handover · package · qa-all · fetch-theme-fonts · ensure-font-data
+  serve.py          zero-dependency static server (Python 3)
+  qa/               WebP captures of the audited states (never shipped)
+  checkpoint.sh     build → commit → push → verify the remote head
+
+Read in this order
+------------------
+  README.md               everything: install, architecture, modules, testing, git
+  HANDOVER.md             generated project state — read this first if you are
+                          picking the work up (human or agent). Regenerates on
+                          build and on `npm run qa`.
+  BACKEND-PLAN.md         the backend contract behind every button (not built)
+  INTERLINK-PLAN.md       CMS ↔ CRM architecture (D1–D8) + automation matrix
+  AI-BUILDER-SPEC.md      AI mode: tasks, pipeline, states, endpoints
+  THEME-STUDIO-BENCHMARK.md  the competitive study that produced M6.1
+  MODULE-6.2-REVIEW.md    M6.2 audit: 10 presets, font downloads, the complete
+                          theme bundle, and every interlink with its proof
+  MODULE-7-SPEC.md        M7 Layouts & Templates — submitted spec (persisted)
+  MODULE-7-BENCHMARK.md   9 production CMSs, mechanism by mechanism
+  MODULE-7-GAP-REVIEW.md  M7 review: 22 findings + decisions + build plan
+  MODULE-7-BUILD.md       M7 build record: what ships, interlink proof, deltas
+  MODULE-*-SPEC / -DECISIONS / -REVIEW / -GAP-REVIEW   per-module documentation
+  MODULE-7-AUDIT.md       achieved vs left for Module 7, with the uncomfortable parts
+  PROVENANCE / templates/ the 14 MIT starters, licence text, source commit
+  STATE-COVERAGE.md       every state per module, how to trigger it
+  STORAGE.md              where the bytes go (52 MB workspace, why)
+  ROLLBACK.md             tags and revert recipes
+  PUSH-TO-GIT.md          the exact remote state, with hashes
+
+QA — 15 suites, 1042 assertions, against the built file
+-----------------------------------------------------
+  source scripts/qa-env.sh     (once per shell; installs Chromium's libs in /tmp)
+  npm run qa                   → qa/last-run.json + regenerated HANDOVER.md
+
+  qa_theme.py 241 · qa_pages.py 106 · qa_layouts.py 99 · qa_builder.py 98
+  qa_library.py 90 · qa_import.py 65 · qa_ai.py 60 · qa_module2.py 48
+  qa_states_m4.py 47 · qa_states_m3.py 40 · qa_states_m1.py 39
+  qa_states_m7.py 38 · qa_flows.py 38 · qa_m7_links.py 33 · qa_react.py (smoke)
+
+Module status
+-------------
+  M1 Overview         built · 39 state + 38 flow checks
+  M2 Sites & Domains  built to the accepted v2 layout · 48 checks
+  M3 Pages & Routes   built · 106 module + 40 state checks
+  M4 Visual Builder   built · 98 module + 47 state + 60 AI checks
+  M5 Block Library    built · 90 checks
+  M6 / M6.1 / M6.2    built · 241 checks (type scale, 13 roles, specimen,
+                      revisions, 10 presets, 50 embedded + 1,746 indexed fonts
+                      with real woff2 downloads, complete theme bundle,
+                      builder canvas rendered in the site theme)
+  M7 Layouts & Templates  built · 99 module + 38 state checks
+  M8 · M9 · M10 · M11 next, one at a time
+
+If the page is ever blank
+-------------------------
+  - Make sure you opened WACRM-CMS.html (or index.html), not src/main.tsx.
+  - Some browsers quarantine scripts in files that arrived inside a ZIP on
+    macOS. Either allow it, or use option 2: python3 serve.py.
+  - Nothing is fetched from the network, so a blank page is never a CDN problem.

@@ -1,0 +1,539 @@
+{
+  "$comment": "Human-maintained source of truth for the generated HANDOVER.md. Edit this file, run `npm run handover`, never edit HANDOVER.md by hand.",
+  "project": {
+    "name": "WACRM Website CMS",
+    "tagline": "Desktop-first SaaS Website CMS, built module by module as a front-end prototype over a simulated backend.",
+    "artifact": "WACRM-CMS.html",
+    "stack": "React 19 + TypeScript (strict) + Vite 7 + vite-plugin-singlefile; plain CSS design system; no runtime dependencies beyond React; nothing fetched from a CDN, so the artifact works offline from file://.",
+    "audience": "A new engineer or an AI coding agent (Claude Code, Codex) picking this up cold.",
+    "sideArtifacts": [
+      "../wacrm-app.zip",
+      "../wacrm-app.bundle"
+    ]
+  },
+  "rules": [
+    "One module at a time: the screen, every CTA/dropdown action, and every operation state — nothing ships half-wired.",
+    "Every state must be reachable and code-backed: loading, empty, error, viewer/read-only, conflict, permission denied.",
+    "The artifact must open by double-click: single HTML file, no build, no server, no node_modules, no network.",
+    "Match the approved mock: typography, spacing, alignment, full-screen fit, no empty gaps.",
+    "Never present generated copy as verified fact; no invented claims, no fake analytics.",
+    "Dropdown panels must never span the screen. Non-goals: raw HTML/CSS/JS, repeaters, page-level SEO, marketplace, staging, co-editing.",
+    "Commit and tag every milestone; keep rollback tags; never persist the GitHub token; rebuild the zip on every change.",
+    "Every build ships a zip: `npm run build` ends with `scripts/package.mjs`, which rewrites /home/user/wacrm-app.zip and verifies the WACRM-CMS.html inside it matches the fresh build.",
+    "Pushing to GitHub needs a credential that this sandbox does not have — run /home/user/push-to-github.sh with GITHUB_TOKEN, or hand over wacrm-app.bundle. See PUSH-TO-GIT.md.",
+    "The reference mocks live in Git at `uploads/` and nowhere else: 16 WebP files (2.9 MB, re-encoded from 27.1 MB of PNG at q86), committed and marked `skip-worktree`, so no working copy exists on disk. Read one with `git -C repo show HEAD:uploads/<file> > /tmp/<file>`.",
+    "END-OF-TASK ROUTINE (user's standing instruction): every time a file is created, anything is modified, or a task completes — run `/home/user/checkpoint.sh \"what changed\"`. It rebuilds the app + HANDOVER + zip, mirrors the tree into repo/, commits, pushes main and all tags, and verifies the remote head. Nothing is left uncommitted.",
+    "GitHub credential: /home/user/.gh-token (0600, outside the repo). Expiry date in /home/user/.gh-token-expiry — currently 2026-11-17; checkpoint.sh warns when under 12h remain and prints the regenerate link. Never committed: a pre-commit gate refuses token patterns. If it lapses, the push fails with 401 and nothing is lost — commits stay local until the next checkpoint.",
+    "Catalogue counts are computed from the registry (20 types · 23 sections · 14 saved). If a number appears twice in the source, one of them is a defect, not a default.",
+    "Only Insert into Page may mutate a page from Module 5, and it must pass `expectRevision` so a stale modal gets a 409."
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "name": "Overview",
+      "route": "#/overview",
+      "status": "done",
+      "evidence": "qa_states_m1.py 39/39 · qa_flows.py 38/0",
+      "notes": "Dashboard grid, 6 KPI drawers, funnel, acquisition, site health, publishing rail, release wizard, rollback."
+    },
+    {
+      "id": "M2",
+      "name": "Sites & Domains",
+      "route": "#/sites",
+      "status": "done",
+      "evidence": "qa_module2.py 48/48 · state matrix in STATE-COVERAGE.md",
+      "notes": "Define.ai-style two-pane registry, create wizard, DNS/SSL verification, archive/restore, domain checks."
+    },
+    {
+      "id": "M3",
+      "name": "Pages & Routes",
+      "route": "#/pages?site=&tab=&q=&page=&sel=",
+      "status": "done",
+      "evidence": "qa_pages.py 106/106 · qa_states_m3.py 40/40",
+      "notes": "Registry + tree + inspector, 8 modals, slug/route guards, deep links, trash with restore window."
+    },
+    {
+      "id": "M4",
+      "name": "Visual Builder",
+      "route": "#/builder?site=&page=&sel=&lib=&insp=",
+      "status": "done",
+      "evidence": "qa_builder.py 97/97 · qa_states_m4.py 47/47",
+      "notes": "3-panel editor, 19 blocks / 23 sections / 5 templates, drag with refusal reasons, token-bounded style, autosave 2 s + CAS, revisions with block diff + restore, AI copy stream, publish handoff into M1."
+    },
+    {
+      "id": "M5",
+      "name": "Block Library",
+      "route": "#/library",
+      "status": "done",
+      "evidence": "qa_library.py 90/90 · qa_builder.py 98/98",
+      "notes": "Four views (All · Native 20 · Sections 23 · Saved 14), computed KPI/in-use counts, filter rail, grouped grid + list, inspector (Overview/Properties/Compatibility · Overview/Structure/Usage), Insert into Page with six outcomes, Create from page section, duplicate, guarded delete."
+    },
+    {
+      "id": "M6",
+      "name": "Theme Studio",
+      "route": "#/theme",
+      "status": "done",
+      "evidence": "qa_theme.py 127/127",
+      "notes": "Three tabs (Brand Tokens · Typography · Presets), nine colour roles + derived on-primary, computed WCAG pairs, discrete geometry, six embedded self-hosted font families (242 KB woff2 in the artifact), live read-only preview through the M4 renderer at 1440/768/375, preset library with import/export, CAS draft save, conflict + unsaved guards, publish hand-off into M4's release flow."
+    },
+    {
+      "id": "M6.1",
+      "name": "Theme Studio completion + Google Fonts library",
+      "route": "#/theme",
+      "status": "done",
+      "evidence": "qa_theme.py 198/198",
+      "notes": "Closes the four Tier-A gaps from THEME-STUDIO-BENCHMARK.md: (G1) a derived six-step type scale with ratio, leadings, trackings and fluid clamp(), edited in a Type Scale card and obeyed by the preview; (G2) 13 colour roles adding muted/link/border/ring, 14 measured contrast pairs with per-role thresholds and the divider advisory floor; (G3) a 1:1 specimen sheet covering type, palette, buttons in four states, four field states, alerts, pills, card, table, radius and spacing; (G4) a Revisions rail + diff modal whose restore fills the working copy and never saves. Fonts: the 50 most-used Google Fonts families embedded (2.48 MB woff2, variable-first) plus the full 1,746-family index, searchable with category counts and an embedded-only default; locked rows state the reason. Document schema is now version 2 with a stated v1 migration. Embedded set trimmed from 247 to the top 50 on 2026-11-15 (D16); every family outside the 50 is searchable and one Get click from its fetch command."
+    },
+    {
+      "id": "M7",
+      "name": "Layouts & Templates",
+      "route": "#/layouts",
+      "status": "done",
+      "evidence": "qa_layouts.py 99/99 · qa_states_m7.py 38/38 · qa_m7_links.py 45/45 · qa_m7_export_edit.py 24/24 · qa_m7_inline.py 15/15 · qa_m7_ai.py 18/18 · qa_m7_footer.py 17/17 · qa_m7_diff.py 16/16 · qa_m7_zip.py 20/20",
+      "notes": "Master layouts (shell + required content slot + slot policy), page templates, shared regions (announcement, header, footer) with a Global Footer drawer, usage and bulk reassignment, revisions, prebuilt and HTML/JSON import, JSON/XML/CSV export, click-to-edit text on the canvas with the AI copy bubble. Shared chrome is edited in its drawer, not inline. Limits: MODULE-7-BUILD.md §5."
+    },
+    {
+      "id": "M8",
+      "name": "Menus & Navigation",
+      "route": "#/menus",
+      "status": "built",
+      "evidence": "qa_m8_menus.py 69/69 (24 unit + 45 browser) · qa_m8_v3.py 35/35 (25 Node data-layer checks + 10 browser checks for spec v1.1 §31) · qa_m7_links.py 45/45",
+      "notes": "Spec v1.1 (§31) build. Built to the owner's three Module 8 mockups (MODULE-8-SPEC.md §2). Menu data: multiple menus (max 12), typed LinkRef, custom links validated (https, http, mailto, tel only), tree depth 3, drag and Alt+arrow reorder, mega panels 2–4 columns. Placements are owned by layouts: each layout slot (header, footer) holds one menu; Save Placement Draft; Replace in Draft; header unassign blocked. Publish compiles each placed live menu into its layout's header or footer and records a menuRef; the Layouts header modal shows sync state. Release gate: 'No broken menu references' blocks Freeze and the store refuses publishRelease. Rollback restores menus and bindings together as a new version. Open: Layouts does not yet edit bindings (read-only there); footer drawer not re-verified; Layouts preview does not pin a menu revision; release modal DNS/SSL/CWV checks are still fixed passes. Not owner-approved as a verbatim copy: the v1.1 text must be re-pasted to replace the working copy."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "React 19 + TypeScript + Vite single-file build; vanilla JS rejected.",
+      "status": "locked"
+    },
+    {
+      "id": "D2",
+      "decision": "In-document canvas for the builder (not an iframe sandbox).",
+      "status": "locked"
+    },
+    {
+      "id": "D3",
+      "decision": "Advanced inspector visible but locked (4 groups).",
+      "status": "locked"
+    },
+    {
+      "id": "D4",
+      "decision": "19 offered block archetypes, 5 inlined generated photos.",
+      "status": "locked"
+    },
+    {
+      "id": "D5",
+      "decision": "Violet #6D4AFF primary, dark sidebar, light #F4F5F7 canvas.",
+      "status": "locked"
+    },
+    {
+      "id": "D6",
+      "decision": "Backend is not built now; every contract is written into BACKEND-PLAN.md instead.",
+      "status": "locked"
+    },
+    {
+      "id": "D7",
+      "decision": "Prototype states are reachable from the beaker menu (Default / Empty / Error / Publish conflict / Viewer).",
+      "status": "locked"
+    },
+    {
+      "id": "D8",
+      "decision": "Deep links are the QA contract: every screen must restore from its hash on a cold load.",
+      "status": "locked"
+    },
+    {
+      "id": "D13",
+      "label": "AI mode is a composer over the canvas",
+      "detail": "Three tasks (build a page / add a section / rewrite copy), one docked panel, one commit per action. Generation plans first, composes registry blocks, never invents a stat, and binds a generated form to a saved form. See AI-BUILDER-SPEC.md."
+    },
+    {
+      "id": "D14",
+      "label": "One AI surface at a time",
+      "detail": "While the composer is open the in-canvas AI Copy popover is suppressed (ai: aiPanel ? null : ai); two AI bubbles at once reads as a bug."
+    },
+    {
+      "id": "D15",
+      "decision": "Theme Studio publishes nothing: Save writes a draft revision, and the release flow (Module 4 today, Module 11 when it ships) is the only publish path.",
+      "status": "locked"
+    },
+    {
+      "id": "D16",
+      "decision": "Nine persisted colour roles plus one derived, read-only on-primary label colour chosen for 4.5:1 — the token the spec assumed but never defined.",
+      "status": "locked"
+    },
+    {
+      "id": "D17",
+      "decision": "Spacing = base (4|8) × density (compact/comfortable/spacious); radius and container width come from closed enums, so every export can be re-imported exactly.",
+      "status": "locked"
+    },
+    {
+      "id": "D18",
+      "decision": "Fonts ship inside the artifact as subsetted woff2 (6 families, OFL 1.1); families without an asset stay visible in the catalogue as Requires ingestion and cannot be selected.",
+      "status": "locked"
+    },
+    {
+      "id": "D19",
+      "decision": "\"Almost all Google Fonts\" = the top 50 families embedded (popularity order, 18 pinned because the product references them) + all 1,746 indexed with real metadata. Every indexed family carries a Get action that hands over the exact `npm run fonts -- --only=\\\"<family>\\\"` command and names the production ingest endpoint. Revised from 247 on 2026-11-15: the artifact had to fit the workspace budget.",
+      "status": "locked"
+    },
+    {
+      "id": "D20",
+      "decision": "Brand fonts (Google Sans, Product Sans, Material Symbols…) are excluded from the catalogue entirely — by the metadata flag and an explicit denylist — because they are not licensed for redistribution.",
+      "status": "locked"
+    },
+    {
+      "id": "D21",
+      "decision": "Font faces are registered lazily per family; M6 built one 14 MB stylesheet on mount.",
+      "status": "locked"
+    },
+    {
+      "id": "D22",
+      "decision": "The divider role is measured against an advisory 1.5:1 legibility floor, not SC 1.4.11's 3:1, because decorative rules are exempt; the focus ring is held to 3:1 because it identifies a control.",
+      "status": "locked"
+    },
+    {
+      "id": "D23",
+      "decision": "`link` is its own role, measured from itself. M6 measured link pairs against primary while no link token existed — the editor and the audit disagreed.",
+      "status": "locked"
+    },
+    {
+      "id": "D24",
+      "decision": "Type sizes are derived (base × ratio^n), never stored; fluid clamp() applies to h1–h3 only so body copy never shrinks with the viewport.",
+      "status": "locked"
+    },
+    {
+      "id": "D25",
+      "decision": "Restore never writes: it loads a revision into the working copy, marks it dirty and pushes an undo entry. Save remains the only write path, so CAS and the audit log stay honest.",
+      "status": "locked"
+    },
+    {
+      "id": "D26",
+      "decision": "Token document is version 2; the reader accepts 1 and 2, derives the four new roles and the default scale for a v1 file, and reports every derived field in the import review.",
+      "status": "locked"
+    },
+    {
+      "id": "D27",
+      "decision": "The specimen renders 1:1 at the studio width rather than scaled inside the 1440 px device frame — a specimen scaled to 42% is unreadable and therefore useless.",
+      "status": "locked"
+    },
+    {
+      "id": "D28",
+      "decision": "One repository, no mirror clone: /home/user/wacrm-app is the Git repository, so no artifact is stored twice. A symlink-based shared-copy variant was tried and abandoned — workspace snapshots drop symlinks and leave the tree inconsistent.",
+      "status": "locked"
+    }
+  ],
+  "next": {
+    "headline": "Modules 1–8 are built. Next: 9 (Media), 10 (Forms & Leads), 11 (Publishing & Releases); see README §18.",
+    "blockedOn": [
+      "Module 11 (Publishing & Releases) is the future owner of the publish surface — until then the theme draft rides Module 4's release dialog.",
+      "The GitHub token expires 17 Nov 2026 — rotate before then or pushes 401 (commits stay local, nothing is lost)."
+    ],
+    "tasks": [
+      "Module 8 (Menus & Navigation): built; no approved mock image (owner waived the gate). Review MODULE-8-SPEC.md before treating it as final.",
+      "Theme Studio 'Replace layout after review' stays disabled: a master layout references shared regions that an imported file cannot supply.",
+      "Decide Tier B of THEME-STUDIO-BENCHMARK.md: dark mode/modes (G5), palette generation (G6), DTCG export (G7), APCA column (G8), partial presets (G9). All researched and ranked; none approved.",
+      "Rotate the GitHub PAT before 17 Nov 2026 and rewrite /home/user/.gh-token + .gh-token-expiry.",
+      "Keep the count contract after every change: the library, the builder palette and the KPI strip must return the same numbers.",
+      "Font ingestion for the three non-embedded families is a server contract in BACKEND-PLAN.md — implementing it is what unblocks 'Requires ingestion'."
+    ]
+  },
+  "environment": {
+    "bootstrap": [
+      "node --version   # 20+ (built and verified on Node 22/26 types)",
+      "npm ci",
+      "sudo apt-get install -y libnspr4 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64",
+      "pip install playwright pillow",
+      "python3 -m playwright install chromium-headless-shell"
+    ],
+    "notes": "The apt batch is only needed on a bare Linux container; Chromium launch failures are system libraries, never app bugs. All QA runs against file:///home/user/wacrm-app/WACRM-CMS.html at 1440x900."
+  },
+  "qa": {
+    "runner": "npm run qa",
+    "suites": [
+      {
+        "file": "qa_ai.py",
+        "covers": "AI mode: composer, page generation, section, rewrite, 5 failure states, empty-page round trip"
+      },
+      {
+        "file": "qa_theme.py",
+        "name": "Module 6 — Theme Studio",
+        "assertions": 127,
+        "covers": "M6 three tabs, nine colour roles, WCAG ratios recomputed in Python, geometry, typography, presets CRUD, JSON import/export, preview viewports, guards, conflict, states"
+      },
+      {
+        "file": "qa_builder.py",
+        "covers": "M4 screen, panels, drag, AI, autosave, publish, revisions, 3 widths",
+        "assertions": 98
+      },
+      {
+        "file": "qa_states_m4.py",
+        "covers": "M4 state matrix",
+        "assertions": 47
+      },
+      {
+        "file": "qa_pages.py",
+        "covers": "M3 registry, tree, inspector, modals, deep links"
+      },
+      {
+        "file": "qa_states_m3.py",
+        "covers": "M3 state matrix"
+      },
+      {
+        "file": "qa_module2.py",
+        "covers": "M2 layout, geometry, data consistency"
+      },
+      {
+        "file": "qa_states_m1.py",
+        "covers": "M1 state matrix"
+      },
+      {
+        "file": "qa_flows.py",
+        "covers": "cross-module interaction script"
+      },
+      {
+        "file": "qa_react.py",
+        "covers": "full-page render, console clean, no overflow"
+      },
+      {
+        "file": "qa_library.py",
+        "name": "Module 5 — Block Library",
+        "assertions": 90,
+        "covers": "M5 four views, filters, native catalogue, inspector tabs + diagram, insert path"
+      },
+      {
+        "file": "qa_layouts.py",
+        "name": "Module 7 — Layouts & Templates",
+        "assertions": 99,
+        "covers": "geometry, derived counts, library, canvas, inspector mutations, bulk reassignment, templates, guarded deletion, overlays, a11y"
+      },
+      {
+        "file": "qa_states_m7.py",
+        "name": "Module 7 — state matrix & cross-module interlinks",
+        "assertions": 38,
+        "covers": "loading, empty, error/retry, denied (Viewer), save conflict, unsaved-leave guard, protected deletions, slot-policy enforcement in Module 4, resolved master layout on the builder canvas"
+      },
+      {
+        "file": "qa_import.py",
+        "name": "Module 7 — import & prebuilt library",
+        "assertions": 65,
+        "covers": "prebuilt browser (14 kits, search, category, provenance), HTML import report, script non-execution, dropped chrome, brand hints, bad file refusal, JSON bundle + page-builder project, unknown block naming, mapping editor + retype undo, export round trip, builder Save-as-template"
+      },
+      {
+        "file": "qa_m7_links.py",
+        "name": "Module 7 — revision history & interlinks",
+        "assertions": 45,
+        "covers": "revision drawer, M3 resolved-shell read-out + deep link, M5 block usage, M8 nav source, canvas shows real blocks, 100% vs Fit, Prebuilt kit drawn as a page, click-to-edit template blocks with save"
+      },
+      {
+        "file": "qa_m7_export_edit.py",
+        "name": "Module 7 — XML/CSV export & master-layout editing",
+        "assertions": 24,
+        "covers": "XML and CSV export parsed and cross-checked against each other; master-layout seed selection, live text edit, link field, items add/remove, Save enabled"
+      },
+      {
+        "file": "qa_m7_inline.py",
+        "name": "Module 7 — inline editing on the canvas",
+        "assertions": 15,
+        "covers": "click-to-edit text on master layouts and page templates, Enter/Escape/empty rules, hero link kind, inspector shares the draft, Save enabled and persisted within the session"
+      },
+      {
+        "file": "qa_builder_inline.py",
+        "name": "Module 4 — inline text editing on the Visual Builder canvas",
+        "assertions": 30,
+        "covers": "every text kind editable in place (headings, eyebrows, descriptions, list items, feature cards, text paragraphs, testimonials, FAQ, table cells, pricing tiers, periods and features, buttons, captions, hero links); one edit is one undo step; Ctrl+Z in a field is the field's own; Escape reverts; Enter commits; empty refused; inspector shares the document; status shows unsaved"
+      },
+      {
+        "file": "qa_m4_inline.py",
+        "name": "Module 4 — inline editing gaps",
+        "assertions": 17,
+        "covers": "canvas<->inspector sync both ways, Ctrl+Z on canvas, Save persists across tab switch, text inside Boxed CTA container, button label edit does not navigate"
+      },
+      {
+        "file": "qa_states.py",
+        "name": "Module 2 — state coverage audit",
+        "covers": "every state in MODULE-2-SPEC.md §6, against the built prototype"
+      },
+      {
+        "file": "qa_m7_ai.py",
+        "name": "Module 7 — AI copy on inline editing",
+        "assertions": 18,
+        "covers": "AI Copy bubble on master layout and page template canvases: streaming, Accept writes the draft and enables Save, Discard, Escape, viewer gets none"
+      },
+      {
+        "file": "qa_m7_footer.py",
+        "name": "Module 7 — shared Global Footer editing",
+        "assertions": 17,
+        "covers": "footer opens the Global Footer drawer from the canvas; note, column count, column titles and links save to the shared variant; footer has no inline text; template path"
+      },
+      {
+        "file": "qa_m7_diff.py",
+        "name": "Module 7 — revision diff (history drawer)",
+        "assertions": 16,
+        "covers": "per-revision Changes panel: added, removed and changed structure, with a diff of the shared chrome"
+      },
+      {
+        "file": "qa_m7_zip.py",
+        "name": "Module 7 — ZIP of HTML batch import",
+        "assertions": 20,
+        "covers": "ZIP tab: stored and deflated archives, zip-slip and encrypted refusal, size and count limits, one report across files"
+      },
+      {
+        "file": "qa_m8_menus.py",
+        "name": "Module 8 — Menus & Navigation",
+        "assertions": 69,
+        "covers": "unit (menu-db.ts in Node): link and depth rules, mega checks, sibling reorder, typed links, counts; browser: five tabs (Settings moved into Menu Builder), menu picker, add items, item settings, mega panel editor, preview devices, Validate Links, publish and versions, rollback, placements, delete guards, Viewer read-only, prototype states"
+      },
+      {
+        "file": "qa_m8_v3.py",
+        "name": "Module 8 — spec v1.1 §31 (data rules and browser)",
+        "assertions": 35,
+        "covers": "Node (one bundle of menu-db.ts and layout-db.ts): apply writes menuRef, placement draft rules (header required, unknown menu refused), publish compiles chrome, rollback restores menus and bindings together, delete guards, URL policy, tree operations; browser: Replace in Draft, Save Placement Draft toast, header unassign blocked, Alt+arrow reorder, tablet drawer, settings delete guard"
+      },
+      {
+        "file": "qa_m8_final.py",
+        "name": "Module 8 — closing gaps (Layouts bindings, pinned preview, footer drawer)",
+        "assertions": 14,
+        "covers": "browser: Layouts owns the header and footer menu bindings (placement draft, Replace in Draft confirmation, header cannot be unassigned); Layouts preview pins the live placement's menu revision and shows its nav and footer groups; a menu-bound footer's columns are read-only in the Global Footer drawer and show sync state"
+      },
+      {
+        "file": "qa_m8_dnd.py",
+        "name": "Module 8 — drag and drop and style controls (v4)",
+        "assertions": 29,
+        "covers": "unit (menu-db.ts in Node): drop before, after and inside; refusals for depth, mega placement, own subtree, item limit; page drops; style defaults. browser: real HTML5 drags onto top, middle and bottom zones; refused drop toast; page dragged from Add Items; Alt+arrow fallback; five presets, hover, dropdown animation, mega surface and animation reach the preview"
+      },
+      {
+        "file": "qa_m8_responsive.py",
+        "name": "Module 8 — responsive (1280, 1024, 768)",
+        "assertions": 13,
+        "covers": "browser: no sideways page scroll at 1280, 1024 and 768; mega editor two columns at 1280 and one at 1024; preset cards inside the settings column; builder stacks at 768; tablet preview shows the drawer; phone 390px builder stacks, phone drawer, tappable rows; no page errors"
+      },
+      {
+        "file": "qa_m8_hier.py",
+        "name": "Module 8 — hierarchy drag and drop, mega themes, effects (v5)",
+        "assertions": 16,
+        "covers": "unit (menu-db.ts in Node): drop at parent, child and grandchild depths; refusals past the third level, subtree depth, mega placement, own subtree; browser: pointer drags land at the child and parent levels; six mega themes, new drop animation and hover effect reach the preview"
+      },
+      {
+        "file": "qa_m8_swap.py",
+        "name": "Module 8 — swap submenu with main item, swap with next",
+        "assertions": 12,
+        "covers": "unit (menu-db.ts in Node): swap a submenu item with its main item (children kept, behaviour set), refusals at the top level and past three levels, swap with the next row; browser: row menu offers both swaps and the swap moves the item"
+      },
+      {
+        "file": "qa_m8_gaps.py",
+        "name": "Module 8 — open gaps closed (export/import, icons, View all, media art, auto-expand, auto-scroll, indicator)",
+        "assertions": 41,
+        "covers": "unit: JSON export keeps used panels only, round trip keeps icons, descriptions, View all and link icons, import refuses bad depth, mega placement, item limit, links, kind and version, store import is a draft; browser: toolbar on one line at 768px, Export JSON download, Import JSON creates a draft, item icon and description, View all, Media Library art, mega link icon and description, drag on a collapsed parent expands it, drag near the edge scrolls, indicator follows the pointer"
+      },
+      {
+        "file": "qa_m8_locale.py",
+        "name": "Module 8 — per-locale menus, live-site mega panels, Menu Status beside preview, mega image upload",
+        "assertions": 27,
+        "covers": "unit (menu-db.ts and layout-db.ts in Node): a menu has a language and translation is a draft copy, layouts have a language and a menu only fills a layout of its own language (checked on save and on layout change), placed menus cannot change language, publish and apply write the live menu tree to the header variant; browser: language and translate controls, Menu Status card beside the preview, live header dropdowns and mega panels in the layout preview, PNG/JPEG/WebP upload up to 400 KB with non-image refusal, no page errors"
+      }
+    ]
+  },
+  "contracts": [
+    {
+      "doc": "BACKEND-PLAN.md",
+      "section": "§7.1–§7.18",
+      "covers": "every screen surface of M1–M3 mapped to an endpoint"
+    },
+    {
+      "doc": "BACKEND-PLAN.md",
+      "section": "§7.19",
+      "covers": "builder draft CAS, revisions, library, AI stream, publish handoff"
+    },
+    {
+      "doc": "BACKEND-PLAN.md",
+      "section": "§8",
+      "covers": "publishing pipeline, compare-and-swap, rollback"
+    },
+    {
+      "doc": "STATE-COVERAGE.md",
+      "section": "whole file",
+      "covers": "every state per module, its trigger and its contract"
+    },
+    {
+      "doc": "MODULE-5-REVIEW.md",
+      "section": "§2, §4, §8",
+      "covers": "forms verdict, block benchmark, proposed palette and endpoints"
+    },
+    {
+      "doc": "MODULE-4-REVIEW.md",
+      "section": "§F, §J",
+      "covers": "the binding builder contract and what shipped"
+    },
+    {
+      "doc": "ROLLBACK.md",
+      "section": "whole file",
+      "covers": "tags and revert recipes"
+    }
+  ],
+  "traps": [
+    "Chrome/Chromium will not launch without the apt batch in environment.bootstrap — that is the container, not the app.",
+    "A hash-only goto does not reload; deep-link assertions must goto() then reload().",
+    "The store rewrites #/<screen> from its own filters after child effects; a screen owning query params must re-assert them on a short timer (builder uses 220 ms).",
+    "The builder's global key handler re-registers dialog listeners mid-dispatch — it must stand down while an overlay owns Escape.",
+    "QA counts that depend on a library tab are only valid after switching to that tab (#wb-tab-blocks).",
+    "Screenshots are WebP only; the workspace is capped at 128 MB and pruned dependency folders do not persist.",
+    "The zip must be built with: zip -rq wacrm-app.zip wacrm-app -x 'wacrm-app/node_modules/*' 'wacrm-app/dist/*' 'wacrm-app/.git/*'.",
+    "git commit fails with 'Author identity unknown' until a repo-local user.name/user.email is set.",
+    "The sandbox drops .git/config between turns, so the origin URL has to be re-added before a push.",
+    "The clean CRM copy (commit c07cbb6) has no CMS module and no GrapesJS — do not look for cms routes or a second editor; the React builder here is the only CMS.",
+    "Workspace snapshots and copies drop the execute bit on .githooks/pre-commit — after any restore run chmod +x .githooks/pre-commit and git update-index --chmod=+x .githooks/pre-commit, or git silently ignores the hook.",
+    {
+      "trap": "Two AI surfaces open at once",
+      "detail": "The in-canvas popover is driven by `ai` state and the composer by `aiPanel`; pass `ai: aiPanel ? null : ai` to Canvas or both render over the same selection."
+    },
+    {
+      "trap": "Streamed generation must not touch the document",
+      "detail": "streamPlan only reports rows; insertAiPanel does the single commit(). Anything that commits mid-stream breaks undo granularity and the 'page is untouched while it runs' assertion."
+    },
+    {
+      "trap": "A generated form block with no formId renders 'No form attached'",
+      "detail": "Bind BuilderAPI.forms(siteId)[0] at insert time; if there is none, say 'form needs a saved form' in the toast instead of shipping an empty shell."
+    },
+    {
+      "trap": "The cbar is a 3-part flex row",
+      "detail": "A pill added to .wb-cbar-l overlaps the centred device group (pointer events intercepted, click times out). Put new toolbar actions in .wb-cbar-r with flex:0 0 auto."
+    },
+    {
+      "trap": "repo/.git/config and ~/.gitconfig are not persisted",
+      "detail": "Every session starts with no remote, no identity and no core.hooksPath. Commits fail with 'empty ident name'. Set them (or use push-to-github.sh, which does) before the first commit of a turn."
+    },
+    {
+      "trap": "GitHub main is 18 commits behind the workspace",
+      "detail": "origin/main = d2dd7db (Module 3 spec review). Everything from Module 3's build onward is local only, and the workspace holds no token, so the push is a fast-forward waiting on a credential."
+    },
+    {
+      "trap": "Never store the PAT",
+      "detail": "push-to-github.sh passes the token inline to a single `git push` and never writes it to .git/config, a remote URL or a file; PUSH-TO-GIT.md documents the bundle route for anyone who would rather not share one."
+    },
+    "Never run `git sparse-checkout init` in repo/ — with this git build (2.47) it writes `/*` + `!/*/` and removes every directory (src, qa, uploads…) from the working tree, then `set` fails with 'specify directories rather than patterns'. Recover with `git sparse-checkout disable`. Nothing is lost (the objects are in .git), but the tree has to be re-materialised.",
+    "uploads/ is a single copy, inside repo/ — the 26 MB of mocks are committed at repo/uploads with MANIFEST.sha256. There is deliberately no second copy at /home/user/uploads; read them out of git instead of restoring a duplicate.",
+    "uploads/ is skip-worktree — do not be alarmed that the folder is missing: `git ls-files uploads` still lists 19 paths and `git show HEAD:uploads/...` works. To materialise them, `git update-index --no-skip-worktree $(git ls-files uploads)` then `git checkout -- uploads`; re-hide when done.",
+    "History rewrites must be range-limited: `git filter-branch --index-filter … -- d2dd7db..main` keeps the branch base (and therefore the fast-forward to origin) intact. A bare `--all` rewrites the root as well, and the push stops being a fast-forward — recover by re-cloning the pre-rewrite bundle, never by forcing.",
+    "Push state as of the token handover: origin/main was d2dd7db (Module 3 spec only). Everything from Module 3's build onward — 30 commits — was local until the first successful push; if a session ever finds origin behind again, run checkpoint.sh rather than assuming the work is safe.",
+    "Module 4's builder palette already owns the `lb-*` CSS namespace. Module 5 shipped as `m5-*` after a half-rendered grid exposed the collision — never reuse `lb-` for a new screen.",
+    "A card grid whose items are flex columns needs `align-items:start`; with the default `stretch`, Chrome resolves the cyclic height and collapses every card to one text line (thumb computed to 1px).",
+    "The section category `Forms` is separate from the block group `Form` (singular). Both are real and are asserted separately in qa_builder.py (C3/C3b) and qa_library.py (C5).",
+    "Playwright needs `LD_LIBRARY_PATH=/tmp/libs/root/usr/lib/x86_64-linux-gnu` after scripts/qa-env.sh — /tmp is wiped between sessions and the libs must be re-fetched with `apt-get download` (no root available)."
+  ],
+  "continuation": {
+    "firstTenMinutes": [
+      "Read HANDOVER.md (this file), then MODULE-4-REVIEW.md §J and STATE-COVERAGE.md.",
+      "Open WACRM-CMS.html and walk #/overview → #/sites → #/pages → #/builder.",
+      "Run npm run qa and confirm the tallies match the table below.",
+      "Read handover.config.json — that is where intent, decisions and next steps live."
+    ],
+    "definitionOfDone": [
+      "The screen works for every CTA and dropdown, in every state listed in STATE-COVERAGE.md.",
+      "tsc --noEmit is clean and the suite for the module is green; no earlier suite regressed.",
+      "No horizontal overflow at 1280 / 1440 / 1920.",
+      "BACKEND-PLAN.md carries a contract row for every new control.",
+      "The commit is tagged module-N-complete, HANDOVER.md is regenerated, and the zip is rebuilt."
+    ]
+  }
+}

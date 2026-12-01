@@ -1,0 +1,21 @@
+node_modules/
+dist/
+*.bundle
+.DS_Store
+
+# QA screenshots are generated artifacts, shipped in wacrm-app.zip instead
+qa/*.webp
+qa/*.png
+
+# credential — never in the repo
+.gh-token
+*.token
+
+# secrets must never enter a public repo — this one is PUBLIC
+findgreattoken*
+*secret*.ts
+.env
+.env.*
+
+# python bytecode is never tracked
+__pycache__/
