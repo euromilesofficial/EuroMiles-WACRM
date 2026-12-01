@@ -80,3 +80,61 @@ select set_config('euromiles.crm_trigger_suppress_ms', '0', false);
   outbound send). That path already has its own guard — an echo is never treated
   as an inbound message — but it is a different mechanism and is not unified with
   this brake.
+
+---
+
+# Follow-up: cycles that hop between automations (A → B → A)
+
+Status: **built** in `20261128220000_workflow_loop_cycles.sql`, 7 tests in
+`tests/integration/workflow-loop-cycles.postgres.test.ts`.
+
+## The shape the per-record brake cannot see
+
+```
+A: on deal.stage_changed → creates a task
+B: on task.created       → moves the deal's stage
+```
+
+Every hop is a *different automation*, and the branch A drives creates a *new
+record* each time, so the per-record window never matches it. The test above proves
+the hole rather than describing it: after four simulated hops the stage-change
+branch is held at exactly one run by the per-record brake, while the
+task-created branch keeps firing — the cycle simply runs at half speed forever.
+
+## Decision: a workspace burst circuit, not cycle detection
+
+Cycle *attribution* would need each run's writes to be traceable back to that run.
+The engine writes CRM rows through PostgREST, one request per statement, so there is
+nowhere to stamp a chain id the trigger could read — the same constraint that ruled
+out depth-in-payload for the per-record brake. Anything built on timing alone would
+be a guess dressed as a diagnosis.
+
+So the brake bounds the blast radius instead:
+
+- `wf_crm_burst_allow(workspace)` refuses fan-out once a workspace has enqueued
+  `euromiles.crm_burst_max` (default **120**) db-triggered runs inside
+  `euromiles.crm_burst_window_ms` (default **60000**). 120/minute is far above
+  honest CRM traffic in one workspace and far below a runaway cycle.
+- When it trips it raises a `WARNING` naming the workspace, the count, and the
+  **participating automations and event types** — so the next cycle is a log line,
+  not a mystery.
+- `0` disables it, as with every other brake here.
+
+## Diagnosis shipped alongside
+
+`public.workflow_loop_suspects` was the first attempt and was wrong: it grouped by
+record, and a cycle's whole trick is that one branch keeps making new records, so it
+found nothing. What shipped instead is `public.workflow_trigger_bursts` — per
+workspace, table and event, over the last hour: event count, distinct automations,
+distinct records. A cycle shows up as a table with a high count and *many distinct
+records*, which is exactly the signature the per-record brake cannot stop. The test
+asserts that signature on the runaway branch.
+
+## Remaining gap, stated plainly
+
+The burst circuit is a blast-radius limit, not a proof of termination: below 120
+events/minute a slow cycle is still allowed to run, and the per-automation 300/min
+cap remains the only bound on that. Closing it properly needs write provenance in
+the CRM rows themselves (an `automation_run_id` column the engine stamps), which is
+a schema change across five tables and belongs in its own piece of work, not
+smuggled into a brake.
