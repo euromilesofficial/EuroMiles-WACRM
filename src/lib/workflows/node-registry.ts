@@ -1328,6 +1328,31 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     outputSchema: { message: "string" },
   },
   {
+    // Design + decision layer landed (src/lib/workflows/ai-agent-plan.ts); the
+    // provider loop is not built yet, so the palette must not offer it. See
+    // docs/ai-agent-node-design.md.
+    type: "ai.agent",
+    kind: "action",
+    category: "AI",
+    label: "AI Agent",
+    description:
+      "Let a model choose and run tools within limits you set: an allowed-tool list, a step budget, a token ceiling and an approval gate for sensitive actions. Not runnable yet — registered so a designed graph can be saved and reviewed.",
+    icon: "Bot",
+    implemented: false,
+    async: true,
+    inputs: [
+      { key: "system", label: "Instructions", type: "textarea", placeholder: "You are a support agent for…" },
+      { key: "allowed_tools", label: "Allowed tools (comma-separated node types)", type: "text", placeholder: "action.task.create, action.notify.internal" },
+      { key: "approval_required_tools", label: "Tools needing approval", type: "text", placeholder: "action.whatsapp.send_message" },
+      { key: "max_steps", label: "Max steps", type: "number", placeholder: "6" },
+      { key: "max_tool_calls", label: "Max tool calls per step", type: "number", placeholder: "3" },
+      { key: "budget_tokens", label: "Token budget", type: "number", placeholder: "20000" },
+      { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
+      { key: "model", label: "Model", type: "text" },
+    ],
+    outputSchema: { text: "string", steps: "number", tool_calls: "array", stopped_reason: "string" },
+  },
+  {
     type: "ai.decision",
     kind: "ai",
     category: "AI",

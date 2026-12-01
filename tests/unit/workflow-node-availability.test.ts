@@ -19,7 +19,14 @@ import { validateGraph } from "@/lib/workflows/validation";
  *
  * These tests make that drift impossible to reintroduce quietly.
  */
-const UNIMPLEMENTED = ["action.call.initiate"].sort();
+const UNIMPLEMENTED = [
+  "action.call.initiate",
+  // Deliberately registered-but-unrunnable: the AI Agent node's design and
+  // decision layer shipped (src/lib/workflows/ai-agent-plan.ts) but the provider
+  // loop has not. It must stay out of the palette until a handler exists —
+  // docs/ai-agent-node-design.md.
+  "ai.agent",
+].sort();
 
 const repo = (rel: string) => readFileSync(path.resolve(rel), "utf8");
 
