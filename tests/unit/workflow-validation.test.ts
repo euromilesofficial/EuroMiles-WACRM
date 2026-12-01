@@ -31,14 +31,14 @@ describe("validateGraph — structure", () => {
   });
 
   it("rejects a trigger with nothing downstream", () => {
-    const graph: WorkflowGraph = { nodes: [n("t", "trigger.manual")], edges: [] };
-    expect(errors(graph)).toContain('Trigger "Manual trigger" has no outgoing connection.');
+    const graph: WorkflowGraph = { nodes: [n("t", "trigger.contact.created")], edges: [] };
+    expect(errors(graph)).toContain('Trigger "New contact" has no outgoing connection.');
   });
 
   it("rejects a node no trigger can reach", () => {
     const graph: WorkflowGraph = {
       nodes: [
-        n("t", "trigger.manual"),
+        n("t", "trigger.contact.created"),
         SETVAR("a"),
         SETVAR("orphan"),
       ],
@@ -52,7 +52,7 @@ describe("validateGraph — structure", () => {
   it("rejects a node reachable only from an unreachable node", () => {
     const graph: WorkflowGraph = {
       nodes: [
-        n("t", "trigger.manual"),
+        n("t", "trigger.contact.created"),
         SETVAR("a"),
         SETVAR("island"),
         SETVAR("island2"),
@@ -66,7 +66,7 @@ describe("validateGraph — structure", () => {
 
   it("names the missing end of a dangling edge", () => {
     const graph: WorkflowGraph = {
-      nodes: [n("t", "trigger.manual"), SETVAR("a")],
+      nodes: [n("t", "trigger.contact.created"), SETVAR("a")],
       edges: [e("t", "a"), e("a", "ghost")],
     };
     expect(errors(graph).some((m) => m.includes("ghost"))).toBe(true);
@@ -75,7 +75,7 @@ describe("validateGraph — structure", () => {
   it("flags a required field that is empty", () => {
     const graph: WorkflowGraph = {
       nodes: [
-        n("t", "trigger.manual"),
+        n("t", "trigger.contact.created"),
         n("a", "action.whatsapp.send_message", {}),
       ],
       edges: [e("t", "a")],
@@ -86,7 +86,7 @@ describe("validateGraph — structure", () => {
 
 describe("validateGraph — branches", () => {
   const branching = (edges: ReturnType<typeof e>[]): WorkflowGraph => ({
-    nodes: [n("t", "trigger.manual"), IF(), SETVAR("yes"), SETVAR("no")],
+    nodes: [n("t", "trigger.contact.created"), IF(), SETVAR("yes"), SETVAR("no")],
     edges,
   });
 
@@ -98,7 +98,7 @@ describe("validateGraph — branches", () => {
 
   it("accepts both branches landing on the same node", () => {
     const graph: WorkflowGraph = {
-      nodes: [n("t", "trigger.manual"), IF(), SETVAR("join")],
+      nodes: [n("t", "trigger.contact.created"), IF(), SETVAR("join")],
       edges: [e("t", "if"), e("if", "join", "true"), e("if", "join", "false")],
     };
     expect(errors(graph)).toEqual([]);
@@ -112,7 +112,7 @@ describe("validateGraph — branches", () => {
   it("rejects a branch on a node that does not branch at all", () => {
     const graph: WorkflowGraph = {
       nodes: [
-        n("t", "trigger.manual"),
+        n("t", "trigger.contact.created"),
         n("msg", "action.whatsapp.send_message", { to: "x", message: "hi" }),
         SETVAR("a"),
       ],
@@ -123,7 +123,7 @@ describe("validateGraph — branches", () => {
 
   it("rejects the same branch connected twice", () => {
     const graph: WorkflowGraph = {
-      nodes: [n("t", "trigger.manual"), IF(), SETVAR("a"), SETVAR("b")],
+      nodes: [n("t", "trigger.contact.created"), IF(), SETVAR("a"), SETVAR("b")],
       edges: [e("t", "if"), e("if", "a", "true"), { id: "dup", source: "if", target: "b", branch: "true" }],
     };
     expect(errors(graph).some((m) => m.includes("connected twice"))).toBe(true);
@@ -133,7 +133,7 @@ describe("validateGraph — branches", () => {
     // Only the nodes that exist: an unconnected *node* would be an error in its
     // own right (nothing can reach it), which is a different complaint.
     const graph: WorkflowGraph = {
-      nodes: [n("t", "trigger.manual"), IF(), SETVAR("yes")],
+      nodes: [n("t", "trigger.contact.created"), IF(), SETVAR("yes")],
       edges: [e("t", "if"), e("if", "yes", "true")],
     };
     const issues = validateGraph(graph);
@@ -156,7 +156,7 @@ describe("validateGraph — branches", () => {
   it("derives switch branches from the cases the user defined", () => {
     const graph: WorkflowGraph = {
       nodes: [
-        n("t", "trigger.manual"),
+        n("t", "trigger.contact.created"),
         n("sw", "logic.switch", { expression: "{{x}}", cases: [{ value: "gold" }] }),
         SETVAR("a"),
       ],
@@ -176,7 +176,7 @@ describe("validateGraph — branches", () => {
   it("offers replied/timeout for a reply wait", () => {
     const graph: WorkflowGraph = {
       nodes: [
-        n("t", "trigger.manual"),
+        n("t", "trigger.contact.created"),
         n("wait", "logic.wait_for_reply", { contact_id: "{{contact.id}}", timeout: 24 }),
         SETVAR("a"),
         SETVAR("b"),
@@ -191,7 +191,7 @@ describe("validateGraph — existing checks still hold", () => {
   it("flags duplicate ids and reserved ids", () => {
     const graph: WorkflowGraph = {
       nodes: [
-        n("t", "trigger.manual"),
+        n("t", "trigger.contact.created"),
         SETVAR("dup"),
         SETVAR("dup"),
         SETVAR("trigger"),
@@ -204,12 +204,12 @@ describe("validateGraph — existing checks still hold", () => {
   });
 
   it("flags unknown node types and cycles", () => {
-    expect(errors({ nodes: [n("t", "trigger.manual"), n("x", "nope.nope")], edges: [e("t", "x")] })).toContain(
+    expect(errors({ nodes: [n("t", "trigger.contact.created"), n("x", "nope.nope")], edges: [e("t", "x")] })).toContain(
       "Unknown node type: nope.nope",
     );
     expect(
       errors({
-        nodes: [n("t", "trigger.manual"), SETVAR("a"), SETVAR("b")],
+        nodes: [n("t", "trigger.contact.created"), SETVAR("a"), SETVAR("b")],
         edges: [e("t", "a"), e("a", "b"), e("b", "a")],
       }),
     ).toContain("Workflow contains a cycle.");

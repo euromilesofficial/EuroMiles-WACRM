@@ -13,7 +13,7 @@ import type { WorkflowGraph } from "@/lib/workflows/types";
 
 const graph: WorkflowGraph = {
   nodes: [
-    { id: "t", type: "trigger.manual", position: { x: 0, y: 0 }, config: {} },
+    { id: "t", type: "trigger.contact.created", position: { x: 0, y: 0 }, config: {} },
     { id: "if", type: "logic.if", position: { x: 200, y: 0 }, config: { left: "{{trigger.x}}" } },
     { id: "yes", type: "logic.set_variable", position: { x: 400, y: -80 }, config: { name: "a" }, label: "Yes path" },
     { id: "no", type: "logic.set_variable", position: { x: 400, y: 80 }, config: { name: "b" } },
@@ -105,14 +105,14 @@ describe("fromFlowGraph", () => {
           id: "a",
           type: WF_NODE_TYPE,
           position: { x: 0, y: 0 },
-          data: { type: "trigger.manual", config: {}, label: "" },
+          data: { type: "trigger.contact.created", config: {}, label: "" },
         },
       ],
       [],
     );
     expect(back.nodes[0]).toEqual({
       id: "a",
-      type: "trigger.manual",
+      type: "trigger.contact.created",
       position: { x: 0, y: 0 },
       config: {},
     });

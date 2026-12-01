@@ -23,7 +23,7 @@ const SECRET = "test-secret-value-that-is-long-enough-0123456789";
 function questionGraph(): WorkflowGraph {
   return {
     nodes: [
-      { id: "n_start", type: "trigger.manual", position: { x: 0, y: 0 }, config: {} },
+      { id: "n_start", type: "trigger.contact.created", position: { x: 0, y: 0 }, config: {} },
       {
         id: "ask",
         type: "control.ask_question",
@@ -56,7 +56,7 @@ function questionGraph(): WorkflowGraph {
 function apiCallGraph(): WorkflowGraph {
   return {
     nodes: [
-      { id: "n_start", type: "trigger.manual", position: { x: 0, y: 0 }, config: {} },
+      { id: "n_start", type: "trigger.contact.created", position: { x: 0, y: 0 }, config: {} },
       {
         id: "callback",
         type: "control.wait_for_api_call",
@@ -81,7 +81,7 @@ function apiCallGraph(): WorkflowGraph {
 function replyGraph(): WorkflowGraph {
   return {
     nodes: [
-      { id: "n_start", type: "trigger.manual", position: { x: 0, y: 0 }, config: {} },
+      { id: "n_start", type: "trigger.contact.created", position: { x: 0, y: 0 }, config: {} },
       {
         id: "wait",
         type: "logic.wait_for_reply",
@@ -110,7 +110,7 @@ function seed(db: FakeDb, graph: WorkflowGraph) {
     version: 1,
     runs_count: 0,
     status: "active",
-    trigger_type: "trigger.manual",
+    trigger_type: "trigger.contact.created",
   });
 }
 

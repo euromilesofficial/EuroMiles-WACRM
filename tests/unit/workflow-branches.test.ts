@@ -57,7 +57,7 @@ describe("branchesForNode", () => {
 
   it("returns no branches for everything else", () => {
     for (const type of [
-      "trigger.manual",
+      "trigger.contact.created",
       "action.whatsapp.send_message",
       "action.livechat.send_message",
       "ai.summarize",

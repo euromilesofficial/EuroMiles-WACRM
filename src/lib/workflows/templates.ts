@@ -131,31 +131,6 @@ export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
     },
   },
   {
-    id: "scheduled-digest",
-    name: "Daily scheduled digest",
-    // A cron trigger has no conversation and no recipient, so this posts into the
-    // team's notification feed rather than claiming to summarise a conversation
-    // and email it to an address nobody supplied.
-    description: "Post a digest into the team's notifications every weekday at 9am.",
-    category: "Schedule",
-    icon: "Clock",
-    graph: {
-      nodes: [
-        { id: "n1", type: "trigger.schedule.cron", position: t(60, 120), config: { cron: "0 9 * * 1-5" } },
-        {
-          id: "n2",
-          type: "action.notify.internal",
-          position: t(360, 120),
-          config: {
-            title: "Daily digest",
-            body: "Morning: review new conversations and open leads before the first call block.",
-          },
-        },
-      ],
-      edges: [{ id: "e1", source: "n1", target: "n2" }],
-    },
-  },
-  {
     id: "omnichannel-no-reply-cascade",
     name: "Omnichannel no-reply cascade",
     description: "Instagram → wait 24h → WhatsApp → wait 24h → Email → wait 48h → create CRM task, notify sales, schedule follow-up.",

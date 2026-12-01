@@ -21,6 +21,16 @@ import { validateGraph } from "@/lib/workflows/validation";
  */
 const UNIMPLEMENTED = [
   "action.call.initiate",
+  // Triggers that cannot fire, hidden from the palette rather than offered and
+  // left silent (docs/workflow-trigger-wiring-audit.md §C, §D, §E).
+  "trigger.schedule.cron",
+  "trigger.schedule.once",
+  "trigger.schedule.delay",
+  "trigger.webhook",
+  "trigger.api",
+  "trigger.call.completed",
+  "trigger.campaign.completed",
+  "trigger.manual",
   // Deliberately registered-but-unrunnable: the AI Agent node's design and
   // decision layer shipped (src/lib/workflows/ai-agent-plan.ts) but the provider
   // loop has not. It must stay out of the palette until a handler exists —
@@ -52,6 +62,43 @@ function handledTypes(): Set<string> {
   }
   return found;
 }
+
+describe("triggers that cannot fire are not offered", () => {
+  // Review item 15: a hidden node is annoying, a node that silently does nothing
+  // is worse. These eight have no emit site (docs/workflow-trigger-wiring-audit.md
+  // §C, §D, §E), so the palette must not show them and validateGraph must refuse to
+  // publish a graph that starts with one.
+  const UNFIREABLE = [
+    "trigger.schedule.cron",
+    "trigger.schedule.once",
+    "trigger.schedule.delay",
+    "trigger.webhook",
+    "trigger.api",
+    "trigger.call.completed",
+    "trigger.campaign.completed",
+    "trigger.manual",
+  ];
+
+  it.each(UNFIREABLE)("%s is registered but not offered", (type) => {
+    expect(NODE_REGISTRY_BY_TYPE[type], `${type} still renders in saved graphs`).toBeTruthy();
+    expect(availableNodes().map((d) => d.type)).not.toContain(type);
+  });
+
+  it("refuses to publish a graph whose trigger cannot fire", () => {
+    const graph = {
+      nodes: [
+        { id: "t", type: "trigger.schedule.cron", position: { x: 0, y: 0 }, config: {} },
+        { id: "a", type: "action.notify.internal", position: { x: 200, y: 0 }, config: {} },
+      ],
+      edges: [{ id: "e", source: "t", target: "a" }],
+    } as unknown as Parameters<typeof validateGraph>[0];
+    const errors = validateGraph(graph).filter((i) => i.level === "error");
+    expect(errors.length).toBeGreaterThan(0);
+    // The message names the node and says no engine implements it — the user
+    // gets told why, not just that publishing failed.
+    expect(errors.map((e) => e.message).join(" ")).toMatch(/no engine implemen/i);
+  });
+});
 
 describe("node availability", () => {
   it("pins the exact set of registered-but-unimplemented nodes", () => {
@@ -85,7 +132,7 @@ describe("node availability", () => {
   it("blocks publish on a graph containing an unimplemented node", () => {
     const graph = {
       nodes: [
-        { id: "t", type: "trigger.manual", position: { x: 0, y: 0 }, config: {} },
+        { id: "t", type: "trigger.contact.created", position: { x: 0, y: 0 }, config: {} },
         { id: "h", type: "action.call.initiate", position: { x: 1, y: 0 }, config: {} },
       ],
       edges: [{ id: "e1", source: "t", target: "h" }],
@@ -100,7 +147,7 @@ describe("node availability", () => {
   it("does not complain about implemented nodes", () => {
     const graph = {
       nodes: [
-        { id: "t", type: "trigger.manual", position: { x: 0, y: 0 }, config: {} },
+        { id: "t", type: "trigger.contact.created", position: { x: 0, y: 0 }, config: {} },
         {
           id: "a",
           type: "action.whatsapp.send_message",

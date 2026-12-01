@@ -82,7 +82,7 @@ describe("edgeIsLive", () => {
 describe("createBranchTracker", () => {
   it("runs only the branch the condition took", () => {
     const nodes = [
-      node("t", "trigger.manual"),
+      node("t", "trigger.contact.created"),
       node("if"),
       node("yes"),
       node("no"),
@@ -106,7 +106,7 @@ describe("createBranchTracker", () => {
   });
 
   it("keeps the old behaviour for graphs whose edges carry no branches", () => {
-    const nodes = [node("t", "trigger.manual"), node("if"), node("a"), node("b")];
+    const nodes = [node("t", "trigger.contact.created"), node("if"), node("a"), node("b")];
     const edges = [edge("t", "if"), edge("if", "a"), edge("if", "b")];
     // No edge is labelled, so nothing routes by branch even though `if` emits one.
     const result = run(nodes, edges, { if: { branch: "true" } });
@@ -116,7 +116,7 @@ describe("createBranchTracker", () => {
 
   it("propagates a skip through the whole subtree", () => {
     const nodes = [
-      node("t", "trigger.manual"),
+      node("t", "trigger.contact.created"),
       node("if"),
       node("yes"),
       node("yes2"),
@@ -136,7 +136,7 @@ describe("createBranchTracker", () => {
   });
 
   it("runs a node reached through either branch when it is on both", () => {
-    const nodes = [node("t", "trigger.manual"), node("if"), node("join")];
+    const nodes = [node("t", "trigger.contact.created"), node("if"), node("join")];
     const edges = [edge("t", "if"), edge("if", "join", "true"), edge("if", "join", "false")];
     for (const branch of ["true", "false"]) {
       const result = run(nodes, edges, { if: { branch } });
@@ -146,7 +146,7 @@ describe("createBranchTracker", () => {
 
   it("chains two routers", () => {
     const nodes = [
-      node("t", "trigger.manual"),
+      node("t", "trigger.contact.created"),
       node("if1"),
       node("if2"),
       node("a"),
@@ -173,7 +173,7 @@ describe("createBranchTracker", () => {
       isTrigger: (n) => n.type.startsWith("trigger."),
       outputOf: () => undefined,
     });
-    const trigger = node("t", "trigger.manual");
+    const trigger = node("t", "trigger.contact.created");
     expect(tracker.visit(trigger)).toEqual({ run: true });
     expect(tracker.visit(trigger)).toEqual({ run: true });
     // Unknown nodes never ran.
@@ -181,7 +181,7 @@ describe("createBranchTracker", () => {
   });
 
   it("decides a cycle without recursing forever", () => {
-    const nodes = [node("t", "trigger.manual"), node("loop"), node("after")];
+    const nodes = [node("t", "trigger.contact.created"), node("loop"), node("after")];
     const edges = [edge("t", "loop"), edge("loop", "loop"), edge("loop", "after")];
     const result = run(nodes, edges, { loop: { branch: "again" } });
     expect(result.ran("loop")).toBe(true);
@@ -189,7 +189,7 @@ describe("createBranchTracker", () => {
   });
 
   it("skips a node whose only source was skipped", () => {
-    const nodes = [node("t", "trigger.manual"), node("if"), node("no"), node("downstream")];
+    const nodes = [node("t", "trigger.contact.created"), node("if"), node("no"), node("downstream")];
     const edges = [edge("t", "if"), edge("if", "no", "false"), edge("no", "downstream")];
     const result = run(nodes, edges, { if: { branch: "true" } });
     expect(result.ran("no")).toBe(false);

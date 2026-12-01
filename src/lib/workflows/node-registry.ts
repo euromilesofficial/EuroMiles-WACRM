@@ -244,7 +244,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     outputSchema: { task: "object", assignee: "object" },
   },
   {
+    // Hidden from the palette: the campaign engine never emits on completion (§D)
     type: "trigger.campaign.completed",
+    implemented: false,
     kind: "trigger",
     category: "Marketing",
     label: "Campaign completed",
@@ -276,7 +278,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     },
   },
   {
+    // Hidden from the palette: nothing sweeps it — see docs/workflow-trigger-wiring-audit.md §C
     type: "trigger.schedule.once",
+    implemented: false,
     kind: "trigger",
     category: "Schedule",
     label: "Schedule (one-time)",
@@ -288,7 +292,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     ],
   },
   {
+    // Hidden from the palette: nothing sweeps it — see docs/workflow-trigger-wiring-audit.md §C
     type: "trigger.schedule.cron",
+    implemented: false,
     kind: "trigger",
     category: "Schedule",
     label: "Recurring (cron)",
@@ -300,7 +306,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     ],
   },
   {
+    // Hidden from the palette: no anchor event; waiting inside a graph is logic.delay's job
     type: "trigger.schedule.delay",
+    implemented: false,
     kind: "trigger",
     category: "Schedule",
     label: "Delay after event",
@@ -342,7 +350,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
 
   // ─── Integration Triggers ────────────────────────────────────
   {
+    // Hidden from the palette: no public route exists to receive it (§D)
     type: "trigger.webhook",
+    implemented: false,
     kind: "trigger",
     category: "Integrations",
     label: "Webhook received",
@@ -359,7 +369,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     outputSchema: { headers: "object", body: "object", query: "object" },
   },
   {
+    // Hidden from the palette: no public route exists to receive it (§D)
     type: "trigger.api",
+    implemented: false,
     kind: "trigger",
     category: "Integrations",
     label: "API trigger",
@@ -376,7 +388,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     outputSchema: { payload: "object", caller: "object" },
   },
   {
+    // Hidden from the palette: no run path enqueues it; builder 'run' simulates without queueing (§E)
     type: "trigger.manual",
+    implemented: false,
     kind: "trigger",
     category: "Integrations",
     label: "Manual trigger",
@@ -1463,7 +1477,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
+    // Hidden from the palette: needs telephony, same blocker as action.call.initiate (§D)
     type: "trigger.call.completed",
+    implemented: false,
     kind: "trigger",
     category: "Omnichannel",
     label: "Call completed",
