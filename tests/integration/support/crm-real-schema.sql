@@ -98,6 +98,27 @@ CREATE TABLE public.automations (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Columns from 20260717160252 (the migration that creates it in production).
+-- Runs are what write provenance into, and what the attribution views walk.
+-- No outbound FKs here: the funnel suite defines its own FK-free `workflow_runs`
+-- (it inserts run rows with placeholder automation ids) and creates it with
+-- `IF NOT EXISTS`, so whichever definition lands first wins. Attribution only needs
+-- `workflow_runs.id` to be a key.
+CREATE TABLE public.workflow_runs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id uuid NOT NULL,
+  automation_id uuid NOT NULL,
+  version integer NOT NULL DEFAULT 1,
+  status text NOT NULL DEFAULT 'pending',
+  trigger_source text,
+  input jsonb NOT NULL DEFAULT '{}'::jsonb,
+  output jsonb,
+  error jsonb,
+  duration_ms integer,
+  started_at timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz
+);
+
 CREATE TABLE public.workflow_queue (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
@@ -124,6 +145,7 @@ ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.conversations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.automations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.workflow_queue ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.workflow_runs ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY contacts_tenant ON public.contacts
   USING (public.is_workspace_member(workspace_id, auth_uid()))
@@ -144,6 +166,9 @@ CREATE POLICY automations_tenant ON public.automations
   USING (public.is_workspace_member(workspace_id, auth_uid()))
   WITH CHECK (public.is_workspace_member(workspace_id, auth_uid()));
 CREATE POLICY workflow_queue_tenant ON public.workflow_queue
+  USING (public.is_workspace_member(workspace_id, auth_uid()))
+  WITH CHECK (public.is_workspace_member(workspace_id, auth_uid()));
+CREATE POLICY workflow_runs_tenant ON public.workflow_runs
   USING (public.is_workspace_member(workspace_id, auth_uid()))
   WITH CHECK (public.is_workspace_member(workspace_id, auth_uid()));
 

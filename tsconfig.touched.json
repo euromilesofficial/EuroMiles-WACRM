@@ -7,6 +7,9 @@
     "tests/unit/use-automation-funnel.test.tsx",
     "tests/setup.ts",
     "src/components/app/automations/builder/use-automation-funnel.ts",
-    "src/components/app/automations/builder/workflow-builder.tsx"
+    "src/components/app/automations/builder/workflow-builder.tsx",
+    "src/lib/workflows/engine.server.ts",
+    "tests/unit/engine-run-provenance.test.ts",
+    "tests/integration/workflow-run-attribution.postgres.test.ts"
   ]
 }

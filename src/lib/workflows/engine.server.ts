@@ -75,6 +75,17 @@ export type ExecuteResult = {
   } | null;
 };
 
+/**
+ * Provenance for a row written by this run, or nothing at all.
+ *
+ * Only the five tables with lifecycle triggers get the column, so this is spread
+ * into writes to `contacts`, `leads`, `deals`, `tasks` and `conversations` and
+ * nowhere else. A dry run stamps nothing — it writes nothing either.
+ */
+function stamp(ctx: { runId?: string; dryRun?: boolean }): { automation_run_id?: string } {
+  return ctx.runId && !ctx.dryRun ? { automation_run_id: ctx.runId } : {};
+}
+
 export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteResult> {
   const { supabase, automation, triggerSource, input } = opts;
   const graph = automation.graph ?? { nodes: [], edges: [] };
@@ -107,6 +118,9 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
         status: "running" satisfies WorkflowRunStatus,
         trigger_source: triggerSource,
         input: input as any,
+        // The run whose write triggered this one; the attribution views walk
+        // these links to name a cross-automation cycle.
+        parent_run_id: runParentRunId(input),
         // Recorded at start (not at park) so the inbound webhook can find a
         // parked run from the contact who replied, without a token.
         contact_id: runContactId(input),
@@ -264,6 +278,7 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
             supabase,
             workspaceId: automation.workspace_id,
             workflowId: automation.id,
+            runId,
             dryRun: !!opts.dryRun,
             getWorkspaceTimezone,
           }),
@@ -447,6 +462,20 @@ function interpolate(value: unknown, vars: Record<string, unknown>): unknown {
  * Contact id carried by the trigger payload (`{ contact_id }`, falling back to
  * `{ contact: { id } }`). Stored on the run row at start.
  */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The run that caused this one, as stamped by the lifecycle trigger on the row it
+ * wrote (`__meta.parent_run_id`). Anything that is not a uuid is dropped here; the
+ * database independently drops a parent from another workspace
+ * (`wf_run_parent_guard`), because a payload is attacker-influenced data.
+ */
+export function runParentRunId(input: Record<string, unknown> | undefined): string | null {
+  const meta = (input as { __meta?: { parent_run_id?: unknown } } | undefined)?.__meta;
+  const id = String(meta?.parent_run_id ?? "").trim();
+  return UUID_RE.test(id) ? id : null;
+}
+
 function runContactId(input: Record<string, unknown> | undefined): string | null {
   const direct = String((input as Record<string, unknown> | undefined)?.contact_id ?? "").trim();
   if (direct) return direct;
@@ -576,6 +605,12 @@ export async function executeNode(
     supabase: SupabaseLike;
     workspaceId: string;
     workflowId?: string;
+    /**
+     * Run these writes belong to. Stamped on every row written to a table whose
+     * triggers can start another run, so a cycle can be attributed to the runs
+     * that produced it (see 20261128230000_workflow_run_attribution.sql).
+     */
+    runId?: string;
     dryRun: boolean;
     /** Lazily resolves `organizations.timezone`; memoised once per run. */
     getWorkspaceTimezone?: () => Promise<string | null>;
@@ -869,7 +904,10 @@ export async function executeNode(
         .eq("id", contactId)
         .single();
       const nextTags = Array.from(new Set([...(contact?.tags ?? []), tag]));
-      const { error } = await sbAny(ctx.supabase).from("contacts").update({ tags: nextTags }).eq("id", contactId);
+      const { error } = await sbAny(ctx.supabase)
+        .from("contacts")
+        .update({ tags: nextTags, ...stamp(ctx) })
+        .eq("id", contactId);
       if (error) throw new Error(error.message);
       return { tags: nextTags };
     }
@@ -943,6 +981,7 @@ export async function executeNode(
           assigned_to: assigneeId || null,
           assigned_team_id: teamId || null,
           assigned_at: new Date().toISOString(),
+          ...stamp(ctx),
         })
         .eq("id", conversationId)
         .eq("workspace_id", ctx.workspaceId)
@@ -1249,6 +1288,7 @@ export async function executeNode(
           phone,
           email: String(input.email ?? "").trim() || null,
           custom_fields: { ...(input.company ? { company: String(input.company) } : {}), ...extra },
+          ...stamp(ctx),
         })
         .select("id")
         .single();
@@ -1278,7 +1318,7 @@ export async function executeNode(
       const merged = { ...((current as { custom_fields?: Record<string, unknown> }).custom_fields ?? {}), ...extra };
       const { error } = await sbAny(ctx.supabase)
         .from("contacts")
-        .update({ ...direct, custom_fields: merged, updated_at: new Date().toISOString() })
+        .update({ ...direct, custom_fields: merged, updated_at: new Date().toISOString(), ...stamp(ctx) })
         .eq("id", contactId)
         .eq("workspace_id", ctx.workspaceId);
       if (error) throw new Error(error.message);
@@ -1303,6 +1343,7 @@ export async function executeNode(
           priority,
           due_at: due ? due.toISOString() : null,
           custom_fields: { ...(input.assignee_id ? { assignee_id: String(input.assignee_id) } : {}), related_to: relatedTo },
+          ...stamp(ctx),
         })
         .select("id")
         .single();
@@ -1363,6 +1404,7 @@ export async function executeNode(
           stage_id: stageId,
           amount,
           contact_id: String(input.contact_id ?? "").trim() || null,
+          ...stamp(ctx),
         })
         .select("id")
         .single();
@@ -1407,7 +1449,7 @@ export async function executeNode(
       const merged = { ...((current as { custom_fields?: Record<string, unknown> }).custom_fields ?? {}), ...extra };
       const { error } = await sbAny(ctx.supabase)
         .from("deals")
-        .update({ ...changes, custom_fields: merged, updated_at: new Date().toISOString() })
+        .update({ ...changes, custom_fields: merged, updated_at: new Date().toISOString(), ...stamp(ctx) })
         .eq("id", dealId)
         .eq("workspace_id", ctx.workspaceId);
       if (error) throw new Error(error.message);
@@ -2097,7 +2139,7 @@ export async function executeNode(
       if (convoErr) throw new Error(convoErr.message);
       if (!convo) throw new Error("That conversation does not exist in this workspace.");
 
-      const patch: Record<string, unknown> = { is_archived: true };
+      const patch: Record<string, unknown> = { is_archived: true, ...stamp(ctx) };
       if (alsoResolve) {
         patch.status = "resolved";
         patch.resolved_at = new Date().toISOString();
@@ -2179,6 +2221,7 @@ export async function executeNode(
         status: "new",
         score: Math.trunc(score),
         custom_fields: customFields,
+        ...stamp(ctx),
       };
       if (fullName) {
         insert.full_name = fullName;

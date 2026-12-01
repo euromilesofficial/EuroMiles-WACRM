@@ -52,6 +52,8 @@ CREATE TABLE IF NOT EXISTS public.leads (
   rating text CHECK (rating IN ('hot','warm','cold') OR rating IS NULL),
   notes text, tags text[] DEFAULT '{}',
   custom_fields jsonb NOT NULL DEFAULT '{}'::jsonb,
+  -- Added in production by 20261128230000_workflow_run_attribution.sql.
+  automation_run_id uuid,
   created_by uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),

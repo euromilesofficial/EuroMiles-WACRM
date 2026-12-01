@@ -134,7 +134,30 @@ asserts that signature on the runaway branch.
 
 The burst circuit is a blast-radius limit, not a proof of termination: below 120
 events/minute a slow cycle is still allowed to run, and the per-automation 300/min
-cap remains the only bound on that. Closing it properly needs write provenance in
-the CRM rows themselves (an `automation_run_id` column the engine stamps), which is
-a schema change across five tables and belongs in its own piece of work, not
-smuggled into a brake.
+cap remains the only bound on that. Closing it needed write provenance in the CRM
+rows themselves (an `automation_run_id` column the engine stamps), which is a
+schema change across five tables.
+
+**Built** in `20261128230000_workflow_run_attribution.sql`, 6 tests in
+`tests/integration/workflow-run-attribution.postgres.test.ts`, 13 in
+`tests/unit/engine-run-provenance.test.ts`.
+
+How it works, in three links:
+
+1. A run stamps its own id (`automation_run_id`) on every row it writes to the five
+   tables whose triggers can start another run — `contacts`, `leads`, `deals`,
+   `tasks`, `conversations`.
+2. `wf_crm_lifecycle_enqueue` copies `NEW.automation_run_id` onto the queue row it
+   enqueues (`workflow_queue.parent_run_id`), and into the payload's `__meta`.
+3. The next run records that as its own `workflow_runs.parent_run_id`. A guard
+   trigger drops a parent from another workspace, so a forged payload id cannot
+   link two tenants.
+
+Then `public.workflow_run_chains` gives each run its full ancestry (depth ≤ 25) and
+`public.workflow_cycles` returns the runs whose ancestry revisits an automation —
+an A → B → A cycle named by run id, with the automation path that proves it. The
+integration test builds exactly that chain with four events, i.e. *below* the
+circuit's threshold, which is the case the circuit could never have reported.
+
+The burst circuit stays as it was: attribution says what a cycle did, the circuit
+bounds what it can do. Neither replaces the other.

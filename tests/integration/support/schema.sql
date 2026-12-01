@@ -269,3 +269,25 @@ BEGIN
   RETURNING q.*;
 END;
 $$;
+
+-- ── Write provenance (20261128230000_workflow_run_attribution.sql) ──────────
+-- The engine stamps `automation_run_id` on rows it writes and records the run that
+-- triggered it as `parent_run_id`. Suites that replay that migration get these from
+-- it; the rest need the columns here or every engine run fails at the first insert.
+ALTER TABLE public.workflow_runs ADD COLUMN IF NOT EXISTS parent_run_id uuid;
+ALTER TABLE public.workflow_queue ADD COLUMN IF NOT EXISTS parent_run_id uuid;
+ALTER TABLE public.contacts ADD COLUMN IF NOT EXISTS automation_run_id uuid;
+ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS automation_run_id uuid;
+
+DO $$
+BEGIN
+  IF to_regclass('public.deals') IS NOT NULL THEN
+    ALTER TABLE public.deals ADD COLUMN IF NOT EXISTS automation_run_id uuid;
+  END IF;
+  IF to_regclass('public.tasks') IS NOT NULL THEN
+    ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS automation_run_id uuid;
+  END IF;
+  IF to_regclass('public.leads') IS NOT NULL THEN
+    ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS automation_run_id uuid;
+  END IF;
+END $$;
