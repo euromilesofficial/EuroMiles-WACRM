@@ -125,6 +125,11 @@ class PgQuery implements PromiseLike<PgResponse<unknown>> {
     this.filters.push({ sql: `${quote(column)} ILIKE $N`, value: pattern });
     return this;
   }
+  /** PostgREST `.like` — case-sensitive match on the literal pattern. */
+  like(column: string, pattern: string) {
+    this.filters.push({ sql: `${quote(column)} LIKE $N`, value: pattern });
+    return this;
+  }
   neq(column: string, value: unknown) {
     this.filters.push({ sql: `${quote(column)} <> $N`, value });
     return this;
@@ -281,6 +286,15 @@ function normalise(value: unknown): unknown {
 }
 
 function quote(identifier: string): string {
+  // PostgREST allows a JSON path in a column position — `.eq("metadata->>page_id", x)`
+  // means `metadata ->> 'page_id'`. The Messenger thread resolver uses exactly
+  // that to find conversations created before `external_conversation_id`
+  // existed, so the harness has to support it or that code path is untestable.
+  const arrow = identifier.match(/^([a-z_][a-z0-9_]*)\s*(->>|->)\s*([a-z_][a-z0-9_]*)$/i);
+  if (arrow) {
+    const [, column, operator, key] = arrow;
+    return `("${column}" ${operator} '${key}')`;
+  }
   if (!/^[a-z_][a-z0-9_]*$/i.test(identifier)) {
     throw new Error(`pg-supabase: refusing to quote suspicious identifier "${identifier}"`);
   }
