@@ -1,1 +1,0 @@
-ALTER TABLE public.plugins ADD COLUMN IF NOT EXISTS screenshots text[] NOT NULL DEFAULT '{}';
