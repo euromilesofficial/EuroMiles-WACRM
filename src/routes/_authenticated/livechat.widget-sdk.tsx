@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/livechat/widget-sdk")({
 });
 
 const SDK_VERSION = "1.0.0";
-const CDN_BASE = "https://cdn.wacrm.app";
+const CDN_BASE = "https://cdn.euromilescrm.com";
 
 function CodeBlock({ code, lang = "html", label }: { code: string; lang?: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -49,7 +49,7 @@ function CodeBlock({ code, lang = "html", label }: { code: string; lang?: string
           <span className="text-[#B1A7A6]">{label || lang.toUpperCase()}</span>
           <Badge variant="secondary" className="h-5 bg-white/10 text-white/80 hover:bg-white/10 border-0">{lang}</Badge>
         </div>
-        <Button size="sm" variant="ghost" className="h-7 text-white/80 hover:text-white hover:bg-white/10" onClick={doCopy}>
+        <Button size="sm" variant="ghost" className="text-white/80 hover:text-white hover:bg-white/10" onClick={doCopy}>
           {copied ? <Check className="h-3.5 w-3.5 " /> : <Copy className="h-3.5 w-3.5 " />}
           {copied ? "Copied" : "Copy"}
         </Button>
@@ -97,22 +97,22 @@ function WidgetSdkPage() {
 
   const jsSnippet = `// Vanilla JS — programmatic install
 (function () {
-  window.WACRMChat = { config: ${cfgObj} };
+  window.EuroMilesCRMChat = { config: ${cfgObj} };
   var s = document.createElement('script');
   s.src = '${scriptSrc}';
   s.async = true; s.defer = true;
   document.head.appendChild(s);
 })();`;
 
-  const reactSnippet = `// components/WACRMChat.tsx
+  const reactSnippet = `// components/EuroMilesCRMChat.tsx
 import { useEffect } from "react";
 
-export function WACRMChat() {
+export function EuroMilesCRMChat() {
   useEffect(() => {
-    if (document.getElementById("wacrm-chat")) return;
-    window.WACRMChat = { config: ${cfgObj} };
+    if (document.getElementById("euromiles-crm-chat")) return;
+    window.EuroMilesCRMChat = { config: ${cfgObj} };
     const s = document.createElement("script");
-    s.id = "wacrm-chat";
+    s.id = "euromiles-crm-chat";
     s.src = "${scriptSrc}";
     s.async = true; s.defer = true;
     document.head.appendChild(s);
@@ -120,14 +120,14 @@ export function WACRMChat() {
   return null;
 }`;
 
-  const vueSnippet = `<!-- components/WACRMChat.vue -->
+  const vueSnippet = `<!-- components/EuroMilesCRMChat.vue -->
 <script setup lang="ts">
 import { onMounted } from "vue";
 onMounted(() => {
-  if (document.getElementById("wacrm-chat")) return;
-  (window as any).WACRMChat = { config: ${cfgObj} };
+  if (document.getElementById("euromiles-crm-chat")) return;
+  (window as any).EuroMilesCRMChat = { config: ${cfgObj} };
   const s = document.createElement("script");
-  s.id = "wacrm-chat";
+  s.id = "euromiles-crm-chat";
   s.src = "${scriptSrc}";
   s.async = true; s.defer = true;
   document.head.appendChild(s);
@@ -135,16 +135,16 @@ onMounted(() => {
 </script>
 <template><div hidden></div></template>`;
 
-  const angularSnippet = `// wacrm-chat.component.ts
+  const angularSnippet = `// euromiles-crm-chat.component.ts
 import { Component, OnInit } from "@angular/core";
 
-@Component({ selector: "wacrm-chat", standalone: true, template: "" })
-export class WACRMChatComponent implements OnInit {
+@Component({ selector: "euromiles-crm-chat", standalone: true, template: "" })
+export class EuroMilesCRMChatComponent implements OnInit {
   ngOnInit() {
-    if (document.getElementById("wacrm-chat")) return;
-    (window as any).WACRMChat = { config: ${cfgObj} };
+    if (document.getElementById("euromiles-crm-chat")) return;
+    (window as any).EuroMilesCRMChat = { config: ${cfgObj} };
     const s = document.createElement("script");
-    s.id = "wacrm-chat";
+    s.id = "euromiles-crm-chat";
     s.src = "${scriptSrc}";
     s.async = true; s.defer = true;
     document.head.appendChild(s);
@@ -160,7 +160,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Script
-          id="wacrm-chat"
+          id="euromiles-crm-chat"
           src="${scriptSrc}"
           data-config='${cfg}'
           strategy="afterInteractive"
@@ -214,12 +214,12 @@ POST   ${host}/api/public/widget/upload       # upload attachments
 POST   ${host}/api/public/widget/rate         # submit CSAT rating
 
 # JS runtime API (after loader boots)
-window.WACRMChat.open()          // open the panel
-window.WACRMChat.close()         // close the panel
-window.WACRMChat.toggle()        // toggle open state
-window.WACRMChat.identify({ email, name, userId, metadata })
-window.WACRMChat.send("Hello")   // programmatic message
-window.WACRMChat.on("ready" | "message" | "open" | "close", handler)`;
+window.EuroMilesCRMChat.open()          // open the panel
+window.EuroMilesCRMChat.close()         // close the panel
+window.EuroMilesCRMChat.toggle()        // toggle open state
+window.EuroMilesCRMChat.identify({ email, name, userId, metadata })
+window.EuroMilesCRMChat.send("Hello")   // programmatic message
+window.EuroMilesCRMChat.on("ready" | "message" | "open" | "close", handler)`;
 
   return (
     <>

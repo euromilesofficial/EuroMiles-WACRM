@@ -1,7 +1,7 @@
 /** Browser-local inbound sound toggle and per-workspace sound selection. */
 import { playSoundPreset, resolveInboxSoundPreset } from "@/lib/notifications/sound-presets";
 
-const SOUND_KEY = "wacrm.inbox.sound";
+const SOUND_KEY = "euromiles-crm.inbox.sound";
 
 export function isInboundSoundEnabled(): boolean {
   try {

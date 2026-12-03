@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { FAQ_CATEGORIES, getLandingFaqs, type Faq } from "@/lib/marketing/landing-content";
 import { usePlatformBranding } from "@/hooks/use-platform-branding";
 
-const FAQ_CATEGORY_STORAGE_KEY = "wacrm:faq-category";
+const FAQ_CATEGORY_STORAGE_KEY = "euromiles-crm:faq-category";
 const FAQS_PER_PAGE = 5;
 
 /**

@@ -1,7 +1,7 @@
--- Backfill base URL for built-in Lovable AI providers
+-- Backfill base URL for legacy built-in AI provider rows (direct Google Gemini endpoint)
 UPDATE public.ai_providers
-SET base_url = 'https://ai.gateway.lovable.dev/v1'
-WHERE kind = 'lovable' AND (base_url IS NULL OR base_url = '');
+SET base_url = 'https://generativelanguage.googleapis.com/v1beta'
+WHERE kind = 'lovable' AND (base_url IS NULL OR base_url = '' OR base_url LIKE '%lovable.dev%');
 
 -- Seed the Lovable AI model catalog for every Lovable provider that has none
 INSERT INTO public.ai_models (provider_id, model_id, display_name, capabilities, enabled, is_default)

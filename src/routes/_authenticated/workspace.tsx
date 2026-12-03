@@ -21,6 +21,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import {
+  mergePreferences,
+  parseWorkspacePreferences,
+  suppressesChatbotOnResume,
+  type WorkspacePreferences,
+} from "@/lib/workspace/preferences";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -275,7 +281,7 @@ function MembersTab({
               </Avatar>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">{m.display_name ?? "Unnamed"}</div>
-                <div className="truncate text-xs text-muted-foreground font-mono">
+                <div className="truncate text-sm text-muted-foreground font-mono">
                   {m.user_id.slice(0, 8)}
                 </div>
               </div>
@@ -310,7 +316,7 @@ function MembersTab({
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="icon"
                         className="text-muted-foreground hover:text-destructive"
                       >
@@ -520,18 +526,40 @@ function InvitationsTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
 
 /* ------------------------------ Preferences ------------------------------ */
 
+/**
+ * Form state for the preferences tab.
+ *
+ * Typed from the schema rather than inferred, so the radix `Select`'s plain
+ * `string` cannot be assigned into an enum field without a deliberate cast.
+ */
+type PreferencesForm = {
+  default_view: NonNullable<WorkspacePreferences["default_view"]>;
+  density: NonNullable<WorkspacePreferences["density"]>;
+  week_start: NonNullable<WorkspacePreferences["week_start"]>;
+  suppressChatbotOnResume: boolean;
+};
+
 function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean }) {
-  const prefs = (ws.preferences ?? {}) as Record<string, unknown>;
-  const [form, setForm] = useState({
-    default_view: (prefs.default_view as string) ?? "dashboard",
-    density: (prefs.density as string) ?? "comfortable",
-    week_start: (prefs.week_start as string) ?? "monday",
+  const prefs = parseWorkspacePreferences(ws.preferences);
+  const [form, setForm] = useState<PreferencesForm>({
+    default_view: prefs.default_view ?? "dashboard",
+    density: prefs.density ?? "comfortable",
+    week_start: prefs.week_start ?? "monday",
+    suppressChatbotOnResume: suppressesChatbotOnResume(prefs),
   });
   const mut = useUpdateWorkspace(ws.id);
 
   async function save() {
     try {
-      await mut.mutateAsync({ preferences: { ...prefs, ...form } });
+      const { suppressChatbotOnResume, ...rest } = form;
+      // Merge through the schema so unknown keys survive and every known value
+      // is validated before it is written.
+      await mut.mutateAsync({
+        preferences: mergePreferences(ws.preferences, {
+          ...rest,
+          automation_resume_suppresses_chatbot: suppressChatbotOnResume,
+        }),
+      });
       toast.success("Preferences saved");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Save failed");
@@ -550,7 +578,9 @@ function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
           <Label>Default landing</Label>
           <Select
             value={form.default_view}
-            onValueChange={(v) => setForm({ ...form, default_view: v })}
+            onValueChange={(v) =>
+              setForm({ ...form, default_view: v as PreferencesForm["default_view"] })
+            }
             disabled={!canEdit}
           >
             <SelectTrigger>
@@ -568,7 +598,7 @@ function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
           <Label>UI density</Label>
           <Select
             value={form.density}
-            onValueChange={(v) => setForm({ ...form, density: v })}
+            onValueChange={(v) => setForm({ ...form, density: v as PreferencesForm["density"] })}
             disabled={!canEdit}
           >
             <SelectTrigger>
@@ -584,7 +614,7 @@ function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
           <Label>Week starts on</Label>
           <Select
             value={form.week_start}
-            onValueChange={(v) => setForm({ ...form, week_start: v })}
+            onValueChange={(v) => setForm({ ...form, week_start: v as PreferencesForm["week_start"] })}
             disabled={!canEdit}
           >
             <SelectTrigger>
@@ -595,6 +625,28 @@ function PreferencesTab({ ws, canEdit }: { ws: WorkspaceRow; canEdit: boolean })
               <SelectItem value="sunday">Sunday</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+      </div>
+
+      <div className="rounded-control border border-border p-3">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <Label htmlFor="suppress-chatbot-on-resume" className="text-sm">
+              Automations answer alone when they resume
+            </Label>
+            <p className="text-xs text-muted-foreground mt-1 max-w-prose">
+              When a WhatsApp reply resumes a parked automation (a "wait for reply" or
+              "ask a question" step), skip the chatbot for that message so the customer
+              gets one answer instead of two. Turn this off if you deliberately run a
+              chatbot alongside automations.
+            </p>
+          </div>
+          <Switch
+            id="suppress-chatbot-on-resume"
+            checked={form.suppressChatbotOnResume}
+            onCheckedChange={(v) => setForm({ ...form, suppressChatbotOnResume: v })}
+            disabled={!canEdit}
+          />
         </div>
       </div>
 

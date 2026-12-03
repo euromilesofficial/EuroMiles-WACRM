@@ -7,6 +7,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { isNodeImplemented } from "@/lib/workflows/node-availability";
 import { NODE_REGISTRY_BY_TYPE } from "@/lib/workflows/node-registry";
 import {
   Send,
@@ -101,15 +102,6 @@ const PRESETS: QuickPreset[] = [
     config: { expression: "{{contact.tags}} contains 'vip'" },
   },
   {
-    id: "handoff",
-    title: "Handoff to human",
-    description: "Pause the bot and route the chat to an agent or team.",
-    icon: Headphones,
-    tint: "text-sky-600 bg-sky-500/10",
-    nodeType: "action.crm.handoff",
-    config: { conversation_id: "{{conversation.id}}", priority: "normal", pause_bot: true },
-  },
-  {
     id: "assign",
     title: "Assign conversation",
     description: "Route the conversation to an agent or team.",
@@ -151,8 +143,14 @@ export function QuickAddPicker({
   const [q, setQ] = React.useState("");
   const filtered = React.useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (!needle) return presets;
-    return presets.filter(
+    // Never suggest a node the engine cannot execute — `action.crm.handoff` was
+    // offered here while `executeNode` had no case for it.
+    const usable = presets.filter((p) => {
+      const def = NODE_REGISTRY_BY_TYPE[p.nodeType];
+      return !def || isNodeImplemented(def);
+    });
+    if (!needle) return usable;
+    return usable.filter(
       (p) =>
         p.title.toLowerCase().includes(needle) ||
         p.description.toLowerCase().includes(needle) ||
@@ -162,6 +160,7 @@ export function QuickAddPicker({
 
   const pick = (preset: QuickPreset) => {
     const def = NODE_REGISTRY_BY_TYPE[preset.nodeType];
+    if (def && !isNodeImplemented(def)) return; // unreachable via the UI
     onPick(preset.nodeType, def?.label ?? preset.title, preset.config);
     onClose();
   };
@@ -183,7 +182,7 @@ export function QuickAddPicker({
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search presets — send, delay, tag, condition, handoff"
+            placeholder="Search presets — send, delay, tag, condition, assign"
             className="w-full px-3 py-2 text-sm rounded-control border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
         </div>

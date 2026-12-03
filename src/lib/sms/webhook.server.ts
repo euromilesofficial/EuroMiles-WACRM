@@ -144,6 +144,22 @@ export async function ingestInboundSms(
     throw new Error(msgErr.message);
   }
 
+  // Automations listening on an inbound SMS. Only the chatbot competes for
+  // the turn, so `replied_already` is always false here.
+  if (!msgErr && body.trim()) {
+    const { emitInboundMessageTriggers } = await import("@/lib/workflows/inbound-triggers.server");
+    await emitInboundMessageTriggers(admin as never, {
+      workspaceId: account.workspace_id,
+      channel: "sms",
+      conversationId,
+      contactId,
+      externalMessageId: sid,
+      text: body,
+      messageType: numMedia > 0 ? "media" : "text",
+      repliedAlready: false,
+    });
+  }
+
   if (body.trim()) {
     try {
       await runSmsChatbot(admin, account, { conversationId, contactId, from, to, body });

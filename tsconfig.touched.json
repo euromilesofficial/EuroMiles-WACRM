@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/lib/workflows/funnel-view.ts",
+    "src/components/app/automations/builder/funnel-panel.tsx",
+    "tests/unit/funnel-panel.test.tsx",
+    "tests/unit/use-automation-funnel.test.tsx",
+    "tests/setup.ts",
+    "src/components/app/automations/builder/use-automation-funnel.ts",
+    "src/components/app/automations/builder/workflow-builder.tsx",
+    "src/lib/workflows/engine.server.ts",
+    "tests/unit/engine-run-provenance.test.ts",
+    "tests/integration/workflow-run-attribution.postgres.test.ts",
+    "src/components/app/automations/builder/custom-node.tsx",
+    "src/components/app/automations/builder/custom-edge.tsx",
+    "src/components/app/automations/builder/canvas-idioms.ts",
+    "src/components/app/automations/builder/canvas-actions.tsx",
+    "src/components/app/automations/builder/node-palette.tsx",
+    "tests/unit/canvas-idioms.test.ts",
+    "tests/unit/custom-node.spec.tsx",
+    "tests/unit/custom-edge.spec.tsx"
+  ]
+}

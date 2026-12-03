@@ -9,22 +9,22 @@ BEGIN
 
 -- 1. Connected channel accounts -------------------------------------------
 INSERT INTO public.channel_accounts (id, workspace_id, provider, display_name, phone_number, phone_number_id, waba_id, status, is_default, last_verified_at, created_at, updated_at)
-SELECT '52c27f4d-582f-4a7f-9939-ce9f06a20e93', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'whatsapp_cloud', 'WACRM Support', '+1 555 0142', 'demo_pnid_0142', 'demo_waba_001', 'connected', true, now() - interval '2 days', now() - interval '30 days', now()
+SELECT '52c27f4d-582f-4a7f-9939-ce9f06a20e93', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'whatsapp_cloud', 'EuroMilesCRM Support', '+1 555 0142', 'demo_pnid_0142', 'demo_waba_001', 'connected', true, now() - interval '2 days', now() - interval '30 days', now()
 WHERE NOT EXISTS (SELECT 1 FROM public.channel_accounts WHERE id = '52c27f4d-582f-4a7f-9939-ce9f06a20e93');
 INSERT INTO public.instagram_accounts (id, workspace_id, ig_user_id, username, name, status, connected_at, last_verified_at, created_at, updated_at)
-SELECT '53c04607-d7ee-4e5a-8eb3-2dcf8de42b0e', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'demo_ig_user_001', 'wacrm.hq', 'WACRM', 'connected', now() - interval '25 days', now() - interval '1 day', now() - interval '25 days', now()
+SELECT '53c04607-d7ee-4e5a-8eb3-2dcf8de42b0e', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'demo_ig_user_001', 'euromilescrm.hq', 'EuroMilesCRM', 'connected', now() - interval '25 days', now() - interval '1 day', now() - interval '25 days', now()
 WHERE NOT EXISTS (SELECT 1 FROM public.instagram_accounts WHERE id = '53c04607-d7ee-4e5a-8eb3-2dcf8de42b0e');
 INSERT INTO public.messenger_accounts (id, workspace_id, page_id, page_name, access_token_ciphertext, status, connected_at, last_verified_at, created_at, updated_at)
-SELECT '7d71d981-4cc2-4778-958e-766cad026e5d', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'demo_page_001', 'WACRM', 'demo-not-a-real-token', 'connected', now() - interval '25 days', now() - interval '1 day', now() - interval '25 days', now()
+SELECT '7d71d981-4cc2-4778-958e-766cad026e5d', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'demo_page_001', 'EuroMilesCRM', 'demo-not-a-real-token', 'connected', now() - interval '25 days', now() - interval '1 day', now() - interval '25 days', now()
 WHERE NOT EXISTS (SELECT 1 FROM public.messenger_accounts WHERE id = '7d71d981-4cc2-4778-958e-766cad026e5d');
 INSERT INTO public.telegram_accounts (id, workspace_id, bot_id, bot_username, bot_name, bot_token_ciphertext, webhook_secret, status, connected_at, last_verified_at, created_at, updated_at)
-SELECT '169e2f3f-a4c6-47db-8d05-6fe37bf1bf62', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'demo_bot_001', 'wacrm_support_bot', 'WACRM Support', 'demo-not-a-real-token', 'demo-secret', 'connected', now() - interval '20 days', now() - interval '1 day', now() - interval '20 days', now()
+SELECT '169e2f3f-a4c6-47db-8d05-6fe37bf1bf62', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'demo_bot_001', 'euromilescrm_support_bot', 'EuroMilesCRM Support', 'demo-not-a-real-token', 'demo-secret', 'connected', now() - interval '20 days', now() - interval '1 day', now() - interval '20 days', now()
 WHERE NOT EXISTS (SELECT 1 FROM public.telegram_accounts WHERE id = '169e2f3f-a4c6-47db-8d05-6fe37bf1bf62');
 INSERT INTO public.email_accounts (id, workspace_id, provider, display_name, from_email, from_name, status, connected_at, last_verified_at, created_at, updated_at)
-SELECT '0f1637b7-f140-43f0-9261-99e99874e2dc', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'lovable', 'Support Inbox', 'support@wacrm.wrapcoders.com', 'WACRM Support', 'connected', now() - interval '25 days', now() - interval '1 day', now() - interval '25 days', now()
+SELECT '0f1637b7-f140-43f0-9261-99e99874e2dc', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'smtp', 'Support Inbox', 'support@euromilescrm.com', 'EuroMilesCRM Support', 'connected', now() - interval '25 days', now() - interval '1 day', now() - interval '25 days', now()
 WHERE NOT EXISTS (SELECT 1 FROM public.email_accounts WHERE id = '0f1637b7-f140-43f0-9261-99e99874e2dc');
 INSERT INTO public.sms_accounts (id, workspace_id, provider, display_name, phone_number, status, connected_at, last_verified_at, created_at, updated_at)
-SELECT 'abc00556-a814-443c-a731-9aeefc6e5ba2', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'twilio', 'WACRM SMS', '+1 555 0199', 'connected', now() - interval '25 days', now() - interval '1 day', now() - interval '25 days', now()
+SELECT 'abc00556-a814-443c-a731-9aeefc6e5ba2', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'twilio', 'EuroMilesCRM SMS', '+1 555 0199', 'connected', now() - interval '25 days', now() - interval '1 day', now() - interval '25 days', now()
 WHERE NOT EXISTS (SELECT 1 FROM public.sms_accounts WHERE id = 'abc00556-a814-443c-a731-9aeefc6e5ba2');
 
 -- 2. Contacts ---------------------------------------------------------------
@@ -176,7 +176,7 @@ INSERT INTO public.messages (id, workspace_id, conversation_id, direction, body,
 SELECT '326eac4e-91ac-49f0-82fe-4df9a81e03d0', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '662706f8-8052-4262-81a1-7fc6b07d1f24', 'inbound', '/start', 'delivered', 'text', NULL, now() - interval '650 minutes', now() - interval '650 minutes'
 WHERE NOT EXISTS (SELECT 1 FROM public.messages WHERE id = '326eac4e-91ac-49f0-82fe-4df9a81e03d0');
 INSERT INTO public.messages (id, workspace_id, conversation_id, direction, body, status, message_type, sent_by, created_at, updated_at)
-SELECT '065c289e-6607-46ed-8c90-5c69afa5677c', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '662706f8-8052-4262-81a1-7fc6b07d1f24', 'outbound', 'Welcome! I''m the WACRM support bot. Type a question or ''agent'' to talk to a human.', 'delivered', 'text', 'd099fa44-2b9a-42e4-bc10-4d9632c8c035', now() - interval '649 minutes', now() - interval '649 minutes'
+SELECT '065c289e-6607-46ed-8c90-5c69afa5677c', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '662706f8-8052-4262-81a1-7fc6b07d1f24', 'outbound', 'Welcome! I''m the EuroMilesCRM support bot. Type a question or ''agent'' to talk to a human.', 'delivered', 'text', 'd099fa44-2b9a-42e4-bc10-4d9632c8c035', now() - interval '649 minutes', now() - interval '649 minutes'
 WHERE NOT EXISTS (SELECT 1 FROM public.messages WHERE id = '065c289e-6607-46ed-8c90-5c69afa5677c');
 INSERT INTO public.messages (id, workspace_id, conversation_id, direction, body, status, message_type, sent_by, created_at, updated_at)
 SELECT '31958023-40c2-485e-a020-74a37c80a9f2', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '662706f8-8052-4262-81a1-7fc6b07d1f24', 'inbound', 'agent — I need help connecting my second WhatsApp number', 'delivered', 'text', NULL, now() - interval '630 minutes', now() - interval '630 minutes'
@@ -218,7 +218,7 @@ INSERT INTO public.conversations (id, workspace_id, contact_id, assigned_to, sta
 SELECT '2e1dbafc-1695-45e9-a908-a60afecd5037', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '28c7f03c-04ab-4f78-af8c-03ffdd18a978', NULL, 'pending', 'normal', 'email', NULL, jsonb_build_object('account_id', '0f1637b7-f140-43f0-9261-99e99874e2dc'), 0, now() - interval '2200 minutes', 'Sounds great, looking forward to it.', 'contact', now() - interval '2305 minutes', now() - interval '2200 minutes'
 WHERE NOT EXISTS (SELECT 1 FROM public.conversations WHERE id = '2e1dbafc-1695-45e9-a908-a60afecd5037');
 INSERT INTO public.messages (id, workspace_id, conversation_id, direction, body, status, message_type, sent_by, created_at, updated_at)
-SELECT '194933c4-2985-43a1-8f5b-8ed1f10eeb49', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '2e1dbafc-1695-45e9-a908-a60afecd5037', 'inbound', 'We run a small agency and want to resell WACRM to our clients — is there a partner program?', 'delivered', 'text', NULL, now() - interval '2300 minutes', now() - interval '2300 minutes'
+SELECT '194933c4-2985-43a1-8f5b-8ed1f10eeb49', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '2e1dbafc-1695-45e9-a908-a60afecd5037', 'inbound', 'We run a small agency and want to resell EuroMilesCRM to our clients — is there a partner program?', 'delivered', 'text', NULL, now() - interval '2300 minutes', now() - interval '2300 minutes'
 WHERE NOT EXISTS (SELECT 1 FROM public.messages WHERE id = '194933c4-2985-43a1-8f5b-8ed1f10eeb49');
 INSERT INTO public.messages (id, workspace_id, conversation_id, direction, body, status, message_type, sent_by, created_at, updated_at)
 SELECT '8cda8ed8-315e-4520-a16c-59b107034898', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '2e1dbafc-1695-45e9-a908-a60afecd5037', 'outbound', 'Hi Ben, yes — our partner program includes revenue share and white-label options. I''ll send the deck.', 'delivered', 'text', 'd099fa44-2b9a-42e4-bc10-4d9632c8c035', now() - interval '2250 minutes', now() - interval '2250 minutes'
@@ -231,7 +231,7 @@ INSERT INTO public.conversations (id, workspace_id, contact_id, assigned_to, sta
 SELECT '829511d9-f02c-4f89-88ec-0d99e80eabd3', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', 'b2dd5f19-7031-4a1e-9c79-59d7bf8852fb', 'd099fa44-2b9a-42e4-bc10-4d9632c8c035', 'resolved', 'low', 'sms', NULL, jsonb_build_object('account_id', 'abc00556-a814-443c-a731-9aeefc6e5ba2'), 0, now() - interval '50 minutes', 'Confirmed! See you then.', 'agent', now() - interval '75 minutes', now() - interval '50 minutes'
 WHERE NOT EXISTS (SELECT 1 FROM public.conversations WHERE id = '829511d9-f02c-4f89-88ec-0d99e80eabd3');
 INSERT INTO public.messages (id, workspace_id, conversation_id, direction, body, status, message_type, sent_by, created_at, updated_at)
-SELECT '09b02211-540d-414a-ba03-8f1dcbd1b466', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '829511d9-f02c-4f89-88ec-0d99e80eabd3', 'outbound', 'Reminder: your appointment with WACRM Support is tomorrow at 10:00 AM. Reply C to confirm.', 'delivered', 'text', 'd099fa44-2b9a-42e4-bc10-4d9632c8c035', now() - interval '70 minutes', now() - interval '70 minutes'
+SELECT '09b02211-540d-414a-ba03-8f1dcbd1b466', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '829511d9-f02c-4f89-88ec-0d99e80eabd3', 'outbound', 'Reminder: your appointment with EuroMilesCRM Support is tomorrow at 10:00 AM. Reply C to confirm.', 'delivered', 'text', 'd099fa44-2b9a-42e4-bc10-4d9632c8c035', now() - interval '70 minutes', now() - interval '70 minutes'
 WHERE NOT EXISTS (SELECT 1 FROM public.messages WHERE id = '09b02211-540d-414a-ba03-8f1dcbd1b466');
 INSERT INTO public.messages (id, workspace_id, conversation_id, direction, body, status, message_type, sent_by, created_at, updated_at)
 SELECT 'd2ead7ed-2bba-4d55-8159-4f9406e75a05', 'dae855ca-24bd-40a5-838c-ead5c6779d3c', '829511d9-f02c-4f89-88ec-0d99e80eabd3', 'inbound', 'C', 'delivered', 'text', NULL, now() - interval '60 minutes', now() - interval '60 minutes'

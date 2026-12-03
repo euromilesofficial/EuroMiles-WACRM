@@ -182,6 +182,7 @@ async function applyTelegramReaction(
     .select("id, metadata")
     .eq("conversation_id", conversationId)
     .eq("provider_message_id", messageId)
+    .limit(1)
     .maybeSingle();
   const target = msgRaw as { id: string; metadata: Record<string, unknown> | null } | null;
   if (!target) return false;
@@ -265,6 +266,7 @@ export async function processUpdate(
       .select("id")
       .eq("conversation_id", conversationId)
       .eq("provider_message_id", providerMessageId)
+      .limit(1)
       .maybeSingle();
     if (dupe) return true;
   }
@@ -292,6 +294,22 @@ export async function processUpdate(
       .includes("duplicate")
   ) {
     console.warn("[telegram-webhook] message insert failed:", msgErr.message);
+  }
+
+  // Automations listening on an inbound message. Telegram has no parked-run
+  // resume path, so only the chatbot competes for the turn.
+  if (!msgErr) {
+    const { emitInboundMessageTriggers } = await import("@/lib/workflows/inbound-triggers.server");
+    await emitInboundMessageTriggers(admin as never, {
+      workspaceId: account.workspace_id,
+      channel: "telegram",
+      conversationId,
+      contactId,
+      externalMessageId: providerMessageId,
+      text: text || null,
+      messageType: mediaType ? "media" : "text",
+      repliedAlready: false,
+    });
   }
 
   if (text.trim() && from.is_bot !== true && chat.type === "private") {

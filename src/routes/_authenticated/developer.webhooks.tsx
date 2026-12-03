@@ -580,7 +580,7 @@ function CreateEndpointDialog() {
             <div>
               <Label>URL (HTTPS required)</Label>
               <Input
-                placeholder="https://api.example.com/wacrm/webhook"
+                placeholder="https://api.example.com/euromiles-crm/webhook"
                 value={form.url}
                 onChange={(e) => setForm({ ...form, url: e.target.value })}
               />

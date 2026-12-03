@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
-import type { WorkflowGraph, WorkflowRunStatus, StepStatus } from "./types";
+import type { WorkflowGraph, WorkflowRunStatus, StepStatus, ResumeState } from "./types";
+import { WorkflowSuspendSignal, isSuspendSignal, signWaitToken, timeoutToMs, waitResumePath } from "./wait.server";
 import {
   evalIf, evalSwitch, evalBoolean, evalNot, evalAnd, evalOr,
   evalCompareText, evalCompareNumber, evalCompareDate,
@@ -8,8 +9,13 @@ import {
 } from "./logic-eval";
 import { AI_NODE_HANDLERS } from "./ai-eval.server";
 import { interpolate as sharedInterpolate } from "./variables";
+import { assignNodeOutput, readNodeOutput } from "./node-outputs";
+import { createBranchTracker } from "./branch-plan";
 import { sbAny } from "@/lib/supabase/untyped";
 import { startCampaignForWorkflow, stopCampaignForWorkflow } from "./marketing-actions.server";
+import { planChannelAttempts } from "./omnichannel-plan";
+import { cascadeReplied, cascadeResumeIndex, planCascade } from "./cascade-plan";
+import { planDatabaseUpdate } from "./database-update-plan";
 
 /**
  * Shared workflow execution primitive.
@@ -39,6 +45,12 @@ export type ExecuteOptions = {
   dryRun?: boolean;
   /** Preallocated queue job id — status of the row will be updated on completion. */
   queueJobId?: string | null;
+  /**
+   * Re-enter an existing run that is parked in `status = 'waiting'` instead of
+   * starting a new one. `input` is then the resume payload
+   * (`{ body, timed_out }`), surfaced to nodes as `{{resume.body.…}}`.
+   */
+  resume?: ResumeState | null;
 };
 
 export type ExecuteResult = {
@@ -46,71 +58,205 @@ export type ExecuteResult = {
   status: WorkflowRunStatus;
   error: { message: string; nodeId?: string } | null;
   durationMs: number;
+  /**
+   * Present only when `status === "waiting"`.
+   *
+   * `token`/`resumePath` are set for `api_call` waits only: those are the one
+   * kind a third party has to call back, so the caller needs a URL to hand
+   * over. `reply` and `question` waits resume from the inbound WhatsApp
+   * webhook and intentionally carry no capability of their own.
+   */
+  wait?: {
+    nodeId: string;
+    kind: string;
+    expiresAt: string;
+    token: string | null;
+    resumePath: string | null;
+  } | null;
 };
+
+/**
+ * Provenance for a row written by this run, or nothing at all.
+ *
+ * Only the five tables with lifecycle triggers get the column, so this is spread
+ * into writes to `contacts`, `leads`, `deals`, `tasks` and `conversations` and
+ * nowhere else. A dry run stamps nothing — it writes nothing either.
+ */
+function stamp(ctx: { runId?: string; dryRun?: boolean }): { automation_run_id?: string } {
+  return ctx.runId && !ctx.dryRun ? { automation_run_id: ctx.runId } : {};
+}
 
 export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteResult> {
   const { supabase, automation, triggerSource, input } = opts;
   const graph = automation.graph ?? { nodes: [], edges: [] };
   const startedAt = Date.now();
 
-  const { data: run, error: runErr } = await supabase
-    .from("workflow_runs")
-    .insert({
-      workspace_id: automation.workspace_id,
-      automation_id: automation.id,
-      version: automation.version ?? 1,
-      status: "running" satisfies WorkflowRunStatus,
-      trigger_source: triggerSource,
-      input: input as any,
-    })
-    .select("id")
-    .single();
+  const resuming = !!opts.resume;
+  let runId: string;
 
-  if (runErr || !run) throw new Error(`Failed to start run: ${runErr?.message}`);
-
-  const ordered = orderNodes(graph);
-
-  // Load scoped variables (global / env / workflow-scoped) for this workspace.
-  const { data: varRows } = await supabase
-    .from("workflow_variables")
-    .select("scope, key, value, is_secret")
-    .eq("workspace_id", automation.workspace_id)
-    .or(`automation_id.is.null,automation_id.eq.${automation.id}`);
-  const { composeBag } = await import("./variables");
-  const scopedVars = ((varRows ?? []) as Array<{ scope: never; key: string; value: unknown; is_secret: boolean }>);
-  const baseBag = composeBag(scopedVars, {});
-
-  const variables: Record<string, unknown> = {
-    ...baseBag,
-    trigger: input,
-    actor: { userId: opts.actorUserId ?? null },
-  };
-
-  let finalStatus: WorkflowRunStatus = "success";
-  let runError: { message: string; nodeId?: string } | null = null;
-
-  for (let i = 0; i < ordered.length; i++) {
-    const node = ordered[i];
-    const stepStart = Date.now();
-
-    const { data: step, error: stepErr } = await supabase
-      .from("workflow_run_steps")
+  if (resuming) {
+    // Re-entering a parked run: reuse its row, do not create a second one.
+    runId = opts.resume!.runId;
+    const { error: reopenErr } = await supabase
+      .from("workflow_runs")
+      .update({
+        status: "running" satisfies WorkflowRunStatus,
+        waiting_node_id: null,
+        wait_expires_at: null,
+        wait_kind: null,
+        wait_meta: null,
+      })
+      .eq("id", runId);
+    if (reopenErr) throw new Error(`Failed to reopen run: ${reopenErr.message}`);
+  } else {
+    const { data: run, error: runErr } = await supabase
+      .from("workflow_runs")
       .insert({
-        run_id: run.id,
         workspace_id: automation.workspace_id,
-        node_id: node.id,
-        node_type: node.type,
-        status: "running" satisfies StepStatus,
-        sort_order: i,
-        input: interpolate(node.config, variables) as any,
+        automation_id: automation.id,
+        version: automation.version ?? 1,
+        status: "running" satisfies WorkflowRunStatus,
+        trigger_source: triggerSource,
+        input: input as any,
+        // The run whose write triggered this one; the attribution views walk
+        // these links to name a cross-automation cycle.
+        parent_run_id: runParentRunId(input),
+        // Recorded at start (not at park) so the inbound webhook can find a
+        // parked run from the contact who replied, without a token.
+        contact_id: runContactId(input),
+        conversation_id: runConversationId(input),
       })
       .select("id")
       .single();
 
-    if (stepErr || !step) {
-      finalStatus = "failed";
-      runError = { message: `Step insert failed: ${stepErr?.message}`, nodeId: node.id };
-      break;
+    if (runErr || !run) throw new Error(`Failed to start run: ${runErr?.message}`);
+    runId = run.id as string;
+  }
+
+  const ordered = orderNodes(graph);
+  const getWorkspaceTimezone = memoWorkspaceTimezone(supabase, automation.workspace_id);
+  const startIndex = resuming ? Math.max(0, Math.min(opts.resume!.fromIndex, ordered.length)) : 0;
+
+  let variables: Record<string, unknown>;
+
+  if (resuming) {
+    // Variables snapshot persisted at suspend time, plus the resume payload.
+    const payload = (input ?? {}) as { body?: unknown; timed_out?: boolean };
+    variables = { ...(opts.resume!.variables ?? {}) };
+    variables.resume = {
+      body: payload.body ?? {},
+      timed_out: payload.timed_out === true,
+      at: new Date().toISOString(),
+    };
+    variables.__wait = { ...(opts.resume!.waitMeta ?? {}) };
+  } else {
+    // Load scoped variables (global / env / workflow-scoped) for this workspace.
+    const { data: varRows } = await supabase
+      .from("workflow_variables")
+      .select("scope, key, value, is_secret")
+      .eq("workspace_id", automation.workspace_id)
+      .or(`automation_id.is.null,automation_id.eq.${automation.id}`);
+    const { composeBag } = await import("./variables");
+    const scopedVars = ((varRows ?? []) as Array<{ scope: never; key: string; value: unknown; is_secret: boolean }>);
+    const baseBag = composeBag(scopedVars, {});
+
+    variables = {
+      ...baseBag,
+      trigger: input,
+      actor: { userId: opts.actorUserId ?? null },
+    };
+  }
+
+  let finalStatus: WorkflowRunStatus = "success";
+  let runError: { message: string; nodeId?: string } | null = null;
+
+  // Branch routing. Nodes are visited in BFS order, so a source is decided
+  // before its targets; `outputOf` reads the variable bag, which on a resumed
+  // run is the snapshot persisted at park time — so the second pass reaches the
+  // same conclusions the first one did. See `branch-plan.ts`.
+  const branchTracker = createBranchTracker({
+    edges: graph.edges ?? [],
+    isTrigger: (n) => String(n.type ?? "").startsWith("trigger."),
+    outputOf: (nodeId) => readNodeOutput(variables, nodeId),
+  });
+
+  for (let i = 0; i < ordered.length; i++) {
+    const node = ordered[i];
+
+    // Decide this node even when it ran on a previous pass: the verdict is what
+    // its own targets are judged against.
+    const decision = branchTracker.visit(node);
+
+    // A resumed run re-enters at the node that parked it. Everything before
+    // that node already ran — and may have had side effects (sent a message,
+    // called an API, written a record) — so it must not run a second time.
+    if (resuming && i < startIndex) continue;
+
+    // Not reached: the branch taken upstream did not lead here. Recorded as a
+    // skipped step rather than silently omitted, so the run log and the
+    // builder's per-node results show *why* a node did not fire.
+    if (!decision.run) {
+      await supabase.from("workflow_run_steps").insert({
+        run_id: runId,
+        workspace_id: automation.workspace_id,
+        node_id: node.id,
+        node_type: node.type,
+        status: "skipped" satisfies StepStatus,
+        sort_order: i,
+        output: {
+          skipped: true,
+          reason: "branch",
+          taken_branch: decision.takenBranch ?? null,
+          decided_by: decision.skippedBy ?? null,
+        } as any,
+      });
+      continue;
+    }
+
+    const stepStart = Date.now();
+
+    const reuseStepId =
+      resuming && i === startIndex && opts.resume?.stepId ? opts.resume.stepId : null;
+
+    let stepId: string;
+    if (reuseStepId) {
+      // Reuse the parked step row instead of inserting a duplicate for the node
+      // that suspended the run.
+      const { error: reopenStepErr } = await supabase
+        .from("workflow_run_steps")
+        .update({
+          status: "running" satisfies StepStatus,
+          error: null,
+          input: interpolate(node.config, variables) as any,
+        })
+        .eq("id", reuseStepId);
+      if (reopenStepErr) {
+        finalStatus = "failed";
+        runError = { message: `Step reopen failed: ${reopenStepErr.message}`, nodeId: node.id };
+        break;
+      }
+      stepId = reuseStepId;
+    } else {
+      const { data: step, error: stepErr } = await supabase
+        .from("workflow_run_steps")
+        .insert({
+          run_id: runId,
+          workspace_id: automation.workspace_id,
+          node_id: node.id,
+          node_type: node.type,
+          status: "running" satisfies StepStatus,
+          sort_order: i,
+          input: interpolate(node.config, variables) as any,
+        })
+        .select("id")
+        .single();
+
+      if (stepErr || !step) {
+        finalStatus = "failed";
+        runError = { message: `Step insert failed: ${stepErr?.message}`, nodeId: node.id };
+        break;
+      }
+      stepId = step.id as string;
     }
 
     // Per-node retry with exponential backoff + per-node timeout.
@@ -123,6 +269,7 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
 
     let attempt = 0;
     let lastErr: unknown = null;
+    let suspend: WorkflowSuspendSignal | null = null;
     while (attempt < maxAttempts) {
       attempt++;
       try {
@@ -131,12 +278,24 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
             supabase,
             workspaceId: automation.workspace_id,
             workflowId: automation.id,
+            runId,
             dryRun: !!opts.dryRun,
+            getWorkspaceTimezone,
           }),
           timeoutMs,
           `Node ${node.type} timed out after ${timeoutMs}ms`,
         );
-        variables[node.id] = output ?? null;
+        // Addressed through the namespace helper: a node whose id collides with
+        // an engine namespace (`trigger`, `contact`, …) is stored under
+        // `nodes.<id>` instead of silently overwriting the trigger payload.
+        const write = assignNodeOutput(variables, node.id, output);
+        if (write.shadowed) {
+          console.warn(
+            "[workflows] node id %s shadows a reserved variable namespace; its output is only available as {{%s}}",
+            node.id,
+            write.path,
+          );
+        }
 
         await supabase
           .from("workflow_run_steps")
@@ -147,10 +306,16 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
             finished_at: new Date().toISOString(),
             attempts: attempt,
           })
-          .eq("id", step.id);
+          .eq("id", stepId);
         lastErr = null;
         break;
       } catch (err) {
+        // Suspending is not a failure: stop retrying and park the run.
+        if (isSuspendSignal(err)) {
+          suspend = err;
+          lastErr = null;
+          break;
+        }
         lastErr = err;
         if (attempt < maxAttempts) {
           const wait = baseBackoff * Math.pow(2, attempt - 1);
@@ -170,13 +335,78 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
           finished_at: new Date().toISOString(),
           attempts: attempt,
         })
-        .eq("id", step.id);
+        .eq("id", stepId);
       finalStatus = "failed";
       runError = { message, nodeId: node.id };
       break;
     }
-  }
 
+    if (suspend) {
+        // Park the run: persist position, variables, wait token hash and expiry.
+        // The run row keeps `finished_at = NULL` because it is not finished.
+        await supabase
+          .from("workflow_run_steps")
+          .update({
+            status: "skipped" satisfies StepStatus,
+            output: { waiting: true, kind: suspend.kind, expires_at: suspend.expiresAt } as any,
+            duration_ms: Date.now() - stepStart,
+            attempts: attempt,
+          })
+          .eq("id", stepId);
+
+        await supabase
+          .from("workflow_runs")
+          .update({
+            status: "waiting" satisfies WorkflowRunStatus,
+            output: variables as any,
+            waiting_node_id: node.id,
+            wait_kind: suspend.kind,
+            wait_expires_at: suspend.expiresAt,
+            wait_meta: { stepId, fromIndex: i, ...suspend.meta } as any,
+            duration_ms: Date.now() - startedAt,
+          })
+          .eq("id", runId);
+
+        await supabase
+          .from("automations")
+          .update({ last_run_at: new Date().toISOString() })
+          .eq("id", automation.id);
+
+        // Only an external caller needs a resume capability. A mint failure
+        // (missing secret) must not un-park the run: the wait still expires
+        // normally, so we degrade to "no callback URL" and log it.
+        let token: string | null = null;
+        if (suspend.kind === "api_call") {
+          try {
+            token = signWaitToken({
+              run: runId,
+              kind: suspend.kind,
+              exp: Math.floor(Date.parse(suspend.expiresAt) / 1000),
+            });
+          } catch (err) {
+            console.error(
+              "[workflows] cannot mint resume token for run %s: %s",
+              runId,
+              err instanceof Error ? err.message : String(err),
+            );
+          }
+        }
+
+        return {
+          runId,
+          status: "waiting" satisfies WorkflowRunStatus,
+          error: null,
+          durationMs: Date.now() - startedAt,
+          wait: {
+            nodeId: node.id,
+            kind: suspend.kind,
+            expiresAt: suspend.expiresAt,
+            token,
+            resumePath: token ? waitResumePath(token) : null,
+          },
+        };
+      }
+  }
 
   const durationMs = Date.now() - startedAt;
 
@@ -189,7 +419,7 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
       duration_ms: durationMs,
       finished_at: new Date().toISOString(),
     })
-    .eq("id", run.id);
+    .eq("id", runId);
 
   await supabase
     .from("automations")
@@ -200,7 +430,7 @@ export async function executeAutomation(opts: ExecuteOptions): Promise<ExecuteRe
     })
     .eq("id", automation.id);
 
-  return { runId: run.id as string, status: finalStatus, error: runError, durationMs };
+  return { runId, status: finalStatus, error: runError, durationMs, wait: null };
 }
 
 function orderNodes(graph: WorkflowGraph) {
@@ -225,6 +455,78 @@ function orderNodes(graph: WorkflowGraph) {
 
 function interpolate(value: unknown, vars: Record<string, unknown>): unknown {
   return sharedInterpolate(value, vars);
+}
+
+/** Contact carried by the trigger payload, if any. */
+/**
+ * Contact id carried by the trigger payload (`{ contact_id }`, falling back to
+ * `{ contact: { id } }`). Stored on the run row at start.
+ */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The run that caused this one, as stamped by the lifecycle trigger on the row it
+ * wrote (`__meta.parent_run_id`). Anything that is not a uuid is dropped here; the
+ * database independently drops a parent from another workspace
+ * (`wf_run_parent_guard`), because a payload is attacker-influenced data.
+ */
+export function runParentRunId(input: Record<string, unknown> | undefined): string | null {
+  const meta = (input as { __meta?: { parent_run_id?: unknown } } | undefined)?.__meta;
+  const id = String(meta?.parent_run_id ?? "").trim();
+  return UUID_RE.test(id) ? id : null;
+}
+
+function runContactId(input: Record<string, unknown> | undefined): string | null {
+  const direct = String((input as Record<string, unknown> | undefined)?.contact_id ?? "").trim();
+  if (direct) return direct;
+  const nested = (input as { contact?: { id?: unknown } } | undefined)?.contact?.id;
+  const id = String(nested ?? "").trim();
+  return id || null;
+}
+
+/**
+ * Resolves the workspace timezone once per run (`organizations.timezone`),
+ * memoised so a graph with several date-aware nodes costs one query, not one
+ * per node. Any failure degrades to `null` (⇒ UTC) rather than failing a run.
+ */
+function memoWorkspaceTimezone(
+  supabase: SupabaseLike,
+  workspaceId: string,
+): () => Promise<string | null> {
+  let cached: Promise<string | null> | null = null;
+  return () => {
+    cached ??= (async () => {
+      try {
+        const { data: ws } = await sbAny(supabase)
+          .from("workspaces")
+          .select("organization_id")
+          .eq("id", workspaceId)
+          .maybeSingle();
+        const orgId = (ws as { organization_id?: string | null } | null)?.organization_id;
+        if (!orgId) return null;
+        const { data: org } = await sbAny(supabase)
+          .from("organizations")
+          .select("timezone")
+          .eq("id", orgId)
+          .maybeSingle();
+        const tz = (org as { timezone?: string | null } | null)?.timezone;
+        return tz && tz.trim() ? tz.trim() : null;
+      } catch {
+        return null;
+      }
+    })();
+    return cached;
+  };
+}
+
+function runConversationId(input: Record<string, unknown> | undefined): string | null {
+  const id = String((input as Record<string, unknown> | undefined)?.conversation_id ?? "").trim();
+  return id || null;
+}
+
+function resolveContactId(vars: Record<string, unknown>): string {
+  const trigger = (vars.trigger ?? {}) as { contact_id?: unknown; contact?: { id?: unknown } | null };
+  return String(trigger.contact_id ?? trigger.contact?.id ?? "");
 }
 
 /** Pragmatic address check: one "@", no spaces, a dotted domain. Not full RFC 5322. */
@@ -299,7 +601,20 @@ export function toE164(raw: string): string | null {
 export async function executeNode(
   node: { id: string; type: string; config: Record<string, unknown> },
   vars: Record<string, unknown>,
-  ctx: { supabase: SupabaseLike; workspaceId: string; workflowId?: string; dryRun: boolean },
+  ctx: {
+    supabase: SupabaseLike;
+    workspaceId: string;
+    workflowId?: string;
+    /**
+     * Run these writes belong to. Stamped on every row written to a table whose
+     * triggers can start another run, so a cycle can be attributed to the runs
+     * that produced it (see 20261128230000_workflow_run_attribution.sql).
+     */
+    runId?: string;
+    dryRun: boolean;
+    /** Lazily resolves `organizations.timezone`; memoised once per run. */
+    getWorkspaceTimezone?: () => Promise<string | null>;
+  },
 ): Promise<unknown> {
   const input = interpolate(node.config, vars) as Record<string, unknown>;
   if (node.type.startsWith("trigger.")) return input;
@@ -319,6 +634,190 @@ export async function executeNode(
       await new Promise((r) => setTimeout(r, ms));
       return { delayed_ms: ms };
     }
+    /* ── Loop (bounded) ───────────────────────────────────────────────────
+     * The engine executes each node exactly once in BFS order — there is no
+     * sub-graph re-execution — so "loop" materialises the item list for
+     * downstream nodes and hard-caps how much of it can be produced.
+     * `max_iterations` is enforced here; downstream steps read
+     * `{{<loopNodeId>.iterations}}` / `.count`.
+     */
+    case "logic.loop": {
+      const cap = Math.min(10_000, Math.max(1, Math.trunc(Number(input.max_iterations ?? 1000)) || 1000));
+      const raw = input.items;
+      let items: unknown[];
+      if (Array.isArray(raw)) items = raw;
+      else if (typeof raw === "string" && raw.trim()) {
+        try {
+          const parsed = JSON.parse(raw);
+          items = Array.isArray(parsed) ? parsed : [parsed];
+        } catch {
+          // A non-JSON string expression is treated as a single value.
+          items = raw.split(",").map((p) => p.trim()).filter(Boolean);
+        }
+      } else if (raw === null || raw === undefined || raw === "") items = [];
+      else items = [raw];
+
+      const limited = items.slice(0, cap);
+      return {
+        count: limited.length,
+        total: items.length,
+        truncated: items.length > cap,
+        max_iterations: cap,
+        iterations: limited.map((item, index) => ({ index, item })),
+        items: limited,
+      };
+    }
+
+    /* ── Suspend/resume family ────────────────────────────────────────────
+     * These nodes throw `WorkflowSuspendSignal` on first entry; the engine
+     * parks the run (`status = 'waiting'`) and re-enters the same node later
+     * with `vars.resume` + `vars.__wait` populated. `__wait.nodeId` scopes the
+     * resume payload to THIS node, so a graph with several waits resumes each
+     * one independently.
+     */
+    case "logic.wait_for_reply":
+    case "control.wait_for_reply": {
+      const wait = (vars.__wait ?? {}) as { nodeId?: string; attempts?: number };
+      const mine = wait.nodeId === node.id && !!vars.resume;
+      const timeoutMs = timeoutToMs(input.timeout ?? input.timeout_hours, input.timeout_unit ?? input.unit ?? "hours");
+
+      if (!mine) {
+        throw new WorkflowSuspendSignal({
+          nodeId: node.id,
+          kind: "reply",
+          timeoutMs,
+          meta: { nodeId: node.id, channels: input.channels ?? "any", prompt: input.prompt ?? null },
+        });
+      }
+
+      const resume = vars.resume as { body?: Record<string, unknown>; timed_out?: boolean };
+      const body = (resume.body ?? {}) as Record<string, unknown>;
+      const text = String(body.text ?? body.message ?? body.answer ?? body.body ?? "").trim();
+      return {
+        // `branch` is what the engine routes on: without it, a graph wired
+        // "Timed out → chase the customer" could never take that path.
+        branch: resume.timed_out === true ? "timeout" : "replied",
+        replied: !resume.timed_out && text.length > 0,
+        timed_out: resume.timed_out === true,
+        text,
+        message: body,
+        received_at: new Date().toISOString(),
+      };
+    }
+
+    case "control.wait_for_api_call":
+    case "control.resume_from_api": {
+      const wait = (vars.__wait ?? {}) as { nodeId?: string };
+      const mine = wait.nodeId === node.id && !!vars.resume;
+      const timeoutMs = timeoutToMs(input.timeout, input.timeout_unit ?? "hours");
+
+      if (!mine) {
+        throw new WorkflowSuspendSignal({
+          nodeId: node.id,
+          kind: "api_call",
+          timeoutMs,
+          meta: { nodeId: node.id, label: input.label ?? null },
+        });
+      }
+
+      const resume = vars.resume as { body?: Record<string, unknown>; timed_out?: boolean; at?: string };
+      return {
+        branch: resume.timed_out === true ? "timeout" : "received",
+        received: resume.timed_out !== true,
+        timed_out: resume.timed_out === true,
+        body: (resume.body ?? {}) as Record<string, unknown>,
+        received_at: resume.at ?? new Date().toISOString(),
+      };
+    }
+
+    case "control.ask_question": {
+      const { validateAnswer, parseOptions, defaultRetryMessage } = await import("./answer-validation");
+      const { sendWorkflowPrompt } = await import("./outbound-prompt.server");
+
+      const validation = String(input.validation ?? "any");
+      const options = parseOptions(String(input.options ?? ""));
+      const maxRetries = Math.min(10, Math.max(0, Math.trunc(Number(input.max_retries ?? 2)) || 0));
+      const timeoutMs = timeoutToMs(input.timeout, input.timeout_unit ?? "hours");
+      const outputVariable = String(input.output_variable ?? "").trim();
+      const question = String(input.message ?? "").trim();
+
+      const wait = (vars.__wait ?? {}) as { nodeId?: string; attempts?: number };
+      const mine = wait.nodeId === node.id && !!vars.resume;
+      const attempts = mine ? Math.max(0, Math.trunc(Number(wait.attempts ?? 0))) : 0;
+
+      const contactId = String(input.contact_id ?? resolveContactId(vars) ?? "").trim();
+      const conversationId = String(input.conversation_id ?? "").trim() || null;
+      const channelAccountId = String(input.channel_account_id ?? "") || null;
+
+      if (!mine) {
+        const sent = ctx.dryRun
+          ? { sent: false, reason: "dry_run" as const }
+          : await sendWorkflowPrompt(ctx.supabase, {
+              workspaceId: ctx.workspaceId,
+              text: question || String(input.retry_message ?? ""),
+              contactId: contactId || null,
+              conversationId,
+              channelAccountId,
+              idempotencyKey: `wf_${ctx.workflowId ?? "flow"}_${node.id}_0`,
+            });
+        throw new WorkflowSuspendSignal({
+          nodeId: node.id,
+          kind: "question",
+          timeoutMs,
+          meta: { nodeId: node.id, attempts: 0, question, validation, sent: sent.sent, output_variable: outputVariable },
+        });
+      }
+
+      const resume = vars.resume as { body?: Record<string, unknown>; timed_out?: boolean };
+      if (resume.timed_out === true) {
+        const giveUp = { answer: "", attempts, gave_up: true, timed_out: true, reason: "timeout" };
+        if (outputVariable) vars[outputVariable] = "";
+        return giveUp;
+      }
+
+      const body = (resume.body ?? {}) as Record<string, unknown>;
+      const incoming = body.answer ?? body.text ?? body.message ?? body.body ?? "";
+      const verdict = validateAnswer(incoming, {
+        validation,
+        options: String(input.options ?? ""),
+        pattern: String(input.pattern ?? ""),
+        // "1 August" means the 1st of August in the *business's* calendar, so a
+        // date answer is normalised against the workspace timezone rather than
+        // the server's.
+        timezone: (await ctx.getWorkspaceTimezone?.()) ?? null,
+      });
+      const usedAttempts = attempts + 1;
+
+      if (verdict.valid) {
+        if (outputVariable) vars[outputVariable] = verdict.value;
+        return { answer: verdict.value, attempts: usedAttempts, gave_up: false, reason: null };
+      }
+
+      if (usedAttempts > maxRetries) {
+        if (outputVariable) vars[outputVariable] = "";
+        return { answer: verdict.value, attempts: usedAttempts, gave_up: true, reason: verdict.reason };
+      }
+
+      const retryText =
+        String(input.retry_message ?? "").trim() || defaultRetryMessage(verdict.reason, options);
+      if (!ctx.dryRun) {
+        await sendWorkflowPrompt(ctx.supabase, {
+          workspaceId: ctx.workspaceId,
+          text: retryText,
+          contactId: contactId || null,
+          conversationId,
+          channelAccountId,
+          idempotencyKey: `wf_${ctx.workflowId ?? "flow"}_${node.id}_${usedAttempts}`,
+        });
+      }
+      throw new WorkflowSuspendSignal({
+        nodeId: node.id,
+        kind: "question",
+        timeoutMs,
+        meta: { nodeId: node.id, attempts: usedAttempts, question, validation, output_variable: outputVariable },
+      });
+    }
+
     case "logic.if":
       return evalIf(input);
     case "logic.switch":
@@ -405,7 +904,10 @@ export async function executeNode(
         .eq("id", contactId)
         .single();
       const nextTags = Array.from(new Set([...(contact?.tags ?? []), tag]));
-      const { error } = await sbAny(ctx.supabase).from("contacts").update({ tags: nextTags }).eq("id", contactId);
+      const { error } = await sbAny(ctx.supabase)
+        .from("contacts")
+        .update({ tags: nextTags, ...stamp(ctx) })
+        .eq("id", contactId);
       if (error) throw new Error(error.message);
       return { tags: nextTags };
     }
@@ -479,6 +981,7 @@ export async function executeNode(
           assigned_to: assigneeId || null,
           assigned_team_id: teamId || null,
           assigned_at: new Date().toISOString(),
+          ...stamp(ctx),
         })
         .eq("id", conversationId)
         .eq("workspace_id", ctx.workspaceId)
@@ -630,7 +1133,7 @@ export async function executeNode(
       const body = JSON.stringify(input.payload ?? null);
       const headers: Record<string, string> = {
         "content-type": "application/json",
-        "user-agent": "wacrm-workflow-webhook/1",
+        "user-agent": "euromiles-crm-workflow-webhook/1",
       };
       const extra = parseJsonObject(input.headers);
       for (const [k, v] of Object.entries(extra)) {
@@ -785,6 +1288,7 @@ export async function executeNode(
           phone,
           email: String(input.email ?? "").trim() || null,
           custom_fields: { ...(input.company ? { company: String(input.company) } : {}), ...extra },
+          ...stamp(ctx),
         })
         .select("id")
         .single();
@@ -814,7 +1318,7 @@ export async function executeNode(
       const merged = { ...((current as { custom_fields?: Record<string, unknown> }).custom_fields ?? {}), ...extra };
       const { error } = await sbAny(ctx.supabase)
         .from("contacts")
-        .update({ ...direct, custom_fields: merged, updated_at: new Date().toISOString() })
+        .update({ ...direct, custom_fields: merged, updated_at: new Date().toISOString(), ...stamp(ctx) })
         .eq("id", contactId)
         .eq("workspace_id", ctx.workspaceId);
       if (error) throw new Error(error.message);
@@ -839,6 +1343,7 @@ export async function executeNode(
           priority,
           due_at: due ? due.toISOString() : null,
           custom_fields: { ...(input.assignee_id ? { assignee_id: String(input.assignee_id) } : {}), related_to: relatedTo },
+          ...stamp(ctx),
         })
         .select("id")
         .single();
@@ -899,6 +1404,7 @@ export async function executeNode(
           stage_id: stageId,
           amount,
           contact_id: String(input.contact_id ?? "").trim() || null,
+          ...stamp(ctx),
         })
         .select("id")
         .single();
@@ -943,7 +1449,7 @@ export async function executeNode(
       const merged = { ...((current as { custom_fields?: Record<string, unknown> }).custom_fields ?? {}), ...extra };
       const { error } = await sbAny(ctx.supabase)
         .from("deals")
-        .update({ ...changes, custom_fields: merged, updated_at: new Date().toISOString() })
+        .update({ ...changes, custom_fields: merged, updated_at: new Date().toISOString(), ...stamp(ctx) })
         .eq("id", dealId)
         .eq("workspace_id", ctx.workspaceId);
       if (error) throw new Error(error.message);
@@ -1223,6 +1729,559 @@ export async function executeNode(
         channel: channel as "whatsapp" | "email" | "sms",
         to: channel === "email" ? to : (toE164(to) as string),
       });
+    }
+
+    case "action.crm.handoff": {
+      if (ctx.dryRun) return { skipped: true, node: node.type };
+      const conversationId = resolveConversationId(input, vars);
+      if (!conversationId) throw new Error("Choose a conversation for this handoff.");
+
+      const mode = String(input.mode ?? "auto").trim() || "auto";
+      const assigneeId = String(input.assignee_id ?? "").trim();
+      if (mode === "agent" && !assigneeId) {
+        throw new Error("Choose the agent to hand this conversation to.");
+      }
+      if (!["auto", "agent", "queue"].includes(mode)) {
+        throw new Error(`Unknown handoff mode "${mode}".`);
+      }
+
+      // Scope check first: the routing helpers look the conversation up by id
+      // alone, so a workflow must not be able to hand off another tenant's
+      // thread. Same pattern as `action.whatsapp.assign_conversation`.
+      const { data: convo, error: convoErr } = await sbAny(ctx.supabase)
+        .from("conversations")
+        .select("id, assigned_to, metadata")
+        .eq("id", conversationId)
+        .eq("workspace_id", ctx.workspaceId)
+        .maybeSingle();
+      if (convoErr) throw new Error(convoErr.message);
+      if (!convo) throw new Error("That conversation does not exist in this workspace.");
+
+      const requiredSkills = String(input.required_skills ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const reason = String(input.reason ?? "").trim() || "Workflow handoff";
+      const actorUserId =
+        String(((vars.actor ?? {}) as { userId?: unknown }).userId ?? "").trim() || null;
+
+      const { routeWaHandoff, assignWaHandoffToTarget } = await import(
+        "@/lib/messaging/wa-handoff-routing.server"
+      );
+      const outcome =
+        mode === "agent"
+          ? await assignWaHandoffToTarget(ctx.supabase as never, {
+              workspaceId: ctx.workspaceId,
+              conversationId,
+              target: { type: "agent", agentId: assigneeId },
+              reason,
+              requiredSkills,
+              actorId: actorUserId,
+            })
+          : mode === "queue"
+            ? await assignWaHandoffToTarget(ctx.supabase as never, {
+                workspaceId: ctx.workspaceId,
+                conversationId,
+                target: { type: "queue" },
+                reason,
+                requiredSkills,
+                actorId: actorUserId,
+              })
+            : await routeWaHandoff(ctx.supabase as never, {
+                workspaceId: ctx.workspaceId,
+                conversationId,
+                reason,
+                requiredSkills,
+                actorId: actorUserId,
+              });
+
+      // Node-level extras the router does not own. Best-effort and merged, so a
+      // concurrent writer's keys are not dropped.
+      const priority = String(input.priority ?? "").trim();
+      const pauseBot = input.pause_bot !== false;
+      const note = String(input.note ?? "").trim();
+      const patch: Record<string, unknown> = {};
+      if (priority) patch.priority = priority;
+      if (pauseBot || note) {
+        const meta = { ...((convo.metadata ?? {}) as Record<string, unknown>) };
+        if (pauseBot) meta.wa_bot_paused = true;
+        if (note) meta.wa_handoff_note = note;
+        patch.metadata = meta;
+      }
+      if (Object.keys(patch).length > 0) {
+        const { error } = await sbAny(ctx.supabase)
+          .from("conversations")
+          .update(patch)
+          .eq("id", conversationId)
+          .eq("workspace_id", ctx.workspaceId);
+        if (error) throw new Error(`Handoff saved, but updating the conversation failed: ${error.message}`);
+      }
+
+      return {
+        // `branch` is what the engine routes on (see branches.ts).
+        branch: outcome.status === "assigned" ? "assigned" : outcome.status === "queued" ? "queued" : "unassigned",
+        handoff_state: outcome.status,
+        assignee_id: outcome.agentId,
+        queue_position: outcome.queuePosition,
+        reason: outcome.reason,
+        strategy: outcome.strategy,
+        eligible_agents: outcome.eligibleAgents,
+      };
+    }
+
+    case "action.database.update": {
+      if (ctx.dryRun) return { skipped: true, node: node.type };
+      const plan = planDatabaseUpdate({ table: input.table, match: input.match, values: input.values });
+      if (!plan.ok) throw new Error(plan.error);
+
+      const changes: Record<string, unknown> = { ...plan.values };
+      if (plan.table.hasUpdatedAt) changes.updated_at = new Date().toISOString();
+
+      // `workspace_id` is always injected here, never read from the config: the
+      // allow-listed tables are workspace-scoped, and this is what keeps a graph
+      // from reaching another tenant's rows.
+      let updateQuery = sbAny(ctx.supabase)
+        .from(plan.table.name)
+        .update(changes)
+        .eq("workspace_id", ctx.workspaceId);
+      for (const [column, value] of Object.entries(plan.match)) {
+        updateQuery = updateQuery.eq(column, value);
+      }
+      const { data, error } = await updateQuery.select("id");
+      if (error) throw new Error(`Updating ${plan.table.name} failed: ${error.message}`);
+
+      const updated = (data ?? []) as Array<{ id?: string }>;
+      if (updated.length > 0) {
+        return { rows_affected: updated.length, table: plan.table.name, created: false };
+      }
+
+      if (input.upsert !== true) {
+        const condition = Object.entries(plan.match)
+          .map(([column, value]) => `${column} = ${JSON.stringify(value)}`)
+          .join(", ");
+        throw new Error(
+          `No ${plan.table.label.toLowerCase()} row matched ${condition}. Turn on "Create the row if nothing matches" if this step is meant to create one.`,
+        );
+      }
+
+      const insertRow = { workspace_id: ctx.workspaceId, ...plan.match, ...plan.values };
+      const insert = await sbAny(ctx.supabase).from(plan.table.name).insert(insertRow).select("id");
+      if (insert.error) throw new Error(`Creating a ${plan.table.label.toLowerCase()} row failed: ${insert.error.message}`);
+      return { rows_affected: 1, table: plan.table.name, created: true };
+    }
+
+    /* ── Multi-park: a cascade waits once per step ────────────────────────
+     * Unlike every other node, this one parks more than once. The step it is
+     * waiting after travels in the wait metadata (`meta.step`), which the
+     * engine persists in `workflow_runs.wait_meta` and restores into
+     * `vars.__wait` on resume — so the run state IS the park metadata, and no
+     * new table or column is needed. `control.ask_question` already carries
+     * `attempts` the same way.
+     */
+    case "action.omnichannel.cascade": {
+      const plan = planCascade(input.steps);
+      if (!plan.ok) throw new Error(plan.error);
+
+      const contactId = String(input.contact_id ?? "").trim();
+      if (!contactId) throw new Error("Choose the contact this cascade should reach.");
+
+      const { data: contactRow, error: contactErr } = await sbAny(ctx.supabase)
+        .from("contacts")
+        .select("id, name, phone, whatsapp, email")
+        .eq("id", contactId)
+        .eq("workspace_id", ctx.workspaceId)
+        .maybeSingle();
+      if (contactErr) throw new Error(contactErr.message);
+      if (!contactRow) throw new Error("That contact does not exist in this workspace.");
+      const contact = contactRow as { name?: string | null; phone?: string | null; whatsapp?: string | null; email?: string | null };
+
+      if (ctx.dryRun) {
+        return {
+          simulated: true,
+          branch: "replied",
+          replied: false,
+          channel_used: plan.steps[0]?.channel ?? null,
+          steps_completed: 0,
+          planned: plan.steps.map((s) => ({ channel: s.channel, wait_hours: s.waitHours })),
+          task_id: null,
+        };
+      }
+
+      const wait = (vars.__wait ?? {}) as { nodeId?: string; step?: number };
+      const resumedHere = wait.nodeId === node.id && !!vars.resume;
+
+      let index = resumedHere ? cascadeResumeIndex(wait as Record<string, unknown>, plan.steps.length) : 0;
+      const sent: Array<{ step: number; channel: string; message_id: string | null }> = [];
+      const failed: Array<{ step: number; channel: string; reason: string }> = [];
+
+      if (resumedHere) {
+        const reply = cascadeReplied(vars.resume);
+        if (reply.replied) {
+          // Someone answered: stop the chain where it is. Nothing else is sent.
+          return {
+            branch: "replied",
+            replied: true,
+            reply_text: reply.text,
+            channel_used: plan.steps[index]?.channel ?? null,
+            steps_completed: index + 1,
+            task_id: null,
+            // The earlier steps' sends belong in this run's log too — a cascade
+            // whose first channel refused is worth seeing even when it worked.
+            sent,
+            failed,
+          };
+        }
+        // Timed out: the next step is the one after the one we were waiting on.
+        index += 1;
+      }
+
+      const sendStep = async (step: (typeof plan.steps)[number], at: number) => {
+        const type =
+          step.channel === "whatsapp"
+            ? "action.whatsapp.send_template"
+            : step.channel === "email"
+              ? "action.email.send"
+              : "action.sms.send";
+        const config =
+          step.channel === "whatsapp"
+            ? { contact_id: contactId, template_id: step.templateId, body: step.body }
+            : step.channel === "email"
+              ? { to: contact.email, subject: step.subject, html: step.body }
+              : { contact_id: contactId, body: step.body };
+        try {
+          const result = (await executeNode({ id: `${node.id}:step${at + 1}`, type, config }, {}, ctx)) as Record<
+            string,
+            unknown
+          >;
+          const messageId =
+            String(result.message_id ?? "") ||
+            String((result.result as { messageId?: string } | undefined)?.messageId ?? "");
+          sent.push({ step: at + 1, channel: step.channel, message_id: messageId || null });
+        } catch (err) {
+          // A channel that refuses is not the end of the cascade — that is the
+          // point of having the next one. Record it and move on.
+          failed.push({
+            step: at + 1,
+            channel: step.channel,
+            reason: err instanceof Error ? err.message : String(err),
+          });
+        }
+      };
+
+      while (index < plan.steps.length) {
+        const step = plan.steps[index];
+        await sendStep(step, index);
+
+        if (step.waitHours > 0) {
+          // Park. `step` records which step we are waiting after, so the resume
+          // pass knows to move on to the next one.
+          throw new WorkflowSuspendSignal({
+            nodeId: node.id,
+            kind: "reply",
+            timeoutMs: Math.max(1, Math.round(step.waitHours * 60 * 60 * 1000)),
+            meta: { nodeId: node.id, step: index, cascade: true },
+          });
+        }
+        index += 1;
+      }
+
+      // Every step is used up, and nobody answered.
+      let taskId: string | null = null;
+      const onNoReply = String(input.on_no_reply ?? "create_task");
+      if (onNoReply === "create_task" || onNoReply === "notify_only") {
+        const title =
+          onNoReply === "create_task"
+            ? `Follow up with ${contact.name || "contact"} — cascade got no reply`
+            : "Cascade finished with no reply";
+        const body = `No reply after ${plan.steps.length} step(s) (${plan.steps.map((s) => s.channel).join(" → ")}).`;
+        if (onNoReply === "create_task") {
+          const task = (await executeNode(
+            {
+              id: `${node.id}:task`,
+              type: "action.task.create",
+              config: {
+                title,
+                priority: "normal",
+                ...(String(input.assignee_id ?? "").trim() ? { assignee_id: String(input.assignee_id).trim() } : {}),
+              },
+            },
+            {},
+            ctx,
+          )) as Record<string, unknown>;
+          taskId = String(task.task_id ?? task.id ?? "") || null;
+        } else {
+          await executeNode(
+            { id: `${node.id}:notify`, type: "action.notify.internal", config: { title, body } },
+            {},
+            ctx,
+          );
+        }
+      }
+
+      return {
+        branch: "exhausted",
+        replied: false,
+        channel_used: sent.length ? sent[sent.length - 1].channel : null,
+        steps_completed: plan.steps.length,
+        task_id: taskId,
+        sent,
+        failed,
+      };
+    }
+
+    case "action.omnichannel.send": {
+      const contactId = String(input.contact_id ?? "").trim();
+      const body = String(input.body ?? "").trim();
+      if (!contactId) throw new Error("Choose the contact this message should reach.");
+      if (!body) throw new Error("Write the message to send.");
+
+      const { data: contact, error: contactErr } = await sbAny(ctx.supabase)
+        .from("contacts")
+        .select("id, phone, whatsapp, email")
+        .eq("id", contactId)
+        .eq("workspace_id", ctx.workspaceId)
+        .maybeSingle();
+      if (contactErr) throw new Error(contactErr.message);
+      if (!contact) throw new Error("That contact does not exist in this workspace.");
+      const row = contact as { phone?: string | null; whatsapp?: string | null; email?: string | null };
+
+      const templateId = String(input.template_id ?? "").trim();
+      const subject = String(input.subject ?? "").trim();
+      const plan = planChannelAttempts({
+        preferredChannel: input.preferred_channel as string | undefined,
+        fallbackChannels: input.fallback_channels as string | undefined,
+        hasWhatsappTemplate: Boolean(templateId),
+        hasEmailSubject: Boolean(subject),
+        contactPhone: row.whatsapp ?? row.phone ?? null,
+        contactEmail: row.email ?? null,
+      });
+
+      const skipped: Array<{ channel: string; reason: string }> = [];
+      const failed: Array<{ channel: string; reason: string }> = [];
+
+      for (const attempt of plan) {
+        if (!attempt.feasible) {
+          skipped.push({ channel: attempt.channel, reason: attempt.reason });
+          continue;
+        }
+
+        // Test mode: stop at the first channel that would have been tried, and
+        // say which one, instead of reporting a send that did not happen.
+        if (ctx.dryRun) {
+          return {
+            channel_used: attempt.channel,
+            message_id: null,
+            status: "simulated",
+            fallback_used: skipped.length > 0,
+            attempts: { skipped, failed },
+          };
+        }
+
+        // Each channel is the existing, separately-written node for that channel.
+        // Reusing them means "smart channel" cannot drift from "send email".
+        const delegate = (type: string, config: Record<string, unknown>) =>
+          executeNode({ id: `${node.id}:${attempt.channel}`, type, config }, {}, ctx);
+
+        try {
+          const result = (await delegate(
+            attempt.channel === "whatsapp"
+              ? "action.whatsapp.send_template"
+              : attempt.channel === "email"
+                ? "action.email.send"
+                : "action.sms.send",
+            attempt.channel === "whatsapp"
+              ? { contact_id: contactId, template_id: templateId, body }
+              : attempt.channel === "email"
+                ? { to: row.email, subject, html: body }
+                : { contact_id: contactId, body },
+          )) as Record<string, unknown>;
+
+          const messageId =
+            String(result.message_id ?? "") ||
+            String((result.result as { messageId?: string } | undefined)?.messageId ?? "");
+          return {
+            channel_used: attempt.channel,
+            message_id: messageId || null,
+            status: "sent",
+            fallback_used: skipped.length > 0,
+            attempts: { skipped, failed },
+          };
+        } catch (err) {
+          failed.push({
+            channel: attempt.channel,
+            reason: err instanceof Error ? err.message : String(err),
+          });
+        }
+      }
+
+      // Every channel was unusable or refused. Report all of it at once: a run
+      // log that mentions only the last channel hides why the first one failed.
+      const detail = [
+        ...skipped.map((s) => `${s.channel}: ${s.reason}`),
+        ...failed.map((f) => `${f.channel}: ${f.reason}`),
+      ].join("; ");
+      throw new Error(`Could not send on any channel. ${detail || "No channels were configured."}`);
+    }
+
+    case "action.whatsapp.archive_conversation": {
+      if (ctx.dryRun) return { skipped: true, node: node.type };
+      const conversationId = resolveConversationId(input, vars);
+      if (!conversationId) throw new Error("Choose a conversation to archive.");
+
+      const alsoResolve = input.also_resolve === true;
+      const reason = String(input.reason ?? "").trim();
+      const { data: convo, error: convoErr } = await sbAny(ctx.supabase)
+        .from("conversations")
+        .select("id, metadata")
+        .eq("id", conversationId)
+        .eq("workspace_id", ctx.workspaceId)
+        .maybeSingle();
+      if (convoErr) throw new Error(convoErr.message);
+      if (!convo) throw new Error("That conversation does not exist in this workspace.");
+
+      const patch: Record<string, unknown> = { is_archived: true, ...stamp(ctx) };
+      if (alsoResolve) {
+        patch.status = "resolved";
+        patch.resolved_at = new Date().toISOString();
+      }
+      if (reason) {
+        patch.metadata = {
+          ...((convo.metadata ?? {}) as Record<string, unknown>),
+          wa_archive_reason: reason,
+        };
+      }
+
+      const { error } = await sbAny(ctx.supabase)
+        .from("conversations")
+        .update(patch)
+        .eq("id", conversationId)
+        .eq("workspace_id", ctx.workspaceId);
+      if (error) throw new Error(error.message);
+      return { conversation_id: conversationId, archived: true, resolved: alsoResolve };
+    }
+
+    case "action.lead.create": {
+      if (ctx.dryRun) return { skipped: true, node: node.type };
+
+      const contactId = String(input.contact_id ?? "").trim();
+      const clean = (v: unknown) => String(v ?? "").trim();
+
+      // Anything left blank can come from the contact — that is the common case
+      // ("this conversation is a lead"), and it saves the author from repeating
+      // variables they already have.
+      let contact: Record<string, unknown> | null = null;
+      if (contactId) {
+        const { data, error } = await sbAny(ctx.supabase)
+          .from("contacts")
+          .select("id, name, email, phone")
+          .eq("id", contactId)
+          .eq("workspace_id", ctx.workspaceId)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        if (!data) throw new Error("That contact does not exist in this workspace.");
+        contact = data as Record<string, unknown>;
+      }
+
+      const fullName = clean(input.name) || clean(contact?.name);
+      const email = (clean(input.email) || clean(contact?.email)).toLowerCase();
+      const phone = clean(input.phone) || clean(contact?.phone);
+      const company = clean(input.company);
+      if (!fullName && !email && !phone) {
+        throw new Error("A lead needs a name, an email or a phone number.");
+      }
+
+      // Reuse instead of duplicating: an email is the natural key here, and a
+      // workflow firing twice (a retry, a re-run) must not create twins.
+      if (email) {
+        const { data: existing, error: dupErr } = await sbAny(ctx.supabase)
+          .from("leads")
+          .select("id")
+          .eq("workspace_id", ctx.workspaceId)
+          .is("deleted_at", null)
+          .ilike("email", email)
+          .maybeSingle();
+        if (dupErr) throw new Error(dupErr.message);
+        if (existing) {
+          return { lead_id: (existing as { id: string }).id, created: false, duplicate: true };
+        }
+      }
+
+      const scoreRaw = input.score;
+      const score = scoreRaw === undefined || scoreRaw === null || scoreRaw === "" ? 0 : Number(scoreRaw);
+      if (!Number.isFinite(score)) throw new Error("Lead score must be a number.");
+
+      const extra = input.fields;
+      const customFields =
+        extra && typeof extra === "object" && !Array.isArray(extra)
+          ? (extra as Record<string, unknown>)
+          : {};
+
+      const insert: Record<string, unknown> = {
+        workspace_id: ctx.workspaceId,
+        status: "new",
+        score: Math.trunc(score),
+        custom_fields: customFields,
+        ...stamp(ctx),
+      };
+      if (fullName) {
+        insert.full_name = fullName;
+        const [first, ...rest] = fullName.split(/\s+/);
+        insert.first_name = first;
+        if (rest.length) insert.last_name = rest.join(" ");
+      }
+      if (email) insert.email = email;
+      if (phone) insert.phone = phone;
+      if (company) insert.company_name = company;
+      const source = clean(input.source);
+      if (source) insert.source = source;
+      const ownerId = clean(input.owner_id);
+      if (ownerId) insert.owner_id = ownerId;
+      const notes = clean(input.notes);
+      if (notes) insert.notes = notes;
+      const actorUserId =
+        String(((vars.actor ?? {}) as { userId?: unknown }).userId ?? "").trim();
+      if (actorUserId) insert.created_by = actorUserId;
+
+      const { data, error } = await sbAny(ctx.supabase)
+        .from("leads")
+        .insert(insert)
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      return { lead_id: (data as { id: string }).id, created: true, duplicate: false };
+    }
+
+
+    case "action.slack.notify": {
+      if (ctx.dryRun) return { simulated: true, input };
+      const webhookUrl = String(input.webhook_url ?? "").trim();
+      let parsed: URL;
+      try {
+        parsed = new URL(webhookUrl);
+      } catch {
+        throw new Error("Slack webhook URL is not a valid URL.");
+      }
+      // The URL is config a workspace admin typed in, but it still drives a
+      // server-side outbound fetch — restrict it to Slack's own Incoming
+      // Webhook host so this step cannot be repurposed to hit internal infra.
+      if (parsed.protocol !== "https:" || parsed.hostname !== "hooks.slack.com") {
+        throw new Error("Slack webhook URL must be an https://hooks.slack.com/... Incoming Webhook URL.");
+      }
+      const text = String(input.text ?? "").trim();
+      if (!text) throw new Error("Message is required for this step.");
+      const body: Record<string, unknown> = { text };
+      if (input.channel) body.channel = String(input.channel).trim();
+      if (Array.isArray(input.blocks)) body.blocks = input.blocks;
+      const res = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const detail = await res.text().catch(() => "");
+        throw new Error(`Slack webhook responded ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ""}`);
+      }
+      return { delivered: true };
     }
 
     default:

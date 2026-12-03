@@ -56,7 +56,7 @@ export function InstallSnippetGenerator({ widgetId, origin, widgetName }: Props)
 
   const htmlSnippet = useMemo(() => {
     const bootLine = hasCustomBoot
-      ? `\n<script>window.WACRMChatConfig = ${JSON.stringify(bootOptions, null, 2)};</script>`
+      ? `\n<script>window.EuroMilesCRMChatConfig = ${JSON.stringify(bootOptions, null, 2)};</script>`
       : "";
     return `<!-- ${brandName} Chat Widget${widgetName ? ` — ${widgetName}` : ""} -->${bootLine}
 <script${loadAttr} src="${embedUrl}"></script>`;
@@ -64,9 +64,9 @@ export function InstallSnippetGenerator({ widgetId, origin, widgetName }: Props)
 
   const npmSnippet = useMemo(
     () =>
-      `import { initWACRMChat } from "@wacrm/chat-widget";
+      `import { initEuroMilesCRMChat } from "@euromiles-crm/chat-widget";
 
-initWACRMChat(${JSON.stringify({ widgetId, ...(locale ? { locale } : {}), ...(pageSelector ? { mountSelector: pageSelector } : {}), ...(delayMs > 0 ? { delayMs } : {}) }, null, 2)});`,
+initEuroMilesCRMChat(${JSON.stringify({ widgetId, ...(locale ? { locale } : {}), ...(pageSelector ? { mountSelector: pageSelector } : {}), ...(delayMs > 0 ? { delayMs } : {}) }, null, 2)});`,
     [widgetId, locale, pageSelector, delayMs],
   );
 
@@ -74,7 +74,7 @@ initWACRMChat(${JSON.stringify({ widgetId, ...(locale ? { locale } : {}), ...(pa
     () =>
       `import { useEffect } from "react";
 
-export function WACRMChat() {
+export function EuroMilesCRMChat() {
   useEffect(() => {
     const s = document.createElement("script");
     s.src = "${embedUrl}";

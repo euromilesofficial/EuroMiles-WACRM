@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-28T00:00:00.000Z",
+  "assertions": [
+    {
+      "id": "vcard-views-insert-not-unrestricted",
+      "severity": "medium",
+      "scope": "migrations",
+      "finding": "public.vcard_views public INSERT policy must verify target vcard visibility rather than WITH CHECK (true)",
+      "mustMatch": "CREATE POLICY \"vcard views insert\" ON public\\.vcard_views[\\s\\S]{0,250}SELECT 1 FROM public\\.vcards",
+      "mustNotMatch": "CREATE POLICY \"vcard views insert\" ON public\\.vcard_views[\\s\\S]{0,120}WITH CHECK \\(true\\)"
+    },
+    {
+      "id": "no-hardcoded-cron-bearer-secret",
+      "severity": "high",
+      "scope": "migrations",
+      "finding": "pg_cron migrations must resolve cron secrets via vault.decrypted_secrets rather than hardcoded bearer tokens",
+      "mustMatch": "vault\\.decrypted_secrets",
+      "mustNotMatch": "3b458e0c|a9f604ed"
+    },
+    {
+      "id": "no-top-level-supabase-admin-in-client-functions",
+      "severity": "high",
+      "scope": "src",
+      "finding": "link-preview.functions.ts must dynamically import admin-write-guard.server inside handler()",
+      "mustMatch": "import\\(\"@/lib/demo/admin-write-guard\\.server\"\\)",
+      "mustNotMatch": "import\\s*\\{\\s*supabaseAdmin\\s*\\}\\s*from\\s*\"@/lib/demo/admin-write-guard\\.server\"[\\s\\S]{0,120}import\\s*\\{\\s*getOrFetchLinkPreview\\s*\\}\\s*from\\s*\"\\./link-preview\\.server\""
+    }
+  ]
+}

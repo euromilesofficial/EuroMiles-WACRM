@@ -41,17 +41,17 @@ const SAMPLE_VARS: Record<string, string> = {
   name: "Alex Rivera",
   user_name: "Alex Rivera",
   email: "alex@example.com",
-  support_email: "support@wacrm.app",
-  sales_email: "sales@wacrm.com",
+  support_email: "support@euromilescrm.com",
+  sales_email: "sales@euromilescrm.com",
   workspace: "Acme Retail",
   workspace_name: "Acme Retail",
   organization: "Acme Retail",
   agent_name: "Jordan Lee",
-  invite_link: "https://app.wacrm.app/accept-invite?token=demo",
-  reset_link: "https://app.wacrm.app/auth/reset?token=demo",
-  verify_link: "https://app.wacrm.app/auth/verify?token=demo",
-  action_url: "https://app.wacrm.app",
-  dashboard_url: "https://app.wacrm.app",
+  invite_link: "https://app.euromilescrm.com/accept-invite?token=demo",
+  reset_link: "https://app.euromilescrm.com/auth/reset?token=demo",
+  verify_link: "https://app.euromilescrm.com/auth/verify?token=demo",
+  action_url: "https://app.euromilescrm.com",
+  dashboard_url: "https://app.euromilescrm.com",
   amount: "USD 129.00",
   invoice_number: "INV-2026-0142",
   due_date: "August 12, 2026",
@@ -62,7 +62,7 @@ const SAMPLE_VARS: Record<string, string> = {
 };
 
 // Retired product names. This flags stale branding still stored in DB
-// notification templates, so it must match the OLD names, never "WACRM".
+// notification templates, so it must match the OLD names, never "EuroMilesCRM".
 const LEGACY_BRAND = /wadiff|swiffer/gi;
 
 interface TemplateRow {
@@ -130,8 +130,8 @@ function TemplatePreviewPage() {
       const s = highlight(subject);
       const b = highlight(body);
       const translationHits = Object.values(t.translations ?? {}).reduce((acc, tr) => {
-        const trSubj = highlight(render(tr?.subject ?? "")).hits;
-        const trBody = highlight(render(tr?.body ?? "")).hits;
+        const trSubj = highlight(render(tr?.subject ?? "", sampleVars)).hits;
+        const trBody = highlight(render(tr?.body ?? "", sampleVars)).hits;
         return acc + trSubj + trBody;
       }, 0);
       const hits = s.hits + b.hits + translationHits;

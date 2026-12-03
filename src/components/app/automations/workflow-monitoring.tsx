@@ -10,6 +10,9 @@ import {
   bulkRetryFailedJobs,
   recoverStuckRuns,
   deadLetterJob,
+  resumeWorkflowRun,
+  cancelWorkflowRun,
+  getWorkflowResumeUrl,
 } from "@/lib/workflows/workflows.functions";
 import { useZonedDateFormatter } from "@/hooks/use-timezone";
 import {
@@ -28,6 +31,7 @@ import {
   X,
   Skull,
   ShieldAlert,
+  Copy,
 } from "lucide-react";
 
 type RunRow = {
@@ -39,6 +43,10 @@ type RunRow = {
   started_at: string;
   finished_at: string | null;
   error: unknown;
+  /** Set while the run is parked (status `waiting`) on a suspend node. */
+  waiting_node_id?: string | null;
+  wait_kind?: string | null;
+  wait_expires_at?: string | null;
 };
 
 type QueueRow = {
@@ -76,7 +84,7 @@ export function WorkflowMonitoring() {
       const { data, error } = await supabase
         .from("workflow_runs")
         .select(
-          "id, automation_id, status, trigger_source, duration_ms, started_at, finished_at, error",
+          "id, automation_id, status, trigger_source, duration_ms, started_at, finished_at, error, waiting_node_id, wait_kind, wait_expires_at",
         )
         .gte("started_at", sinceIso)
         .order("started_at", { ascending: false })
@@ -150,13 +158,16 @@ export function WorkflowMonitoring() {
     const success = runs.filter((r) => r.status === "success").length;
     const failed = runs.filter((r) => r.status === "failed").length;
     const running = runs.filter((r) => r.status === "running" || r.status === "pending").length;
+    // Parked runs are neither finished nor failed: they wait on a reply, an
+    // answer or an API callback, and someone may need to intervene.
+    const parked = runs.filter((r) => r.status === "waiting").length;
     const durations = runs.filter((r) => r.duration_ms != null).map((r) => r.duration_ms as number);
     const avg = durations.length
       ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length)
       : 0;
     const p95 = percentile(durations, 0.95);
     const successRate = total ? (success / total) * 100 : 0;
-    return { total, success, failed, running, avg, p95, successRate };
+    return { total, success, failed, running, parked, avg, p95, successRate };
   }, [runs]);
 
   const deadLetter = queue.filter(
@@ -310,6 +321,16 @@ export function WorkflowMonitoring() {
           icon={<Loader2 className="w-4 h-4 text-blue-500 animate-spin" />}
           label="Running"
           value={stats.running.toLocaleString()}
+        />
+        <Kpi
+          icon={<Pause className="w-4 h-4 text-violet-500" />}
+          label="Parked"
+          value={stats.parked.toLocaleString()}
+          hint={
+            stats.parked === 0
+              ? "No waits open"
+              : "Waiting on a reply, answer or API callback"
+          }
         />
         <Kpi
           icon={<Timer className="w-4 h-4" />}
@@ -690,6 +711,15 @@ function ExecutionHistory({
                 >
                   <td className="px-4 py-2">
                     <StatusBadge status={r.status} />
+                    {r.status === "waiting" && r.wait_expires_at && (
+                      <div className="text-[10px] text-violet-600 dark:text-violet-400 mt-0.5">
+                        until{" "}
+                        {fmtZoned(new Date(r.wait_expires_at), {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-2 truncate max-w-[220px]">
                     {nameById.get(r.automation_id)?.name ?? r.automation_id.slice(0, 8)}
@@ -731,6 +761,7 @@ function RunDetailDrawer({
   onClose: () => void;
 }) {
   const fmtZoned = useZonedDateFormatter();
+  const isParked = run.status === "waiting";
   const stepsQ = useQuery({
     queryKey: ["wf-run-steps", run.id],
     queryFn: async () => {
@@ -771,6 +802,7 @@ function RunDetailDrawer({
             <Field label="Duration">{fmtMs(run.duration_ms ?? 0)}</Field>
             <Field label="Trigger">{run.trigger_source ?? "—"}</Field>
           </div>
+          {isParked && <ParkedPanel run={run} onSettled={onClose} />}
           {errorMessage(run.error) && (
             <div className="rounded-control border border-rose-500/30 bg-rose-500/10 text-rose-700 text-xs p-3">
               <div className="font-medium mb-1 flex items-center gap-1">
@@ -815,6 +847,146 @@ function RunDetailDrawer({
   );
 }
 
+/**
+ * "Parked at node X until T" plus the two interventions an operator actually
+ * has: stop waiting (resume down the timeout branch) and cancel.
+ *
+ * Resuming does NOT let the operator invent the customer's answer — that would
+ * put words in a customer's mouth and, for `control.ask_question`, would fail
+ * validation and trigger another re-prompt. `mode: "expire"` is the honest
+ * default and the same path the timeout sweeper takes.
+ */
+function ParkedPanel({ run, onSettled }: { run: RunRow; onSettled: () => void }) {
+  const fmtZoned = useZonedDateFormatter();
+  const qc = useQueryClient();
+  const [confirmingCancel, setConfirmingCancel] = React.useState(false);
+  const resumeFn = useServerFn(resumeWorkflowRun);
+  const cancelFn = useServerFn(cancelWorkflowRun);
+  const resumeUrlFn = useServerFn(getWorkflowResumeUrl);
+
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["wf-mon-runs"] });
+    qc.invalidateQueries({ queryKey: ["wf-run-steps", run.id] });
+  };
+
+  const resumeMut = useMutation({
+    mutationFn: () => resumeFn({ data: { runId: run.id, mode: "expire" as const } }),
+    onSuccess: (r) => {
+      if (r.ok) {
+        toast.success(`Run resumed — now ${r.status}`);
+        refresh();
+        onSettled();
+      } else {
+        toast.error(r.message);
+        refresh();
+      }
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const cancelMut = useMutation({
+    mutationFn: () => cancelFn({ data: { runId: run.id } }),
+    onSuccess: (r) => {
+      if (r.ok) {
+        toast.success("Run cancelled");
+        refresh();
+        onSettled();
+      } else {
+        toast.error(r.message);
+        refresh();
+      }
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const copyUrlMut = useMutation({
+    mutationFn: () => resumeUrlFn({ data: { runId: run.id } }),
+    onSuccess: async (r) => {
+      if (!r.ok) {
+        toast.error(r.message);
+        return;
+      }
+      const fullUrl = new URL(r.path, window.location.origin).toString();
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        toast.success("Resume URL copied to clipboard");
+      } catch {
+        toast.error("Couldn't copy automatically — URL: " + fullUrl);
+      }
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const busy = resumeMut.isPending || cancelMut.isPending || copyUrlMut.isPending;
+  const kind = run.wait_kind ?? "wait";
+  const kindLabel =
+    kind === "question" ? "an answer" : kind === "reply" ? "a reply" : "an API callback";
+
+  return (
+    <div className="rounded-control border border-violet-500/30 bg-violet-500/10 p-3 text-xs">
+      <div className="font-medium text-violet-800 dark:text-violet-300 flex items-center gap-1.5">
+        <Pause className="w-3.5 h-3.5" /> Parked, waiting for {kindLabel}
+      </div>
+      <div className="mt-1 text-violet-900/80 dark:text-violet-200/80">
+        Node{" "}
+        <span className="font-mono">{run.waiting_node_id ?? "unknown"}</span>
+        {run.wait_expires_at && (
+          <>
+            {" "}
+            · expires{" "}
+            {fmtZoned(new Date(run.wait_expires_at), { dateStyle: "medium", timeStyle: "short" })}
+          </>
+        )}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {kind === "api_call" && (
+          <button
+            onClick={() => copyUrlMut.mutate()}
+            disabled={busy}
+            title="Copy the callback URL an external system can POST to resume this run"
+            className="text-[11px] px-2 py-1 rounded-control border border-violet-500/40 bg-surface hover:bg-muted disabled:opacity-50 inline-flex items-center gap-1"
+          >
+            <Copy className="w-3 h-3" /> Copy resume URL
+          </button>
+        )}
+        <button
+          onClick={() => resumeMut.mutate()}
+          disabled={busy}
+          className="text-[11px] px-2 py-1 rounded-control border border-violet-500/40 bg-surface hover:bg-muted disabled:opacity-50"
+        >
+          Resume now (take timeout path)
+        </button>
+        {confirmingCancel ? (
+          <>
+            <button
+              onClick={() => cancelMut.mutate()}
+              disabled={busy}
+              className="text-[11px] px-2 py-1 rounded-control border border-rose-500/40 bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 disabled:opacity-50"
+            >
+              Confirm cancel
+            </button>
+            <button
+              onClick={() => setConfirmingCancel(false)}
+              disabled={busy}
+              className="text-[11px] px-2 py-1 rounded-control border border-border hover:bg-muted disabled:opacity-50"
+            >
+              Keep waiting
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={() => setConfirmingCancel(true)}
+            disabled={busy}
+            className="text-[11px] px-2 py-1 rounded-control border border-border hover:bg-muted disabled:opacity-50"
+          >
+            Cancel run
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="rounded-control border border-border p-2">
@@ -833,6 +1005,9 @@ function StatusBadge({ status }: { status: string }) {
     queued: "text-indigo-600 bg-indigo-500/10 border-indigo-500/20",
     retry: "text-amber-600 bg-amber-500/10 border-amber-500/20",
     cancelled: "text-muted-foreground bg-muted border-border",
+    // A run parked on a suspend node (waiting for a reply, an answer or an
+    // API callback). Neither finished nor failed, so it gets its own colour.
+    waiting: "text-violet-600 bg-violet-500/10 border-violet-500/20",
   };
   const cls = map[status] ?? "text-muted-foreground bg-muted border-border";
   return (

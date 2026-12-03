@@ -30,4 +30,4 @@ Disallow: /sidebar-probe
 Disallow: /team
 Disallow: /unsubscribe
 
-Sitemap: https://wrapcoders.bid/sitemap.xml
+Sitemap: /sitemap.xml

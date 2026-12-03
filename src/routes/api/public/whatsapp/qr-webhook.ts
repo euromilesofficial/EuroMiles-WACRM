@@ -1,13 +1,13 @@
 /**
- * Baileys worker → WACRM webhook endpoint.
+ * Baileys worker → EuroMilesCRM webhook endpoint.
  *
  * Contract:
  *   POST /api/public/whatsapp/qr-webhook
  *   Headers:
  *     Content-Type: application/json
- *     X-WACRM-Timestamp: <unix seconds>            (required, ±5 min skew)
- *     X-WACRM-Signature: sha256=<hex hmac>         (HMAC of `${ts}.${rawBody}`)
- *     X-WACRM-Event-Id: <string>                   (required, unique per event)
+ *     X-EuroMiles-CRM-Timestamp: <unix seconds>            (required, ±5 min skew)
+ *     X-EuroMiles-CRM-Signature: sha256=<hex hmac>         (HMAC of `${ts}.${rawBody}`)
+ *     X-EuroMiles-CRM-Event-Id: <string>                   (required, unique per event)
  *   Body:
  *     { session_id, workspace_id, event_type, data }
  *
@@ -26,7 +26,7 @@ const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers":
-    "Content-Type, X-WACRM-Timestamp, X-WACRM-Signature, X-WACRM-Event-Id",
+    "Content-Type, X-EuroMiles-CRM-Timestamp, X-EuroMiles-CRM-Signature, X-EuroMiles-CRM-Event-Id",
   "Access-Control-Max-Age": "86400",
 } as const;
 
@@ -62,11 +62,11 @@ export const Route = createFileRoute("/api/public/whatsapp/qr-webhook")({
         if (!secret) return json({ error: "Webhook secret not configured" }, 500);
 
         const rawBody = await request.text();
-        const timestamp = request.headers.get("x-wacrm-timestamp") ?? "";
-        const signature = request.headers.get("x-wacrm-signature") ?? "";
-        const eventId = request.headers.get("x-wacrm-event-id") ?? "";
+        const timestamp = request.headers.get("x-euromiles-crm-timestamp") ?? "";
+        const signature = request.headers.get("x-euromiles-crm-signature") ?? "";
+        const eventId = request.headers.get("x-euromiles-crm-event-id") ?? "";
 
-        if (!eventId) return json({ error: "Missing X-WACRM-Event-Id" }, 400);
+        if (!eventId) return json({ error: "Missing X-EuroMiles-CRM-Event-Id" }, 400);
         if (!verifySignature(rawBody, timestamp, signature, secret)) {
           return json({ error: "Invalid signature" }, 401);
         }

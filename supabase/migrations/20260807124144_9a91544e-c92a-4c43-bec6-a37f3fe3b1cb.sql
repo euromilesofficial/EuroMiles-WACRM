@@ -47,22 +47,16 @@ $$;
 -- 3) Remove broad anon grants on WhatsApp QR sessions (credential ciphertext)
 REVOKE ALL ON public.whatsapp_qr_sessions FROM anon;
 
--- 4) Push dispatch trigger must authenticate itself
+-- 4) Push dispatch trigger authenticates via Vault-backed _wa_cron_post helper
+-- (`wacrm_cron_base_url` and `wacrm_cron_token` secrets in Supabase Vault)
 CREATE OR REPLACE FUNCTION public.dispatch_notification_push()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
-declare
-  endpoint text := 'https://project--206182b2-0a34-4382-9e54-92466a9ffea8.lovable.app/api/public/push-dispatch';
-  cron_token text := '3b458e0c03856e1ec5db7698d05a90bcedbbfafe70ab27797141bf8ce1560b59';
 begin
-  perform net.http_post(
-    url := endpoint,
-    headers := jsonb_build_object('Content-Type','application/json','x-cron-token', cron_token),
-    body := jsonb_build_object('notification_id', new.id)
-  );
+  perform public._wa_cron_post('/api/public/push-dispatch', jsonb_build_object('notification_id', new.id));
   return new;
 exception when others then
   return new;

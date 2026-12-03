@@ -4,6 +4,7 @@ import { loadChannelAccount, loadCredentials } from "@/lib/messaging/registry.se
 import { whatsappCloudProvider } from "@/lib/messaging/providers/whatsapp-cloud.server";
 import { CampaignSendError } from "./send-errors";
 import { campaignMediaForDelivery } from "./campaign-media.server";
+import { trackLinksInTemplateVariables } from "@/lib/tracking/links.server";
 
 /** The dispatch-queue row this delivery is for. */
 export interface DispatchRow {
@@ -13,6 +14,11 @@ export interface DispatchRow {
   phone_number: string | null;
   media_url: string | null;
   template_variables: Record<string, unknown> | null;
+  /** Present on rows written by the campaign dispatcher; used for click attribution. */
+  campaign_id?: string | null;
+  recipient_id?: string | null;
+  contact_id?: string | null;
+  conversation_id?: string | null;
 }
 
 /**
@@ -133,6 +139,18 @@ export async function deliverCampaignTemplate(
     );
   }
 
+  // Wrap links that live in template *variables*. The approved template body is
+  // never rewritten — Meta reviews it, and changing reviewed text would get the
+  // template rejected. A URL in a variable is our own content, which is exactly
+  // where campaign links live. No-op when link tracking is not configured.
+  const tracked = trackLinksInTemplateVariables(row.template_variables, {
+    workspaceId: row.workspace_id,
+    campaignId: row.campaign_id ?? null,
+    recipientId: row.recipient_id ?? null,
+    contactId: row.contact_id ?? null,
+    conversationId: row.conversation_id ?? null,
+  });
+
   const components = buildSendComponents(
     template.components,
     // `template_variables` is jsonb, so its value types are genuinely unknown
@@ -140,7 +158,7 @@ export async function deliverCampaignTemplate(
     // string parameters, and a number written by an older caller should render
     // as text instead of failing the send. `buildSendComponents` then rejects
     // any required variable that is still missing.
-    toStringMap(row.template_variables),
+    toStringMap(tracked.variables as Record<string, unknown> | null),
     await campaignMediaForDelivery(admin, row.media_url, row.workspace_id),
   );
 

@@ -3,7 +3,7 @@
  *
  * All model calls go through the AI Provider Engine (`runChat` in
  * `src/lib/ai/complete.functions.ts`) so provider/model/fallbacks/logging
- * are consistent with the rest of WACRM.
+ * are consistent with the rest of EuroMilesCRM.
  *
  * Features:
  *  - suggestBestTime
@@ -583,12 +583,12 @@ export const generateCalendarEvent = createServerFn({ method: "POST" })
       const title = b.title ?? et?.name ?? "Meeting";
       const desc = b.notes ?? et?.description ?? "";
       const loc = b.location ?? "";
-      const uid = `${b.id}@wacrm`;
+      const uid = `${b.id}@euromilescrm`;
 
       const ics = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//WACRM//Booking//EN",
+        "PRODID:-//EuroMilesCRM//Booking//EN",
         "BEGIN:VEVENT",
         `UID:${uid}`,
         `DTSTAMP:${icsDate(new Date().toISOString())}`,
