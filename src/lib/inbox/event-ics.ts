@@ -65,7 +65,7 @@ function parseIcsUtc(value: string): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-/** Read the first VEVENT from an .ics file created by WACRM. */
+/** Read the first VEVENT from an .ics file created by EuroMilesCRM. */
 export function parseEventIcs(source: string): ParsedEventIcs | null {
   const unfolded = source.replace(/\r?\n[ \t]/g, "");
   const event = unfolded.match(/BEGIN:VEVENT\r?\n([\s\S]*?)\r?\nEND:VEVENT/i)?.[1];
@@ -141,12 +141,12 @@ export function buildEventIcs(input: EventIcsInput): string {
     throw new Error("Event end must be after the start.");
   }
   const now = input.now ?? input.start;
-  const uid = input.uid ?? `${now.getTime()}-${Math.random().toString(36).slice(2, 10)}@wacrm`;
+  const uid = input.uid ?? `${now.getTime()}-${Math.random().toString(36).slice(2, 10)}@euromilescrm`;
 
   const lines: string[] = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//WACRM//Inbox Composer//EN",
+    "PRODID:-//EuroMilesCRM//Inbox Composer//EN",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:${escapeIcsText(uid)}`,

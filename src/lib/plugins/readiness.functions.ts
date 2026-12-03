@@ -83,7 +83,7 @@ export const getExtensionReadiness = createServerFn({ method: "GET" })
         )
       : 0;
     const avgError = healthRows.length
-      ? healthRows.reduce((s: number, r: any) => s + (Number(r.error_rate) ?? 0), 0) /
+      ? healthRows.reduce((s: number, r: any) => s + (Number(r.error_rate) || 0), 0) /
         healthRows.length
       : 0;
     add({

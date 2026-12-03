@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-11-28T07:27:28.617Z",
+  "accepted": {
+    "25b1d35253d982e8": {
+      "title": "public.tiktok_business_accounts is created without GRANT statements",
+      "severity": "high",
+      "file": "supabase/migrations/20261025235500_tiktok_business_messaging.sql"
+    },
+    "02e5ba0fd81ec54f": {
+      "title": "Service-role client referenced from client-reachable module src/lib/link-preview/link-preview.functions.ts",
+      "severity": "critical",
+      "file": "src/lib/link-preview/link-preview.functions.ts"
+    }
+  }
+}

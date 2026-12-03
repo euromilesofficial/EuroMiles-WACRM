@@ -1,6 +1,6 @@
-# WACRM Mobile (React Native + Expo)
+# EuroMilesCRM Mobile (React Native + Expo)
 
-Production-ready architecture for the native Android/iOS companion apps to the WACRM web platform. **This folder does not run inside Lovable's preview** — copy it into a standalone Expo project (or open it directly outside Lovable) and run it with the Expo CLI.
+Production-ready architecture for the native Android/iOS companion apps to the EuroMilesCRM web platform. **This folder runs as a standalone Expo project** — open it directly and run it with the Expo CLI.
 
 ## Stack
 

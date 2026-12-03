@@ -310,7 +310,6 @@ function ProductsPage() {
                   <div className="flex items-start gap-3">
                     <div className="h-14 w-14 rounded-control bg-muted overflow-hidden shrink-0 grid place-items-center">
                       {images[0] ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={images[0]} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <Icon className="h-6 w-6 text-muted-foreground" />
@@ -327,8 +326,8 @@ function ProductsPage() {
                         </div>
                         <Button
                           size="icon"
-                          variant="ghost"
-                          className="h-8 w-8 shrink-0"
+                          variant="outline"
+                          className="shrink-0"
                           onClick={() => toggleFav.mutate({ productId: p.id, favored: isFav })}
                         >
                           {isFav ? (
@@ -379,8 +378,7 @@ function ProductsPage() {
                   <div className="mt-3 flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition">
                     <Button
                       size="icon"
-                      variant="ghost"
-                      className="h-9 w-9"
+                      variant="outline"
                       onClick={() => {
                         setEditing(p);
                         setDialogOpen(true);
@@ -390,8 +388,7 @@ function ProductsPage() {
                     </Button>
                     <Button
                       size="icon"
-                      variant="ghost"
-                      className="h-9 w-9"
+                      variant="outline"
                       onClick={() => {
                         if (confirm(`Archive "${p.name}"?`)) del.mutate(p.id);
                       }}

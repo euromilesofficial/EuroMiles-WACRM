@@ -7,7 +7,7 @@
  * real one) they silently read the wrong workspace, so a page could show "0
  * audit events" for a workspace with plenty while the header showed another.
  *
- * The client attaches `x-wacrm-workspace-id` to every server-function call
+ * The client attaches `x-euromiles-crm-workspace-id` to every server-function call
  * (see lib/auth/serverfn-auth.ts). That header is only a hint: it is honoured
  * only if the caller is really a member of that workspace, and never trusted on
  * its own. If it is missing or invalid we fall back deterministically, preferring
@@ -23,7 +23,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function resolveActiveWorkspaceId(supabase: any, userId: string): Promise<string | null> {
   let requested: string | null = null;
   try {
-    requested = getRequest()?.headers.get("x-wacrm-workspace-id") ?? null;
+    requested = getRequest()?.headers.get("x-euromiles-crm-workspace-id") ?? null;
   } catch {
     requested = null; // no request context (tests, scripts)
   }

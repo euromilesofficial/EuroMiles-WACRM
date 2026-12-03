@@ -25,6 +25,7 @@ export type MetricKey =
   | "deals.pipeline_value"
   | "campaigns.sent"
   | "campaigns.delivered"
+  | "campaigns.clicks"
   | "campaigns.ctr"
   | "ai.requests"
   | "ai.tokens"

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, rebrand-and-harden]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-security:
+    name: Lint, Typecheck, Unit Tests & Security Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsgo --noEmit -p tsconfig.json
+
+      - name: Run offline unit tests
+        run: npm test
+
+      - name: Run security scan
+        run: npm run security:scan && npm run security:policies
+
+      # Live-Supabase cross-tenant RLS matrix and Playwright E2E suites require a
+      # dedicated ephemeral/staging Supabase project and RLS_TEST_HARNESS_SECRET.
+      # Keep gated until repository secrets are provisioned.
+      - name: Run live Supabase RLS matrix (gated on secrets)
+        if: ${{ env.RLS_TEST_HARNESS_SECRET != '' && env.VITE_SUPABASE_URL != '' }}
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RLS_TEST_HARNESS_SECRET: ${{ secrets.RLS_TEST_HARNESS_SECRET }}
+        run: npm run test:rls

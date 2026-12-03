@@ -13,7 +13,7 @@ const fromEnv =
   (typeof import.meta !== "undefined" ? (import.meta as any).env?.VITE_BRAND_NAME : undefined) ??
   (typeof process !== "undefined" ? process.env?.["VITE_BRAND_NAME"] : undefined);
 
-export const BRAND_NAME: string = (typeof fromEnv === "string" && fromEnv.trim()) || "WACRM";
+export const BRAND_NAME: string = (typeof fromEnv === "string" && fromEnv.trim()) || "EuroMilesCRM";
 
 function env(key: string): string | undefined {
   const v =
@@ -30,17 +30,17 @@ function env(key: string): string | undefined {
  * `BRAND_NAME` cannot be used for these — it may contain spaces ("Auto
  * Engage"), which would emit invalid code into the developer-portal samples.
  */
-export const BRAND_SLUG: string = env("VITE_BRAND_SLUG") ?? "wacrm";
+export const BRAND_SLUG: string = env("VITE_BRAND_SLUG") ?? "euromiles-crm";
 
 /** Public API host shown in developer documentation and code samples. */
-export const BRAND_API_HOST: string = env("VITE_BRAND_API_HOST") ?? "api.wacrm.io";
+export const BRAND_API_HOST: string = env("VITE_BRAND_API_HOST") ?? "api.euromilescrm.com";
 
 /**
  * The exported client class / SDK symbol. Deliberately NOT derived from
  * `BRAND_NAME`: it must stay a valid identifier in every language we print
  * samples for, and it names the published SDK, not the deployment's brand.
  */
-export const SDK_CLIENT_NAME = "WACRM" as const;
+export const SDK_CLIENT_NAME = "EuroMilesCRM" as const;
 
-/** Env-var name the samples tell API consumers to set, e.g. WACRM_API_KEY. */
+/** Env-var name the samples tell API consumers to set, e.g. EUROMILES_CRM_API_KEY. */
 export const BRAND_ENV_PREFIX: string = BRAND_SLUG.toUpperCase().replace(/[^A-Z0-9]+/g, "_");

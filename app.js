@@ -97,7 +97,7 @@ if (isPassenger && typeof passenger.configure === "function") {
 function startNodeServer(handler, source) {
   if (didStartServer) return;
   if (typeof handler !== "function") {
-    throw new TypeError(`[wacrm] ${source} did not provide a Node request handler.`);
+    throw new TypeError(`[euromiles-crm] ${source} did not provide a Node request handler.`);
   }
 
   didStartServer = true;
@@ -109,20 +109,20 @@ function startNodeServer(handler, source) {
       const result = handler(req, res);
       if (result && typeof result.then === "function") {
         result.catch((error) => {
-          console.error("[wacrm] Request handler failed:", error);
+          console.error("[euromiles-crm] Request handler failed:", error);
           if (!res.headersSent) res.statusCode = 500;
           if (!res.writableEnded) res.end("Internal Server Error");
         });
       }
     } catch (error) {
-      console.error("[wacrm] Request handler failed:", error);
+      console.error("[euromiles-crm] Request handler failed:", error);
       if (!res.headersSent) res.statusCode = 500;
       if (!res.writableEnded) res.end("Internal Server Error");
     }
   });
 
   server.on("error", (error) => {
-    console.error("[wacrm] HTTP server failed:", error);
+    console.error("[euromiles-crm] HTTP server failed:", error);
     process.exit(1);
   });
 
@@ -132,7 +132,7 @@ function startNodeServer(handler, source) {
       typeof address === "string"
         ? address
         : `http://${process.env.HOST}:${address?.port ?? process.env.PORT}`;
-    console.log(`[wacrm] Listening via ${source} on ${location}`);
+    console.log(`[euromiles-crm] Listening via ${source} on ${location}`);
   });
 
   if (isPassenger) {
@@ -222,7 +222,7 @@ function serveStaticAsset(req, res) {
 
   createReadStream(match.filePath)
     .on("error", (error) => {
-      console.error("[wacrm] Static asset failed:", error);
+      console.error("[euromiles-crm] Static asset failed:", error);
       if (!res.headersSent) res.statusCode = 500;
       if (!res.writableEnded) res.end("Internal Server Error");
     })
@@ -279,7 +279,7 @@ function createExecutionContext() {
   return {
     waitUntil(promise) {
       Promise.resolve(promise).catch((error) => {
-        console.error("[wacrm] Background task failed:", error);
+        console.error("[euromiles-crm] Background task failed:", error);
       });
     },
     passThroughOnException() {},
@@ -330,7 +330,7 @@ globalThis.__srvxLoader__ = ({ server }) => {
 
 if (!serverEntry) {
   const message =
-    "[wacrm] Could not find the built server entry.\n" +
+    "[euromiles-crm] Could not find the built server entry.\n" +
     "Looked in:\n  - " +
     candidates.join("\n  - ") +
     "\nBuild locally with `DEPLOY_TARGET=node npm run build` and upload the `.output/` folder.";
@@ -347,13 +347,13 @@ import(pathToFileURL(serverEntry).href)
     }
     if (!didStartServer) {
       throw new Error(
-        "[wacrm] Server entry loaded, but no HTTP listener or handler was created.",
+        "[euromiles-crm] Server entry loaded, but no HTTP listener or handler was created.",
       );
     }
-    console.log(`[wacrm] Server entry loaded: ${serverEntry}`);
+    console.log(`[euromiles-crm] Server entry loaded: ${serverEntry}`);
   })
   .catch((err) => {
-    console.error("[wacrm] Failed to start server entry:", serverEntry);
+    console.error("[euromiles-crm] Failed to start server entry:", serverEntry);
     console.error(err);
     process.exit(1);
   });

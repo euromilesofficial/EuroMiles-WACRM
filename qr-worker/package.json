@@ -1,9 +1,9 @@
 {
-  "name": "wacrm-wa-qr-worker",
-  "version": "6.8.9",
+  "name": "euromiles-crm-wa-qr-worker",
+  "version": "7.3.4",
   "private": true,
   "type": "module",
-  "description": "Stateful WhatsApp (Baileys) QR worker for WACRM. Implements docs/whatsapp-qr-worker-contract.md",
+  "description": "Stateful WhatsApp (Baileys) QR worker for EuroMilesCRM. Implements docs/whatsapp-qr-worker-contract.md",
   "main": "src/index.js",
   "engines": {
     "node": ">=20"

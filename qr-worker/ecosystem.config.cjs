@@ -1,9 +1,9 @@
-// PM2 process definition for the WACRM WhatsApp QR worker.
+// PM2 process definition for the EuroMilesCRM WhatsApp QR worker.
 //   pm2 start ecosystem.config.cjs && pm2 save
 module.exports = {
   apps: [
     {
-      name: 'wacrm-wa-qr-worker',
+      name: 'euromiles-crm-wa-qr-worker',
       script: 'src/index.js',
       cwd: __dirname,
       instances: 1, // MUST stay 1 — Baileys sockets are stateful, not clusterable.

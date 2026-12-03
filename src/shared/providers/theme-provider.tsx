@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 export type Theme = "light" | "dark" | "system";
 
 export const DEFAULT_THEME: Theme = "system";
-const THEME_STORAGE_KEY = "wacrm:theme";
+const THEME_STORAGE_KEY = "euromiles-crm:theme";
 
 type ThemeContextValue = {
   theme: Theme;

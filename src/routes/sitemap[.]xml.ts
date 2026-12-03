@@ -3,7 +3,7 @@ import type {} from "@tanstack/react-start";
 import { sbAny } from "@/lib/supabase/untyped";
 
 
-const BASE_URL = "https://wrapcoders.bid";
+const BASE_URL = process.env.APP_ORIGIN?.replace(/\/+$/, "") || "https://euromilescrm.com";
 
 type SitemapEntry = {
   path: string;

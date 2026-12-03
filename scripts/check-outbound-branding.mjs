@@ -30,9 +30,9 @@ import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 const ROOT = process.cwd();
-// Retired product names. Current brand is "WACRM"; both predecessors stay
+// Retired product names. Current brand is "EuroMilesCRM"; retired predecessors stay
 // flagged so stale copy cannot creep back into outbound content.
-const NEEDLE = /wadiff|swiffer/i;
+const NEEDLE = new RegExp(["wadiff", "swiffer", "wacrm"].join("|"), "i");
 const EXEMPT_MARKER = /wacrm-branding-ok\b/i;
 
 // Roots that ship user-facing outbound copy. Everything under these paths is
@@ -152,7 +152,7 @@ for (const f of failures) {
   console.error(`  ${f.rel}:${f.line}  ${f.text}`);
 }
 console.error(`
-Fix by replacing the copy with "WACRM" (or the WACRM domain).
+Fix by replacing the copy with "EuroMilesCRM" (or the EuroMilesCRM domain).
 If a match is a false positive, append "// wacrm-branding-ok: <reason>" to that line.
 `);
 process.exit(1);

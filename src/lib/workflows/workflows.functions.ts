@@ -18,7 +18,7 @@ import { sbAny } from "@/lib/supabase/untyped";
 const RunInput = z.object({
   automationId: z.string().uuid(),
   triggerSource: z.string().default("manual"),
-  input: z.record(z.unknown()).default({}),
+  input: z.record(z.string(), z.unknown()).default({}),
   dryRun: z.boolean().optional(),
 });
 
@@ -53,7 +53,63 @@ export const runWorkflow = createServerFn({ method: "POST" })
       actorUserId: userId,
       dryRun: data.dryRun,
     });
-    return { runId: result.runId, status: result.status, error: result.error };
+    // `wait` is surfaced (not dropped) so the caller can show "parked until T"
+    // and, for `api_call` runs, hand the callback URL to the external system.
+    return {
+      runId: result.runId,
+      status: result.status,
+      error: result.error,
+      wait: result.wait ?? null,
+    };
+  });
+
+/* ------------------------ Operator intervention on a park ------------------ */
+
+/**
+ * Resume a parked run from the monitoring UI.
+ *
+ * `mode: "expire"` ends the wait down its timeout branch (the same path the
+ * sweeper takes) — an operator can stop waiting, but cannot invent the
+ * customer's answer. `mode: "continue"` is accepted for internal callers with a
+ * real payload.
+ *
+ * Runs through the caller's own client, so RLS decides which runs they may
+ * touch.
+ */
+export const resumeWorkflowRun = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v: unknown) =>
+    z.object({ runId: z.string().uuid(), mode: z.enum(["expire", "continue"]).default("expire") }).parse(v),
+  )
+  .handler(async ({ data, context }) => {
+    const { resumeRunAsOperator } = await import("./resume.server");
+    return resumeRunAsOperator(context.supabase, data.runId, { mode: data.mode });
+  });
+
+/** Cancel a parked run (clears the wait, marks it `cancelled`). */
+export const cancelWorkflowRun = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v: unknown) => z.object({ runId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const { cancelParkedRun } = await import("./resume.server");
+    return cancelParkedRun(context.supabase, data.runId);
+  });
+
+/* --------------------------- Resume URL for a run -------------------------- */
+
+/**
+ * Mints a fresh callback URL for a run parked on `control.wait_for_api_call`.
+ *
+ * Tokens are stateless HMACs, so nothing needs to have been stored at park
+ * time and the URL can be re-minted whenever the UI asks. The run lookup goes
+ * through the caller's own client, so RLS still decides what they may see.
+ */
+export const getWorkflowResumeUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v: unknown) => z.object({ runId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const { mintResumePathForRun } = await import("./resume.server");
+    return mintResumePathForRun(context.supabase, data.runId);
   });
 
 /* --------------------------------- Enqueue -------------------------------- */
@@ -61,7 +117,7 @@ export const runWorkflow = createServerFn({ method: "POST" })
 const EnqueueInput = z.object({
   automationId: z.string().uuid(),
   triggerSource: z.string().default("manual"),
-  input: z.record(z.unknown()).default({}),
+  input: z.record(z.string(), z.unknown()).default({}),
   runAt: z.string().datetime().optional(),
   priority: z.number().int().min(1).max(9).optional(),
   maxAttempts: z.number().int().min(1).max(20).optional(),
@@ -115,7 +171,7 @@ export const enqueueWorkflow = createServerFn({ method: "POST" })
 
 const EmitEventInput = z.object({
   eventType: z.string().min(1),
-  payload: z.record(z.unknown()).default({}),
+  payload: z.record(z.string(), z.unknown()).default({}),
   workspaceId: z.string().uuid().optional(),
   idempotencyKey: z.string().min(1).max(200).optional(),
 });
@@ -374,10 +430,10 @@ export const recoverStuckRuns = createServerFn({ method: "POST" })
 const TestRunInput = z.object({
   automationId: z.string().uuid(),
   graph: z.object({
-    nodes: z.array(z.record(z.unknown())),
-    edges: z.array(z.record(z.unknown())),
+    nodes: z.array(z.record(z.string(), z.unknown())),
+    edges: z.array(z.record(z.string(), z.unknown())),
   }).optional(),
-  input: z.record(z.unknown()).default({}),
+  input: z.record(z.string(), z.unknown()).default({}),
 });
 
 /**

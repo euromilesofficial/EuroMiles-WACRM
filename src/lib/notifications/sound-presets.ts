@@ -16,9 +16,9 @@ export const SOUND_PRESETS = [
 
 export type SoundPresetId = (typeof SOUND_PRESETS)[number]["id"];
 const SOUND_IDS = new Set<string>(SOUND_PRESETS.map((preset) => preset.id));
-const REMINDER_KEY = "wacrm.task-reminders.sound-preset";
-const INBOX_KEY_PREFIX = "wacrm.inbox.sound-presets.";
-const VOLUME_KEY = "wacrm.notification-sounds.volume";
+const REMINDER_KEY = "euromiles-crm.task-reminders.sound-preset";
+const INBOX_KEY_PREFIX = "euromiles-crm.inbox.sound-presets.";
+const VOLUME_KEY = "euromiles-crm.notification-sounds.volume";
 const DEFAULT_VOLUME = 70;
 // Give short tones enough headroom while keeping their sustained peaks staggered.
 const MAX_NOTE_GAIN = 0.6;

@@ -70,10 +70,10 @@ function DevDashboard() {
         <CardHeader><CardTitle className="text-base">Quick start</CardTitle></CardHeader>
         <CardContent>
           <ol className="text-sm space-y-1.5 list-decimal ml-5 text-muted-foreground">
-            <li>Install the CLI: <code className="text-foreground">npm i -g @wacrm/cli</code></li>
-            <li>Scaffold: <code className="text-foreground">wacrm init my-plugin</code></li>
-            <li>Develop: <code className="text-foreground">wacrm dev</code> — hot-reloads against your sandbox.</li>
-            <li>Publish: <code className="text-foreground">wacrm publish</code>.</li>
+            <li>Install the CLI: <code className="text-foreground">npm i -g @euromiles-crm/cli</code></li>
+            <li>Scaffold: <code className="text-foreground">euromiles-crm init my-plugin</code></li>
+            <li>Develop: <code className="text-foreground">euromiles-crm dev</code> — hot-reloads against your sandbox.</li>
+            <li>Publish: <code className="text-foreground">euromiles-crm publish</code>.</li>
           </ol>
         </CardContent>
       </Card>

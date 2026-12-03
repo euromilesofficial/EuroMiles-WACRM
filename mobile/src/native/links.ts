@@ -3,8 +3,8 @@ import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 
 /**
- * Deep link handler. Custom scheme (`wacrm://`) and universal links
- * (`https://wacrm.app/*`, `https://app.wacrm.com/*`) are both routed
+ * Deep link handler. Custom scheme (`euromilescrm://`) and universal links
+ * (`https://euromilescrm.com/*`, `https://app.euromilescrm.com/*`) are both routed
  * through the same handler and mapped onto expo-router paths.
  */
 export function parseDeepLink(url: string): string | null {
@@ -39,5 +39,5 @@ export function useDeepLinks() {
 
 export function createShareableLink(path: string): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
-  return `https://wacrm.app${clean}`;
+  return `https://app.euromilescrm.com${clean}`;
 }
