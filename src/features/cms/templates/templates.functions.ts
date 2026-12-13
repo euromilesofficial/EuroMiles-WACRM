@@ -86,7 +86,7 @@ export const applyTemplateToPage = createServerFn({ method: "POST" })
     if (templateError) throw templateError;
 
     const menus = await resolveNavMenus(supabase, template.builder_data as Any);
-    const html = renderDocument(template.builder_data as Any, { menus });
+    const html = renderDocument(template.builder_data as Any, { menus, pageId: data.pageId });
     const { data: page, error } = await supabase
       .from("cms_pages")
       .update({ builder_data: template.builder_data, html_content: html, updated_by: userId, updated_at: new Date().toISOString() })

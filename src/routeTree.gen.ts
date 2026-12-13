@@ -176,6 +176,7 @@ import { Route as AuthenticatedCmsComponentsRouteImport } from './routes/_authen
 import { Route as AuthenticatedCmsContentTypesRouteImport } from './routes/_authenticated/cms.content-types'
 import { Route as AuthenticatedCmsDesignSystemRouteImport } from './routes/_authenticated/cms.design-system'
 import { Route as AuthenticatedCmsEmailCampaignsRouteImport } from './routes/_authenticated/cms.email-campaigns'
+import { Route as AuthenticatedCmsFormSubmissionsRouteImport } from './routes/_authenticated/cms.form-submissions'
 import { Route as AuthenticatedCmsMediaRouteImport } from './routes/_authenticated/cms.media'
 import { Route as AuthenticatedCmsMenusRouteImport } from './routes/_authenticated/cms.menus'
 import { Route as AuthenticatedCmsPagesRouteImport } from './routes/_authenticated/cms.pages'
@@ -358,6 +359,7 @@ import { Route as ApiPublicBookingPageRouteImport } from './routes/api/public/bo
 import { Route as ApiPublicBookingRemindersTickRouteImport } from './routes/api/public/booking/reminders-tick'
 import { Route as ApiPublicBookingSlotsRouteImport } from './routes/api/public/booking/slots'
 import { Route as ApiPublicBrandingSplatRouteImport } from './routes/api/public/branding/$'
+import { Route as ApiPublicCmsFormsSubmitRouteImport } from './routes/api/public/cms-forms/submit'
 import { Route as ApiPublicCmsMediaSplatRouteImport } from './routes/api/public/cms-media/$'
 import { Route as ApiPublicCmsPagesSplatRouteImport } from './routes/api/public/cms-pages/$'
 import { Route as ApiPublicHealthReadyRouteImport } from './routes/api/public/health.ready'
@@ -1347,6 +1349,12 @@ const AuthenticatedCmsEmailCampaignsRoute =
   AuthenticatedCmsEmailCampaignsRouteImport.update({
     id: '/cms/email-campaigns',
     path: '/cms/email-campaigns',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCmsFormSubmissionsRoute =
+  AuthenticatedCmsFormSubmissionsRouteImport.update({
+    id: '/cms/form-submissions',
+    path: '/cms/form-submissions',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedCmsMediaRoute = AuthenticatedCmsMediaRouteImport.update({
@@ -2415,6 +2423,11 @@ const ApiPublicBrandingSplatRoute = ApiPublicBrandingSplatRouteImport.update({
   path: '/api/public/branding/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCmsFormsSubmitRoute = ApiPublicCmsFormsSubmitRouteImport.update({
+  id: '/api/public/cms-forms/submit',
+  path: '/api/public/cms-forms/submit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCmsMediaSplatRoute = ApiPublicCmsMediaSplatRouteImport.update({
   id: '/api/public/cms-media/$',
   path: '/api/public/cms-media/$',
@@ -3038,6 +3051,7 @@ export interface FileRoutesByFullPath {
   '/cms/content-types': typeof AuthenticatedCmsContentTypesRouteWithChildren
   '/cms/design-system': typeof AuthenticatedCmsDesignSystemRoute
   '/cms/email-campaigns': typeof AuthenticatedCmsEmailCampaignsRouteWithChildren
+  '/cms/form-submissions': typeof AuthenticatedCmsFormSubmissionsRoute
   '/cms/media': typeof AuthenticatedCmsMediaRoute
   '/cms/menus': typeof AuthenticatedCmsMenusRoute
   '/cms/pages': typeof AuthenticatedCmsPagesRouteWithChildren
@@ -3223,6 +3237,7 @@ export interface FileRoutesByFullPath {
   '/api/public/booking/reminders-tick': typeof ApiPublicBookingRemindersTickRoute
   '/api/public/booking/slots': typeof ApiPublicBookingSlotsRoute
   '/api/public/branding/$': typeof ApiPublicBrandingSplatRoute
+  '/api/public/cms-forms/submit': typeof ApiPublicCmsFormsSubmitRoute
   '/api/public/cms-media/$': typeof ApiPublicCmsMediaSplatRoute
   '/api/public/cms-pages/$': typeof ApiPublicCmsPagesSplatRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
@@ -3461,6 +3476,7 @@ export interface FileRoutesByTo {
   '/cms/content-types': typeof AuthenticatedCmsContentTypesRouteWithChildren
   '/cms/design-system': typeof AuthenticatedCmsDesignSystemRoute
   '/cms/email-campaigns': typeof AuthenticatedCmsEmailCampaignsRouteWithChildren
+  '/cms/form-submissions': typeof AuthenticatedCmsFormSubmissionsRoute
   '/cms/media': typeof AuthenticatedCmsMediaRoute
   '/cms/menus': typeof AuthenticatedCmsMenusRoute
   '/cms/pages': typeof AuthenticatedCmsPagesRouteWithChildren
@@ -3644,6 +3660,7 @@ export interface FileRoutesByTo {
   '/api/public/booking/reminders-tick': typeof ApiPublicBookingRemindersTickRoute
   '/api/public/booking/slots': typeof ApiPublicBookingSlotsRoute
   '/api/public/branding/$': typeof ApiPublicBrandingSplatRoute
+  '/api/public/cms-forms/submit': typeof ApiPublicCmsFormsSubmitRoute
   '/api/public/cms-media/$': typeof ApiPublicCmsMediaSplatRoute
   '/api/public/cms-pages/$': typeof ApiPublicCmsPagesSplatRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
@@ -3893,6 +3910,7 @@ export interface FileRoutesById {
   '/_authenticated/cms/content-types': typeof AuthenticatedCmsContentTypesRouteWithChildren
   '/_authenticated/cms/design-system': typeof AuthenticatedCmsDesignSystemRoute
   '/_authenticated/cms/email-campaigns': typeof AuthenticatedCmsEmailCampaignsRouteWithChildren
+  '/_authenticated/cms/form-submissions': typeof AuthenticatedCmsFormSubmissionsRoute
   '/_authenticated/cms/media': typeof AuthenticatedCmsMediaRoute
   '/_authenticated/cms/menus': typeof AuthenticatedCmsMenusRoute
   '/_authenticated/cms/pages': typeof AuthenticatedCmsPagesRouteWithChildren
@@ -4078,6 +4096,7 @@ export interface FileRoutesById {
   '/api/public/booking/reminders-tick': typeof ApiPublicBookingRemindersTickRoute
   '/api/public/booking/slots': typeof ApiPublicBookingSlotsRoute
   '/api/public/branding/$': typeof ApiPublicBrandingSplatRoute
+  '/api/public/cms-forms/submit': typeof ApiPublicCmsFormsSubmitRoute
   '/api/public/cms-media/$': typeof ApiPublicCmsMediaSplatRoute
   '/api/public/cms-pages/$': typeof ApiPublicCmsPagesSplatRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
@@ -4326,6 +4345,7 @@ export interface FileRouteTypes {
     | '/cms/content-types'
     | '/cms/design-system'
     | '/cms/email-campaigns'
+    | '/cms/form-submissions'
     | '/cms/media'
     | '/cms/menus'
     | '/cms/pages'
@@ -4511,6 +4531,7 @@ export interface FileRouteTypes {
     | '/api/public/booking/reminders-tick'
     | '/api/public/booking/slots'
     | '/api/public/branding/$'
+    | '/api/public/cms-forms/submit'
     | '/api/public/cms-media/$'
     | '/api/public/cms-pages/$'
     | '/api/public/health/ready'
@@ -4749,6 +4770,7 @@ export interface FileRouteTypes {
     | '/cms/content-types'
     | '/cms/design-system'
     | '/cms/email-campaigns'
+    | '/cms/form-submissions'
     | '/cms/media'
     | '/cms/menus'
     | '/cms/pages'
@@ -4932,6 +4954,7 @@ export interface FileRouteTypes {
     | '/api/public/booking/reminders-tick'
     | '/api/public/booking/slots'
     | '/api/public/branding/$'
+    | '/api/public/cms-forms/submit'
     | '/api/public/cms-media/$'
     | '/api/public/cms-pages/$'
     | '/api/public/health/ready'
@@ -5180,6 +5203,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cms/content-types'
     | '/_authenticated/cms/design-system'
     | '/_authenticated/cms/email-campaigns'
+    | '/_authenticated/cms/form-submissions'
     | '/_authenticated/cms/media'
     | '/_authenticated/cms/menus'
     | '/_authenticated/cms/pages'
@@ -5365,6 +5389,7 @@ export interface FileRouteTypes {
     | '/api/public/booking/reminders-tick'
     | '/api/public/booking/slots'
     | '/api/public/branding/$'
+    | '/api/public/cms-forms/submit'
     | '/api/public/cms-media/$'
     | '/api/public/cms-pages/$'
     | '/api/public/health/ready'
@@ -5528,6 +5553,7 @@ export interface RootRouteChildren {
   ApiPublicBookingRemindersTickRoute: typeof ApiPublicBookingRemindersTickRoute
   ApiPublicBookingSlotsRoute: typeof ApiPublicBookingSlotsRoute
   ApiPublicBrandingSplatRoute: typeof ApiPublicBrandingSplatRoute
+  ApiPublicCmsFormsSubmitRoute: typeof ApiPublicCmsFormsSubmitRoute
   ApiPublicCmsMediaSplatRoute: typeof ApiPublicCmsMediaSplatRoute
   ApiPublicCmsPagesSplatRoute: typeof ApiPublicCmsPagesSplatRoute
   ApiPublicHooksAnalyzeConversationsRoute: typeof ApiPublicHooksAnalyzeConversationsRoute
@@ -6774,6 +6800,13 @@ declare module '@tanstack/react-router' {
       path: '/cms/email-campaigns'
       fullPath: '/cms/email-campaigns'
       preLoaderRoute: typeof AuthenticatedCmsEmailCampaignsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/form-submissions': {
+      id: '/_authenticated/cms/form-submissions'
+      path: '/cms/form-submissions'
+      fullPath: '/cms/form-submissions'
+      preLoaderRoute: typeof AuthenticatedCmsFormSubmissionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/cms/media': {
@@ -8050,6 +8083,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBrandingSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cms-forms/submit': {
+      id: '/api/public/cms-forms/submit'
+      path: '/api/public/cms-forms/submit'
+      fullPath: '/api/public/cms-forms/submit'
+      preLoaderRoute: typeof ApiPublicCmsFormsSubmitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cms-media/$': {
       id: '/api/public/cms-media/$'
       path: '/api/public/cms-media/$'
@@ -9237,6 +9277,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCmsContentTypesRoute: typeof AuthenticatedCmsContentTypesRouteWithChildren
   AuthenticatedCmsDesignSystemRoute: typeof AuthenticatedCmsDesignSystemRoute
   AuthenticatedCmsEmailCampaignsRoute: typeof AuthenticatedCmsEmailCampaignsRouteWithChildren
+  AuthenticatedCmsFormSubmissionsRoute: typeof AuthenticatedCmsFormSubmissionsRoute
   AuthenticatedCmsMediaRoute: typeof AuthenticatedCmsMediaRoute
   AuthenticatedCmsMenusRoute: typeof AuthenticatedCmsMenusRoute
   AuthenticatedCmsPagesRoute: typeof AuthenticatedCmsPagesRouteWithChildren
@@ -9424,6 +9465,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCmsDesignSystemRoute: AuthenticatedCmsDesignSystemRoute,
   AuthenticatedCmsEmailCampaignsRoute:
     AuthenticatedCmsEmailCampaignsRouteWithChildren,
+  AuthenticatedCmsFormSubmissionsRoute: AuthenticatedCmsFormSubmissionsRoute,
   AuthenticatedCmsMediaRoute: AuthenticatedCmsMediaRoute,
   AuthenticatedCmsMenusRoute: AuthenticatedCmsMenusRoute,
   AuthenticatedCmsPagesRoute: AuthenticatedCmsPagesRouteWithChildren,
@@ -9629,6 +9671,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBookingRemindersTickRoute: ApiPublicBookingRemindersTickRoute,
   ApiPublicBookingSlotsRoute: ApiPublicBookingSlotsRoute,
   ApiPublicBrandingSplatRoute: ApiPublicBrandingSplatRoute,
+  ApiPublicCmsFormsSubmitRoute: ApiPublicCmsFormsSubmitRoute,
   ApiPublicCmsMediaSplatRoute: ApiPublicCmsMediaSplatRoute,
   ApiPublicCmsPagesSplatRoute: ApiPublicCmsPagesSplatRoute,
   ApiPublicHooksAnalyzeConversationsRoute:

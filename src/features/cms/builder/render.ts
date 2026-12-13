@@ -31,7 +31,11 @@ export type ResolvedMenuNode = { label: string; url: string; children: ResolvedM
 /** Per-document render context, threaded through renderDocument -> renderSection -> renderColumn -> renderWidget. Optional everywhere — omitting it just falls back to each widget's own inline props. */
 export interface RenderContext {
   menus?: ReadonlyMap<string, ResolvedMenuNode[]>;
+  /** The saved cms_pages.id this document belongs to. Baked into a hidden field on any column containing form_* widgets so a plain HTML POST (no JS — this output is served as static HTML, see src/routes/api/public/cms-pages/$.ts) reaches /api/public/cms-forms/submit with enough context to resolve the workspace and store the lead. Omit for previews/templates that aren't a saved page yet — those columns still render the same input fields, just without a working <form> wrapper. */
+  pageId?: string;
 }
+
+const FORM_FIELD_WIDGET_TYPES = new Set(["form_text", "form_email", "form_textarea", "form_select", "form_checkbox", "form_radio"]);
 
 function esc(value: unknown): string {
   return String(value ?? "")
@@ -279,9 +283,14 @@ function renderWidget(widget: Widget, ctx: RenderContext = {}): string {
 function renderColumn(column: Column, ctx: RenderContext = {}): string {
   const base = column.spans.base ?? 12;
   const widthPercent = Math.max(1, Math.min(100, (base / 12) * 100));
-  return `<div style="flex:0 0 ${widthPercent}%;max-width:${widthPercent}%;display:flex;flex-direction:column;gap:16px;padding:0 8px;box-sizing:border-box">${column.widgets
-    .map((w) => renderWidget(w, ctx))
-    .join("")}</div>`;
+  const widgetsHtml = column.widgets.map((w) => renderWidget(w, ctx)).join("");
+  const hasFormFields = column.widgets.some((w) => FORM_FIELD_WIDGET_TYPES.has(w.type));
+  const inner = hasFormFields
+    ? `<form method="POST" action="/api/public/cms-forms/submit" style="display:flex;flex-direction:column;gap:16px;width:100%">${
+        ctx.pageId ? `<input type="hidden" name="page_id" value="${esc(ctx.pageId)}" />` : ""
+      }<input type="text" name="_hp" value="" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true" />${widgetsHtml}</form>`
+    : widgetsHtml;
+  return `<div style="flex:0 0 ${widthPercent}%;max-width:${widthPercent}%;display:flex;flex-direction:column;gap:16px;padding:0 8px;box-sizing:border-box">${inner}</div>`;
 }
 
 function renderSection(section: Section, ctx: RenderContext = {}): string {

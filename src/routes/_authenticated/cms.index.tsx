@@ -5,7 +5,7 @@
  * this module's own files).
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Layers, FileText, LayoutTemplate, Mail, Link2, Menu, Puzzle, Palette, Image } from "lucide-react";
+import { Layers, FileText, LayoutTemplate, Mail, Link2, Menu, Puzzle, Palette, Image, Inbox } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AppTopbar } from "@/components/app/app-topbar";
 
@@ -24,6 +24,7 @@ const SECTIONS = [
   { to: "/cms/components", icon: Puzzle, title: "Components", description: "Reusable saved sections you can reuse across pages." },
   { to: "/cms/design-system", icon: Palette, title: "Design system", description: "Brand colors, fonts, spacing, and radius applied to every published page." },
   { to: "/cms/media", icon: Image, title: "Media library", description: "Browse, upload, and reuse images across pages, entries, and emails." },
+  { to: "/cms/form-submissions", icon: Inbox, title: "Form submissions", description: "Leads captured from any lead-form page on your site." },
 ] as const;
 
 function CmsLandingPage() {

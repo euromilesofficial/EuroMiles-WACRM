@@ -51,6 +51,8 @@ import {
   updateComponent,
   listComponents,
   deleteComponent,
+  listFormSubmissions,
+  deleteFormSubmission,
 } from "../pages/pages.functions";
 import {
   createSiteLayout,
@@ -333,6 +335,24 @@ export function useMenusForEditor(workspaceId: string | undefined) {
     queryKey: ["cms", "menus-for-editor", workspaceId],
     queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
     enabled: !!workspaceId,
+  });
+}
+
+export function useFormSubmissions(workspaceId: string | undefined) {
+  const fn = useServerFn(listFormSubmissions);
+  return useQuery({
+    queryKey: ["cms", "form-submissions", workspaceId],
+    queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
+    enabled: !!workspaceId,
+  });
+}
+
+export function useDeleteFormSubmission() {
+  const fn = useServerFn(deleteFormSubmission);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "form-submissions"] }),
   });
 }
 

@@ -51,15 +51,17 @@ export const createPage = createServerFn({ method: "POST" })
     const doc = emptyDocument();
 
     const slug = data.slug ? slugify(data.slug) : slugify(data.title);
+    const newPageId = crypto.randomUUID();
     const { data: row, error } = await supabase
       .from("cms_pages")
       .insert({
+        id: newPageId,
         workspace_id: data.workspaceId,
         title: data.title,
         slug,
         path: slug,
         builder_data: doc,
-        html_content: renderDocument(doc),
+        html_content: renderDocument(doc, { pageId: newPageId }),
         status: "draft",
         created_by: userId,
         updated_by: userId,
@@ -95,7 +97,7 @@ export const savePageDraft = createServerFn({ method: "POST" })
     const userId = context.userId;
     const validated = validateDocument(data.builderData, "page");
     const menus = await resolveNavMenus(supabase, validated);
-    const html = renderDocument(validated, { menus });
+    const html = renderDocument(validated, { menus, pageId: data.id });
 
     const patch: Record<string, unknown> = {
       builder_data: validated,
@@ -449,6 +451,32 @@ export const deleteComponent = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const supabase = context.supabase as Any;
     const { error } = await supabase.from("cms_components").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+/** Lists leads captured by this workspace's "Lead forms"-category pages — src/routes/api/public/cms-forms/submit.ts is the only writer, via the admin client (no logged-in user on the public side of a form). */
+export const listFormSubmissions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ workspaceId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: rows, error } = await supabase
+      .from("cms_form_submissions")
+      .select("id, page_id, data, created_at, cms_pages(title, slug)")
+      .eq("workspace_id", data.workspaceId)
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) throw error;
+    return rows;
+  });
+
+export const deleteFormSubmission = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { error } = await supabase.from("cms_form_submissions").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });

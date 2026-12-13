@@ -25,6 +25,7 @@ export const CMS_WEBHOOK_EVENTS = [
   "cms.entry.unpublished",
   "cms.entry.trashed",
   "cms.entry.restored",
+  "cms.form.submitted",
 ] as const;
 
 export type CmsWebhookEvent = (typeof CMS_WEBHOOK_EVENTS)[number];
