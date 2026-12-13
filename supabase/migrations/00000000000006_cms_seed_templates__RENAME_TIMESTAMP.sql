@@ -1,81 +1,110 @@
--- Seeds the 4 built-in starter templates (workspace_id NULL = every
+-- Seeds the built-in starter templates (workspace_id NULL = every
 -- workspace sees these). Content mirrors
 -- src/features/cms/templates/seed-templates.ts exactly, with static ids
 -- here (that file generates ids at runtime for agent-built content; a
 -- seed needs fixed ids instead). Run after 00000000000005_cms_templates.
+--
+-- Expanded round 5 (final audit): grew from 4 templates (2 page, 2
+-- email) to 15 (10 page incl. the new "Lead forms" category, 5 email) — a
+-- real starter library for landing pages, lead-generation forms, and
+-- email newsletters, not just placeholders.
 
 INSERT INTO public.cms_template_categories (id, workspace_id, name, slug, sort_order) VALUES
   ('00000000-0000-0000-0000-00000000c001', NULL, 'Landing pages', 'landing-pages', 0),
   ('00000000-0000-0000-0000-00000000c002', NULL, 'Basics', 'basics', 1),
-  ('00000000-0000-0000-0000-00000000c003', NULL, 'Newsletters', 'newsletters', 2)
+  ('00000000-0000-0000-0000-00000000c003', NULL, 'Newsletters', 'newsletters', 2),
+  ('00000000-0000-0000-0000-00000000c004', NULL, 'Lead forms', 'lead-forms', 3)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.cms_templates (id, workspace_id, category_id, kind, name, description, builder_data, is_built_in) VALUES
 (
   '00000000-0000-0000-0000-00000000t001', NULL, '00000000-0000-0000-0000-00000000c001', 'page',
+  'SaaS — Hero, Pricing, FAQ',
+  'A complete SaaS landing page: hero, social proof, features, pricing table, FAQ, final CTA.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_5","name":"Hero","style":{"backgroundType":"color","backgroundColor":"#0f172a","paddingY":96},"columns":[{"id":"col_6","spans":{"base":12},"widgets":[{"id":"w_1","type":"badge","props":{"text":"NOW IN BETA","backgroundColor":"#1e293b","textColor":"#38bdf8"}},{"id":"w_2","type":"heading","props":{"text":"Run your whole business from one dashboard","level":"h1","fontSize":48,"color":"#ffffff","align":"center"}},{"id":"w_3","type":"rich_text","props":{"text":"CRM, billing, and support — unified, so your team stops switching tabs.","color":"#94a3b8","align":"center","fontSize":18}},{"id":"w_4","type":"button_group","props":{"align":"center","buttons":[{"text":"Start free trial","url":"#","backgroundColor":"#38bdf8","textColor":"#0f172a"},{"text":"Watch demo","url":"#","backgroundColor":"transparent","textColor":"#ffffff"}]}}]}]},{"id":"sec_8","name":"Social proof","style":{"backgroundType":"color","backgroundColor":"#0f172a","paddingY":32},"columns":[{"id":"col_9","spans":{"base":12},"widgets":[{"id":"w_7","type":"social_proof","props":{"showAvatars":false,"showStars":true,"rating":5,"text":"Rated 4.9/5 by 2,000+ growing teams","textColor":"#cbd5e1","align":"center"}}]}]},{"id":"sec_12","name":"Features","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":72},"columns":[{"id":"col_13","spans":{"base":12},"widgets":[{"id":"w_10","type":"heading","props":{"text":"Everything your team needs","level":"h2","align":"center"}},{"id":"w_11","type":"grid","props":{"columns":3,"gap":24,"items":[{"text":"Real-time pipeline tracking"},{"text":"Automated billing & invoices"},{"text":"Built-in AI assistant"}]}}]}]},{"id":"sec_16","name":"Pricing","style":{"backgroundType":"color","backgroundColor":"#f8fafc","paddingY":72},"columns":[{"id":"col_17","spans":{"base":12},"widgets":[{"id":"w_14","type":"heading","props":{"text":"Simple, transparent pricing","level":"h2","align":"center"}},{"id":"w_15","type":"pricing_table","props":{"plans":[{"title":"Starter","description":"For individuals","monthlyPrice":"$0","monthlyPeriod":"/mo","features":["1 workspace","Up to 3 users","Community support"],"buttonText":"Start free","buttonUrl":"#"},{"title":"Pro","description":"For growing teams","monthlyPrice":"$29","monthlyPeriod":"/mo","featured":true,"features":["Unlimited workspaces","Up to 20 users","Priority support","Automation"],"buttonText":"Start trial","buttonUrl":"#"},{"title":"Enterprise","description":"For large orgs","monthlyPrice":"Contact us","monthlyPeriod":"","features":["SSO & SAML","Dedicated support","Custom contracts"],"buttonText":"Contact sales","buttonUrl":"#"}]}}]}]},{"id":"sec_20","name":"FAQ","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":72},"columns":[{"id":"col_21","spans":{"base":12},"widgets":[{"id":"w_18","type":"heading","props":{"text":"Frequently asked questions","level":"h2","align":"center"}},{"id":"w_19","type":"faqs","props":{"openFirst":true,"items":[{"question":"Can I cancel anytime?","answer":"Yes — no contracts, cancel from your billing settings in one click."},{"question":"Do you offer a free trial?","answer":"Every paid plan includes a 14-day free trial, no credit card required."},{"question":"Is my data secure?","answer":"All data is encrypted in transit and at rest, with row-level access controls per workspace."}]}}]}]},{"id":"sec_24","name":"Call to action","style":{"backgroundType":"color","backgroundColor":"#2563eb","paddingY":64},"columns":[{"id":"col_25","spans":{"base":12},"widgets":[{"id":"w_22","type":"heading","props":{"text":"Ready to get started?","level":"h2","color":"#ffffff","align":"center"}},{"id":"w_23","type":"button","props":{"text":"Start your free trial","url":"#","backgroundColor":"#ffffff","textColor":"#2563eb"}}]}]},{"id":"sec_27","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},"columns":[{"id":"col_28","spans":{"base":12},"widgets":[{"id":"w_26","type":"copyright","props":{}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t002', NULL, '00000000-0000-0000-0000-00000000c001', 'page',
+  'Agency — Portfolio',
+  'Hero with image, services grid, client testimonial, CTA.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_33","name":"Hero","style":{"backgroundType":"color","backgroundColor":"#fef3c7","paddingY":80},"columns":[{"id":"col_34","spans":{"base":6},"widgets":[{"id":"w_29","type":"heading","props":{"text":"Design that moves your brand forward","level":"h1","fontSize":42,"color":"#78350f"}},{"id":"w_30","type":"rich_text","props":{"text":"A small studio building websites, brand systems, and product design for ambitious teams.","color":"#92400e","fontSize":17}},{"id":"w_31","type":"button","props":{"text":"View our work","url":"#","backgroundColor":"#78350f","textColor":"#fef3c7"}}]},{"id":"col_35","spans":{"base":6},"widgets":[{"id":"w_32","type":"image","props":{"alt":"Studio work sample","borderRadius":16}}]}]},{"id":"sec_38","name":"Services","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":64},"columns":[{"id":"col_39","spans":{"base":12},"widgets":[{"id":"w_36","type":"heading","props":{"text":"What we do","level":"h2","align":"center"}},{"id":"w_37","type":"grid","props":{"columns":3,"gap":24,"items":[{"text":"Brand identity"},{"text":"Web design & build"},{"text":"Product design"}]}}]}]},{"id":"sec_41","name":"Testimonial","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":64},"columns":[{"id":"col_42","spans":{"base":12},"widgets":[{"id":"w_40","type":"testimonial","props":{"items":[{"quote":"They understood our brand better than we did. The new site doubled our inbound leads.","name":"Dana Reyes","role":"Founder, Northbound","rating":5}]}}]}]},{"id":"sec_45","name":"Call to action","style":{"backgroundType":"color","backgroundColor":"#111827","paddingY":64},"columns":[{"id":"col_46","spans":{"base":12},"widgets":[{"id":"w_43","type":"heading","props":{"text":"Have a project in mind?","level":"h2","color":"#ffffff","align":"center"}},{"id":"w_44","type":"button","props":{"text":"Start a conversation","url":"#","backgroundColor":"#fef3c7","textColor":"#111827"}}]}]},{"id":"sec_48","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},"columns":[{"id":"col_49","spans":{"base":12},"widgets":[{"id":"w_47","type":"copyright","props":{}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t003', NULL, '00000000-0000-0000-0000-00000000c001', 'page',
+  'Product Launch',
+  'Minimal centered hero, highlight grid, social proof, waitlist CTA.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_54","name":"Hero","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":96},"columns":[{"id":"col_55","spans":{"base":12},"widgets":[{"id":"w_50","type":"badge","props":{"text":"NEW","backgroundColor":"#dcfce7","textColor":"#166534"}},{"id":"w_51","type":"heading","props":{"text":"Introducing the fastest way to ship","level":"h1","fontSize":46,"align":"center"}},{"id":"w_52","type":"rich_text","props":{"text":"One click from idea to live, every time.","color":"#6b7280","align":"center","fontSize":18}},{"id":"w_53","type":"button","props":{"text":"Get early access","url":"#"}}]}]},{"id":"sec_57","name":"Highlights","style":{"backgroundType":"color","backgroundColor":"#f8fafc","paddingY":64},"columns":[{"id":"col_58","spans":{"base":12},"widgets":[{"id":"w_56","type":"grid","props":{"columns":3,"gap":24,"items":[{"text":"10x faster deploys"},{"text":"Zero-config setup"},{"text":"Built-in rollback"}]}}]}]},{"id":"sec_60","name":"Social proof","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":48},"columns":[{"id":"col_61","spans":{"base":12},"widgets":[{"id":"w_59","type":"social_proof","props":{"showAvatars":true,"avatars":[{"url":""},{"url":""},{"url":""}],"showStars":true,"rating":5,"text":"Loved by 500+ early adopters","align":"center"}}]}]},{"id":"sec_64","name":"Call to action","style":{"backgroundType":"color","backgroundColor":"#166534","paddingY":64},"columns":[{"id":"col_65","spans":{"base":12},"widgets":[{"id":"w_62","type":"heading","props":{"text":"Be first in line","level":"h2","color":"#ffffff","align":"center"}},{"id":"w_63","type":"button","props":{"text":"Join the waitlist","url":"#","backgroundColor":"#ffffff","textColor":"#166534"}}]}]},{"id":"sec_67","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},"columns":[{"id":"col_68","spans":{"base":12},"widgets":[{"id":"w_66","type":"copyright","props":{}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t004', NULL, '00000000-0000-0000-0000-00000000c001', 'page',
+  'Event / Webinar',
+  'Gradient hero with date badge, agenda timeline, speaker quote.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_73","name":"Hero","style":{"backgroundType":"gradient","gradientFrom":"#4338ca","gradientTo":"#7c3aed","gradientAngle":120,"paddingY":88},"columns":[{"id":"col_74","spans":{"base":12},"widgets":[{"id":"w_69","type":"badge","props":{"text":"LIVE WEBINAR · DEC 18, 2026","backgroundColor":"#ffffff","textColor":"#4338ca"}},{"id":"w_70","type":"heading","props":{"text":"Scaling support without scaling headcount","level":"h1","fontSize":42,"color":"#ffffff","align":"center"}},{"id":"w_71","type":"rich_text","props":{"text":"Join our 45-minute session on automating your support queue with AI triage.","color":"#e0e7ff","align":"center","fontSize":17}},{"id":"w_72","type":"button","props":{"text":"Save my seat","url":"#","backgroundColor":"#ffffff","textColor":"#4338ca"}}]}]},{"id":"sec_77","name":"Agenda","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":64},"columns":[{"id":"col_78","spans":{"base":12},"widgets":[{"id":"w_75","type":"heading","props":{"text":"What you''ll learn","level":"h2","align":"center"}},{"id":"w_76","type":"text_timeline","props":{"items":[{"title":"The support bottleneck","date":"0:00","description":"Why ticket volume outpaces headcount growth."},{"title":"AI triage in practice","date":"15:00","description":"A live walkthrough of automated routing and drafting."},{"title":"Q&A","date":"35:00","description":"Open floor for your team''s specific setup."}]}}]}]},{"id":"sec_80","name":"Speaker","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":56},"columns":[{"id":"col_81","spans":{"base":12},"widgets":[{"id":"w_79","type":"testimonial","props":{"items":[{"quote":"Our first-response time dropped from 4 hours to 9 minutes.","name":"Priya Shah","role":"Head of Support, Lumen"}]}}]}]},{"id":"sec_83","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},"columns":[{"id":"col_84","spans":{"base":12},"widgets":[{"id":"w_82","type":"copyright","props":{}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t005', NULL, '00000000-0000-0000-0000-00000000c001', 'page',
+  'Startup — About Us',
+  'Founding story timeline, team testimonial, careers CTA.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_87","name":"Hero","style":{"backgroundType":"color","backgroundColor":"#fff7ed","paddingY":80},"columns":[{"id":"col_88","spans":{"base":12},"widgets":[{"id":"w_85","type":"heading","props":{"text":"We started this to fix our own problem","level":"h1","fontSize":42,"align":"center","color":"#9a3412"}},{"id":"w_86","type":"rich_text","props":{"text":"Three engineers, one spreadsheet that kept breaking, and a weekend that turned into a company.","color":"#9a3412","align":"center","fontSize":17}}]}]},{"id":"sec_91","name":"Timeline","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":64},"columns":[{"id":"col_92","spans":{"base":12},"widgets":[{"id":"w_89","type":"heading","props":{"text":"Our story","level":"h2","align":"center"}},{"id":"w_90","type":"text_timeline","props":{"items":[{"title":"Founded","date":"2024","description":"Started as an internal tool to track our own client work."},{"title":"First 100 customers","date":"2025","description":"Opened up to the public after word of mouth took off."},{"title":"Today","date":"2026","description":"Trusted by teams in 40+ countries."}]}}]}]},{"id":"sec_94","name":"Testimonial","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":56},"columns":[{"id":"col_95","spans":{"base":12},"widgets":[{"id":"w_93","type":"testimonial","props":{"items":[{"quote":"They ship fast because they feel the pain of every bug themselves.","name":"Jordan Lee","role":"CTO, Fairway"}]}}]}]},{"id":"sec_98","name":"Call to action","style":{"backgroundType":"color","backgroundColor":"#9a3412","paddingY":56},"columns":[{"id":"col_99","spans":{"base":12},"widgets":[{"id":"w_96","type":"heading","props":{"text":"Come build with us","level":"h2","color":"#ffffff","align":"center"}},{"id":"w_97","type":"button","props":{"text":"See open roles","url":"#","backgroundColor":"#ffffff","textColor":"#9a3412"}}]}]},{"id":"sec_101","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},"columns":[{"id":"col_102","spans":{"base":12},"widgets":[{"id":"w_100","type":"copyright","props":{}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t006', NULL, '00000000-0000-0000-0000-00000000c001', 'page',
   'Landing page — Hero + Features + CTA',
   'A complete 4-section landing page: hero, feature grid, call-to-action, footer.',
-  '{
-    "builder": "euromiles", "version": 1,
-    "sections": [
-      {"id":"sec_hero","name":"Hero","style":{"backgroundType":"color","backgroundColor":"#111827","paddingY":96},
-       "columns":[{"id":"col_hero","spans":{"base":12},"widgets":[
-          {"id":"w_hero_h","type":"heading","props":{"text":"Build pages your customers love","level":"h1","fontSize":44,"color":"#ffffff","align":"center"}},
-          {"id":"w_hero_p","type":"rich_text","props":{"text":"A real starter section — edit every word, image, and button below.","color":"#d1d5db","align":"center"}},
-          {"id":"w_hero_btn","type":"button","props":{"text":"Get started","url":"#","backgroundColor":"#2563eb","textColor":"#ffffff"}}
-       ]}]},
-      {"id":"sec_features","name":"Features","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":64},
-       "columns":[{"id":"col_features","spans":{"base":12},"widgets":[
-          {"id":"w_feat_h","type":"heading","props":{"text":"Everything you need","level":"h2","align":"center"}},
-          {"id":"w_feat_grid","type":"grid","props":{"columns":3,"gap":24,"items":[{"text":"Fast setup"},{"text":"Fully customizable"},{"text":"Built-in AI assistant"}]}}
-       ]}]},
-      {"id":"sec_cta","name":"Call to action","style":{"backgroundType":"color","backgroundColor":"#2563eb","paddingY":64},
-       "columns":[{"id":"col_cta","spans":{"base":12},"widgets":[
-          {"id":"w_cta_h","type":"heading","props":{"text":"Ready to get started?","level":"h2","color":"#ffffff","align":"center"}},
-          {"id":"w_cta_btn","type":"button","props":{"text":"Sign up free","url":"#","backgroundColor":"#ffffff","textColor":"#2563eb"}}
-       ]}]},
-      {"id":"sec_footer","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},
-       "columns":[{"id":"col_footer","spans":{"base":12},"widgets":[{"id":"w_footer_c","type":"copyright","props":{}}]}]}
-    ]
-  }'::jsonb, true
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_106","name":"Hero","style":{"backgroundType":"color","backgroundColor":"#111827","paddingY":96},"columns":[{"id":"col_107","spans":{"base":12},"widgets":[{"id":"w_103","type":"heading","props":{"text":"Build pages your customers love","level":"h1","fontSize":44,"color":"#ffffff","align":"center"}},{"id":"w_104","type":"rich_text","props":{"text":"A real starter section — edit every word, image, and button below.","color":"#d1d5db","align":"center"}},{"id":"w_105","type":"button","props":{"text":"Get started","url":"#","backgroundColor":"#2563eb","textColor":"#ffffff"}}]}]},{"id":"sec_110","name":"Features","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":64},"columns":[{"id":"col_111","spans":{"base":12},"widgets":[{"id":"w_108","type":"heading","props":{"text":"Everything you need","level":"h2","align":"center"}},{"id":"w_109","type":"grid","props":{"columns":3,"gap":24,"items":[{"text":"Fast setup"},{"text":"Fully customizable"},{"text":"Built-in AI assistant"}]}}]}]},{"id":"sec_114","name":"Call to action","style":{"backgroundType":"color","backgroundColor":"#2563eb","paddingY":64},"columns":[{"id":"col_115","spans":{"base":12},"widgets":[{"id":"w_112","type":"heading","props":{"text":"Ready to get started?","level":"h2","color":"#ffffff","align":"center"}},{"id":"w_113","type":"button","props":{"text":"Sign up free","url":"#","backgroundColor":"#ffffff","textColor":"#2563eb"}}]}]},{"id":"sec_117","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},"columns":[{"id":"col_118","spans":{"base":12},"widgets":[{"id":"w_116","type":"copyright","props":{}}]}]}]}'::jsonb, true
 ),
 (
-  '00000000-0000-0000-0000-00000000t002', NULL, '00000000-0000-0000-0000-00000000c002', 'page',
-  'Blank page', 'An empty page with just a footer — start from scratch.',
-  '{"builder":"euromiles","version":1,"sections":[
-      {"id":"sec_footer2","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},
-       "columns":[{"id":"col_footer2","spans":{"base":12},"widgets":[{"id":"w_footer_c2","type":"copyright","props":{}}]}]}
-  ]}'::jsonb, true
+  '00000000-0000-0000-0000-00000000t007', NULL, '00000000-0000-0000-0000-00000000c002', 'page',
+  'Blank page',
+  'An empty page with just a footer — start from scratch.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_120","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},"columns":[{"id":"col_121","spans":{"base":12},"widgets":[{"id":"w_119","type":"copyright","props":{}}]}]}]}'::jsonb, true
 ),
 (
-  '00000000-0000-0000-0000-00000000t003', NULL, '00000000-0000-0000-0000-00000000c003', 'email',
+  '00000000-0000-0000-0000-00000000t008', NULL, '00000000-0000-0000-0000-00000000c004', 'page',
+  'Newsletter signup — Minimal',
+  'A single email field and a subscribe button, nothing else.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_126","name":"Signup","style":{"backgroundType":"color","backgroundColor":"#f0f9ff","paddingY":88,"maxWidthType":"boxed","innerMaxWidth":560},"columns":[{"id":"col_127","spans":{"base":12},"widgets":[{"id":"w_122","type":"heading","props":{"text":"Get our weekly roundup","level":"h1","fontSize":34,"align":"center"}},{"id":"w_123","type":"rich_text","props":{"text":"One email a week. No spam, unsubscribe anytime.","color":"#6b7280","align":"center"}},{"id":"w_124","type":"form_email","props":{"name":"email","label":"Email address","placeholder":"you@example.com","required":true}},{"id":"w_125","type":"form_submit","props":{"label":"Subscribe","backgroundColor":"#0284c7"}}]}]},{"id":"sec_129","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},"columns":[{"id":"col_130","spans":{"base":12},"widgets":[{"id":"w_128","type":"copyright","props":{}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t009', NULL, '00000000-0000-0000-0000-00000000c004', 'page',
+  'Contact us — Full form',
+  'Name, email, topic, message, and a consent checkbox.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_139","name":"Contact","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":80,"maxWidthType":"boxed","innerMaxWidth":640},"columns":[{"id":"col_140","spans":{"base":12},"widgets":[{"id":"w_131","type":"heading","props":{"text":"Get in touch","level":"h1","fontSize":36,"align":"center"}},{"id":"w_132","type":"rich_text","props":{"text":"Tell us a bit about what you need — we reply within one business day.","color":"#6b7280","align":"center"}},{"id":"w_133","type":"form_text","props":{"name":"name","label":"Full name","placeholder":"Jordan Lee","required":true}},{"id":"w_134","type":"form_email","props":{"name":"email","label":"Email address","placeholder":"you@example.com","required":true}},{"id":"w_135","type":"form_select","props":{"name":"topic","label":"What''s this about?","options":[{"value":"sales","label":"Sales"},{"value":"support","label":"Support"},{"value":"other","label":"Something else"}]}},{"id":"w_136","type":"form_textarea","props":{"name":"message","label":"Message","placeholder":"How can we help?","required":true}},{"id":"w_137","type":"form_checkbox","props":{"name":"consent","label":"I agree to be contacted about my request","required":true}},{"id":"w_138","type":"form_submit","props":{"label":"Send message"}}]}]},{"id":"sec_142","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},"columns":[{"id":"col_143","spans":{"base":12},"widgets":[{"id":"w_141","type":"copyright","props":{}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t010', NULL, '00000000-0000-0000-0000-00000000c004', 'page',
+  'Webinar registration',
+  'Event badge, registration fields, and a reserve-seat button.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_150","name":"Register","style":{"backgroundType":"color","backgroundColor":"#faf5ff","paddingY":80,"maxWidthType":"boxed","innerMaxWidth":560},"columns":[{"id":"col_151","spans":{"base":12},"widgets":[{"id":"w_144","type":"badge","props":{"text":"LIVE · DEC 18, 2026 · 2PM ET","backgroundColor":"#ede9fe","textColor":"#6d28d9"}},{"id":"w_145","type":"heading","props":{"text":"Save your seat","level":"h1","fontSize":34,"align":"center"}},{"id":"w_146","type":"form_text","props":{"name":"name","label":"Full name","required":true}},{"id":"w_147","type":"form_email","props":{"name":"email","label":"Work email","required":true}},{"id":"w_148","type":"form_select","props":{"name":"source","label":"How did you hear about us?","options":[{"value":"social","label":"Social media"},{"value":"friend","label":"A friend/colleague"},{"value":"search","label":"Search"},{"value":"other","label":"Other"}]}},{"id":"w_149","type":"form_submit","props":{"label":"Reserve my spot","backgroundColor":"#6d28d9"}}]}]},{"id":"sec_153","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f9fafb","paddingY":32},"columns":[{"id":"col_154","spans":{"base":12},"widgets":[{"id":"w_152","type":"copyright","props":{}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t011', NULL, '00000000-0000-0000-0000-00000000c003', 'email',
   'Simple newsletter',
   'Logo header, one content block with a merge-tag greeting, footer with unsubscribe link.',
-  '{"builder":"euromiles","version":1,"sections":[
-      {"id":"sec_eh","name":"Header","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":24},
-       "columns":[{"id":"col_eh","spans":{"base":12},"widgets":[{"id":"w_logo","type":"logo","props":{"src":"","alt":"Logo"}}]}]},
-      {"id":"sec_eb","name":"Body","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":32},
-       "columns":[{"id":"col_eb","spans":{"base":12},"widgets":[
-          {"id":"w_greet","type":"heading","props":{"text":"Hi {{first_name}},","level":"h2"}},
-          {"id":"w_body","type":"rich_text","props":{"text":"Write your newsletter content here."}},
-          {"id":"w_read","type":"button","props":{"text":"Read more","url":"#"}}
-       ]}]},
-      {"id":"sec_ef","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f3f4f6","paddingY":24},
-       "columns":[{"id":"col_ef","spans":{"base":12},"widgets":[
-          {"id":"w_copy","type":"copyright","props":{}},
-          {"id":"w_unsub","type":"link","props":{"text":"Unsubscribe","url":"{{unsubscribe_url}}"}}
-       ]}]}
-  ]}'::jsonb, true
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_156","name":"Header","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":24},"columns":[{"id":"col_157","spans":{"base":12},"widgets":[{"id":"w_155","type":"logo","props":{"src":"","alt":"Logo"}}]}]},{"id":"sec_161","name":"Body","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":32},"columns":[{"id":"col_162","spans":{"base":12},"widgets":[{"id":"w_158","type":"heading","props":{"text":"Hi {{first_name}},","level":"h2"}},{"id":"w_159","type":"rich_text","props":{"text":"Write your newsletter content here."}},{"id":"w_160","type":"button","props":{"text":"Read more","url":"#"}}]}]},{"id":"sec_165","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f3f4f6","paddingY":24},"columns":[{"id":"col_166","spans":{"base":12},"widgets":[{"id":"w_163","type":"copyright","props":{}},{"id":"w_164","type":"link","props":{"text":"Unsubscribe","url":"{{unsubscribe_url}}"}}]}]}]}'::jsonb, true
 ),
 (
-  '00000000-0000-0000-0000-00000000t004', NULL, '00000000-0000-0000-0000-00000000c002', 'email',
-  'Blank email', 'Just a footer with the required unsubscribe link — build the rest yourself.',
-  '{"builder":"euromiles","version":1,"sections":[
-      {"id":"sec_ef2","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f3f4f6","paddingY":24},
-       "columns":[{"id":"col_ef2","spans":{"base":12},"widgets":[
-          {"id":"w_copy2","type":"copyright","props":{}},
-          {"id":"w_unsub2","type":"link","props":{"text":"Unsubscribe","url":"{{unsubscribe_url}}"}}
-       ]}]}
-  ]}'::jsonb, true
+  '00000000-0000-0000-0000-00000000t012', NULL, '00000000-0000-0000-0000-00000000c003', 'email',
+  'Product update',
+  'Changelog-style timeline of recent updates, logo header and footer.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_168","name":"Header","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":24},"columns":[{"id":"col_169","spans":{"base":12},"widgets":[{"id":"w_167","type":"logo","props":{"src":"","alt":"Logo"}}]}]},{"id":"sec_173","name":"Body","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":32},"columns":[{"id":"col_174","spans":{"base":12},"widgets":[{"id":"w_170","type":"heading","props":{"text":"What''s new this month","level":"h2"}},{"id":"w_171","type":"text_timeline","props":{"items":[{"title":"Bulk entry publishing","date":"Dec 2026","description":"Select multiple entries and publish them all at once."},{"title":"Design tokens","date":"Dec 2026","description":"Set brand colors and fonts once, applied across every page."},{"title":"Media library","date":"Dec 2026","description":"Browse and reuse images you''ve already uploaded."}]}},{"id":"w_172","type":"button","props":{"text":"See full changelog","url":"#"}}]}]},{"id":"sec_177","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f3f4f6","paddingY":24},"columns":[{"id":"col_178","spans":{"base":12},"widgets":[{"id":"w_175","type":"copyright","props":{}},{"id":"w_176","type":"link","props":{"text":"Unsubscribe","url":"{{unsubscribe_url}}"}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t013', NULL, '00000000-0000-0000-0000-00000000c003', 'email',
+  'Promotional announcement',
+  'Dark, high-contrast layout for a sale or limited-time offer.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_180","name":"Header","style":{"backgroundType":"color","backgroundColor":"#111827","paddingY":24},"columns":[{"id":"col_181","spans":{"base":12},"widgets":[{"id":"w_179","type":"logo","props":{"src":"","alt":"Logo"}}]}]},{"id":"sec_186","name":"Body","style":{"backgroundType":"color","backgroundColor":"#111827","paddingY":40},"columns":[{"id":"col_187","spans":{"base":12},"widgets":[{"id":"w_182","type":"badge","props":{"text":"LIMITED TIME","backgroundColor":"#fef08a","textColor":"#854d0e"}},{"id":"w_183","type":"heading","props":{"text":"48 hours only: 30% off every plan","level":"h2","color":"#ffffff","align":"center"}},{"id":"w_184","type":"rich_text","props":{"text":"Use code SAVE30 at checkout. Offer ends Sunday at midnight.","color":"#d1d5db","align":"center"}},{"id":"w_185","type":"button","props":{"text":"Claim my discount","url":"#","backgroundColor":"#fef08a","textColor":"#854d0e"}}]}]},{"id":"sec_190","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f3f4f6","paddingY":24},"columns":[{"id":"col_191","spans":{"base":12},"widgets":[{"id":"w_188","type":"copyright","props":{}},{"id":"w_189","type":"link","props":{"text":"Unsubscribe","url":"{{unsubscribe_url}}"}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t014', NULL, '00000000-0000-0000-0000-00000000c003', 'email',
+  'Welcome email',
+  'Greets a new subscriber by name, includes a social-proof quote and a setup CTA.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_193","name":"Header","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":24},"columns":[{"id":"col_194","spans":{"base":12},"widgets":[{"id":"w_192","type":"logo","props":{"src":"","alt":"Logo"}}]}]},{"id":"sec_199","name":"Body","style":{"backgroundType":"color","backgroundColor":"#ffffff","paddingY":32},"columns":[{"id":"col_200","spans":{"base":12},"widgets":[{"id":"w_195","type":"heading","props":{"text":"Welcome aboard, {{first_name}}!","level":"h2"}},{"id":"w_196","type":"rich_text","props":{"text":"We''re glad you''re here. Here''s how to get the most out of your first week."}},{"id":"w_197","type":"testimonial","props":{"items":[{"quote":"Setup took me ten minutes and I was already seeing results by day two.","name":"Early user"}]}},{"id":"w_198","type":"button","props":{"text":"Finish setup","url":"#"}}]}]},{"id":"sec_203","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f3f4f6","paddingY":24},"columns":[{"id":"col_204","spans":{"base":12},"widgets":[{"id":"w_201","type":"copyright","props":{}},{"id":"w_202","type":"link","props":{"text":"Unsubscribe","url":"{{unsubscribe_url}}"}}]}]}]}'::jsonb, true
+),
+(
+  '00000000-0000-0000-0000-00000000t015', NULL, '00000000-0000-0000-0000-00000000c002', 'email',
+  'Blank email',
+  'Just a footer with the required unsubscribe link — build the rest yourself.',
+  '{"builder":"euromiles","version":1,"sections":[{"id":"sec_207","name":"Footer","style":{"backgroundType":"color","backgroundColor":"#f3f4f6","paddingY":24},"columns":[{"id":"col_208","spans":{"base":12},"widgets":[{"id":"w_205","type":"copyright","props":{}},{"id":"w_206","type":"link","props":{"text":"Unsubscribe","url":"{{unsubscribe_url}}"}}]}]}]}'::jsonb, true
 )
 ON CONFLICT (id) DO NOTHING;
