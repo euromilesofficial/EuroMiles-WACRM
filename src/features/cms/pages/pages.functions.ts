@@ -10,6 +10,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { validateDocument, emptyDocument, type BuilderDocument } from "../builder/schema";
 import { renderDocument } from "../builder/render";
+import { recomputeSubtreePaths, wouldCreateCycle, type PageNode } from "../reference/page-hierarchy";
+import { buildRedirectForPathChange } from "../reference/seo-and-redirects";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -45,12 +47,14 @@ export const createPage = createServerFn({ method: "POST" })
     const userId = context.userId;
     const doc = emptyDocument();
 
+    const slug = data.slug ? slugify(data.slug) : slugify(data.title);
     const { data: row, error } = await supabase
       .from("cms_pages")
       .insert({
         workspace_id: data.workspaceId,
         title: data.title,
-        slug: data.slug ? slugify(data.slug) : slugify(data.title),
+        slug,
+        path: slug,
         builder_data: doc,
         html_content: renderDocument(doc),
         status: "draft",
@@ -63,10 +67,19 @@ export const createPage = createServerFn({ method: "POST" })
     return row;
   });
 
+const seoMetaSchema = z.object({
+  title: z.string().optional(),
+  description: z.string().optional(),
+  featuredImage: z.string().optional(),
+});
+
 const saveDraftSchema = z.object({
   id: z.string().uuid(),
   builderData: builderDocumentSchema,
   title: z.string().min(1).max(200).optional(),
+  seoMeta: seoMetaSchema.optional(),
+  seoCanonicalUrl: z.string().optional(),
+  scheduledPublishAt: z.string().datetime().nullable().optional(),
 });
 
 /** Saves builder_data and refreshes the cached html_content — does not change publish status. */
@@ -86,10 +99,73 @@ export const savePageDraft = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     };
     if (data.title) patch.title = data.title;
+    if (data.seoMeta) patch.meta = data.seoMeta;
+    if (data.seoCanonicalUrl !== undefined) patch.seo_canonical_url = data.seoCanonicalUrl;
+    if (data.scheduledPublishAt !== undefined) patch.scheduled_publish_at = data.scheduledPublishAt;
 
     const { data: row, error } = await supabase.from("cms_pages").update(patch).eq("id", data.id).select().single();
     if (error) throw error;
     return row;
+  });
+
+const movePageSchema = z.object({
+  id: z.string().uuid(),
+  newParentPageId: z.string().uuid().nullable(),
+  newSlug: z.string().min(1).max(200).optional(),
+});
+
+/**
+ * Moves a page under a new parent (or to root) and/or renames its slug,
+ * recomputes the full path for it and every descendant, and leaves a 301
+ * redirect behind for every path that changed — wires page-hierarchy.ts
+ * and seo-and-redirects.ts, which existed as pure logic but were never
+ * called from anywhere.
+ */
+export const movePage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => movePageSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+
+    const { data: target, error: targetError } = await supabase.from("cms_pages").select("*").eq("id", data.id).single();
+    if (targetError) throw targetError;
+
+    const { data: siblings, error: siblingsError } = await supabase
+      .from("cms_pages")
+      .select("id, parent_page_id, slug, path, title")
+      .eq("workspace_id", target.workspace_id);
+    if (siblingsError) throw siblingsError;
+
+    const allPages = new Map<string, PageNode>(
+      siblings.map((p: Any) => [
+        p.id,
+        { id: p.id, parentPageId: p.id === data.id ? data.newParentPageId : p.parent_page_id, slug: p.id === data.id ? (data.newSlug ?? p.slug) : p.slug, path: p.path ?? p.slug, title: p.title } as PageNode,
+      ]),
+    );
+
+    if (data.newParentPageId && wouldCreateCycle(data.id, data.newParentPageId, allPages)) {
+      throw new Error("Can't move a page under its own descendant.");
+    }
+
+    await supabase
+      .from("cms_pages")
+      .update({ parent_page_id: data.newParentPageId, slug: data.newSlug ?? target.slug, updated_by: userId })
+      .eq("id", data.id);
+
+    const changedPaths = recomputeSubtreePaths(data.id, allPages);
+    for (const [pageId, newPath] of changedPaths) {
+      const page = siblings.find((p: Any) => p.id === pageId);
+      await supabase.from("cms_pages").update({ path: newPath }).eq("id", pageId);
+      const redirect = page?.path ? buildRedirectForPathChange(target.workspace_id, page.path, newPath) : null;
+      if (redirect) {
+        await supabase.from("cms_redirects").upsert(redirect, { onConflict: "workspace_id,from_path" });
+      }
+    }
+
+    const { data: updated, error } = await supabase.from("cms_pages").select("*").eq("id", data.id).single();
+    if (error) throw error;
+    return updated;
   });
 
 export const publishPage = createServerFn({ method: "POST" })
@@ -143,6 +219,215 @@ export const deletePage = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const supabase = context.supabase as Any;
     const { error } = await supabase.from("cms_pages").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+/** Sets or clears a future publish time. The actual publish happens in processDueScheduledPages below, called by the cron route — not here. */
+export const schedulePagePublish = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid(), scheduledPublishAt: z.string().datetime().nullable() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: row, error } = await supabase
+      .from("cms_pages")
+      .update({ scheduled_publish_at: data.scheduledPublishAt })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+/**
+ * Publishes every draft page whose scheduled_publish_at is due. Called by
+ * the cron route (src/routes/api/public/hooks/cms-scheduled-publish.ts) —
+ * status-gated per-row UPDATE so two overlapping cron ticks can't
+ * double-publish the same page. Ports reference/scheduled-publish.server.ts's
+ * design, which existed as pure logic with no route calling it.
+ */
+export async function processDueScheduledPages(supabase: Any): Promise<{ publishedIds: string[] }> {
+  const { data: due, error } = await supabase
+    .from("cms_pages")
+    .select("id")
+    .eq("status", "draft")
+    .lte("scheduled_publish_at", new Date().toISOString())
+    .not("scheduled_publish_at", "is", null);
+  if (error) throw error;
+
+  const publishedIds: string[] = [];
+  for (const row of due ?? []) {
+    const { data: claimed } = await supabase
+      .from("cms_pages")
+      .update({ status: "published", published_at: new Date().toISOString(), scheduled_publish_at: null })
+      .eq("id", row.id)
+      .eq("status", "draft")
+      .select("id")
+      .maybeSingle();
+    if (claimed) publishedIds.push(claimed.id);
+  }
+  return { publishedIds };
+}
+
+/* ---------- Redirects ---------- */
+
+export const createRedirect = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) =>
+    z.object({ workspaceId: z.string().uuid(), fromPath: z.string().min(1), toPath: z.string().min(1), statusCode: z.union([z.literal(301), z.literal(302)]).default(301) }).parse(v),
+  )
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: row, error } = await supabase
+      .from("cms_redirects")
+      .insert({ workspace_id: data.workspaceId, from_path: data.fromPath, to_path: data.toPath, status_code: data.statusCode })
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+export const listRedirects = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ workspaceId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: rows, error } = await supabase.from("cms_redirects").select("*").eq("workspace_id", data.workspaceId).order("created_at", { ascending: false });
+    if (error) throw error;
+    return rows;
+  });
+
+export const deleteRedirect = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { error } = await supabase.from("cms_redirects").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+/* ---------- Menus ---------- */
+
+export const createMenu = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ workspaceId: z.string().uuid(), name: z.string().min(1).max(100) }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: row, error } = await supabase.from("cms_menus").insert({ workspace_id: data.workspaceId, name: data.name }).select().single();
+    if (error) throw error;
+    return row;
+  });
+
+export const listMenus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ workspaceId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: rows, error } = await supabase.from("cms_menus").select("*, cms_menu_items(*)").eq("workspace_id", data.workspaceId);
+    if (error) throw error;
+    return rows;
+  });
+
+export const deleteMenu = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { error } = await supabase.from("cms_menus").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+const menuItemSchema = z.object({
+  menuId: z.string().uuid(),
+  label: z.string().min(1).max(150),
+  pageId: z.string().uuid().optional(),
+  externalUrl: z.string().optional(),
+  parentItemId: z.string().uuid().optional(),
+  sortOrder: z.number().optional().default(0),
+});
+
+export const createMenuItem = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => menuItemSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    if (!data.pageId && !data.externalUrl) throw new Error("A menu item needs either a page or an external URL.");
+    const { data: row, error } = await supabase
+      .from("cms_menu_items")
+      .insert({
+        menu_id: data.menuId,
+        label: data.label,
+        page_id: data.pageId ?? null,
+        external_url: data.externalUrl ?? null,
+        parent_item_id: data.parentItemId ?? null,
+        sort_order: data.sortOrder,
+      })
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+export const deleteMenuItem = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { error } = await supabase.from("cms_menu_items").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+/* ---------- Reusable components ("symbols") ---------- */
+
+export const createComponent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ workspaceId: z.string().uuid(), name: z.string().min(1).max(150), content: z.record(z.unknown()) }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+    const { data: row, error } = await supabase
+      .from("cms_components")
+      .insert({ workspace_id: data.workspaceId, name: data.name, content: data.content, created_by: userId })
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+export const updateComponent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid(), content: z.record(z.unknown()) }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: row, error } = await supabase
+      .from("cms_components")
+      .update({ content: data.content, updated_at: new Date().toISOString() })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+export const listComponents = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ workspaceId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: rows, error } = await supabase.from("cms_components").select("*").eq("workspace_id", data.workspaceId).order("name");
+    if (error) throw error;
+    return rows;
+  });
+
+export const deleteComponent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { error } = await supabase.from("cms_components").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });

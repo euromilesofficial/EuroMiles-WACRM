@@ -29,7 +29,28 @@ import {
   bulkTrashEntries,
   bulkPublishEntries,
 } from "../content/entries.functions";
-import { createPage, savePageDraft, publishPage, unpublishPage, listPages, deletePage } from "../pages/pages.functions";
+import {
+  createPage,
+  savePageDraft,
+  publishPage,
+  unpublishPage,
+  listPages,
+  deletePage,
+  movePage,
+  schedulePagePublish,
+  createRedirect,
+  listRedirects,
+  deleteRedirect,
+  createMenu,
+  listMenus,
+  deleteMenu,
+  createMenuItem,
+  deleteMenuItem,
+  createComponent,
+  updateComponent,
+  listComponents,
+  deleteComponent,
+} from "../pages/pages.functions";
 import {
   createSiteLayout,
   saveSiteLayoutDraft,
@@ -255,6 +276,113 @@ export function useDeletePage() {
   const queryClient = useQueryClient();
   const fn = useServerFn(deletePage);
   return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
+}
+
+export function useMovePage() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(movePage);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
+}
+
+export function useSchedulePagePublish() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(schedulePagePublish);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
+}
+
+/* ---------- Redirects ---------- */
+
+export function useRedirects(workspaceId: string | undefined) {
+  const fn = useServerFn(listRedirects);
+  return useQuery({
+    queryKey: ["cms", "redirects", workspaceId],
+    queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
+    enabled: !!workspaceId,
+  });
+}
+
+export function useCreateRedirect() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createRedirect);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "redirects"] }) });
+}
+
+export function useDeleteRedirect() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteRedirect);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "redirects"] }) });
+}
+
+/* ---------- Menus ---------- */
+
+export function useMenus(workspaceId: string | undefined) {
+  const fn = useServerFn(listMenus);
+  return useQuery({
+    queryKey: ["cms", "menus", workspaceId],
+    queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
+    enabled: !!workspaceId,
+  });
+}
+
+function invalidateMenus(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["cms", "menus"] });
+}
+
+export function useCreateMenu() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createMenu);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateMenus(queryClient) });
+}
+
+export function useDeleteMenu() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteMenu);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateMenus(queryClient) });
+}
+
+export function useCreateMenuItem() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createMenuItem);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateMenus(queryClient) });
+}
+
+export function useDeleteMenuItem() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteMenuItem);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateMenus(queryClient) });
+}
+
+/* ---------- Reusable components ---------- */
+
+export function useComponents(workspaceId: string | undefined) {
+  const fn = useServerFn(listComponents);
+  return useQuery({
+    queryKey: ["cms", "components", workspaceId],
+    queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
+    enabled: !!workspaceId,
+  });
+}
+
+function invalidateComponents(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["cms", "components"] });
+}
+
+export function useCreateComponent() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createComponent);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateComponents(queryClient) });
+}
+
+export function useUpdateComponent() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(updateComponent);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateComponents(queryClient) });
+}
+
+export function useDeleteComponent() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteComponent);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateComponents(queryClient) });
 }
 
 /* ---------- Site layouts (header/footer/mega-menu) ---------- */

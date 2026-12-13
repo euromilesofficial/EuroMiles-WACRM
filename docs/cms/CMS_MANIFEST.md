@@ -90,6 +90,53 @@ Found and fixed real gaps:
   agent varies section backgrounds) and page meta title/description —
   both were missing from the port. Added both.
 
+## Third audit pass — an entire category of "reference" files was dead
+
+Checked whether `src/features/cms/reference/*.ts` (9 files, ~790 lines of
+real designed logic — SEO/redirects, page hierarchy, scheduled
+publishing, menu builder, reusable components, webhook model,
+content-versioning, design-system) was actually imported from anywhere
+outside itself. `grep` across every CMS file and route: **none of them
+were.** Worse, the real migration (00000000000002) added the
+SEO/hierarchy/scheduling columns to `cms_entries`, but the Pages feature
+that actually needs them runs on a *separate* `cms_pages` table added
+later (00000000000004) that never got those columns — a schema-level
+split that orphaned the whole feature set from day one. Fixed:
+
+- New migration `00000000000007` adds `parent_page_id`, `path`,
+  `seo_canonical_url`, `scheduled_publish_at` to `cms_pages` directly
+  (`seo_title`/`seo_description`/`seo_og_image_url` were already covered
+  by the existing `meta` jsonb column, not duplicated).
+- `pages.functions.ts`: `savePageDraft` now saves SEO meta + canonical
+  URL + scheduled-publish time; added `movePage` (wires
+  `page-hierarchy.ts`'s `recomputeSubtreePaths`/`wouldCreateCycle`, which
+  existed as pure untested logic with nothing calling it, and
+  `seo-and-redirects.ts`'s `buildRedirectForPathChange` to auto-create a
+  301 when a move changes a page's path); `schedulePagePublish` +
+  `processDueScheduledPages` (status-gated claim, same anti-double-fire
+  pattern as the real `scheduler.server.ts`); full CRUD for
+  `cms_redirects`, `cms_menus`/`cms_menu_items`, `cms_components` — all
+  three tables existed since migration 002 with zero server functions.
+- New cron route `src/routes/api/public/hooks/cms-scheduled-publish.ts`,
+  following the real `process-scheduled.ts` convention exactly
+  (`guardCronRequest` + `supabaseAdmin`), plus the real `cron.schedule()`
+  entry in the new migration using the actual `public._wa_cron_post()`
+  helper (found the existing scheduler instead of inventing one, as the
+  reference file's own comment asked).
+- `src/routes/api/public/cms-pages.$slug.ts`: now checks `cms_redirects`
+  before returning 404, and serves real canonical/og:image tags via
+  `resolveMetaTags()` instead of only title/description.
+- Three new screens wired to all of the above: `cms.redirects.tsx`,
+  `cms.menus.tsx`, `cms.components.tsx`, plus SEO fields, a schedule
+  picker, and "Save as component" added to the page editor toolbar. All
+  linked from the CMS landing page (which was also missing a tile for
+  the already-built Site Layouts screen — added that too).
+- `content-versioning.ts` and `design-system.ts` were left unwired: the
+  former is a duplicate type reference for behavior that's already real
+  and independently implemented in `entries.functions.ts`, not dead code
+  needing a caller; the latter (global design tokens) is a real gap, see
+  below.
+
 ## Known remaining gaps (not hidden, not done)
 
 - `useAiBuilder.js` itself still makes its original CSRF/fetch calls — it
@@ -112,6 +159,22 @@ Found and fixed real gaps:
   `docs/cms/ELMAPICMS_FULL_CATALOG.md` as real ElmapiCMS features,
   explicitly deferred pending product decisions (see
   `docs/cms/UNIFIED_BUILD_SPEC_V2.md` §8 for the AI-system dedup question).
+- `design-system.ts` (global design tokens — shared color/font palette
+  applied across the whole site) and `webhook-model.ts` (CMS events →
+  this CRM's existing webhook system) remain unwired — real features,
+  genuinely out of scope for this pass; flagging explicitly rather than
+  silently dropping, same as the other deferred items below.
+- The public page route (`cms-pages.$slug.ts`) resolves by flat `slug`
+  only — hierarchical nested paths (`about/team`) from `movePage`'s
+  `path` column aren't resolved by the route itself yet, only stored and
+  redirect-checked. A visitor hitting a nested page's real `path` won't
+  resolve correctly until the route's `$slug` param is changed to a
+  catch-all and matched against `path` instead of `slug`.
+- Component library is one-way: "Save as component" captures a snapshot;
+  there's no "insert this saved component into the canvas" action in the
+  page builder toolbar yet, so the library is reachable and real but not
+  yet a live, editable-in-one-place component the way symbols usually
+  work.
 - This build has not been run through `tsc`/the app's own build — no
   `node_modules` in the verification checkout used this session. Every
   new import was checked by hand against the real exported names, but

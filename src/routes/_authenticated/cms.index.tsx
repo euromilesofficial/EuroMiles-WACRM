@@ -5,7 +5,7 @@
  * this module's own files).
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Layers, FileText, LayoutTemplate, Mail } from "lucide-react";
+import { Layers, FileText, LayoutTemplate, Mail, Link2, Menu, Puzzle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AppTopbar } from "@/components/app/app-topbar";
 
@@ -18,6 +18,10 @@ const SECTIONS = [
   { to: "/cms/pages", icon: FileText, title: "Pages", description: "Build and publish pages with the visual page builder." },
   { to: "/cms/templates", icon: LayoutTemplate, title: "Templates", description: "Starter layouts for pages and emails." },
   { to: "/cms/email-campaigns", icon: Mail, title: "Email & newsletters", description: "Design newsletters and campaign emails." },
+  { to: "/cms/site-layouts", icon: Layers, title: "Site layouts", description: "Header, footer, and mega-menu blocks reused across pages." },
+  { to: "/cms/menus", icon: Menu, title: "Menus", description: "Build navigation menus linking to pages or external URLs." },
+  { to: "/cms/redirects", icon: Link2, title: "Redirects", description: "301/302 redirects for renamed or moved pages." },
+  { to: "/cms/components", icon: Puzzle, title: "Components", description: "Reusable saved sections you can reuse across pages." },
 ] as const;
 
 function CmsLandingPage() {

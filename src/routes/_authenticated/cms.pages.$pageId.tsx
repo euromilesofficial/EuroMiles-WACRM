@@ -8,13 +8,24 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Search, Clock } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
 import { PageBuilderMount } from "@/features/cms/builder/PageBuilderMount";
 import type { BuilderDocument } from "@/features/cms/builder/schema";
-import { useSavePageDraft, usePublishPage, useUnpublishPage, useSaveAsTemplate } from "@/features/cms/hooks/use-cms";
+import {
+  useSavePageDraft,
+  usePublishPage,
+  useUnpublishPage,
+  useSaveAsTemplate,
+  useSchedulePagePublish,
+  useCreateComponent,
+} from "@/features/cms/hooks/use-cms";
 
 export const Route = createFileRoute("/_authenticated/cms/pages/$pageId")({
   component: PageEditorPage,
@@ -39,10 +50,18 @@ function PageEditorPage() {
   const publish = usePublishPage();
   const unpublish = useUnpublishPage();
   const saveAsTemplate = useSaveAsTemplate();
+  const schedulePublish = useSchedulePagePublish();
+  const createComponent = useCreateComponent();
 
   const [pendingDoc, setPendingDoc] = useState<BuilderDocument | null>(null);
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
   const [templateName, setTemplateName] = useState("");
+  const [componentDialogOpen, setComponentDialogOpen] = useState(false);
+  const [componentName, setComponentName] = useState("");
+  const [seoTitle, setSeoTitle] = useState<string | null>(null);
+  const [seoDescription, setSeoDescription] = useState<string | null>(null);
+  const [seoCanonicalUrl, setSeoCanonicalUrl] = useState<string | null>(null);
+  const [scheduledAt, setScheduledAt] = useState<string | null>(null);
 
   if (isLoading || !page) {
     return <p className="p-6 text-sm text-muted-foreground">Loading…</p>;
@@ -50,7 +69,15 @@ function PageEditorPage() {
 
   const handleSave = async () => {
     if (!pendingDoc) return;
-    await saveDraft.mutateAsync({ data: { id: pageId, builderData: pendingDoc } });
+    const meta = (page.meta ?? {}) as Record<string, unknown>;
+    await saveDraft.mutateAsync({
+      data: {
+        id: pageId,
+        builderData: pendingDoc,
+        seoMeta: { title: seoTitle ?? (meta.title as string), description: seoDescription ?? (meta.description as string), featuredImage: meta.featuredImage as string },
+        seoCanonicalUrl: seoCanonicalUrl ?? page.seo_canonical_url ?? undefined,
+      },
+    });
     toast.success("Draft saved");
   };
 
@@ -65,6 +92,102 @@ function PageEditorPage() {
       <div className="flex items-center justify-between border-b px-4 py-2">
         <h1 className="text-sm font-medium">{page.title}</h1>
         <div className="flex items-center gap-2">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Search className="mr-1.5 h-4 w-4" /> SEO
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80 space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">SEO title</Label>
+                <Input
+                  defaultValue={(page.meta as any)?.title ?? ""}
+                  onChange={(e) => setSeoTitle(e.target.value)}
+                  placeholder="Falls back to the page title"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Meta description</Label>
+                <Textarea defaultValue={(page.meta as any)?.description ?? ""} onChange={(e) => setSeoDescription(e.target.value)} rows={3} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Canonical URL</Label>
+                <Input defaultValue={page.seo_canonical_url ?? ""} onChange={(e) => setSeoCanonicalUrl(e.target.value)} placeholder="Falls back to this page's own URL" />
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Clock className="mr-1.5 h-4 w-4" />
+                {page.scheduled_publish_at ? `Scheduled ${new Date(page.scheduled_publish_at).toLocaleString()}` : "Schedule"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 space-y-3">
+              <Label className="text-xs">Publish at</Label>
+              <Input
+                type="datetime-local"
+                defaultValue={page.scheduled_publish_at ? page.scheduled_publish_at.slice(0, 16) : ""}
+                onChange={(e) => setScheduledAt(e.target.value ? new Date(e.target.value).toISOString() : null)}
+              />
+              <div className="flex justify-end gap-2">
+                {page.scheduled_publish_at && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      await schedulePublish.mutateAsync({ data: { id: pageId, scheduledPublishAt: null } });
+                      toast.success("Schedule cleared");
+                    }}
+                  >
+                    Clear
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  disabled={!scheduledAt}
+                  onClick={async () => {
+                    await schedulePublish.mutateAsync({ data: { id: pageId, scheduledPublishAt: scheduledAt } });
+                    toast.success("Scheduled");
+                  }}
+                >
+                  Save
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          <Dialog open={componentDialogOpen} onOpenChange={setComponentDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm">
+                Save as component
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Save as reusable component</DialogTitle>
+              </DialogHeader>
+              <Input value={componentName} onChange={(e) => setComponentName(e.target.value)} placeholder="Component name" />
+              <DialogFooter>
+                <Button
+                  disabled={!componentName.trim() || !workspace?.id}
+                  onClick={async () => {
+                    await createComponent.mutateAsync({
+                      data: { workspaceId: workspace!.id, name: componentName.trim(), content: (pendingDoc ?? page.builder_data) as Record<string, unknown> },
+                    });
+                    toast.success("Saved to component library");
+                    setComponentDialogOpen(false);
+                    setComponentName("");
+                  }}
+                >
+                  Save
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
           <Dialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen}>
             <DialogTrigger asChild>
               <Button variant="outline" size="sm">
