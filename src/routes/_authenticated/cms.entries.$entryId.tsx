@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { AppTopbar } from "@/components/app/app-topbar";
 import { supabase } from "@/integrations/supabase/client";
@@ -54,8 +55,88 @@ function useContentTypeFields(contentTypeId: string | undefined) {
   });
 }
 
+function useRelationOptions(targetContentTypeId: string | undefined) {
+  return useQuery({
+    queryKey: ["cms", "relation-options", targetContentTypeId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cms_entries")
+        .select("id, draft_content")
+        .eq("content_type_id", targetContentTypeId!)
+        .neq("state", "trashed")
+        .limit(200);
+      if (error) throw error;
+      return data as Array<{ id: string; draft_content: Record<string, unknown> }>;
+    },
+    enabled: !!targetContentTypeId,
+  });
+}
+
+function RelationFieldInput({ field, value, onChange }: { field: any; value: unknown; onChange: (v: unknown) => void }) {
+  const targetContentTypeId = field.validations?.relation_content_type_id ?? field.validations?.target_content_type_id;
+  const { data: options, isLoading } = useRelationOptions(targetContentTypeId);
+  if (!targetContentTypeId) {
+    return <p className="text-xs text-muted-foreground">Relation target not configured on this field.</p>;
+  }
+  return (
+    <Select value={(value as string) ?? ""} onValueChange={onChange}>
+      <SelectTrigger>
+        <SelectValue placeholder={isLoading ? "Loading…" : "Choose an entry"} />
+      </SelectTrigger>
+      <SelectContent>
+        {(options ?? []).map((entry) => (
+          <SelectItem key={entry.id} value={entry.id}>
+            {(entry.draft_content?.title as string) ?? (entry.draft_content?.name as string) ?? entry.id}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 function FieldInput({ field, value, onChange }: { field: any; value: unknown; onChange: (v: unknown) => void }) {
   switch (field.type) {
+    case "enumeration": {
+      const options: string[] = field.validations?.options ?? [];
+      return (
+        <Select value={(value as string) ?? ""} onValueChange={onChange}>
+          <SelectTrigger>
+            <SelectValue placeholder="Choose an option" />
+          </SelectTrigger>
+          <SelectContent>
+            {options.map((opt) => (
+              <SelectItem key={opt} value={opt}>
+                {opt}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      );
+    }
+    case "relation":
+      return <RelationFieldInput field={field} value={value} onChange={onChange} />;
+    case "json":
+      return (
+        <Textarea
+          value={typeof value === "string" ? value : JSON.stringify(value ?? {}, null, 2)}
+          onChange={(e) => {
+            try {
+              onChange(JSON.parse(e.target.value));
+            } catch {
+              onChange(e.target.value);
+            }
+          }}
+          rows={6}
+          className="font-mono text-xs"
+        />
+      );
+    case "slug":
+      return (
+        <Input
+          value={(value as string) ?? ""}
+          onChange={(e) => onChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-"))}
+        />
+      );
     case "longtext":
     case "richtext":
       return <Textarea value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} rows={5} />;

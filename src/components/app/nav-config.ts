@@ -358,6 +358,13 @@ export const NAV_ITEMS: NavItem[] = [
     category: "Campaigns",
   },
   {
+    to: "/cms",
+    label: "CMS",
+    icon: FileText,
+    group: "marketing",
+    category: "Campaigns",
+  },
+  {
     to: "/settings/connected-apps",
     label: "Connected Apps",
     icon: Link2,

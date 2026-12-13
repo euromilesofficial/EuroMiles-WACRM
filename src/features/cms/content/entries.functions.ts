@@ -256,3 +256,125 @@ export const deleteEntry = createServerFn({ method: "POST" })
     if (error) throw error;
     return { ok: true };
   });
+
+/** Un-trashes an entry back to draft. Ports ElmapiCMS's restore() (ELMAPICMS_FULL_CATALOG.md §3). */
+export const restoreEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: row, error } = await supabase.from("cms_entries").update({ state: "draft" }).eq("id", data.id).select().single();
+    if (error) throw error;
+    return row;
+  });
+
+/** Permanently deletes a trashed entry (and its versions, via FK cascade). Ports forceDestroy(). */
+export const forceDeleteEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { error } = await supabase.from("cms_entries").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+/** Clones an entry's current draft content into a brand-new, unpublished entry. Ports duplicate(). */
+export const duplicateEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+    const { data: source, error: sourceError } = await supabase.from("cms_entries").select("*").eq("id", data.id).single();
+    if (sourceError) throw sourceError;
+
+    const { data: row, error } = await supabase
+      .from("cms_entries")
+      .insert({
+        workspace_id: source.workspace_id,
+        content_type_id: source.content_type_id,
+        locale: source.locale,
+        draft_content: source.draft_content,
+        state: "draft",
+        is_draft_dirty: false,
+        created_by: userId,
+        updated_by: userId,
+      })
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+const bulkIdsSchema = z.object({ ids: z.array(z.string().uuid()).min(1) });
+
+/** Trashes several entries at once. Ports bulkDestroy(). */
+export const bulkTrashEntries = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => bulkIdsSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { error } = await supabase.from("cms_entries").update({ state: "trashed" }).in("id", data.ids);
+    if (error) throw error;
+    return { ok: true, count: data.ids.length };
+  });
+
+const bulkPublishSchema = z.object({ ids: z.array(z.string().uuid()).min(1), label: z.string().optional() });
+
+/** Publishes several entries at once, each getting its own version row. Ports bulkUpdate()'s publish path. */
+export const bulkPublishEntries = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => bulkPublishSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+    const results = [];
+    for (const id of data.ids) {
+      const { data: entry, error: entryError } = await supabase.from("cms_entries").select("*").eq("id", id).single();
+      if (entryError) throw entryError;
+
+      const { data: lastVersion } = await supabase
+        .from("cms_entry_versions")
+        .select("version_number")
+        .eq("entry_id", id)
+        .order("version_number", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const nextVersionNumber = (lastVersion?.version_number ?? 0) + 1;
+
+      const { data: version, error: versionError } = await supabase
+        .from("cms_entry_versions")
+        .insert({
+          workspace_id: entry.workspace_id,
+          entry_id: entry.id,
+          content_type_id: entry.content_type_id,
+          locale: entry.locale,
+          version_number: nextVersionNumber,
+          label: data.label ?? null,
+          snapshot: entry.draft_content,
+          published_at: new Date().toISOString(),
+          created_by: userId,
+        })
+        .select()
+        .single();
+      if (versionError) throw versionError;
+
+      const { data: updated, error: updateError } = await supabase
+        .from("cms_entries")
+        .update({
+          state: "published",
+          published_version_id: version.id,
+          published_version_number: version.version_number,
+          is_draft_dirty: false,
+          published_at: version.published_at,
+          updated_by: userId,
+        })
+        .eq("id", id)
+        .select()
+        .single();
+      if (updateError) throw updateError;
+      results.push(updated);
+    }
+    return results;
+  });

@@ -7,7 +7,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +19,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
 import { PageBuilderMount } from "@/features/cms/builder/PageBuilderMount";
 import type { BuilderDocument } from "@/features/cms/builder/schema";
-import { useSaveEmailCampaignDraft, useCreateEmailCampaignVariant, useSaveAsTemplate } from "@/features/cms/hooks/use-cms";
+import {
+  useSaveEmailCampaignDraft,
+  useCreateEmailCampaignVariant,
+  useSaveAsTemplate,
+  useGenerateEmailText,
+  usePreviewEmailCampaignPersonalized,
+} from "@/features/cms/hooks/use-cms";
 
 export const Route = createFileRoute("/_authenticated/cms/email-campaigns/$campaignId")({
   component: EmailCampaignComposerPage,
@@ -57,6 +63,8 @@ function EmailCampaignComposerPage() {
   const saveDraft = useSaveEmailCampaignDraft();
   const createVariant = useCreateEmailCampaignVariant();
   const saveAsTemplate = useSaveAsTemplate();
+  const generateEmailText = useGenerateEmailText();
+  const previewPersonalized = usePreviewEmailCampaignPersonalized();
 
   const [pendingDoc, setPendingDoc] = useState<BuilderDocument | null>(null);
   const [subject, setSubject] = useState<string | null>(null);
@@ -65,6 +73,10 @@ function EmailCampaignComposerPage() {
   const [variantName, setVariantName] = useState("Variant B");
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
   const [templateName, setTemplateName] = useState("");
+  const [aiDialogOpen, setAiDialogOpen] = useState(false);
+  const [aiEmailType, setAiEmailType] = useState("");
+  const [previewDialogOpen, setPreviewDialogOpen] = useState(false);
+  const [previewResult, setPreviewResult] = useState<{ subject: string; html: string } | null>(null);
 
   if (isLoading || !campaign) {
     return <p className="p-6 text-sm text-muted-foreground">Loading…</p>;
@@ -88,6 +100,58 @@ function EmailCampaignComposerPage() {
       <div className="flex items-center justify-between border-b px-4 py-2">
         <h1 className="text-sm font-medium">{campaign.name}</h1>
         <div className="flex items-center gap-2">
+          <Dialog open={aiDialogOpen} onOpenChange={setAiDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Sparkles className="mr-1.5 h-4 w-4" /> Write with AI
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Generate email text</DialogTitle>
+              </DialogHeader>
+              <Input value={aiEmailType} onChange={(e) => setAiEmailType(e.target.value)} placeholder="e.g. a Black Friday discount announcement" />
+              <DialogFooter>
+                <Button
+                  disabled={!aiEmailType.trim() || generateEmailText.isPending}
+                  onClick={async () => {
+                    const result = await generateEmailText.mutateAsync({ data: { emailType: aiEmailType.trim() } });
+                    if (result.subject) setSubject(result.subject);
+                    toast.success("Generated — subject filled in, copy the body into the builder");
+                    setAiDialogOpen(false);
+                    setAiEmailType("");
+                    if (result.body) navigator.clipboard.writeText(result.body);
+                  }}
+                >
+                  {generateEmailText.isPending ? "Generating…" : "Generate"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={previewDialogOpen} onOpenChange={setPreviewDialogOpen}>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  if (pendingDoc) await saveDraft.mutateAsync({ data: { id: campaignId, builderData: pendingDoc } });
+                  const result = await previewPersonalized.mutateAsync({ data: { id: campaignId } });
+                  setPreviewResult(result);
+                  setPreviewDialogOpen(true);
+                }}
+              >
+                <Eye className="mr-1.5 h-4 w-4" /> Preview as recipient
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl">
+              <DialogHeader>
+                <DialogTitle>{previewResult?.subject}</DialogTitle>
+              </DialogHeader>
+              <iframe title="Personalized preview" srcDoc={previewResult?.html ?? ""} className="h-[70vh] w-full rounded-md border" />
+            </DialogContent>
+          </Dialog>
+
           <Dialog open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>
             <DialogTrigger asChild>
               <Button variant="outline" size="sm">

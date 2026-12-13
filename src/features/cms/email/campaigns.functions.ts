@@ -9,6 +9,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { validateDocument, emptyDocument } from "../builder/schema";
 import { renderEmailDocument, renderPlainText } from "./email-renderer";
+import { personalizeContent, type MergeTagRecipient } from "./merge-tags";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -139,4 +140,90 @@ export const deleteEmailCampaign = createServerFn({ method: "POST" })
     const { error } = await supabase.from("cms_email_campaigns").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
+  });
+
+const sampleRecipientSchema = z.object({
+  first_name: z.string().optional(),
+  last_name: z.string().optional(),
+  email: z.string().optional(),
+  full_name: z.string().optional(),
+  unsubscribe_url: z.string().optional(),
+  custom_fields: z.record(z.unknown()).optional(),
+});
+
+const previewSchema = z.object({
+  id: z.string().uuid(),
+  sampleRecipient: sampleRecipientSchema.optional(),
+});
+
+/**
+ * Renders the campaign's cached HTML/subject with merge tags resolved for
+ * one sample recipient — the actual consumer of merge-tags.ts's
+ * personalizeContent(), previously written but never called anywhere.
+ * Real per-recipient personalization at send time belongs to this CRM's
+ * own sending/automation layer, which is out of scope here; this is the
+ * composer-side "preview as a real subscriber would see it" action.
+ */
+export const previewEmailCampaignPersonalized = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => previewSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: campaign, error } = await supabase
+      .from("cms_email_campaigns")
+      .select("subject, html_content, plain_text_content")
+      .eq("id", data.id)
+      .single();
+    if (error) throw error;
+
+    const recipient: MergeTagRecipient = data.sampleRecipient ?? {
+      first_name: "Jordan",
+      last_name: "Lee",
+      email: "jordan@example.com",
+      unsubscribe_url: "#unsubscribe",
+    };
+
+    return {
+      subject: personalizeContent(campaign.subject ?? "", recipient),
+      html: personalizeContent(campaign.html_content ?? "", recipient),
+      plainText: personalizeContent(campaign.plain_text_content ?? "", recipient),
+    };
+  });
+
+const generateEmailTextSchema = z.object({
+  emailType: z.string().min(1).max(100),
+});
+
+/**
+ * Standalone single-shot AI email-text generator — ports
+ * Customer\AiToolController::generateEmailText (Mailpurse), a separate,
+ * smaller system from the tool-calling PageBuilderAiAgent (ai-agent/agent.ts).
+ * No multi-turn tool-calling here, one prompt/response call via the real
+ * ai-gateway.server.ts, same as src/lib/ai/conversation/language.server.ts's
+ * pattern.
+ */
+export const generateEmailText = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => generateEmailTextSchema.parse(v))
+  .handler(async ({ data }) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) throw new Error("Missing GEMINI_API_KEY");
+
+    const { createDirectGeminiProvider } = await import("@/lib/ai-gateway.server");
+    const { generateText } = await import("ai");
+    const gateway = createDirectGeminiProvider(apiKey);
+    const model = gateway("gemini-2.5-flash");
+
+    const { text } = await generateText({
+      model,
+      system: "Write an email. Include a subject line and the email body. Respond as JSON: { \"subject\": string, \"body\": string }.",
+      prompt: `Email type: ${data.emailType}.`,
+    });
+
+    try {
+      const parsed = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? "{}") as { subject?: string; body?: string };
+      return { subject: parsed.subject ?? "", body: parsed.body ?? text };
+    } catch {
+      return { subject: "", body: text };
+    }
   });

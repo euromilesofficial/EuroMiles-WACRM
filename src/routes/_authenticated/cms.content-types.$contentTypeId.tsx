@@ -6,11 +6,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, GripVertical } from "lucide-react";
+import { Plus, Trash2, GripVertical, Copy, Undo2, Archive } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -18,7 +19,16 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { AppTopbar } from "@/components/app/app-topbar";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
 import { CMS_FIELD_TYPES, type CmsFieldType } from "@/features/cms/reference/field-types";
-import { useFields, useCreateField, useDeleteField, useEntries, useCreateEntry } from "@/features/cms/hooks/use-cms";
+import {
+  useFields,
+  useCreateField,
+  useDeleteField,
+  useEntries,
+  useCreateEntry,
+  useDuplicateEntry,
+  useRestoreEntry,
+  useBulkTrashEntries,
+} from "@/features/cms/hooks/use-cms";
 
 export const Route = createFileRoute("/_authenticated/cms/content-types/$contentTypeId")({
   component: ContentTypeDetailPage,
@@ -30,8 +40,13 @@ function ContentTypeDetailPage() {
   const { data: fields, isLoading: fieldsLoading } = useFields(contentTypeId);
   const createField = useCreateField();
   const deleteField = useDeleteField();
-  const { data: entries, isLoading: entriesLoading } = useEntries(contentTypeId);
+  const [entryStateFilter, setEntryStateFilter] = useState<"draft" | "published" | "trashed" | undefined>(undefined);
+  const { data: entries, isLoading: entriesLoading } = useEntries(contentTypeId, entryStateFilter);
   const createEntry = useCreateEntry();
+  const duplicateEntry = useDuplicateEntry();
+  const restoreEntry = useRestoreEntry();
+  const bulkTrashEntries = useBulkTrashEntries();
+  const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
 
   const [fieldDialogOpen, setFieldDialogOpen] = useState(false);
   const [fieldName, setFieldName] = useState("");
@@ -149,19 +164,43 @@ function ContentTypeDetailPage() {
           </TabsContent>
 
           <TabsContent value="entries" className="mt-4 space-y-3">
-            <div className="flex justify-end">
-              <Button
-                size="sm"
-                onClick={async () => {
-                  const row = await createEntry.mutateAsync({
-                    data: { workspaceId: workspace?.id ?? "", contentTypeId },
-                  });
-                  toast.success("Entry created");
-                  return row;
-                }}
-              >
-                <Plus className="mr-1.5 h-4 w-4" /> New entry
-              </Button>
+            <div className="flex items-center justify-between">
+              <Tabs value={entryStateFilter ?? "all"} onValueChange={(v) => setEntryStateFilter(v === "all" ? undefined : (v as any))}>
+                <TabsList>
+                  <TabsTrigger value="all">All</TabsTrigger>
+                  <TabsTrigger value="draft">Draft</TabsTrigger>
+                  <TabsTrigger value="published">Published</TabsTrigger>
+                  <TabsTrigger value="trashed">Trashed</TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <div className="flex items-center gap-2">
+                {selectedEntryIds.length > 0 && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      if (!confirm(`Trash ${selectedEntryIds.length} entries?`)) return;
+                      await bulkTrashEntries.mutateAsync({ data: { ids: selectedEntryIds } });
+                      setSelectedEntryIds([]);
+                      toast.success("Entries trashed");
+                    }}
+                  >
+                    <Archive className="mr-1.5 h-4 w-4" /> Trash {selectedEntryIds.length} selected
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  onClick={async () => {
+                    const row = await createEntry.mutateAsync({
+                      data: { workspaceId: workspace?.id ?? "", contentTypeId },
+                    });
+                    toast.success("Entry created");
+                    return row;
+                  }}
+                >
+                  <Plus className="mr-1.5 h-4 w-4" /> New entry
+                </Button>
+              </div>
             </div>
 
             {entriesLoading ? (
@@ -173,15 +212,44 @@ function ContentTypeDetailPage() {
             ) : (
               <div className="divide-y rounded-md border">
                 {entries.map((entry: any) => (
-                  <Link
-                    key={entry.id}
-                    to="/cms/entries/$entryId"
-                    params={{ entryId: entry.id }}
-                    className="flex items-center justify-between px-4 py-3 hover:bg-muted/50"
-                  >
-                    <span className="text-sm">{entry.draft_content?.title ?? entry.id}</span>
+                  <div key={entry.id} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50">
+                    <Checkbox
+                      checked={selectedEntryIds.includes(entry.id)}
+                      onCheckedChange={(checked) =>
+                        setSelectedEntryIds((prev) => (checked ? [...prev, entry.id] : prev.filter((id) => id !== entry.id)))
+                      }
+                    />
+                    <Link to="/cms/entries/$entryId" params={{ entryId: entry.id }} className="flex-1 text-sm">
+                      {entry.draft_content?.title ?? entry.id}
+                    </Link>
                     <Badge variant={entry.state === "published" ? "default" : "secondary"}>{entry.state}</Badge>
-                  </Link>
+                    {entry.state === "trashed" ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 text-muted-foreground"
+                        onClick={async () => {
+                          await restoreEntry.mutateAsync({ data: { id: entry.id } });
+                          toast.success("Restored");
+                        }}
+                      >
+                        <Undo2 className="h-4 w-4" />
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 text-muted-foreground"
+                        onClick={async () => {
+                          const row = await duplicateEntry.mutateAsync({ data: { id: entry.id } });
+                          toast.success("Entry duplicated");
+                          return row;
+                        }}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
                 ))}
               </div>
             )}

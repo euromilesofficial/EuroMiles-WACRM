@@ -22,14 +22,28 @@ import {
   listEntryVersions,
   listEntries,
   deleteEntry,
+  restoreEntry,
+  forceDeleteEntry,
+  duplicateEntry,
+  bulkTrashEntries,
+  bulkPublishEntries,
 } from "../content/entries.functions";
 import { createPage, savePageDraft, publishPage, unpublishPage, listPages, deletePage } from "../pages/pages.functions";
+import {
+  createSiteLayout,
+  saveSiteLayoutDraft,
+  publishSiteLayout,
+  listSiteLayouts,
+  deleteSiteLayout,
+} from "../pages/site-layouts.functions";
 import {
   createEmailCampaign,
   saveEmailCampaignDraft,
   createEmailCampaignVariant,
   listEmailCampaigns,
   deleteEmailCampaign,
+  previewEmailCampaignPersonalized,
+  generateEmailText,
 } from "../email/campaigns.functions";
 import { listTemplates, saveAsTemplate, applyTemplateToPage, applyTemplateToCampaign, deleteTemplate } from "../templates/templates.functions";
 
@@ -161,6 +175,36 @@ export function useDeleteEntry() {
   return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
 }
 
+export function useRestoreEntry() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(restoreEntry);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function useForceDeleteEntry() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(forceDeleteEntry);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function useDuplicateEntry() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(duplicateEntry);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function useBulkTrashEntries() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(bulkTrashEntries);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function useBulkPublishEntries() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(bulkPublishEntries);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
 /* ---------- Pages ---------- */
 
 export function usePages(workspaceId: string | undefined) {
@@ -206,6 +250,45 @@ export function useDeletePage() {
   return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
 }
 
+/* ---------- Site layouts (header/footer/mega-menu) ---------- */
+
+export function useSiteLayouts(workspaceId: string | undefined, type?: "header" | "footer" | "megamenu") {
+  const fn = useServerFn(listSiteLayouts);
+  return useQuery({
+    queryKey: ["cms", "site-layouts", workspaceId, type],
+    queryFn: () => fn({ data: { workspaceId: workspaceId!, type } }),
+    enabled: !!workspaceId,
+  });
+}
+
+function invalidateSiteLayouts(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["cms", "site-layouts"] });
+}
+
+export function useCreateSiteLayout() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createSiteLayout);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateSiteLayouts(queryClient) });
+}
+
+export function useSaveSiteLayoutDraft() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(saveSiteLayoutDraft);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateSiteLayouts(queryClient) });
+}
+
+export function usePublishSiteLayout() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(publishSiteLayout);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateSiteLayouts(queryClient) });
+}
+
+export function useDeleteSiteLayout() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteSiteLayout);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateSiteLayouts(queryClient) });
+}
+
 /* ---------- Email campaigns ---------- */
 
 export function useEmailCampaigns(workspaceId: string | undefined) {
@@ -243,6 +326,16 @@ export function useDeleteEmailCampaign() {
   const queryClient = useQueryClient();
   const fn = useServerFn(deleteEmailCampaign);
   return useMutation({ mutationFn: fn, onSuccess: () => invalidateCampaigns(queryClient) });
+}
+
+export function usePreviewEmailCampaignPersonalized() {
+  const fn = useServerFn(previewEmailCampaignPersonalized);
+  return useMutation({ mutationFn: fn });
+}
+
+export function useGenerateEmailText() {
+  const fn = useServerFn(generateEmailText);
+  return useMutation({ mutationFn: fn });
 }
 
 /* ---------- Templates ---------- */

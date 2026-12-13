@@ -11,6 +11,40 @@ sibling BUILD_SPEC.md. (Grown well past 128 across later commits on this
 branch — this count is stale, kept for history; see the tables below for
 what each commit actually added.)
 
+## Audit pass (this round) — gaps found and closed
+
+A deep pass cross-checking every file actually on this branch against
+the 3 catalog docs turned up real interconnection gaps — code that was
+written but never wired to anything, not just missing features. Closed:
+
+- `merge-tags.ts`'s `personalizeContent()` was dead code — nothing called
+  it. Added `previewEmailCampaignPersonalized` (campaigns.functions.ts) +
+  a real "Preview as recipient" button/dialog in the composer screen that
+  renders the cached HTML/subject with a sample recipient's merge tags
+  resolved.
+- `cms_site_layouts` (header/footer/mega-menu) was a migration table with
+  zero server functions and zero screen. Added `site-layouts.functions.ts`
+  (full CRUD + publish) and `cms.site-layouts.tsx` (list + inline builder
+  editor, same `PageBuilderMount` reused in page mode).
+- Mailpurse's standalone single-shot `AiToolController::generateEmailText`
+  (distinct from the tool-calling `PageBuilderAiAgent`) was never ported.
+  Added `generateEmailText` (one `generateText` call via the real
+  `ai-gateway.server.ts`) + a "Write with AI" button in the composer.
+- Entry editor only had plain-text inputs for every field type — `relation`
+  and `enumeration` fields silently fell back to a text box. Added a real
+  dropdown for `enumeration` (from the field's `validations.options`), a
+  real relation picker for `relation` (queries the target content type's
+  entries), plus `json`/`slug` inputs.
+- ElmapiCMS's bulk/duplicate/restore entry actions (`bulkDestroy`,
+  `bulkUpdate`'s publish path, `duplicate`, `restore`, `forceDestroy`) were
+  never ported. Added all 5 as real server functions
+  (`entries.functions.ts`) and wired checkboxes + a state-filter tab strip
+  + duplicate/restore buttons into the content-type detail screen.
+- No sidebar/nav link existed anywhere to `/cms`. Found the real nav
+  config at `src/components/app/nav-config.ts` (the `marketing` group,
+  `"Campaigns"` category) and added a `CMS` entry there directly — not a
+  "trivial follow-up for Arena" anymore, it's done.
+
 ## Known remaining gaps (not hidden, not done)
 
 - `useAiBuilder.js` itself still makes its original CSRF/fetch calls — it
@@ -22,19 +56,22 @@ what each commit actually added.)
 - `AiBuilderFoundryPanel.jsx`'s suggestions endpoint: still not wired.
 - `AppDashboardPanel.jsx`: still recommended to drop, not ported.
 - `juice` is not in `package.json` — email CSS inlining no-ops until added.
-- No sidebar/nav link added to `/cms` anywhere in the app's own nav config
-  — a one-line addition, intentionally left for Arena since this package
-  doesn't know where that config file lives.
 - No media-library browser screen (upload/reuse existing images across
   entries/pages) — entry `media` fields and builder image widgets upload
   directly via `uploadCmsImage()`, but there's no "pick an existing asset"
   UI yet.
-- Multi-locale content (ElmapiCMS §5), per-field "Ask AI" helper (§7.2),
-  content-type schema templates (§2), end-user auth-as-a-service (§9):
-  not built — flagged in `docs/cms/ELMAPICMS_FULL_CATALOG.md` as real
-  ElmapiCMS features, explicitly deferred pending product decisions
-  (see `docs/cms/UNIFIED_BUILD_SPEC_V2.md` §8 for the AI-system dedup
-  question in particular).
+- Multi-locale content (ElmapiCMS §5), content-type schema templates (§2),
+  end-user auth-as-a-service (§9), ElmapiAssistant's own nav/CRUD AI agent
+  (distinct from the page-builder agent and from the now-ported
+  single-shot email-text generator): not built — flagged in
+  `docs/cms/ELMAPICMS_FULL_CATALOG.md` as real ElmapiCMS features,
+  explicitly deferred pending product decisions (see
+  `docs/cms/UNIFIED_BUILD_SPEC_V2.md` §8 for the AI-system dedup question).
+- This build has not been run through `tsc`/the app's own build — no
+  `node_modules` in the verification checkout used this session. Every
+  new import was checked by hand against the real exported names, but
+  that is not the same guarantee as a clean compile. Arena should run a
+  type-check before integrating.
 
 ## Where each piece lands in the real repo
 
