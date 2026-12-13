@@ -26,6 +26,16 @@ export const Route = createFileRoute("/_authenticated/cms/templates")({
   component: TemplatesGalleryPage,
 });
 
+/** Groups a flat template list by its joined cms_template_categories.name — the gallery used to render every template in one flat grid even though listTemplates() already joins category data, which stopped scaling once the library grew past a couple of templates (final audit, round 5). */
+function groupByCategory(templates: Array<{ cms_template_categories?: { name?: string } | null }>): Record<string, typeof templates> {
+  const groups: Record<string, typeof templates> = {};
+  for (const tpl of templates) {
+    const name = tpl.cms_template_categories?.name ?? "Uncategorized";
+    (groups[name] ??= []).push(tpl);
+  }
+  return groups;
+}
+
 function useTargetsForApply(workspaceId: string | undefined, kind: "page" | "email") {
   return useQuery({
     queryKey: ["cms", "apply-targets", workspaceId, kind],
@@ -74,13 +84,16 @@ function TemplatesGalleryPage() {
             <TabsTrigger value="page">Page templates</TabsTrigger>
             <TabsTrigger value="email">Email templates</TabsTrigger>
           </TabsList>
-          <TabsContent value={kind} className="mt-4">
+          <TabsContent value={kind} className="mt-4 space-y-6">
             {isLoading ? (
               <p className="text-sm text-muted-foreground">Loading…</p>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {(templates ?? []).map((tpl: any) => (
-                  <Card key={tpl.id}>
+              Object.entries(groupByCategory(templates ?? [])).map(([categoryName, group]) => (
+                <div key={categoryName}>
+                  <h3 className="mb-2 text-sm font-medium text-muted-foreground">{categoryName}</h3>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {group.map((tpl: any) => (
+                      <Card key={tpl.id}>
                     <CardHeader>
                       <CardTitle className="flex items-center justify-between text-base">
                         <span>{tpl.name}</span>
@@ -113,9 +126,11 @@ function TemplatesGalleryPage() {
                         </Button>
                       )}
                     </CardFooter>
-                  </Card>
-                ))}
-              </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              ))
             )}
           </TabsContent>
         </Tabs>
