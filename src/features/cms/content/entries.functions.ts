@@ -1,0 +1,258 @@
+/**
+ * Content entry CRUD + draft/publish/revert versioning.
+ * Ports ContentEntryVersioningService (ElmapiCMS) — see
+ * ELMAPICMS_FULL_CATALOG.md §4. Entries carry mutable draft_content;
+ * publish() snapshots it into an immutable cms_entry_versions row and
+ * points published_version_id at it — never updates a version row after
+ * it's created (same invariant the source enforces).
+ */
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Any = any;
+
+const createEntrySchema = z.object({
+  workspaceId: z.string().uuid(),
+  contentTypeId: z.string().uuid(),
+  locale: z.string().optional().default("en"),
+  draftContent: z.record(z.unknown()).optional().default({}),
+});
+
+export const createEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => createEntrySchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+    const { data: row, error } = await supabase
+      .from("cms_entries")
+      .insert({
+        workspace_id: data.workspaceId,
+        content_type_id: data.contentTypeId,
+        locale: data.locale,
+        draft_content: data.draftContent,
+        state: "draft",
+        is_draft_dirty: false,
+        created_by: userId,
+        updated_by: userId,
+      })
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+const updateEntryDraftSchema = z.object({
+  id: z.string().uuid(),
+  draftContent: z.record(z.unknown()),
+});
+
+/** Saves draft changes without publishing. Marks is_draft_dirty when the entry has a prior published version. */
+export const updateEntryDraft = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => updateEntryDraftSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+
+    const { data: existing, error: fetchError } = await supabase
+      .from("cms_entries")
+      .select("published_version_id")
+      .eq("id", data.id)
+      .single();
+    if (fetchError) throw fetchError;
+
+    const { data: row, error } = await supabase
+      .from("cms_entries")
+      .update({
+        draft_content: data.draftContent,
+        is_draft_dirty: existing?.published_version_id != null,
+        updated_by: userId,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+const publishEntrySchema = z.object({
+  id: z.string().uuid(),
+  label: z.string().optional(),
+  description: z.string().optional(),
+});
+
+/** Snapshots the entry's current draft_content into a new immutable version, points the entry at it, and marks it published. Mirrors ContentEntryVersioningService::publish(). */
+export const publishEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => publishEntrySchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+
+    const { data: entry, error: entryError } = await supabase
+      .from("cms_entries")
+      .select("*")
+      .eq("id", data.id)
+      .single();
+    if (entryError) throw entryError;
+
+    const { data: lastVersion } = await supabase
+      .from("cms_entry_versions")
+      .select("version_number")
+      .eq("entry_id", data.id)
+      .order("version_number", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const nextVersionNumber = (lastVersion?.version_number ?? 0) + 1;
+
+    const { data: version, error: versionError } = await supabase
+      .from("cms_entry_versions")
+      .insert({
+        workspace_id: entry.workspace_id,
+        entry_id: entry.id,
+        content_type_id: entry.content_type_id,
+        locale: entry.locale,
+        version_number: nextVersionNumber,
+        label: data.label ?? null,
+        description: data.description ?? null,
+        snapshot: entry.draft_content,
+        published_at: new Date().toISOString(),
+        created_by: userId,
+      })
+      .select()
+      .single();
+    if (versionError) throw versionError;
+
+    const { data: updatedEntry, error: updateError } = await supabase
+      .from("cms_entries")
+      .update({
+        state: "published",
+        published_version_id: version.id,
+        published_version_number: version.version_number,
+        is_draft_dirty: false,
+        published_at: version.published_at,
+        updated_by: userId,
+      })
+      .eq("id", entry.id)
+      .select()
+      .single();
+    if (updateError) throw updateError;
+
+    return { entry: updatedEntry, version };
+  });
+
+const revertEntrySchema = z.object({
+  id: z.string().uuid(),
+  versionNumber: z.number().int().positive(),
+});
+
+/** Rolls the entry's draft back to a historical version's snapshot — does NOT auto-publish; call publishEntry after if the reverted content should go live. Mirrors ContentEntryVersioningService::revert(). */
+export const revertEntryToVersion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => revertEntrySchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+
+    const { data: version, error: versionError } = await supabase
+      .from("cms_entry_versions")
+      .select("*")
+      .eq("entry_id", data.id)
+      .eq("version_number", data.versionNumber)
+      .single();
+    if (versionError) throw versionError;
+
+    const { data: entry, error } = await supabase
+      .from("cms_entries")
+      .update({
+        draft_content: version.snapshot,
+        is_draft_dirty: true,
+        updated_by: userId,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (error) throw error;
+    return entry;
+  });
+
+/** Discards draft changes, resetting draft_content back to the currently-published version's snapshot. Mirrors discardUnpublishedChanges(). */
+export const discardUnpublishedChanges = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+
+    const { data: entry, error: entryError } = await supabase
+      .from("cms_entries")
+      .select("published_version_id")
+      .eq("id", data.id)
+      .single();
+    if (entryError) throw entryError;
+    if (!entry.published_version_id) {
+      throw new Error("This entry has never been published — nothing to discard back to.");
+    }
+
+    const { data: version, error: versionError } = await supabase
+      .from("cms_entry_versions")
+      .select("snapshot")
+      .eq("id", entry.published_version_id)
+      .single();
+    if (versionError) throw versionError;
+
+    const { data: updated, error } = await supabase
+      .from("cms_entries")
+      .update({ draft_content: version.snapshot, is_draft_dirty: false, updated_by: userId })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (error) throw error;
+    return updated;
+  });
+
+export const listEntryVersions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ entryId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: rows, error } = await supabase
+      .from("cms_entry_versions")
+      .select("*")
+      .eq("entry_id", data.entryId)
+      .order("version_number", { ascending: false });
+    if (error) throw error;
+    return rows;
+  });
+
+const listEntriesSchema = z.object({
+  contentTypeId: z.string().uuid(),
+  state: z.enum(["draft", "published", "trashed"]).optional(),
+});
+
+export const listEntries = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => listEntriesSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    let query = supabase.from("cms_entries").select("*").eq("content_type_id", data.contentTypeId);
+    if (data.state) query = query.eq("state", data.state);
+    const { data: rows, error } = await query.order("updated_at", { ascending: false });
+    if (error) throw error;
+    return rows;
+  });
+
+export const deleteEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { error } = await supabase.from("cms_entries").update({ state: "trashed" }).eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
