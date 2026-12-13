@@ -1,0 +1,70 @@
+/**
+ * CMS content-image uploads.
+ *
+ * Mirrors the real `src/lib/branding/upload.ts` pattern exactly (direct
+ * Supabase storage upload from the client, workspace-scoped path, UUID-
+ * prefixed filename) rather than inventing a new convention — the only
+ * change is the bucket (`cms-media` instead of `branding`) and that a page
+ * image is workspace-scoped only, no platform/org tier.
+ *
+ * NEW: needs a `cms-media` storage bucket created (migration or Supabase
+ * dashboard) with the same RLS shape as the `branding` bucket, scoped to
+ * `workspace/<workspaceId>/...`. Not created by this file.
+ */
+import { supabase } from "@/integrations/supabase/client";
+
+export const CMS_MEDIA_MAX_BYTES = 10 * 1024 * 1024;
+
+export const CMS_MEDIA_MIME_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/svg+xml",
+  "image/gif",
+] as const;
+
+function safeName(name: string): string {
+  const cleaned = name.trim().replace(/[^\w.-]+/g, "-").replace(/-+/g, "-").slice(-80);
+  return cleaned.replace(/^[-.]+/, "") || "asset";
+}
+
+export function validateCmsImageFile(file: File): string | null {
+  if (!(CMS_MEDIA_MIME_TYPES as readonly string[]).includes(file.type || "")) {
+    return "Use a PNG, JPG, WEBP, SVG, or GIF image.";
+  }
+  if (file.size > CMS_MEDIA_MAX_BYTES) return "Image must be 10 MB or smaller.";
+  return null;
+}
+
+/**
+ * Uploads one CMS content image and returns its delivery URL, in the same
+ * `{ url }` shape the Mailpurse components (`imageUploadControl.jsx`,
+ * `InlineEditToolbar.jsx`) already expect from their old Laravel endpoint —
+ * so those two call sites need only a function swap, not a response-shape
+ * rewrite.
+ */
+export async function uploadCmsImage(file: File, workspaceId: string): Promise<{ url: string }> {
+  const invalid = validateCmsImageFile(file);
+  if (invalid) throw new Error(invalid);
+
+  const id =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const path = `workspace/${workspaceId}/${id}-${safeName(file.name)}`;
+
+  const { error } = await supabase.storage.from("cms-media").upload(path, file, {
+    contentType: file.type || "application/octet-stream",
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (error) {
+    throw new Error(
+      /row-level security|not authorized|permission/i.test(error.message)
+        ? "You do not have permission to upload images to this workspace."
+        : error.message,
+    );
+  }
+
+  return { url: `/api/public/cms-media/${path}` };
+}
