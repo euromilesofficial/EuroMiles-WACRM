@@ -336,6 +336,27 @@ Arena's call).
   already-implemented, prop shape (`columns`, `gap`,
   `items: [{text}]`) matches exactly. No bug here, unlike the earlier
   `block-library.ts` mismatch found in round 5 proper.
+- The new "Lead forms" templates rendered real `form_text`/`form_email`/
+  etc. widgets, but tracing the path further: `render.ts` never wrapped
+  them in a `<form>` element, no route existed to receive a submission,
+  and no table stored one — the templates would have looked complete and
+  done nothing. Pages serve as static, unhydrated HTML, so this needed a
+  zero-JS native-POST design, not a client-side handler. Fixed:
+  `renderColumn()` now wraps any column containing form-field widgets in
+  a real `<form method="POST" action="/api/public/cms-forms/submit">`
+  with a hidden `page_id` (new `RenderContext.pageId`, baked in at save
+  time — `pages.functions.ts`/`templates.functions.ts` already had the
+  page id in scope) and a honeypot field. New migration
+  `00000000000010_cms_form_submissions` (workspace-scoped, no public
+  INSERT policy — the new `src/routes/api/public/cms-forms/submit.ts` is
+  the only writer, via the admin client, same pattern as
+  `cms-scheduled-publish.ts`/`cms-media/$.ts`). That route stores the
+  submission and emits a new `cms.form.submitted` webhook event
+  (`webhook-model.ts`) — the real integration point for a workspace to
+  wire a captured lead into its own CRM pipeline. New
+  `cms.form-submissions.tsx` admin screen (+ `listFormSubmissions`/
+  `deleteFormSubmission`) so leads are visible even before that webhook
+  is wired to anything, linked from the CMS landing page.
 
 ## What a real build/typecheck still surfaces — honest, not hidden
 
