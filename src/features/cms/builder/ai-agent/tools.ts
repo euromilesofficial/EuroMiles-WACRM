@@ -32,27 +32,43 @@ export function definitions(): string {
     .join("\n");
 }
 
+/**
+ * Full per-widget prop schema, including the typography props (fontFamily,
+ * lineHeight, letterSpacing, wordSpacing, bold) the real
+ * PageBuilderElementCatalog.php documents per widget — a shallower,
+ * flattened version of this was built first and measurably degraded
+ * AI-generated widget fidelity (fonts/line-height never requested because
+ * the model didn't know they existed). Also the find_element tool's
+ * payload, replacing its earlier no-op.
+ */
 const WIDGET_PROP_HINTS: Record<string, string> = {
-  heading: "{ text, level: h1-h6, fontSize, fontWeight, color, align }",
-  rich_text: "{ html or text, fontSize, color, align }",
+  heading: "{ text, level: h1-h6, fontSize, fontWeight, fontFamily, lineHeight, letterSpacing, color, align }. Use px, never pt.",
+  rich_text: "{ html or text, fontSize, fontFamily, lineHeight, letterSpacing, wordSpacing, color, align }. Use px, never pt.",
   image: "{ src, alt, borderRadius }",
-  button: "{ text, url, target, backgroundColor, textColor, borderRadius, paddingX, paddingY }",
+  button: "{ text, url, target, backgroundColor, textColor, bold, fontFamily, borderRadius, paddingX, paddingY }",
   button_group: "{ buttons: [ { text, url, ...button props } ], align }",
   icon: "{ glyph, size, color }",
-  badge: "{ text, backgroundColor, textColor, fontSize }",
+  badge: "{ text, backgroundColor, textColor, fontSize, bold }",
   divider: "{ thickness, color }",
   spacer: "{ height }",
   logo: "{ src, alt, height }",
-  link: "{ text, url, color }",
+  link: "{ text, url, color, fontFamily, bold }",
   rating: "{ value (0-5), color, size }",
   social_icons: "{ links: [ { platform, url, label } ], color }",
-  copyright: "{ text }",
+  copyright: "{ text, fontSize, color }",
   grid: "{ columns, gap, items: [ { text } ] }",
 };
 
 export function elementCatalog(mode: BuilderMode): string {
   const relevant = Object.entries(WIDGET_PROP_HINTS);
   return relevant.map(([type, hint]) => `- ${type} (${mode}): ${hint}`).join("\n");
+}
+
+/** Real payload for the find_element tool — was a no-op pointing back at the system prompt; now returns the actual per-widget schema. */
+export function findElement(widgetType: string): string {
+  const hint = WIDGET_PROP_HINTS[widgetType];
+  if (!hint) return `Unknown widget type "${widgetType}". Known types: ${Object.keys(WIDGET_PROP_HINTS).join(", ")}.`;
+  return `${widgetType}: ${hint}`;
 }
 
 /** Builds the system prompt for one agent turn. Mirrors system($mode) (Mailpurse). */
@@ -99,13 +115,32 @@ ${emailRules}
 Respond with the JSON object for this turn now.`;
 }
 
-/** Builds the first user turn: the request plus a summarized view of the current document (keeps the context window small on later turns). Mirrors prompt()/summarizeSections() (Mailpurse). */
-export function summarizeSections(sections: Array<{ id: string; name?: string; columns: Array<{ widgets: Array<{ type: string }> }> }>): string {
-  if (sections.length === 0) return "(no sections yet)";
-  return sections
+/**
+ * Builds the first user turn: the request plus a summarized view of the
+ * current document (keeps the context window small on later turns).
+ * Mirrors prompt()/summarizeSections() (Mailpurse) — including the real
+ * PageBuilderContext::summarize()'s used_backgrounds and meta title/
+ * description signals, which an earlier version of this port dropped
+ * (section-background variety and page metadata were invisible to the
+ * agent, so it would repeat the same background and ignore existing
+ * title/description when asked to "build the rest of the page").
+ */
+export function summarizeSections(
+  sections: Array<{ id: string; name?: string; style?: { backgroundPreset?: string }; columns: Array<{ widgets: Array<{ type: string }> }> }>,
+  meta?: { title?: string; description?: string },
+): string {
+  const metaLine = meta?.title || meta?.description ? `Page meta — title: "${meta?.title ?? ""}", description: "${meta?.description ?? ""}"\n` : "";
+  if (sections.length === 0) return `${metaLine}(no sections yet)`;
+
+  const usedBackgrounds = [...new Set(sections.map((s) => s.style?.backgroundPreset).filter(Boolean))];
+  const backgroundsLine = usedBackgrounds.length > 0 ? `Backgrounds already used (vary the next one): ${usedBackgrounds.join(", ")}\n` : "";
+
+  const body = sections
     .map((s, i) => {
       const widgetTypes = s.columns.flatMap((c) => c.widgets.map((w) => w.type));
-      return `${i + 1}. [${s.id}] "${s.name ?? "untitled"}" — widgets: ${widgetTypes.join(", ") || "(empty)"}`;
+      return `${i + 1}. [${s.id}] "${s.name ?? "untitled"}" (background: ${s.style?.backgroundPreset ?? "none"}) — widgets: ${widgetTypes.join(", ") || "(empty)"}`;
     })
     .join("\n");
+
+  return `${metaLine}${backgroundsLine}${body}`;
 }

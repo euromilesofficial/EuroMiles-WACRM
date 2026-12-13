@@ -22,7 +22,7 @@ import {
   type ToolName,
   type BuilderOperation,
 } from "../contract";
-import { buildSystemPrompt, summarizeSections } from "./tools";
+import { buildSystemPrompt, summarizeSections, findElement } from "./tools";
 import { STYLE_PRESETS } from "../style-presets";
 
 export interface AgentTurn {
@@ -193,7 +193,7 @@ export async function runAgent(options: RunAgentOptions): Promise<AgentResult> {
   let finalNarration: string | undefined;
 
   const conversation: string[] = [
-    `User request: ${prompt}\n\nCurrent document sections:\n${summarizeSections(doc.sections)}`,
+    `User request: ${prompt}\n\nCurrent document sections:\n${summarizeSections(doc.sections, doc.meta as { title?: string; description?: string })}`,
   ];
 
   while (round < MAX_AGENT_ROUNDS) {
@@ -253,8 +253,10 @@ export async function runAgent(options: RunAgentOptions): Promise<AgentResult> {
         continue;
       }
       if (turn.tool === "find_element") {
-        onEvent({ event: "tool_result", data: { tool: turn.tool } });
-        conversation.push(`Tool result for find_element: see WIDGET TYPES AND THEIR PROPS in the system prompt.`);
+        const widgetType = String((turn.args ?? {}).widget_type ?? "");
+        const result = findElement(widgetType);
+        onEvent({ event: "tool_result", data: { tool: turn.tool, result } });
+        conversation.push(`Tool result for find_element: ${result}`);
         continue;
       }
 
@@ -267,7 +269,7 @@ export async function runAgent(options: RunAgentOptions): Promise<AgentResult> {
         if (matchingPlanItem) matchingPlanItem.status = "done";
       }
       conversation.push(
-        `Tool ${turn.tool} executed. Current document sections:\n${summarizeSections(doc.sections)}`,
+        `Tool ${turn.tool} executed. Current document sections:\n${summarizeSections(doc.sections, doc.meta as { title?: string; description?: string })}`,
       );
       continue;
     }

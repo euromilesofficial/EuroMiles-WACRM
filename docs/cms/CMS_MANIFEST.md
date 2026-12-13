@@ -45,6 +45,51 @@ written but never wired to anything, not just missing features. Closed:
   `"Campaigns"` category) and added a `CMS` entry there directly — not a
   "trivial follow-up for Arena" anymore, it's done.
 
+## Second audit pass — deep source diff vs. real Mailpurse/ElmapiCMS PHP
+
+Cross-checked the branch against the real `.php` source directly (not the
+catalog docs, which already proved fallible once), focused on
+`ContentRequest.php`, `ContentEntryVersioningService.php`,
+`PageBuilderAiContract.php`/`PageBuilderElementCatalog.php`,
+`PageBuilderContext::summarize()`. Confirmed matching exactly: the 13-tool
+contract, 11 SSE event names, all 6 guardrail constants, and
+`EmailTemplateRenderer.php`'s lack of a CSS inliner (already documented).
+Found and fixed real gaps:
+
+- **Field-schema validation was entirely missing.** `entries.functions.ts`
+  accepted any JSON with no required/min/max/pattern enforcement — a
+  required field could be published empty. Added
+  `validateAgainstFieldSchema()`, enforced strictly on publish, leniently
+  (format only, not required-ness) on draft save, matching
+  `ContentRequest.php`'s dynamic per-schema validation.
+- **Enumeration/relation fields were actually broken, not just
+  unstyled.** The "Add field" dialog had no way to enter enumeration
+  choices or a relation target at all, and the entry editor read them
+  from the wrong place (`field.validations.options` instead of
+  `field.options.choices`/`field.options.targetContentTypeId`, which is
+  where `fields.functions.ts` actually stores them). Fixed both: the
+  dialog now has a choices input and a relation-target picker, and the
+  entry editor reads the right column.
+- **No version retention cap.** `cms_entry_versions` grew unbounded.
+  Added `enforceVersionRetention()` (cap 50), called after every publish.
+- **`unpublishEntry` didn't exist** (pages had it, entries didn't).
+  Added the server fn + an Unpublish button in the entry editor.
+- **`revertEntryToVersion` diverged from the real source.** It only
+  restored into `draft_content`, requiring a separate manual publish.
+  The real `revert()` re-publishes immediately with an auto-generated
+  label — changed to match.
+- **`find_element` was a no-op** telling the model to look at the system
+  prompt instead of returning real per-widget data. Added a real
+  `findElement()` payload, and enriched `WIDGET_PROP_HINTS` with the
+  `fontFamily`/`lineHeight`/`letterSpacing`/`wordSpacing`/`bold` props
+  the real `PageBuilderElementCatalog.php` documents per widget (the
+  flattened version had silently dropped these, measurably reducing
+  generated-widget fidelity).
+- **`summarizeSections()` dropped two real signals.** The real
+  `PageBuilderContext::summarize()` tracks `used_backgrounds` (so the
+  agent varies section backgrounds) and page meta title/description —
+  both were missing from the port. Added both.
+
 ## Known remaining gaps (not hidden, not done)
 
 - `useAiBuilder.js` itself still makes its original CSRF/fetch calls — it

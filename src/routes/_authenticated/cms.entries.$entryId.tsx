@@ -22,6 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   useUpdateEntryDraft,
   usePublishEntry,
+  useUnpublishEntry,
   useRevertEntryToVersion,
   useDiscardUnpublishedChanges,
   useEntryVersions,
@@ -73,7 +74,7 @@ function useRelationOptions(targetContentTypeId: string | undefined) {
 }
 
 function RelationFieldInput({ field, value, onChange }: { field: any; value: unknown; onChange: (v: unknown) => void }) {
-  const targetContentTypeId = field.validations?.relation_content_type_id ?? field.validations?.target_content_type_id;
+  const targetContentTypeId = field.options?.targetContentTypeId;
   const { data: options, isLoading } = useRelationOptions(targetContentTypeId);
   if (!targetContentTypeId) {
     return <p className="text-xs text-muted-foreground">Relation target not configured on this field.</p>;
@@ -97,7 +98,7 @@ function RelationFieldInput({ field, value, onChange }: { field: any; value: unk
 function FieldInput({ field, value, onChange }: { field: any; value: unknown; onChange: (v: unknown) => void }) {
   switch (field.type) {
     case "enumeration": {
-      const options: string[] = field.validations?.options ?? [];
+      const options: string[] = field.options?.choices ?? [];
       return (
         <Select value={(value as string) ?? ""} onValueChange={onChange}>
           <SelectTrigger>
@@ -176,6 +177,7 @@ function EntryEditorPage() {
 
   const updateDraft = useUpdateEntryDraft();
   const publish = usePublishEntry();
+  const unpublish = useUnpublishEntry();
   const revert = useRevertEntryToVersion();
   const discard = useDiscardUnpublishedChanges();
 
@@ -197,9 +199,13 @@ function EntryEditorPage() {
   };
 
   const handlePublish = async () => {
-    await handleSaveDraft();
-    await publish.mutateAsync({ data: { id: entryId } });
-    toast.success("Published");
+    try {
+      await updateDraft.mutateAsync({ data: { id: entryId, draftContent } });
+      await publish.mutateAsync({ data: { id: entryId } });
+      toast.success("Published");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to publish");
+    }
   };
 
   return (
@@ -264,6 +270,18 @@ function EntryEditorPage() {
           <Button variant="outline" size="sm" onClick={handleSaveDraft} disabled={updateDraft.isPending}>
             Save draft
           </Button>
+          {entry.state === "published" && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                await unpublish.mutateAsync({ data: { id: entryId } });
+                toast.success("Unpublished");
+              }}
+            >
+              Unpublish
+            </Button>
+          )}
           <Button size="sm" onClick={handlePublish} disabled={publish.isPending}>
             Publish
           </Button>

@@ -13,6 +13,59 @@ import { z } from "zod";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
 
+/** How many published versions to keep per entry before pruning the oldest. Mirrors ContentEntryVersioningService::retentionCap(). */
+const VERSION_RETENTION_CAP = 50;
+
+/**
+ * Enforces the content type's field schema (required / min / max length)
+ * against a draft payload. Ports ElmapiCMS's ContentRequest.php dynamic
+ * per-schema validation — previously missing entirely, so a required field
+ * could be published empty. Only requires actual values on publish, not on
+ * every draft save (a draft is allowed to be incomplete).
+ */
+async function validateAgainstFieldSchema(supabase: Any, contentTypeId: string, content: Record<string, unknown>, strict: boolean) {
+  const { data: fields, error } = await supabase.from("cms_fields").select("name, label, type, validations").eq("content_type_id", contentTypeId);
+  if (error) throw error;
+
+  const errors: string[] = [];
+  for (const field of fields ?? []) {
+    const v = field.validations ?? {};
+    const value = content[field.name];
+    const isEmpty = value === undefined || value === null || value === "";
+
+    if (strict && v.required && isEmpty) {
+      errors.push(`"${field.label}" is required`);
+      continue;
+    }
+    if (isEmpty) continue;
+
+    if (typeof value === "string") {
+      if (v.minLength != null && value.length < v.minLength) errors.push(`"${field.label}" must be at least ${v.minLength} characters`);
+      if (v.maxLength != null && value.length > v.maxLength) errors.push(`"${field.label}" must be at most ${v.maxLength} characters`);
+      if (v.pattern && !new RegExp(v.pattern).test(value)) errors.push(`"${field.label}" does not match the required format`);
+    }
+    if (field.type === "number" && typeof value === "number") {
+      if (v.min != null && value < v.min) errors.push(`"${field.label}" must be at least ${v.min}`);
+      if (v.max != null && value > v.max) errors.push(`"${field.label}" must be at most ${v.max}`);
+    }
+  }
+  if (errors.length > 0) throw new Error(errors.join("; "));
+}
+
+/** Deletes the oldest versions beyond VERSION_RETENTION_CAP for one entry. Mirrors enforceRetention(). */
+async function enforceVersionRetention(supabase: Any, entryId: string) {
+  const { data: versions, error } = await supabase
+    .from("cms_entry_versions")
+    .select("id, version_number")
+    .eq("entry_id", entryId)
+    .order("version_number", { ascending: false });
+  if (error) throw error;
+  const toPrune = (versions ?? []).slice(VERSION_RETENTION_CAP);
+  if (toPrune.length > 0) {
+    await supabase.from("cms_entry_versions").delete().in("id", toPrune.map((v: Any) => v.id));
+  }
+}
+
 const createEntrySchema = z.object({
   workspaceId: z.string().uuid(),
   contentTypeId: z.string().uuid(),
@@ -59,10 +112,12 @@ export const updateEntryDraft = createServerFn({ method: "POST" })
 
     const { data: existing, error: fetchError } = await supabase
       .from("cms_entries")
-      .select("published_version_id")
+      .select("published_version_id, content_type_id")
       .eq("id", data.id)
       .single();
     if (fetchError) throw fetchError;
+
+    await validateAgainstFieldSchema(supabase, existing.content_type_id, data.draftContent, false);
 
     const { data: row, error } = await supabase
       .from("cms_entries")
@@ -99,6 +154,8 @@ export const publishEntry = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
     if (entryError) throw entryError;
+
+    await validateAgainstFieldSchema(supabase, entry.content_type_id, entry.draft_content ?? {}, true);
 
     const { data: lastVersion } = await supabase
       .from("cms_entry_versions")
@@ -142,7 +199,26 @@ export const publishEntry = createServerFn({ method: "POST" })
       .single();
     if (updateError) throw updateError;
 
+    await enforceVersionRetention(supabase, entry.id);
+
     return { entry: updatedEntry, version };
+  });
+
+/** Takes a published entry back to draft state without discarding its draft content. Mirrors ContentEntryVersioningService::unpublish(). */
+export const unpublishEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+    const { data: row, error } = await supabase
+      .from("cms_entries")
+      .update({ state: "draft", updated_by: userId, updated_at: new Date().toISOString() })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
   });
 
 const revertEntrySchema = z.object({
@@ -150,7 +226,13 @@ const revertEntrySchema = z.object({
   versionNumber: z.number().int().positive(),
 });
 
-/** Rolls the entry's draft back to a historical version's snapshot — does NOT auto-publish; call publishEntry after if the reverted content should go live. Mirrors ContentEntryVersioningService::revert(). */
+/**
+ * Restores a historical version's snapshot and immediately publishes it as
+ * a new version with an auto-generated label — matches the real source's
+ * revert($entry, $versionNumber), which re-publishes immediately rather
+ * than leaving the restored content sitting as an unpublished draft.
+ * Mirrors ContentEntryVersioningService::revert().
+ */
 export const revertEntryToVersion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((v) => revertEntrySchema.parse(v))
@@ -158,7 +240,7 @@ export const revertEntryToVersion = createServerFn({ method: "POST" })
     const supabase = context.supabase as Any;
     const userId = context.userId;
 
-    const { data: version, error: versionError } = await supabase
+    const { data: sourceVersion, error: versionError } = await supabase
       .from("cms_entry_versions")
       .select("*")
       .eq("entry_id", data.id)
@@ -166,11 +248,44 @@ export const revertEntryToVersion = createServerFn({ method: "POST" })
       .single();
     if (versionError) throw versionError;
 
-    const { data: entry, error } = await supabase
+    const { data: entry, error: entryError } = await supabase.from("cms_entries").select("*").eq("id", data.id).single();
+    if (entryError) throw entryError;
+
+    const { data: lastVersion } = await supabase
+      .from("cms_entry_versions")
+      .select("version_number")
+      .eq("entry_id", data.id)
+      .order("version_number", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const nextVersionNumber = (lastVersion?.version_number ?? 0) + 1;
+
+    const { data: newVersion, error: newVersionError } = await supabase
+      .from("cms_entry_versions")
+      .insert({
+        workspace_id: entry.workspace_id,
+        entry_id: entry.id,
+        content_type_id: entry.content_type_id,
+        locale: entry.locale,
+        version_number: nextVersionNumber,
+        label: `Revert to v${data.versionNumber}${sourceVersion.label ? ` (${sourceVersion.label})` : ""}`,
+        snapshot: sourceVersion.snapshot,
+        published_at: new Date().toISOString(),
+        created_by: userId,
+      })
+      .select()
+      .single();
+    if (newVersionError) throw newVersionError;
+
+    const { data: updatedEntry, error } = await supabase
       .from("cms_entries")
       .update({
-        draft_content: version.snapshot,
-        is_draft_dirty: true,
+        draft_content: sourceVersion.snapshot,
+        state: "published",
+        published_version_id: newVersion.id,
+        published_version_number: newVersion.version_number,
+        is_draft_dirty: false,
+        published_at: newVersion.published_at,
         updated_by: userId,
         updated_at: new Date().toISOString(),
       })
@@ -178,7 +293,9 @@ export const revertEntryToVersion = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw error;
-    return entry;
+
+    await enforceVersionRetention(supabase, data.id);
+    return updatedEntry;
   });
 
 /** Discards draft changes, resetting draft_content back to the currently-published version's snapshot. Mirrors discardUnpublishedChanges(). */

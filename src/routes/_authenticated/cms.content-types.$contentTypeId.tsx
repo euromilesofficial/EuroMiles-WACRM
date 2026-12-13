@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -28,6 +29,7 @@ import {
   useDuplicateEntry,
   useRestoreEntry,
   useBulkTrashEntries,
+  useContentTypes,
 } from "@/features/cms/hooks/use-cms";
 
 export const Route = createFileRoute("/_authenticated/cms/content-types/$contentTypeId")({
@@ -48,13 +50,24 @@ function ContentTypeDetailPage() {
   const bulkTrashEntries = useBulkTrashEntries();
   const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
 
+  const { data: allContentTypes } = useContentTypes(workspace?.id);
+
   const [fieldDialogOpen, setFieldDialogOpen] = useState(false);
   const [fieldName, setFieldName] = useState("");
   const [fieldLabel, setFieldLabel] = useState("");
   const [fieldType, setFieldType] = useState<CmsFieldType>("text");
+  const [fieldRequired, setFieldRequired] = useState(false);
+  const [enumChoicesText, setEnumChoicesText] = useState("");
+  const [relationTargetId, setRelationTargetId] = useState("");
 
   const handleCreateField = async () => {
     if (!fieldName.trim() || !fieldLabel.trim()) return;
+    const options: Record<string, unknown> | undefined =
+      fieldType === "enumeration"
+        ? { choices: enumChoicesText.split(",").map((c) => c.trim()).filter(Boolean) }
+        : fieldType === "relation"
+          ? { targetContentTypeId: relationTargetId }
+          : undefined;
     try {
       await createField.mutateAsync({
         data: {
@@ -63,6 +76,8 @@ function ContentTypeDetailPage() {
           type: fieldType,
           name: fieldName.trim().toLowerCase().replace(/\s+/g, "_"),
           label: fieldLabel.trim(),
+          options,
+          validations: fieldRequired ? { required: true } : undefined,
           sortOrder: fields?.length ?? 0,
         },
       });
@@ -71,6 +86,9 @@ function ContentTypeDetailPage() {
       setFieldName("");
       setFieldLabel("");
       setFieldType("text");
+      setFieldRequired(false);
+      setEnumChoicesText("");
+      setRelationTargetId("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to add field");
     }
@@ -121,6 +139,33 @@ function ContentTypeDetailPage() {
                           ))}
                         </SelectContent>
                       </Select>
+                    </div>
+                    {fieldType === "enumeration" && (
+                      <div className="space-y-1.5">
+                        <Label>Choices (comma-separated)</Label>
+                        <Input value={enumChoicesText} onChange={(e) => setEnumChoicesText(e.target.value)} placeholder="draft, in review, approved" />
+                      </div>
+                    )}
+                    {fieldType === "relation" && (
+                      <div className="space-y-1.5">
+                        <Label>Relates to</Label>
+                        <Select value={relationTargetId} onValueChange={setRelationTargetId}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Choose a content type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(allContentTypes ?? []).map((ct: any) => (
+                              <SelectItem key={ct.id} value={ct.id}>
+                                {ct.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <Checkbox checked={fieldRequired} onCheckedChange={(c) => setFieldRequired(!!c)} />
+                      <Label className="font-normal">Required</Label>
                     </div>
                   </div>
                   <DialogFooter>

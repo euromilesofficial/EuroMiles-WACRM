@@ -17,6 +17,7 @@ import {
   createEntry,
   updateEntryDraft,
   publishEntry,
+  unpublishEntry,
   revertEntryToVersion,
   discardUnpublishedChanges,
   listEntryVersions,
@@ -154,6 +155,12 @@ export function useUpdateEntryDraft() {
 export function usePublishEntry() {
   const queryClient = useQueryClient();
   const fn = useServerFn(publishEntry);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function useUnpublishEntry() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(unpublishEntry);
   return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
 }
 
