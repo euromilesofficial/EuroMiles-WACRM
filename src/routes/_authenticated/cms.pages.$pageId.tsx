@@ -19,6 +19,7 @@ import { useCurrentWorkspace } from "@/hooks/use-workspace";
 import { useAuth } from "@/hooks/use-auth";
 import { PageBuilderMount } from "@/features/cms/builder/PageBuilderMount";
 import { cloneSectionsWithNewIds, type BuilderDocument } from "@/features/cms/builder/schema";
+import { BLOCK_LIBRARY } from "@/features/cms/reference/block-library";
 import {
   useSavePageDraft,
   usePublishPage,
@@ -67,6 +68,7 @@ function PageEditorPage() {
   const [componentDialogOpen, setComponentDialogOpen] = useState(false);
   const [componentName, setComponentName] = useState("");
   const [insertComponentOpen, setInsertComponentOpen] = useState(false);
+  const [insertBlockOpen, setInsertBlockOpen] = useState(false);
   const [seoTitle, setSeoTitle] = useState<string | null>(null);
   const [seoDescription, setSeoDescription] = useState<string | null>(null);
   const [seoCanonicalUrl, setSeoCanonicalUrl] = useState<string | null>(null);
@@ -200,6 +202,36 @@ function PageEditorPage() {
                   ))}
                 </div>
               )}
+            </PopoverContent>
+          </Popover>
+
+          <Popover open={insertBlockOpen} onOpenChange={setInsertBlockOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm">
+                Insert block
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-64">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">Starter blocks</p>
+              <div className="flex flex-col gap-1">
+                {BLOCK_LIBRARY.map((block) => (
+                  <Button
+                    key={block.key}
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start"
+                    onClick={() => {
+                      const base = pendingDoc ?? (page.builder_data as BuilderDocument);
+                      setPendingDoc({ ...base, sections: [...base.sections, block.build()] });
+                      setCanvasVersion((v) => v + 1);
+                      setInsertBlockOpen(false);
+                      toast.success(`Inserted "${block.label}" — click Save draft to persist it`);
+                    }}
+                  >
+                    {block.label}
+                  </Button>
+                ))}
+              </div>
             </PopoverContent>
           </Popover>
 

@@ -131,11 +131,11 @@ split that orphaned the whole feature set from day one. Fixed:
   picker, and "Save as component" added to the page editor toolbar. All
   linked from the CMS landing page (which was also missing a tile for
   the already-built Site Layouts screen — added that too).
-- `content-versioning.ts` and `design-system.ts` were left unwired: the
-  former is a duplicate type reference for behavior that's already real
-  and independently implemented in `entries.functions.ts`, not dead code
-  needing a caller; the latter (global design tokens) is a real gap, see
-  below.
+- `content-versioning.ts` was left unwired: it's a duplicate type
+  reference for behavior that's already real and independently
+  implemented in `entries.functions.ts`, not dead code needing a caller.
+  `design-system.ts` (global design tokens) was a real gap at the time
+  this was written — closed round 4, see "Fourth audit pass" above.
 
 ## Fourth audit pass — the actual build had never been run, and it failed
 
@@ -385,15 +385,27 @@ through the real `enqueueWebhookEvent()`/`dispatch.server.ts`, not a new path.
 
 ## Honest limitations, carried over from BUILD_SPEC.md §5c — don't skip these
 
-- `block-library.ts` leaves most `style` objects empty on purpose — real
-  Mailpurse style-control shape wasn't fully reverse-engineered. Use each
-  element's own `getElementDefaults()`, then do one manual styling pass.
-- `reusable-components.ts` and `block-library.ts` use a generic
-  `{ type, props, children }` block shape as a stand-in for Mailpurse's real
-  internal node format. Confirm real field names against
-  `page-builder/page-builder-internals/schemas/section.js` and `column.js`
-  (both included in this package) before wiring the resolver into the real
-  rendering path.
+- `block-library.ts` — closed round 5. Rewritten to emit real
+  `Section`/`Column`/`Widget` objects (schema.ts's actual shape) with real
+  prop names confirmed against `render.ts`'s `renderWidget()` switch
+  (`heading` takes `level: "h1"|"h2"|"h3"`, `button` takes `text`/`url`,
+  not the placeholder `label`/`href` the earlier generic shape used), not
+  the old `reusable-components.ts`-borrowed `{ type, props, children }`
+  stand-in. Wired into the page editor as an "Insert block" action next
+  to "Insert component", same clone-and-remount mechanism.
+- `reusable-components.ts` — reviewed round 5, deliberately left unwired.
+  It proposes a *different* component model than what's actually built:
+  a live `component_ref` node resolved to the component's current content
+  at render time, so editing a saved component would silently change
+  every page that placed it. The real "Save as component" / "Insert
+  component" feature (`cms_components` + `cloneSectionsWithNewIds()` in
+  schema.ts) instead clones a static snapshot on insert — editing the
+  saved component later does not retroactively change pages that already
+  used it. That's a real design choice, not an oversight: live references
+  would need `render.ts` to become async and DB-aware (it's currently a
+  pure function with no Supabase access), and would surprise anyone who
+  expected "insert" to mean "insert," not "link." Flagging the tradeoff
+  explicitly for Arena rather than silently picking one.
 - None of the `reference/*.ts` files have been run against a live
   Postgres/Supabase instance or a real build. Same verification bar as
   everything else this project ships: prove it, don't claim it.
