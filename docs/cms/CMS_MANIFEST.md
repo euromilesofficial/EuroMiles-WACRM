@@ -268,6 +268,75 @@ in production before these):**
   fixes above. `npx tsgo --noEmit` was also run; see below for what it
   still surfaces.
 
+## Fifth audit pass — nav menus had no consumer, no real template library, no install script
+
+Done overnight under explicit user authorization to close every remaining
+gap without further check-ins, build a real template library, and build
+a non-destructive install script (no migration or write ever applied to
+the live `wacrm-dev` Supabase project from this session — that stays
+Arena's call).
+
+- `cms_menus`/`cms_menu_items` — a fully CRUD-able admin screen
+  (`cms.menus.tsx`) with **zero consumers anywhere** in the app. Fixed:
+  `reference/menu-builder.ts` gained `fetchResolvedMenus()` /
+  `listMenusForEditor()`; `render.ts`'s `nav_menu` case now renders real
+  nested dropdowns (CSS-only hover, no JS) from the widget's own saved
+  snapshot `items` first — matching how the real editor
+  (`navMenuInspectors.jsx`'s `selectMenu()`) actually bakes a selected
+  menu onto the widget — falling back to a fresh DB resolution via a new
+  `RenderContext` param only for stale/legacy widgets with
+  `nav_menu_id` set but no snapshot. Wired into `savePageDraft`,
+  `saveSiteLayoutDraft`, and `applyTemplateToPage`.
+  `PageBuilderMount.tsx`'s `navMenus` prop was hardcoded to `[]` — now a
+  real `useMenusForEditor()` query.
+- `navMenuInspectors.jsx`'s `selectMenu()` did `nav_menu_id: Number(menuId)`
+  on a real UUID — always `NaN`, silently breaking every attempt to bind
+  a menu from the UI even after the above fix. Changed to `String(menuId)`.
+- `seed-templates.ts` — exported `PAGE_STARTER_TEMPLATES`/
+  `EMAIL_STARTER_TEMPLATES` but **nothing in the app ever imported this
+  file**; the real seed path is the static-SQL
+  `00000000000006_cms_seed_templates.sql` migration, which the file's own
+  header claimed to "mirror exactly" — and did, but both were stuck at 2
+  placeholder-grade templates each. Per the user's explicit request for
+  "a template library with beautiful, modern templates... for landing
+  pages, lead forms and email newsletters": expanded to 15 templates —
+  6 landing pages (SaaS, agency portfolio, product launch, event/webinar,
+  startup about, the original hero+features+cta) + 1 blank, a new "Lead
+  forms" category (newsletter signup, full contact form, webinar
+  registration — built from the real `form_text`/`form_email`/
+  `form_select`/`form_textarea`/`form_checkbox`/`form_submit` widgets),
+  and 4 newsletter emails (product update, promo announcement, welcome)
+  + the original simple newsletter + blank. Every widget type/prop name
+  used is confirmed against `render.ts`'s actual `renderWidget()` switch
+  (including less-common ones: `grid`, `pricing_table`, `faqs`,
+  `text_timeline`, `testimonial`, `social_proof`, `badge`,
+  `button_group`), not guessed. Regenerated the SQL seed migration
+  (15 rows, 4 categories including new "Lead forms") to match, with every
+  `builder_data` JSON blob validated.
+- `cms.templates.tsx`'s gallery already fetched each template's joined
+  category name (`listTemplates()` selects `cms_template_categories(name)`)
+  but rendered every template in one flat, ungrouped grid — fine for 4
+  templates, not for 15. Now groups by category.
+- No install/integration tooling existed at all — `MANIFEST.md` itself
+  documented a manual "rename timestamp to actual next-in-sequence,
+  confirm `is_workspace_member` exists, then apply" process for every one
+  of the 9 migrations, never automated. Added
+  `scripts/install-cms-module.mjs`: copies `src/features/cms` + the
+  `cms.*.tsx` routes + the public media route into a target CRM repo,
+  diffs this module's real npm deps (`framer-motion`, `gradflow`,
+  `juice`, `react-color`, `react-range` — exact versions) against the
+  target's `package.json`, and renames the 9 migrations to real
+  sequential timestamps that sort after the target's existing ones.
+  Never runs `npm install` and never applies a migration itself in any
+  mode — only ever prints the `supabase db push` command. Smoke-tested
+  end to end against a scratch directory, not this repo and not any live
+  database.
+- Verified `seed-templates.ts`'s (and the new templates') use of the
+  `"grid"` widget type against `render.ts`'s `case "grid":` — real,
+  already-implemented, prop shape (`columns`, `gap`,
+  `items: [{text}]`) matches exactly. No bug here, unlike the earlier
+  `block-library.ts` mismatch found in round 5 proper.
+
 ## What a real build/typecheck still surfaces — honest, not hidden
 
 - `npx tsgo --noEmit -p tsconfig.json` is genuinely slow on this
