@@ -199,7 +199,12 @@ function renderWidget(widget: Widget, ctx: RenderContext = {}): string {
     case "register_form":
       return `<form style="display:flex;flex-direction:column;gap:12px;max-width:360px"><div><label style="display:block;margin-bottom:4px;font-size:13px">${esc(p.emailLabel ?? "Email")}</label><input type="email" placeholder="${esc(p.emailPlaceholder ?? "you@example.com")}" style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px" /></div><div><label style="display:block;margin-bottom:4px;font-size:13px">${esc(p.passwordLabel ?? "Password")}</label><input type="password" placeholder="${esc(p.passwordPlaceholder ?? "••••••••")}" style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px" /></div><div><label style="display:block;margin-bottom:4px;font-size:13px">${esc(p.confirmPasswordLabel ?? "Confirm password")}</label><input type="password" style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px" /></div><button type="submit" style="padding:10px 24px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-weight:600">${esc(p.buttonText ?? "Create account")}</button></form>`;
     case "newsletter_form":
-      return `<form style="display:flex;gap:8px"><input type="email" placeholder="${esc(p.placeholder ?? "Enter your email")}" style="flex:1;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px" /><button type="submit" style="padding:10px 20px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-weight:600">${esc(p.buttonText ?? "Subscribe")}</button></form>`;
+      // Same capture path as the standalone form_* widgets (renderColumn
+      // only wraps those in a <form>, and this widget is self-contained,
+      // so it needs its own real <form>/action/hidden fields here).
+      return `<form method="POST" action="/api/public/cms-forms/submit" style="display:flex;gap:8px">${
+        ctx.pageId ? `<input type="hidden" name="page_id" value="${esc(ctx.pageId)}" />` : ""
+      }<input type="text" name="_hp" value="" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true" /><input type="email" name="email" required placeholder="${esc(p.placeholder ?? "Enter your email")}" style="flex:1;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px" /><button type="submit" style="padding:10px 20px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-weight:600">${esc(p.buttonText ?? "Subscribe")}</button></form>`;
     case "nav_menu": {
       const color = typeof p.color === "string" ? p.color : "#374151";
       const navId = `nm_${widget.id}`;
