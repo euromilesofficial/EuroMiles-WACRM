@@ -8,6 +8,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { renderDocument } from "../builder/render";
 import { renderEmailDocument, renderPlainText } from "../email/email-renderer";
+import { resolveNavMenus } from "../reference/menu-builder";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -84,7 +85,8 @@ export const applyTemplateToPage = createServerFn({ method: "POST" })
       .single();
     if (templateError) throw templateError;
 
-    const html = renderDocument(template.builder_data as Any);
+    const menus = await resolveNavMenus(supabase, template.builder_data as Any);
+    const html = renderDocument(template.builder_data as Any, { menus });
     const { data: page, error } = await supabase
       .from("cms_pages")
       .update({ builder_data: template.builder_data, html_content: html, updated_by: userId, updated_at: new Date().toISOString() })

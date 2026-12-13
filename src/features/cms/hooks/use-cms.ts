@@ -43,6 +43,7 @@ import {
   deleteRedirect,
   createMenu,
   listMenus,
+  listMenusForEditor,
   deleteMenu,
   createMenuItem,
   deleteMenuItem,
@@ -320,6 +321,16 @@ export function useMenus(workspaceId: string | undefined) {
   const fn = useServerFn(listMenus);
   return useQuery({
     queryKey: ["cms", "menus", workspaceId],
+    queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
+    enabled: !!workspaceId,
+  });
+}
+
+/** The real nav_menu widget's `navMenus` prop source — pre-nested {type, label, url, children}, matching navMenuInspectors.jsx's expectations exactly. */
+export function useMenusForEditor(workspaceId: string | undefined) {
+  const fn = useServerFn(listMenusForEditor);
+  return useQuery({
+    queryKey: ["cms", "menus-for-editor", workspaceId],
     queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
     enabled: !!workspaceId,
   });

@@ -24,7 +24,11 @@ export function NavMenuContentInspector({ widget, onChange, megaMenus = [], navM
                 onChange({
                     props: {
                         ...props,
-                        nav_menu_id: Number(menuId),
+                        // nav_menu_id is a real cms_menus UUID in this product, not the
+                        // Laravel auto-increment integer this vendor file originally
+                        // assumed — Number(menuId) here always produced NaN, silently
+                        // dropping the binding (final audit, round 5).
+                        nav_menu_id: String(menuId),
                         items: menu.items || [],
                     },
                 });

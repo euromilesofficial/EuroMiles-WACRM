@@ -13,6 +13,7 @@ import { renderDocument } from "../builder/render";
 import { recomputeSubtreePaths, wouldCreateCycle, type PageNode } from "../reference/page-hierarchy";
 import { buildRedirectForPathChange } from "../reference/seo-and-redirects";
 import { emitCmsWebhookEvent } from "../reference/webhook-model";
+import { resolveNavMenus, listMenusForEditor as resolveMenusForEditor } from "../reference/menu-builder";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -24,6 +25,7 @@ function slugify(input: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 }
+
 
 const builderDocumentSchema = z.object({
   builder: z.literal("euromiles"),
@@ -92,7 +94,8 @@ export const savePageDraft = createServerFn({ method: "POST" })
     const supabase = context.supabase as Any;
     const userId = context.userId;
     const validated = validateDocument(data.builderData, "page");
-    const html = renderDocument(validated);
+    const menus = await resolveNavMenus(supabase, validated);
+    const html = renderDocument(validated, { menus });
 
     const patch: Record<string, unknown> = {
       builder_data: validated,
@@ -336,6 +339,15 @@ export const listMenus = createServerFn({ method: "GET" })
     const { data: rows, error } = await supabase.from("cms_menus").select("*, cms_menu_items(*)").eq("workspace_id", data.workspaceId);
     if (error) throw error;
     return rows;
+  });
+
+/** Real menus, pre-resolved into the nested {type, label, url, children} shape the nav_menu widget's own inspector expects as its `navMenus` prop. */
+export const listMenusForEditor = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ workspaceId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    return resolveMenusForEditor(supabase, data.workspaceId);
   });
 
 export const deleteMenu = createServerFn({ method: "POST" })

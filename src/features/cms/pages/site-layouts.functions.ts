@@ -10,6 +10,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { validateDocument, emptyDocument } from "../builder/schema";
 import { renderDocument } from "../builder/render";
+import { resolveNavMenus } from "../reference/menu-builder";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -59,9 +60,10 @@ export const saveSiteLayoutDraft = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const supabase = context.supabase as Any;
     const validated = validateDocument(data.builderData as Any, "page");
+    const menus = await resolveNavMenus(supabase, validated);
     const { data: row, error } = await supabase
       .from("cms_site_layouts")
-      .update({ builder_data: validated, html_content: renderDocument(validated), updated_at: new Date().toISOString() })
+      .update({ builder_data: validated, html_content: renderDocument(validated, { menus }), updated_at: new Date().toISOString() })
       .eq("id", data.id)
       .select()
       .single();

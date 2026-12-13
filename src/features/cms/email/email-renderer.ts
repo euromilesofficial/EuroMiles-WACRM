@@ -27,7 +27,7 @@ function renderColumnAsTableCell(column: Column): string {
   const base = column.spans.base ?? 12;
   const widthPercent = Math.max(1, Math.min(100, (base / 12) * 100));
   return `<td valign="top" style="width:${widthPercent}%;padding:0 8px" width="${widthPercent}%">
-    ${column.widgets.map(renderWidget).join('<div style="height:16px;line-height:16px;font-size:0;">&nbsp;</div>')}
+    ${column.widgets.map((w) => renderWidget(w)).join('<div style="height:16px;line-height:16px;font-size:0;">&nbsp;</div>')}
   </td>`;
 }
 

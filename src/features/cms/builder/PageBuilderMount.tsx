@@ -11,6 +11,7 @@ import { useCallback, useRef } from "react";
 // @ts-expect-error -- page-builder.jsx is untyped JS, ported as-is from Mailpurse.
 import { PageBuilderApp } from "./page-builder.jsx";
 import type { BuilderDocument } from "./schema";
+import { useMenusForEditor } from "../hooks/use-cms";
 
 export interface PageBuilderMountProps {
   initialData: BuilderDocument;
@@ -36,6 +37,11 @@ function buildAiUrls() {
 }
 
 export function PageBuilderMount({ initialData, onChange, mode = "page", workspaceId, accessToken, pageTitle }: PageBuilderMountProps) {
+  // navMenus has no fetch of its own inside page-builder.jsx — it was
+  // hardcoded to [] here, so the nav_menu widget's "— Select a menu —"
+  // dropdown had nothing to show even when cms_menus had real rows
+  // (final audit, round 5).
+  const { data: navMenus } = useMenusForEditor(workspaceId);
   const latestDoc = useRef(initialData);
   const handleChange = useCallback(
     (doc: BuilderDocument) => {
@@ -69,7 +75,7 @@ export function PageBuilderMount({ initialData, onChange, mode = "page", workspa
       embedMode
       templatesApi={null} // Mailpurse's own gallery is vendor-locked (docs/cms/MAILPURSE_CMS_CATALOG.md §3) — use the Templates screen instead
       megaMenus={[]}
-      navMenus={[]}
+      navMenus={navMenus ?? []}
       lists={[]}
       workspaceId={workspaceId}
     />

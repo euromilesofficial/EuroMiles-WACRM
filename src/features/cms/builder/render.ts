@@ -25,6 +25,14 @@
 
 import type { BuilderDocument, Section, Column, Widget, SectionStyle } from "./schema";
 
+/** A nav_menu widget resolved into real nested links — caller (pages.functions.ts) builds this from cms_menus/cms_menu_items via reference/menu-builder.ts before calling renderDocument, since this file has no DB access by design. */
+export type ResolvedMenuNode = { label: string; url: string; children: ResolvedMenuNode[] };
+
+/** Per-document render context, threaded through renderDocument -> renderSection -> renderColumn -> renderWidget. Optional everywhere — omitting it just falls back to each widget's own inline props. */
+export interface RenderContext {
+  menus?: ReadonlyMap<string, ResolvedMenuNode[]>;
+}
+
 function esc(value: unknown): string {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -68,7 +76,31 @@ function containerMaxWidth(style: SectionStyle): string {
   return px(style.innerMaxWidth ?? style.boxedWidth ?? style.maxWidth ?? 1200);
 }
 
-function renderWidget(widget: Widget): string {
+type MenuLinkNode = { label: string; url: string; children: MenuLinkNode[] };
+
+/** Renders one menu tree as nested, CSS-only (no JS) hover dropdowns. Accepts either a widget's own snapshot `items` (label/url/children, with or without a `type: 'dropdown'` marker) or a DB-resolved ResolvedMenuNode tree — same shape either way. */
+function renderMenuTree(nodes: MenuLinkNode[], navId: string, color: string): string {
+  function renderNodes(items: MenuLinkNode[]): string {
+    return items
+      .map((item) => {
+        const hasChildren = item.children.length > 0;
+        return `<li style="position:relative;list-style:none">
+          <a href="${esc(item.url)}" style="color:${esc(color)};text-decoration:none;font-weight:500;display:block;padding:8px 0">${esc(item.label)}</a>
+          ${
+            hasChildren
+              ? `<ul class="${navId}-dropdown" style="position:absolute;top:100%;left:0;display:none;flex-direction:column;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,0.08);min-width:180px;padding:6px 0;margin:0;z-index:20">${renderNodes(
+                  item.children,
+                )}</ul>`
+              : ""
+          }
+        </li>`;
+      })
+      .join("");
+  }
+  return `<style>.${navId}>li:hover>.${navId}-dropdown{display:flex}.${navId}-dropdown li{padding:0 14px}.${navId}-dropdown a{padding:8px 0}</style>${renderNodes(nodes)}`;
+}
+
+function renderWidget(widget: Widget, ctx: RenderContext = {}): string {
   const p = widget.props ?? {};
   switch (widget.type) {
     case "heading": {
@@ -165,13 +197,31 @@ function renderWidget(widget: Widget): string {
     case "newsletter_form":
       return `<form style="display:flex;gap:8px"><input type="email" placeholder="${esc(p.placeholder ?? "Enter your email")}" style="flex:1;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px" /><button type="submit" style="padding:10px 20px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-weight:600">${esc(p.buttonText ?? "Subscribe")}</button></form>`;
     case "nav_menu": {
-      const items = Array.isArray(p.items) ? p.items : [];
-      return `<nav style="display:flex;gap:${px(p.gap ?? 20)}">${items
-        .map((it) => {
-          const item = it as Record<string, unknown>;
-          return `<a href="${esc(item.url ?? "#")}" style="color:${esc(p.color ?? "#374151")};text-decoration:none;font-weight:500">${esc(item.label ?? "Link")}</a>`;
-        })
-        .join("")}</nav>`;
+      const color = typeof p.color === "string" ? p.color : "#374151";
+      const navId = `nm_${widget.id}`;
+
+      // The editor bakes a saved menu's items onto the widget as a snapshot
+      // the moment it's selected (navMenuInspectors.jsx's selectMenu()) —
+      // that snapshot, nested dropdowns included, is the real source of
+      // truth for what the user sees in the editor, so it's rendered here
+      // exactly as stored, not re-fetched live from cms_menus.
+      function toLinkNode(raw: unknown): MenuLinkNode {
+        const item = (raw ?? {}) as Record<string, unknown>;
+        const children = Array.isArray(item.children) ? item.children.map(toLinkNode) : [];
+        return { label: typeof item.label === "string" ? item.label : "Link", url: typeof item.url === "string" ? item.url : "#", children };
+      }
+      const rawItems = Array.isArray(p.items) ? p.items : [];
+      if (rawItems.length > 0) {
+        return `<nav><ul class="${navId}" style="display:flex;gap:${px(p.gap ?? 20)};margin:0;padding:0">${renderMenuTree(rawItems.map(toLinkNode), navId, color)}</ul></nav>`;
+      }
+
+      // No snapshot saved yet (e.g. a stale/legacy widget) — fall back to a
+      // fresh DB resolution of the bound menu, if any.
+      const resolved = typeof p.nav_menu_id === "string" ? ctx.menus?.get(p.nav_menu_id) : undefined;
+      if (resolved) {
+        return `<nav><ul class="${navId}" style="display:flex;gap:${px(p.gap ?? 20)};margin:0;padding:0">${renderMenuTree(resolved, navId, color)}</ul></nav>`;
+      }
+      return `<nav style="display:flex;gap:${px(p.gap ?? 20)}"></nav>`;
     }
     case "social_proof": {
       const avatars = Array.isArray(p.avatars) ? p.avatars : [];
@@ -226,26 +276,26 @@ function renderWidget(widget: Widget): string {
   }
 }
 
-function renderColumn(column: Column): string {
+function renderColumn(column: Column, ctx: RenderContext = {}): string {
   const base = column.spans.base ?? 12;
   const widthPercent = Math.max(1, Math.min(100, (base / 12) * 100));
   return `<div style="flex:0 0 ${widthPercent}%;max-width:${widthPercent}%;display:flex;flex-direction:column;gap:16px;padding:0 8px;box-sizing:border-box">${column.widgets
-    .map(renderWidget)
+    .map((w) => renderWidget(w, ctx))
     .join("")}</div>`;
 }
 
-function renderSection(section: Section): string {
+function renderSection(section: Section, ctx: RenderContext = {}): string {
   const style = section.style ?? {};
   return `<section style="${sectionStyleToCss(style)}">
     <div style="max-width:${containerMaxWidth(style)};margin:0 auto;display:flex;flex-wrap:wrap;gap:${px(style.gap ?? 0)}">
-      ${section.columns.map(renderColumn).join("\n")}
+      ${section.columns.map((c) => renderColumn(c, ctx)).join("\n")}
     </div>
   </section>`;
 }
 
-/** Renders a full page-mode document to flexbox-based HTML (browser preview/publish, not email-safe — see email-renderer.ts for the table-based path). */
-export function renderDocument(doc: BuilderDocument): string {
-  return doc.sections.map(renderSection).join("\n");
+/** Renders a full page-mode document to flexbox-based HTML (browser preview/publish, not email-safe — see email-renderer.ts for the table-based path). Pass `ctx.menus` to resolve nav_menu widgets bound to a saved cms_menus row (see ResolvedMenuNode) into real nested links; omit it and those widgets fall back to their own flat inline items. */
+export function renderDocument(doc: BuilderDocument, ctx: RenderContext = {}): string {
+  return doc.sections.map((s) => renderSection(s, ctx)).join("\n");
 }
 
 export { renderWidget, renderColumn, renderSection };
