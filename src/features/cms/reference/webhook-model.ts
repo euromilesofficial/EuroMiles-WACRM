@@ -20,30 +20,43 @@ export const CMS_WEBHOOK_EVENTS = [
   "cms.page.deleted",
   "cms.page.published",
   "cms.page.unpublished",
-  "cms.page.trashed",
-  "cms.page.restored",
+  "cms.entry.created",
+  "cms.entry.published",
+  "cms.entry.unpublished",
+  "cms.entry.trashed",
+  "cms.entry.restored",
 ] as const;
 
 export type CmsWebhookEvent = (typeof CMS_WEBHOOK_EVENTS)[number];
 
 /**
- * Mirrors ElmapiCMS `webhooks` table (Webhook.php fillable: project_id,
- * uuid, name, description, url, secret, events (array), sources (array),
- * payload (bool), status (bool), created_by).
- *
- * Adaptation: this is NOT a new table in our app — it's the existing
- * workspace-level webhook subscription config (if one doesn't exist yet,
- * check `src/lib/webhooks/` for the current subscription model before
- * adding a new one; the dispatcher already exists, the subscription
- * table shape may already too).
+ * Real wiring, not a new subscription model. `webhook_endpoints` /
+ * `webhook_deliveries` already exist and are ORGANIZATION-scoped (not
+ * workspace-scoped like every CMS table) — confirmed from
+ * `src/lib/webhooks/webhooks.functions.ts`. `enqueueWebhookEvent()`
+ * (`src/lib/webhooks/enqueue.server.ts`) is the real, already-built fan-out:
+ * it loads every active endpoint for an org whose `events` column contains
+ * `"*"` or the given event type, and upserts one `webhook_deliveries` row
+ * per match (idempotent on `(endpoint_id, event_id)`). This file previously
+ * stopped at the event-name catalogue and a speculative, unused
+ * `CmsWebhookSubscription` type that duplicated that real table — nothing
+ * ever called `enqueueWebhookEvent` for a CMS event (final audit, round 4).
  */
-export type CmsWebhookSubscription = {
-  id: string;
-  workspaceId: string;
-  name: string;
-  url: string;
-  events: CmsWebhookEvent[];
-  /** Which content types this subscription cares about; empty = all. */
-  contentTypeIds: string[];
-  enabled: boolean;
-};
+export async function emitCmsWebhookEvent(
+  supabase: { from: (table: string) => any },
+  workspaceId: string,
+  eventType: CmsWebhookEvent,
+  payload: Record<string, unknown>,
+): Promise<void> {
+  const { data: workspace } = await supabase.from("workspaces").select("organization_id").eq("id", workspaceId).maybeSingle();
+  if (!workspace?.organization_id) return;
+
+  const { enqueueWebhookEvent } = await import("@/lib/webhooks/enqueue.server");
+  const { supabaseAdmin } = await import("@/lib/demo/admin-write-guard.server");
+  await enqueueWebhookEvent(supabaseAdmin, {
+    organizationId: workspace.organization_id,
+    eventType,
+    eventId: `${eventType}_${crypto.randomUUID()}`,
+    payload,
+  });
+}

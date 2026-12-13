@@ -25,13 +25,17 @@ export interface PageBuilderMountProps {
 function buildAiUrls() {
   return {
     aiMessageUrl: "/api/cms/builder-ai-message",
-    aiModelsUrl: "/api/cms/builder-ai-message", // same endpoint serves a model list when asked; see route's GET note below if Arena wants a dedicated GET variant
+    // aiModelsUrl previously pointed at the SAME endpoint, which only exports a
+    // POST handler — a GET to it would 404/405 on every mount (final audit,
+    // round 4). The route doesn't expose a model-list GET variant, so leave
+    // this unset: useAiBuilder.js's own MODEL_OPTIONS fallback list covers it.
+    aiModelsUrl: "",
     aiMessagesUrl: "", // chat-history persistence (AiBuilderMessage) not ported yet — see docs/cms/UNIFIED_BUILD_SPEC_V2.md §5
     aiUrl: "", // legacy screenshot fallback intentionally not ported, see §5
   };
 }
 
-export function PageBuilderMount({ initialData, onChange, mode = "page", workspaceId, pageTitle }: PageBuilderMountProps) {
+export function PageBuilderMount({ initialData, onChange, mode = "page", workspaceId, accessToken, pageTitle }: PageBuilderMountProps) {
   const latestDoc = useRef(initialData);
   const handleChange = useCallback(
     (doc: BuilderDocument) => {
@@ -49,11 +53,17 @@ export function PageBuilderMount({ initialData, onChange, mode = "page", workspa
       onChange={handleChange}
       mode={mode}
       pageTitle={pageTitle ?? ""}
-      uploadUrl="" // image uploads go through reusable/imageUploadControl.jsx's already-rewired uploadCmsImage() call, not a URL prop
+      // imageUploadControl.jsx's uploadImageFile() takes this prop and passes
+      // it straight through as uploadCmsImage()'s workspaceId arg (see that
+      // file's own comment) — it was hardcoded to "" here, so every upload
+      // from inside the builder's own canvas (not the entry editor) silently
+      // failed or mis-filed (final audit, round 4).
+      uploadUrl={workspaceId}
       aiUrl={aiUrl}
       aiMessageUrl={aiMessageUrl}
       aiModelsUrl={aiModelsUrl}
       aiMessagesUrl={aiMessagesUrl}
+      accessToken={accessToken}
       aiEnabled
       deliveryServers={[]}
       embedMode

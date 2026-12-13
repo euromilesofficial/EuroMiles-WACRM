@@ -1,19 +1,19 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { uid } from './page-builder/lib/uid.js';
-import { mergeClassNames } from './page-builder/lib/classnames.js';
-import { cssLengthToCss } from './page-builder/lib/typographyUtils.js';
-import { inferLinked4, toFiniteNumberOrUndefined } from './page-builder/lib/boxModel.js';
-import { Button, Input, Range, Select } from './page-builder/ui/primitives.jsx';
-import { SliderInput } from './page-builder/controls/SliderInput.jsx';
-import { resolveUnit, parseUnit } from './page-builder/controls/bind.js';
-import { svgWithWidth } from './page-builder/lib/svg.js';
-import { ColorInput } from './page-builder/ui/color.jsx';
-import { Popover, PopoverTriggerButton } from './page-builder/ui/popover.jsx';
-import { TypographyPopover, loadGoogleFont } from './page-builder/reusable/typography.jsx';
-import { ShadowPopover } from './page-builder/reusable/shadow.jsx';
-import { BorderControls, FourSideLinkedControl } from './page-builder/reusable/boxControls.jsx';
-import { BackgroundControls } from './page-builder/reusable/backgroundControls.jsx';
+import { uid } from './page-builder-internals/lib/uid.js';
+import { mergeClassNames } from './page-builder-internals/lib/classnames.js';
+import { cssLengthToCss } from './page-builder-internals/lib/typographyUtils.js';
+import { inferLinked4, toFiniteNumberOrUndefined } from './page-builder-internals/lib/boxModel.js';
+import { Button, Input, Range, Select } from './page-builder-internals/ui/primitives.jsx';
+import { SliderInput } from './page-builder-internals/controls/SliderInput.jsx';
+import { resolveUnit, parseUnit } from './page-builder-internals/controls/bind.js';
+import { svgWithWidth } from './page-builder-internals/lib/svg.js';
+import { ColorInput } from './page-builder-internals/ui/color.jsx';
+import { Popover, PopoverTriggerButton } from './page-builder-internals/ui/popover.jsx';
+import { TypographyPopover, loadGoogleFont } from './page-builder-internals/reusable/typography.jsx';
+import { ShadowPopover } from './page-builder-internals/reusable/shadow.jsx';
+import { BorderControls, FourSideLinkedControl } from './page-builder-internals/reusable/boxControls.jsx';
+import { BackgroundControls } from './page-builder-internals/reusable/backgroundControls.jsx';
 import {
     SectionBackgroundPresetInspector,
     SectionBackgroundPresetOverlay,
@@ -22,50 +22,50 @@ import {
     getPresetKeyframes,
     getPresetOverlayMarkup,
     getPresetByKey,
-} from './page-builder/reusable/sectionBackgroundPresets.jsx';
-import { SpacingControls } from './page-builder/reusable/spacingControls.jsx';
-import { DimensionsControls } from './page-builder/reusable/dimensionsControls.jsx';
-import { ImageUrlUploadControl, MultiImageUploadControl, UploadButton } from './page-builder/reusable/imageUploadControl.jsx';
-import { renderElementPreview } from './page-builder/elements/index.js';
-import { CAROUSEL_PROP_DEFAULTS, CAROUSEL_CONTENT_KEYS } from './page-builder/reusable/carousel/config.js';
-import { setBuilderViewport, pickResponsive } from './page-builder/reusable/builderViewport.js';
-import { getElement, getElementDefaults, listPalette } from './page-builder/elementRegistry.js';
-import { ControlsRenderer } from './page-builder/controls/renderer.jsx';
-import { BuilderModeContext, BuilderViewportContext } from './page-builder/controls/builderMode.js';
-import { StyleAccordionItem } from './page-builder/controls/accordion.jsx';
-import { DeviceSwitcher, DeviceIcons } from './page-builder/controls/base/ui.jsx';
-import { useGlobals } from './page-builder/globals/globals.js';
-import { ColorPresetsProvider } from './page-builder/ui/color.jsx';
-import { sectionSchema } from './page-builder/schemas/section.js';
-import { columnSchema, gridColumnSchema, gridContentSchema } from './page-builder/schemas/column.js';
-import { pageSchema, headerSettingsControls } from './page-builder/schemas/page.js';
+} from './page-builder-internals/reusable/sectionBackgroundPresets.jsx';
+import { SpacingControls } from './page-builder-internals/reusable/spacingControls.jsx';
+import { DimensionsControls } from './page-builder-internals/reusable/dimensionsControls.jsx';
+import { ImageUrlUploadControl, MultiImageUploadControl, UploadButton } from './page-builder-internals/reusable/imageUploadControl.jsx';
+import { renderElementPreview } from './page-builder-internals/elements/index.js';
+import { CAROUSEL_PROP_DEFAULTS, CAROUSEL_CONTENT_KEYS } from './page-builder-internals/reusable/carousel/config.js';
+import { setBuilderViewport, pickResponsive } from './page-builder-internals/reusable/builderViewport.js';
+import { getElement, getElementDefaults, listPalette } from './page-builder-internals/elementRegistry.js';
+import { ControlsRenderer } from './page-builder-internals/controls/renderer.jsx';
+import { BuilderModeContext, BuilderViewportContext } from './page-builder-internals/controls/builderMode.js';
+import { StyleAccordionItem } from './page-builder-internals/controls/accordion.jsx';
+import { DeviceSwitcher, DeviceIcons } from './page-builder-internals/controls/base/ui.jsx';
+import { useGlobals } from './page-builder-internals/globals/globals.js';
+import { ColorPresetsProvider } from './page-builder-internals/ui/color.jsx';
+import { sectionSchema } from './page-builder-internals/schemas/section.js';
+import { columnSchema, gridColumnSchema, gridContentSchema } from './page-builder-internals/schemas/column.js';
+import { pageSchema, headerSettingsControls } from './page-builder-internals/schemas/page.js';
 import {
     MOBILE_MENU_DEFAULTS,
     mobileMenuContentSchema,
     mobileMenuStyleSchema,
     MobileMenuCanvas,
-} from './page-builder/elements/mobileMenu.jsx';
-import { SchemaInspector } from './page-builder/SchemaInspector.jsx';
-import { GlobalOverridesPanel } from './page-builder/GlobalOverridesPanel.jsx';
-import { GlobalSettingsPanel } from './page-builder/GlobalSettingsPanel.jsx';
-import { createPageBuilderRuntime } from './page-builder/main/init.js';
-import { htmlToSections } from './page-builder/importHtml.js';
+} from './page-builder-internals/elements/mobileMenu.jsx';
+import { SchemaInspector } from './page-builder-internals/SchemaInspector.jsx';
+import { GlobalOverridesPanel } from './page-builder-internals/GlobalOverridesPanel.jsx';
+import { GlobalSettingsPanel } from './page-builder-internals/GlobalSettingsPanel.jsx';
+import { createPageBuilderRuntime } from './page-builder-internals/main/init.js';
+import { htmlToSections } from './page-builder-internals/importHtml.js';
 import {
     ButtonGroupStyleInspector,
     ButtonGroupContentInspector,
-} from './page-builder/elements/buttonGroupInspectors.jsx';
-import { ButtonContentInspector, ButtonStyleInspector } from './page-builder/elements/buttonInspectors.jsx';
-import { NewsletterFormContentInspector, NewsletterFormStyleInspector } from './page-builder/elements/newsletterFormInspectors.jsx';
-import { SocialIconsContentInspector, SocialIconsStyleInspector } from './page-builder/elements/socialIconsInspectors.jsx';
-import { PricingSectionProvider, sectionHasStandalonePricingTable, gridHasPricingTable, GridPricingScope } from './page-builder/elements/pricingTable.jsx';
-import { PricingSectionTabsInspector, PricingTableContentInspector, PricingTableStyleInspector } from './page-builder/elements/pricingTableInspectors.jsx';
-import { MarqueeContentInspector, MarqueeStyleInspector } from './page-builder/elements/marqueeInspectors.jsx';
-import { SocialProofContentInspector, SocialProofStyleInspector } from './page-builder/elements/socialProofInspectors.jsx';
-import { TabsStyleInspector, TabsContentInspector } from './page-builder/elements/tabsInspectors.jsx';
-import { NavMenuStyleInspector, NavMenuContentInspector } from './page-builder/elements/navMenuInspectors.jsx';
-import { TextTimelineContentInspector } from './page-builder/elements/textTimelineInspectors.jsx';
-import { AiBuilderPanel } from './page-builder/AiBuilderPanel.jsx';
-import { useAiBuilder } from './page-builder/useAiBuilder.js';
+} from './page-builder-internals/elements/buttonGroupInspectors.jsx';
+import { ButtonContentInspector, ButtonStyleInspector } from './page-builder-internals/elements/buttonInspectors.jsx';
+import { NewsletterFormContentInspector, NewsletterFormStyleInspector } from './page-builder-internals/elements/newsletterFormInspectors.jsx';
+import { SocialIconsContentInspector, SocialIconsStyleInspector } from './page-builder-internals/elements/socialIconsInspectors.jsx';
+import { PricingSectionProvider, sectionHasStandalonePricingTable, gridHasPricingTable, GridPricingScope } from './page-builder-internals/elements/pricingTable.jsx';
+import { PricingSectionTabsInspector, PricingTableContentInspector, PricingTableStyleInspector } from './page-builder-internals/elements/pricingTableInspectors.jsx';
+import { MarqueeContentInspector, MarqueeStyleInspector } from './page-builder-internals/elements/marqueeInspectors.jsx';
+import { SocialProofContentInspector, SocialProofStyleInspector } from './page-builder-internals/elements/socialProofInspectors.jsx';
+import { TabsStyleInspector, TabsContentInspector } from './page-builder-internals/elements/tabsInspectors.jsx';
+import { NavMenuStyleInspector, NavMenuContentInspector } from './page-builder-internals/elements/navMenuInspectors.jsx';
+import { TextTimelineContentInspector } from './page-builder-internals/elements/textTimelineInspectors.jsx';
+import { AiBuilderPanel } from './page-builder-internals/AiBuilderPanel.jsx';
+import { useAiBuilder } from './page-builder-internals/useAiBuilder.js';
 
 function deepClone(val) {
     if (Array.isArray(val)) {
@@ -6057,7 +6057,7 @@ function RichTextStyleInspector({ widget, onChange }) {
     );
 }
 
-function PageBuilderApp({ initialData, onChange, uploadUrl, aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, pageTitle, settingsUrl, previewUrl, renderHtmlUrl, testEmailUrl, templateName, deliveryServers = [], aiEnabled = true, aiDefaultModel = '', aiEnabledModels = [], embedMode, mode = 'page', megaMenus = [], navMenus = [], lists = [], templatesApi = null, initialGlobals = null, layoutType = '', megaMenuBuilderEnabled = false }) {
+function PageBuilderApp({ initialData, onChange, uploadUrl, aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, pageTitle, settingsUrl, previewUrl, renderHtmlUrl, testEmailUrl, templateName, deliveryServers = [], aiEnabled = true, aiDefaultModel = '', aiEnabledModels = [], embedMode, mode = 'page', megaMenus = [], navMenus = [], lists = [], templatesApi = null, initialGlobals = null, layoutType = '', megaMenuBuilderEnabled = false, workspaceId = '', accessToken = '' }) {
     if (typeof window !== 'undefined') {
         window.__MP_MEGA_MENUS = megaMenus;
         window.__MP_NAV_MENUS = navMenus;
@@ -9630,6 +9630,8 @@ function PageBuilderApp({ initialData, onChange, uploadUrl, aiUrl, aiMessageUrl,
         aiMessageUrl,
         aiModelsUrl,
         aiMessagesUrl,
+        workspaceId,
+        accessToken,
         builderData: page,
         insertSectionAfter,
         insertSectionAtEnd,

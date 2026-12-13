@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AppTopbar } from "@/components/app/app-topbar";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
+import { useAuth } from "@/hooks/use-auth";
 import { PageBuilderMount } from "@/features/cms/builder/PageBuilderMount";
 import type { BuilderDocument } from "@/features/cms/builder/schema";
 import {
@@ -41,6 +42,7 @@ function useSiteLayouts(workspaceId: string | undefined) {
 
 function SiteLayoutsPage() {
   const { data: workspace } = useCurrentWorkspace();
+  const { session } = useAuth();
   const queryClient = useQueryClient();
   const { data: layouts, isLoading } = useSiteLayouts(workspace?.id);
 
@@ -182,7 +184,7 @@ function SiteLayoutsPage() {
                   mode="page"
                   pageTitle={selected.name}
                   workspaceId={workspace?.id ?? ""}
-                  accessToken=""
+                  accessToken={session?.access_token ?? ""}
                 />
               </div>
             </>

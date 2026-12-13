@@ -94,13 +94,16 @@ export interface BuilderDocument {
 
 /**
  * Widget types allowed per mode. Mirrors BuilderSchema::allowedWidgetTypes()
- * (Mailpurse) — a reduced v1 set covering every email-mode widget exactly
- * (so AI/email output is never silently dropped) plus the page-mode widgets
- * already present in the ported page-builder/ editor. Page mode's fuller
- * Mailpurse list (pricing_table, faqs, nav_menu, text_timeline, tabs,
- * social_proof, newsletter_form, login_form, register_form, slider, marquee,
- * grid) is intentionally not all implemented in render.ts yet — see that
- * file's own comment for exactly which types render today.
+ * (Mailpurse). Page mode's list was previously missing ~19 real widget
+ * types the ported editor (page-builder-internals/elements/*.jsx) can
+ * actually create — a type not in this list gets silently remapped to
+ * "rich_text" by validateSection's mapUnknownWidgetType BEFORE the widget
+ * is even saved, destroying its real structured props. Found in the final
+ * audit's verification fork: a user building a pricing table or FAQ block
+ * in the real canvas would save it, and it would already be corrupted by
+ * the time it reached render.ts. Fixed by listing every real type the
+ * editor's element files register (verified via each file's own `type:`
+ * literal), matched one-for-one with render.ts's new cases for them.
  */
 export const ALLOWED_WIDGET_TYPES: Record<BuilderMode, string[]> = {
   email: [
@@ -134,6 +137,26 @@ export const ALLOWED_WIDGET_TYPES: Record<BuilderMode, string[]> = {
     "social_icons",
     "copyright",
     "grid",
+    "rating",
+    "faqs",
+    "form_text",
+    "form_email",
+    "form_textarea",
+    "form_select",
+    "form_checkbox",
+    "form_radio",
+    "form_submit",
+    "login_form",
+    "register_form",
+    "newsletter_form",
+    "nav_menu",
+    "social_proof",
+    "tabs",
+    "testimonial",
+    "testimonials",
+    "text_timeline",
+    "pricing_table",
+    "ai_prompt_input",
   ],
   form: [
     "form_text",
@@ -167,6 +190,26 @@ let idCounter = 0;
 export function generateId(prefix: "sec" | "col" | "w"): string {
   idCounter += 1;
   return `${prefix}_${Date.now().toString(36)}${idCounter.toString(36)}`;
+}
+
+/**
+ * Clones a saved component's sections with fresh ids for every section,
+ * column, and widget — needed because "Save as component" snapshots real
+ * section/column/widget ids, and inserting the same component twice (or
+ * into a page that already has it) would otherwise collide, breaking
+ * selection/editing for whichever copy shares an id. Wires
+ * cms_components into the canvas — the library was previously save-only.
+ */
+export function cloneSectionsWithNewIds(sections: Section[]): Section[] {
+  return sections.map((section) => ({
+    ...section,
+    id: generateId("sec"),
+    columns: section.columns.map((column) => ({
+      ...column,
+      id: generateId("col"),
+      widgets: column.widgets.map((widget) => ({ ...widget, id: generateId("w") })),
+    })),
+  }));
 }
 
 /** Strips script tags, event handlers, javascript: URIs, and deprecated presentational attrs from a string prop. Ports BuilderSchema::sanitizeProps (Mailpurse). */

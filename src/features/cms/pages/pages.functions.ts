@@ -12,6 +12,7 @@ import { validateDocument, emptyDocument, type BuilderDocument } from "../builde
 import { renderDocument } from "../builder/render";
 import { recomputeSubtreePaths, wouldCreateCycle, type PageNode } from "../reference/page-hierarchy";
 import { buildRedirectForPathChange } from "../reference/seo-and-redirects";
+import { emitCmsWebhookEvent } from "../reference/webhook-model";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -64,6 +65,7 @@ export const createPage = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw error;
+    await emitCmsWebhookEvent(supabase, data.workspaceId, "cms.page.created", { pageId: row.id, title: row.title, slug: row.slug });
     return row;
   });
 
@@ -105,6 +107,7 @@ export const savePageDraft = createServerFn({ method: "POST" })
 
     const { data: row, error } = await supabase.from("cms_pages").update(patch).eq("id", data.id).select().single();
     if (error) throw error;
+    await emitCmsWebhookEvent(supabase, row.workspace_id, "cms.page.updated", { pageId: row.id, title: row.title, slug: row.slug });
     return row;
   });
 
@@ -181,6 +184,7 @@ export const publishPage = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw error;
+    await emitCmsWebhookEvent(supabase, row.workspace_id, "cms.page.published", { pageId: row.id, title: row.title, slug: row.slug });
     return row;
   });
 
@@ -196,6 +200,7 @@ export const unpublishPage = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw error;
+    await emitCmsWebhookEvent(supabase, row.workspace_id, "cms.page.unpublished", { pageId: row.id, title: row.title, slug: row.slug });
     return row;
   });
 
@@ -218,8 +223,12 @@ export const deletePage = createServerFn({ method: "POST" })
   .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
   .handler(async ({ data, context }) => {
     const supabase = context.supabase as Any;
+    const { data: existing } = await supabase.from("cms_pages").select("workspace_id, title, slug").eq("id", data.id).maybeSingle();
     const { error } = await supabase.from("cms_pages").delete().eq("id", data.id);
     if (error) throw error;
+    if (existing) {
+      await emitCmsWebhookEvent(supabase, existing.workspace_id, "cms.page.deleted", { pageId: data.id, title: existing.title, slug: existing.slug });
+    }
     return { ok: true };
   });
 

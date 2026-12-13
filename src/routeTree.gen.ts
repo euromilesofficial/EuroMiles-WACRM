@@ -171,6 +171,17 @@ import { Route as AuthenticatedClientOrdersRouteImport } from './routes/_authent
 import { Route as AuthenticatedClientProfileRouteImport } from './routes/_authenticated/client.profile'
 import { Route as AuthenticatedClientTicketsRouteImport } from './routes/_authenticated/client.tickets'
 import { Route as AuthenticatedClientWishlistRouteImport } from './routes/_authenticated/client.wishlist'
+import { Route as AuthenticatedCmsIndexRouteImport } from './routes/_authenticated/cms.index'
+import { Route as AuthenticatedCmsComponentsRouteImport } from './routes/_authenticated/cms.components'
+import { Route as AuthenticatedCmsContentTypesRouteImport } from './routes/_authenticated/cms.content-types'
+import { Route as AuthenticatedCmsDesignSystemRouteImport } from './routes/_authenticated/cms.design-system'
+import { Route as AuthenticatedCmsEmailCampaignsRouteImport } from './routes/_authenticated/cms.email-campaigns'
+import { Route as AuthenticatedCmsMediaRouteImport } from './routes/_authenticated/cms.media'
+import { Route as AuthenticatedCmsMenusRouteImport } from './routes/_authenticated/cms.menus'
+import { Route as AuthenticatedCmsPagesRouteImport } from './routes/_authenticated/cms.pages'
+import { Route as AuthenticatedCmsRedirectsRouteImport } from './routes/_authenticated/cms.redirects'
+import { Route as AuthenticatedCmsSiteLayoutsRouteImport } from './routes/_authenticated/cms.site-layouts'
+import { Route as AuthenticatedCmsTemplatesRouteImport } from './routes/_authenticated/cms.templates'
 import { Route as AuthenticatedCommerceIndexRouteImport } from './routes/_authenticated/commerce.index'
 import { Route as AuthenticatedCommerceAiRouteImport } from './routes/_authenticated/commerce.ai'
 import { Route as AuthenticatedCommerceAnalyticsRouteImport } from './routes/_authenticated/commerce.analytics'
@@ -272,6 +283,7 @@ import { Route as AuthenticatedWhatsappTemplatesCreateRouteImport } from './rout
 import { Route as AuthenticatedWhatsappTemplatesDraftsRouteImport } from './routes/_authenticated/whatsapp-templates.drafts'
 import { Route as AuthenticatedWidgetsWidgetIdRouteImport } from './routes/_authenticated/widgets_.$widgetId'
 import { Route as ApiAiConversationStreamRouteImport } from './routes/api/ai/conversation-stream'
+import { Route as ApiCmsBuilderAiMessageRouteImport } from './routes/api/cms/builder-ai-message'
 import { Route as ApiMobileAiRouteImport } from './routes/api/mobile/ai'
 import { Route as ApiMobileAiReplyRouteImport } from './routes/api/mobile/ai-reply'
 import { Route as ApiMobileAiSttRouteImport } from './routes/api/mobile/ai-stt'
@@ -328,6 +340,10 @@ import { Route as AuthenticatedClientBillingUpcomingRouteImport } from './routes
 import { Route as AuthenticatedClientOrderConfirmationIdRouteImport } from './routes/_authenticated/client.order-confirmation.$id'
 import { Route as AuthenticatedClientTicketsIdRouteImport } from './routes/_authenticated/client.tickets.$id'
 import { Route as AuthenticatedClientTicketsNewRouteImport } from './routes/_authenticated/client.tickets.new'
+import { Route as AuthenticatedCmsContentTypesContentTypeIdRouteImport } from './routes/_authenticated/cms.content-types.$contentTypeId'
+import { Route as AuthenticatedCmsEmailCampaignsCampaignIdRouteImport } from './routes/_authenticated/cms.email-campaigns.$campaignId'
+import { Route as AuthenticatedCmsEntriesEntryIdRouteImport } from './routes/_authenticated/cms.entries.$entryId'
+import { Route as AuthenticatedCmsPagesPageIdRouteImport } from './routes/_authenticated/cms.pages.$pageId'
 import { Route as AuthenticatedCommerceOrdersOrderIdRouteImport } from './routes/_authenticated/commerce.orders.$orderId'
 import { Route as AuthenticatedCommercePromotionsRedemptionsRouteImport } from './routes/_authenticated/commerce.promotions.redemptions'
 import { Route as AuthenticatedIntegrationsMarketplaceIndexRouteImport } from './routes/_authenticated/integrations.marketplace.index'
@@ -342,11 +358,14 @@ import { Route as ApiPublicBookingPageRouteImport } from './routes/api/public/bo
 import { Route as ApiPublicBookingRemindersTickRouteImport } from './routes/api/public/booking/reminders-tick'
 import { Route as ApiPublicBookingSlotsRouteImport } from './routes/api/public/booking/slots'
 import { Route as ApiPublicBrandingSplatRouteImport } from './routes/api/public/branding/$'
+import { Route as ApiPublicCmsMediaSplatRouteImport } from './routes/api/public/cms-media/$'
+import { Route as ApiPublicCmsPagesSplatRouteImport } from './routes/api/public/cms-pages/$'
 import { Route as ApiPublicHealthReadyRouteImport } from './routes/api/public/health.ready'
 import { Route as ApiPublicHooksAnalyzeConversationsRouteImport } from './routes/api/public/hooks/analyze-conversations'
 import { Route as ApiPublicHooksBirthdayRemindersRouteImport } from './routes/api/public/hooks/birthday-reminders'
 import { Route as ApiPublicHooksCampaignDispatchRouteImport } from './routes/api/public/hooks/campaign-dispatch'
 import { Route as ApiPublicHooksCleanupMediaRouteImport } from './routes/api/public/hooks/cleanup-media'
+import { Route as ApiPublicHooksCmsScheduledPublishRouteImport } from './routes/api/public/hooks/cms-scheduled-publish'
 import { Route as ApiPublicHooksDispatchActivityRemindersRouteImport } from './routes/api/public/hooks/dispatch-activity-reminders'
 import { Route as ApiPublicHooksDripTickRouteImport } from './routes/api/public/hooks/drip-tick'
 import { Route as ApiPublicHooksFlushScheduledMessagesRouteImport } from './routes/api/public/hooks/flush-scheduled-messages'
@@ -1301,6 +1320,68 @@ const AuthenticatedClientWishlistRoute =
     path: '/wishlist',
     getParentRoute: () => AuthenticatedClientRoute,
   } as any)
+const AuthenticatedCmsIndexRoute = AuthenticatedCmsIndexRouteImport.update({
+  id: '/cms/',
+  path: '/cms/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCmsComponentsRoute =
+  AuthenticatedCmsComponentsRouteImport.update({
+    id: '/cms/components',
+    path: '/cms/components',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCmsContentTypesRoute =
+  AuthenticatedCmsContentTypesRouteImport.update({
+    id: '/cms/content-types',
+    path: '/cms/content-types',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCmsDesignSystemRoute =
+  AuthenticatedCmsDesignSystemRouteImport.update({
+    id: '/cms/design-system',
+    path: '/cms/design-system',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCmsEmailCampaignsRoute =
+  AuthenticatedCmsEmailCampaignsRouteImport.update({
+    id: '/cms/email-campaigns',
+    path: '/cms/email-campaigns',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCmsMediaRoute = AuthenticatedCmsMediaRouteImport.update({
+  id: '/cms/media',
+  path: '/cms/media',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCmsMenusRoute = AuthenticatedCmsMenusRouteImport.update({
+  id: '/cms/menus',
+  path: '/cms/menus',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCmsPagesRoute = AuthenticatedCmsPagesRouteImport.update({
+  id: '/cms/pages',
+  path: '/cms/pages',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCmsRedirectsRoute =
+  AuthenticatedCmsRedirectsRouteImport.update({
+    id: '/cms/redirects',
+    path: '/cms/redirects',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCmsSiteLayoutsRoute =
+  AuthenticatedCmsSiteLayoutsRouteImport.update({
+    id: '/cms/site-layouts',
+    path: '/cms/site-layouts',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCmsTemplatesRoute =
+  AuthenticatedCmsTemplatesRouteImport.update({
+    id: '/cms/templates',
+    path: '/cms/templates',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCommerceIndexRoute =
   AuthenticatedCommerceIndexRouteImport.update({
     id: '/commerce/',
@@ -1902,6 +1983,11 @@ const ApiAiConversationStreamRoute = ApiAiConversationStreamRouteImport.update({
   path: '/api/ai/conversation-stream',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCmsBuilderAiMessageRoute = ApiCmsBuilderAiMessageRouteImport.update({
+  id: '/api/cms/builder-ai-message',
+  path: '/api/cms/builder-ai-message',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMobileAiRoute = ApiMobileAiRouteImport.update({
   id: '/api/mobile/ai',
   path: '/api/mobile/ai',
@@ -2226,6 +2312,30 @@ const AuthenticatedClientTicketsNewRoute =
     path: '/new',
     getParentRoute: () => AuthenticatedClientTicketsRoute,
   } as any)
+const AuthenticatedCmsContentTypesContentTypeIdRoute =
+  AuthenticatedCmsContentTypesContentTypeIdRouteImport.update({
+    id: '/$contentTypeId',
+    path: '/$contentTypeId',
+    getParentRoute: () => AuthenticatedCmsContentTypesRoute,
+  } as any)
+const AuthenticatedCmsEmailCampaignsCampaignIdRoute =
+  AuthenticatedCmsEmailCampaignsCampaignIdRouteImport.update({
+    id: '/$campaignId',
+    path: '/$campaignId',
+    getParentRoute: () => AuthenticatedCmsEmailCampaignsRoute,
+  } as any)
+const AuthenticatedCmsEntriesEntryIdRoute =
+  AuthenticatedCmsEntriesEntryIdRouteImport.update({
+    id: '/cms/entries/$entryId',
+    path: '/cms/entries/$entryId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCmsPagesPageIdRoute =
+  AuthenticatedCmsPagesPageIdRouteImport.update({
+    id: '/$pageId',
+    path: '/$pageId',
+    getParentRoute: () => AuthenticatedCmsPagesRoute,
+  } as any)
 const AuthenticatedCommerceOrdersOrderIdRoute =
   AuthenticatedCommerceOrdersOrderIdRouteImport.update({
     id: '/$orderId',
@@ -2305,6 +2415,16 @@ const ApiPublicBrandingSplatRoute = ApiPublicBrandingSplatRouteImport.update({
   path: '/api/public/branding/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCmsMediaSplatRoute = ApiPublicCmsMediaSplatRouteImport.update({
+  id: '/api/public/cms-media/$',
+  path: '/api/public/cms-media/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCmsPagesSplatRoute = ApiPublicCmsPagesSplatRouteImport.update({
+  id: '/api/public/cms-pages/$',
+  path: '/api/public/cms-pages/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHealthReadyRoute = ApiPublicHealthReadyRouteImport.update({
   id: '/ready',
   path: '/ready',
@@ -2332,6 +2452,12 @@ const ApiPublicHooksCleanupMediaRoute =
   ApiPublicHooksCleanupMediaRouteImport.update({
     id: '/api/public/hooks/cleanup-media',
     path: '/api/public/hooks/cleanup-media',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksCmsScheduledPublishRoute =
+  ApiPublicHooksCmsScheduledPublishRouteImport.update({
+    id: '/api/public/hooks/cms-scheduled-publish',
+    path: '/api/public/hooks/cms-scheduled-publish',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksDispatchActivityRemindersRoute =
@@ -2908,6 +3034,16 @@ export interface FileRoutesByFullPath {
   '/client/profile': typeof AuthenticatedClientProfileRoute
   '/client/tickets': typeof AuthenticatedClientTicketsRouteWithChildren
   '/client/wishlist': typeof AuthenticatedClientWishlistRoute
+  '/cms/components': typeof AuthenticatedCmsComponentsRoute
+  '/cms/content-types': typeof AuthenticatedCmsContentTypesRouteWithChildren
+  '/cms/design-system': typeof AuthenticatedCmsDesignSystemRoute
+  '/cms/email-campaigns': typeof AuthenticatedCmsEmailCampaignsRouteWithChildren
+  '/cms/media': typeof AuthenticatedCmsMediaRoute
+  '/cms/menus': typeof AuthenticatedCmsMenusRoute
+  '/cms/pages': typeof AuthenticatedCmsPagesRouteWithChildren
+  '/cms/redirects': typeof AuthenticatedCmsRedirectsRoute
+  '/cms/site-layouts': typeof AuthenticatedCmsSiteLayoutsRoute
+  '/cms/templates': typeof AuthenticatedCmsTemplatesRoute
   '/commerce/ai': typeof AuthenticatedCommerceAiRoute
   '/commerce/analytics': typeof AuthenticatedCommerceAnalyticsRoute
   '/commerce/brands': typeof AuthenticatedCommerceBrandsRoute
@@ -2991,6 +3127,7 @@ export interface FileRoutesByFullPath {
   '/whatsapp-templates/drafts': typeof AuthenticatedWhatsappTemplatesDraftsRoute
   '/widgets/$widgetId': typeof AuthenticatedWidgetsWidgetIdRoute
   '/api/ai/conversation-stream': typeof ApiAiConversationStreamRoute
+  '/api/cms/builder-ai-message': typeof ApiCmsBuilderAiMessageRoute
   '/api/mobile/ai': typeof ApiMobileAiRoute
   '/api/mobile/ai-reply': typeof ApiMobileAiReplyRoute
   '/api/mobile/ai-stt': typeof ApiMobileAiSttRoute
@@ -3011,6 +3148,7 @@ export interface FileRoutesByFullPath {
   '/campaigns/': typeof AuthenticatedCampaignsIndexRoute
   '/chatbots/': typeof AuthenticatedChatbotsIndexRoute
   '/client/': typeof AuthenticatedClientIndexRoute
+  '/cms/': typeof AuthenticatedCmsIndexRoute
   '/commerce/': typeof AuthenticatedCommerceIndexRoute
   '/companies/': typeof AuthenticatedCompaniesIndexRoute
   '/contacts/': typeof AuthenticatedContactsIndexRoute
@@ -3069,6 +3207,10 @@ export interface FileRoutesByFullPath {
   '/client/order-confirmation/$id': typeof AuthenticatedClientOrderConfirmationIdRoute
   '/client/tickets/$id': typeof AuthenticatedClientTicketsIdRoute
   '/client/tickets/new': typeof AuthenticatedClientTicketsNewRoute
+  '/cms/content-types/$contentTypeId': typeof AuthenticatedCmsContentTypesContentTypeIdRoute
+  '/cms/email-campaigns/$campaignId': typeof AuthenticatedCmsEmailCampaignsCampaignIdRoute
+  '/cms/entries/$entryId': typeof AuthenticatedCmsEntriesEntryIdRoute
+  '/cms/pages/$pageId': typeof AuthenticatedCmsPagesPageIdRoute
   '/commerce/orders/$orderId': typeof AuthenticatedCommerceOrdersOrderIdRoute
   '/commerce/promotions/redemptions': typeof AuthenticatedCommercePromotionsRedemptionsRoute
   '/integrations/marketplace/$providerId': typeof AuthenticatedIntegrationsMarketplaceProviderIdRouteWithChildren
@@ -3081,11 +3223,14 @@ export interface FileRoutesByFullPath {
   '/api/public/booking/reminders-tick': typeof ApiPublicBookingRemindersTickRoute
   '/api/public/booking/slots': typeof ApiPublicBookingSlotsRoute
   '/api/public/branding/$': typeof ApiPublicBrandingSplatRoute
+  '/api/public/cms-media/$': typeof ApiPublicCmsMediaSplatRoute
+  '/api/public/cms-pages/$': typeof ApiPublicCmsPagesSplatRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
   '/api/public/hooks/analyze-conversations': typeof ApiPublicHooksAnalyzeConversationsRoute
   '/api/public/hooks/birthday-reminders': typeof ApiPublicHooksBirthdayRemindersRoute
   '/api/public/hooks/campaign-dispatch': typeof ApiPublicHooksCampaignDispatchRoute
   '/api/public/hooks/cleanup-media': typeof ApiPublicHooksCleanupMediaRoute
+  '/api/public/hooks/cms-scheduled-publish': typeof ApiPublicHooksCmsScheduledPublishRoute
   '/api/public/hooks/dispatch-activity-reminders': typeof ApiPublicHooksDispatchActivityRemindersRoute
   '/api/public/hooks/drip-tick': typeof ApiPublicHooksDripTickRoute
   '/api/public/hooks/flush-scheduled-messages': typeof ApiPublicHooksFlushScheduledMessagesRoute
@@ -3312,6 +3457,16 @@ export interface FileRoutesByTo {
   '/client/profile': typeof AuthenticatedClientProfileRoute
   '/client/tickets': typeof AuthenticatedClientTicketsRouteWithChildren
   '/client/wishlist': typeof AuthenticatedClientWishlistRoute
+  '/cms/components': typeof AuthenticatedCmsComponentsRoute
+  '/cms/content-types': typeof AuthenticatedCmsContentTypesRouteWithChildren
+  '/cms/design-system': typeof AuthenticatedCmsDesignSystemRoute
+  '/cms/email-campaigns': typeof AuthenticatedCmsEmailCampaignsRouteWithChildren
+  '/cms/media': typeof AuthenticatedCmsMediaRoute
+  '/cms/menus': typeof AuthenticatedCmsMenusRoute
+  '/cms/pages': typeof AuthenticatedCmsPagesRouteWithChildren
+  '/cms/redirects': typeof AuthenticatedCmsRedirectsRoute
+  '/cms/site-layouts': typeof AuthenticatedCmsSiteLayoutsRoute
+  '/cms/templates': typeof AuthenticatedCmsTemplatesRoute
   '/commerce/ai': typeof AuthenticatedCommerceAiRoute
   '/commerce/analytics': typeof AuthenticatedCommerceAnalyticsRoute
   '/commerce/brands': typeof AuthenticatedCommerceBrandsRoute
@@ -3394,6 +3549,7 @@ export interface FileRoutesByTo {
   '/whatsapp-templates/drafts': typeof AuthenticatedWhatsappTemplatesDraftsRoute
   '/widgets/$widgetId': typeof AuthenticatedWidgetsWidgetIdRoute
   '/api/ai/conversation-stream': typeof ApiAiConversationStreamRoute
+  '/api/cms/builder-ai-message': typeof ApiCmsBuilderAiMessageRoute
   '/api/mobile/ai': typeof ApiMobileAiRoute
   '/api/mobile/ai-reply': typeof ApiMobileAiReplyRoute
   '/api/mobile/ai-stt': typeof ApiMobileAiSttRoute
@@ -3414,6 +3570,7 @@ export interface FileRoutesByTo {
   '/campaigns': typeof AuthenticatedCampaignsIndexRoute
   '/chatbots': typeof AuthenticatedChatbotsIndexRoute
   '/client': typeof AuthenticatedClientIndexRoute
+  '/cms': typeof AuthenticatedCmsIndexRoute
   '/commerce': typeof AuthenticatedCommerceIndexRoute
   '/companies': typeof AuthenticatedCompaniesIndexRoute
   '/contacts': typeof AuthenticatedContactsIndexRoute
@@ -3472,6 +3629,10 @@ export interface FileRoutesByTo {
   '/client/order-confirmation/$id': typeof AuthenticatedClientOrderConfirmationIdRoute
   '/client/tickets/$id': typeof AuthenticatedClientTicketsIdRoute
   '/client/tickets/new': typeof AuthenticatedClientTicketsNewRoute
+  '/cms/content-types/$contentTypeId': typeof AuthenticatedCmsContentTypesContentTypeIdRoute
+  '/cms/email-campaigns/$campaignId': typeof AuthenticatedCmsEmailCampaignsCampaignIdRoute
+  '/cms/entries/$entryId': typeof AuthenticatedCmsEntriesEntryIdRoute
+  '/cms/pages/$pageId': typeof AuthenticatedCmsPagesPageIdRoute
   '/commerce/orders/$orderId': typeof AuthenticatedCommerceOrdersOrderIdRoute
   '/commerce/promotions/redemptions': typeof AuthenticatedCommercePromotionsRedemptionsRoute
   '/livechat/visitors/$visitorId': typeof AuthenticatedLivechatVisitorsVisitorIdRoute
@@ -3483,11 +3644,14 @@ export interface FileRoutesByTo {
   '/api/public/booking/reminders-tick': typeof ApiPublicBookingRemindersTickRoute
   '/api/public/booking/slots': typeof ApiPublicBookingSlotsRoute
   '/api/public/branding/$': typeof ApiPublicBrandingSplatRoute
+  '/api/public/cms-media/$': typeof ApiPublicCmsMediaSplatRoute
+  '/api/public/cms-pages/$': typeof ApiPublicCmsPagesSplatRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
   '/api/public/hooks/analyze-conversations': typeof ApiPublicHooksAnalyzeConversationsRoute
   '/api/public/hooks/birthday-reminders': typeof ApiPublicHooksBirthdayRemindersRoute
   '/api/public/hooks/campaign-dispatch': typeof ApiPublicHooksCampaignDispatchRoute
   '/api/public/hooks/cleanup-media': typeof ApiPublicHooksCleanupMediaRoute
+  '/api/public/hooks/cms-scheduled-publish': typeof ApiPublicHooksCmsScheduledPublishRoute
   '/api/public/hooks/dispatch-activity-reminders': typeof ApiPublicHooksDispatchActivityRemindersRoute
   '/api/public/hooks/drip-tick': typeof ApiPublicHooksDripTickRoute
   '/api/public/hooks/flush-scheduled-messages': typeof ApiPublicHooksFlushScheduledMessagesRoute
@@ -3725,6 +3889,16 @@ export interface FileRoutesById {
   '/_authenticated/client/profile': typeof AuthenticatedClientProfileRoute
   '/_authenticated/client/tickets': typeof AuthenticatedClientTicketsRouteWithChildren
   '/_authenticated/client/wishlist': typeof AuthenticatedClientWishlistRoute
+  '/_authenticated/cms/components': typeof AuthenticatedCmsComponentsRoute
+  '/_authenticated/cms/content-types': typeof AuthenticatedCmsContentTypesRouteWithChildren
+  '/_authenticated/cms/design-system': typeof AuthenticatedCmsDesignSystemRoute
+  '/_authenticated/cms/email-campaigns': typeof AuthenticatedCmsEmailCampaignsRouteWithChildren
+  '/_authenticated/cms/media': typeof AuthenticatedCmsMediaRoute
+  '/_authenticated/cms/menus': typeof AuthenticatedCmsMenusRoute
+  '/_authenticated/cms/pages': typeof AuthenticatedCmsPagesRouteWithChildren
+  '/_authenticated/cms/redirects': typeof AuthenticatedCmsRedirectsRoute
+  '/_authenticated/cms/site-layouts': typeof AuthenticatedCmsSiteLayoutsRoute
+  '/_authenticated/cms/templates': typeof AuthenticatedCmsTemplatesRoute
   '/_authenticated/commerce/ai': typeof AuthenticatedCommerceAiRoute
   '/_authenticated/commerce/analytics': typeof AuthenticatedCommerceAnalyticsRoute
   '/_authenticated/commerce/brands': typeof AuthenticatedCommerceBrandsRoute
@@ -3808,6 +3982,7 @@ export interface FileRoutesById {
   '/_authenticated/whatsapp-templates/drafts': typeof AuthenticatedWhatsappTemplatesDraftsRoute
   '/_authenticated/widgets_/$widgetId': typeof AuthenticatedWidgetsWidgetIdRoute
   '/api/ai/conversation-stream': typeof ApiAiConversationStreamRoute
+  '/api/cms/builder-ai-message': typeof ApiCmsBuilderAiMessageRoute
   '/api/mobile/ai': typeof ApiMobileAiRoute
   '/api/mobile/ai-reply': typeof ApiMobileAiReplyRoute
   '/api/mobile/ai-stt': typeof ApiMobileAiSttRoute
@@ -3828,6 +4003,7 @@ export interface FileRoutesById {
   '/_authenticated/campaigns/': typeof AuthenticatedCampaignsIndexRoute
   '/_authenticated/chatbots/': typeof AuthenticatedChatbotsIndexRoute
   '/_authenticated/client/': typeof AuthenticatedClientIndexRoute
+  '/_authenticated/cms/': typeof AuthenticatedCmsIndexRoute
   '/_authenticated/commerce/': typeof AuthenticatedCommerceIndexRoute
   '/_authenticated/companies/': typeof AuthenticatedCompaniesIndexRoute
   '/_authenticated/contacts/': typeof AuthenticatedContactsIndexRoute
@@ -3886,6 +4062,10 @@ export interface FileRoutesById {
   '/_authenticated/client/order-confirmation/$id': typeof AuthenticatedClientOrderConfirmationIdRoute
   '/_authenticated/client/tickets/$id': typeof AuthenticatedClientTicketsIdRoute
   '/_authenticated/client/tickets/new': typeof AuthenticatedClientTicketsNewRoute
+  '/_authenticated/cms/content-types/$contentTypeId': typeof AuthenticatedCmsContentTypesContentTypeIdRoute
+  '/_authenticated/cms/email-campaigns/$campaignId': typeof AuthenticatedCmsEmailCampaignsCampaignIdRoute
+  '/_authenticated/cms/entries/$entryId': typeof AuthenticatedCmsEntriesEntryIdRoute
+  '/_authenticated/cms/pages/$pageId': typeof AuthenticatedCmsPagesPageIdRoute
   '/_authenticated/commerce/orders/$orderId': typeof AuthenticatedCommerceOrdersOrderIdRoute
   '/_authenticated/commerce/promotions/redemptions': typeof AuthenticatedCommercePromotionsRedemptionsRoute
   '/_authenticated/integrations/marketplace/$providerId': typeof AuthenticatedIntegrationsMarketplaceProviderIdRouteWithChildren
@@ -3898,11 +4078,14 @@ export interface FileRoutesById {
   '/api/public/booking/reminders-tick': typeof ApiPublicBookingRemindersTickRoute
   '/api/public/booking/slots': typeof ApiPublicBookingSlotsRoute
   '/api/public/branding/$': typeof ApiPublicBrandingSplatRoute
+  '/api/public/cms-media/$': typeof ApiPublicCmsMediaSplatRoute
+  '/api/public/cms-pages/$': typeof ApiPublicCmsPagesSplatRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
   '/api/public/hooks/analyze-conversations': typeof ApiPublicHooksAnalyzeConversationsRoute
   '/api/public/hooks/birthday-reminders': typeof ApiPublicHooksBirthdayRemindersRoute
   '/api/public/hooks/campaign-dispatch': typeof ApiPublicHooksCampaignDispatchRoute
   '/api/public/hooks/cleanup-media': typeof ApiPublicHooksCleanupMediaRoute
+  '/api/public/hooks/cms-scheduled-publish': typeof ApiPublicHooksCmsScheduledPublishRoute
   '/api/public/hooks/dispatch-activity-reminders': typeof ApiPublicHooksDispatchActivityRemindersRoute
   '/api/public/hooks/drip-tick': typeof ApiPublicHooksDripTickRoute
   '/api/public/hooks/flush-scheduled-messages': typeof ApiPublicHooksFlushScheduledMessagesRoute
@@ -4139,6 +4322,16 @@ export interface FileRouteTypes {
     | '/client/profile'
     | '/client/tickets'
     | '/client/wishlist'
+    | '/cms/components'
+    | '/cms/content-types'
+    | '/cms/design-system'
+    | '/cms/email-campaigns'
+    | '/cms/media'
+    | '/cms/menus'
+    | '/cms/pages'
+    | '/cms/redirects'
+    | '/cms/site-layouts'
+    | '/cms/templates'
     | '/commerce/ai'
     | '/commerce/analytics'
     | '/commerce/brands'
@@ -4222,6 +4415,7 @@ export interface FileRouteTypes {
     | '/whatsapp-templates/drafts'
     | '/widgets/$widgetId'
     | '/api/ai/conversation-stream'
+    | '/api/cms/builder-ai-message'
     | '/api/mobile/ai'
     | '/api/mobile/ai-reply'
     | '/api/mobile/ai-stt'
@@ -4242,6 +4436,7 @@ export interface FileRouteTypes {
     | '/campaigns/'
     | '/chatbots/'
     | '/client/'
+    | '/cms/'
     | '/commerce/'
     | '/companies/'
     | '/contacts/'
@@ -4300,6 +4495,10 @@ export interface FileRouteTypes {
     | '/client/order-confirmation/$id'
     | '/client/tickets/$id'
     | '/client/tickets/new'
+    | '/cms/content-types/$contentTypeId'
+    | '/cms/email-campaigns/$campaignId'
+    | '/cms/entries/$entryId'
+    | '/cms/pages/$pageId'
     | '/commerce/orders/$orderId'
     | '/commerce/promotions/redemptions'
     | '/integrations/marketplace/$providerId'
@@ -4312,11 +4511,14 @@ export interface FileRouteTypes {
     | '/api/public/booking/reminders-tick'
     | '/api/public/booking/slots'
     | '/api/public/branding/$'
+    | '/api/public/cms-media/$'
+    | '/api/public/cms-pages/$'
     | '/api/public/health/ready'
     | '/api/public/hooks/analyze-conversations'
     | '/api/public/hooks/birthday-reminders'
     | '/api/public/hooks/campaign-dispatch'
     | '/api/public/hooks/cleanup-media'
+    | '/api/public/hooks/cms-scheduled-publish'
     | '/api/public/hooks/dispatch-activity-reminders'
     | '/api/public/hooks/drip-tick'
     | '/api/public/hooks/flush-scheduled-messages'
@@ -4543,6 +4745,16 @@ export interface FileRouteTypes {
     | '/client/profile'
     | '/client/tickets'
     | '/client/wishlist'
+    | '/cms/components'
+    | '/cms/content-types'
+    | '/cms/design-system'
+    | '/cms/email-campaigns'
+    | '/cms/media'
+    | '/cms/menus'
+    | '/cms/pages'
+    | '/cms/redirects'
+    | '/cms/site-layouts'
+    | '/cms/templates'
     | '/commerce/ai'
     | '/commerce/analytics'
     | '/commerce/brands'
@@ -4625,6 +4837,7 @@ export interface FileRouteTypes {
     | '/whatsapp-templates/drafts'
     | '/widgets/$widgetId'
     | '/api/ai/conversation-stream'
+    | '/api/cms/builder-ai-message'
     | '/api/mobile/ai'
     | '/api/mobile/ai-reply'
     | '/api/mobile/ai-stt'
@@ -4645,6 +4858,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/chatbots'
     | '/client'
+    | '/cms'
     | '/commerce'
     | '/companies'
     | '/contacts'
@@ -4703,6 +4917,10 @@ export interface FileRouteTypes {
     | '/client/order-confirmation/$id'
     | '/client/tickets/$id'
     | '/client/tickets/new'
+    | '/cms/content-types/$contentTypeId'
+    | '/cms/email-campaigns/$campaignId'
+    | '/cms/entries/$entryId'
+    | '/cms/pages/$pageId'
     | '/commerce/orders/$orderId'
     | '/commerce/promotions/redemptions'
     | '/livechat/visitors/$visitorId'
@@ -4714,11 +4932,14 @@ export interface FileRouteTypes {
     | '/api/public/booking/reminders-tick'
     | '/api/public/booking/slots'
     | '/api/public/branding/$'
+    | '/api/public/cms-media/$'
+    | '/api/public/cms-pages/$'
     | '/api/public/health/ready'
     | '/api/public/hooks/analyze-conversations'
     | '/api/public/hooks/birthday-reminders'
     | '/api/public/hooks/campaign-dispatch'
     | '/api/public/hooks/cleanup-media'
+    | '/api/public/hooks/cms-scheduled-publish'
     | '/api/public/hooks/dispatch-activity-reminders'
     | '/api/public/hooks/drip-tick'
     | '/api/public/hooks/flush-scheduled-messages'
@@ -4955,6 +5176,16 @@ export interface FileRouteTypes {
     | '/_authenticated/client/profile'
     | '/_authenticated/client/tickets'
     | '/_authenticated/client/wishlist'
+    | '/_authenticated/cms/components'
+    | '/_authenticated/cms/content-types'
+    | '/_authenticated/cms/design-system'
+    | '/_authenticated/cms/email-campaigns'
+    | '/_authenticated/cms/media'
+    | '/_authenticated/cms/menus'
+    | '/_authenticated/cms/pages'
+    | '/_authenticated/cms/redirects'
+    | '/_authenticated/cms/site-layouts'
+    | '/_authenticated/cms/templates'
     | '/_authenticated/commerce/ai'
     | '/_authenticated/commerce/analytics'
     | '/_authenticated/commerce/brands'
@@ -5038,6 +5269,7 @@ export interface FileRouteTypes {
     | '/_authenticated/whatsapp-templates/drafts'
     | '/_authenticated/widgets_/$widgetId'
     | '/api/ai/conversation-stream'
+    | '/api/cms/builder-ai-message'
     | '/api/mobile/ai'
     | '/api/mobile/ai-reply'
     | '/api/mobile/ai-stt'
@@ -5058,6 +5290,7 @@ export interface FileRouteTypes {
     | '/_authenticated/campaigns/'
     | '/_authenticated/chatbots/'
     | '/_authenticated/client/'
+    | '/_authenticated/cms/'
     | '/_authenticated/commerce/'
     | '/_authenticated/companies/'
     | '/_authenticated/contacts/'
@@ -5116,6 +5349,10 @@ export interface FileRouteTypes {
     | '/_authenticated/client/order-confirmation/$id'
     | '/_authenticated/client/tickets/$id'
     | '/_authenticated/client/tickets/new'
+    | '/_authenticated/cms/content-types/$contentTypeId'
+    | '/_authenticated/cms/email-campaigns/$campaignId'
+    | '/_authenticated/cms/entries/$entryId'
+    | '/_authenticated/cms/pages/$pageId'
     | '/_authenticated/commerce/orders/$orderId'
     | '/_authenticated/commerce/promotions/redemptions'
     | '/_authenticated/integrations/marketplace/$providerId'
@@ -5128,11 +5365,14 @@ export interface FileRouteTypes {
     | '/api/public/booking/reminders-tick'
     | '/api/public/booking/slots'
     | '/api/public/branding/$'
+    | '/api/public/cms-media/$'
+    | '/api/public/cms-pages/$'
     | '/api/public/health/ready'
     | '/api/public/hooks/analyze-conversations'
     | '/api/public/hooks/birthday-reminders'
     | '/api/public/hooks/campaign-dispatch'
     | '/api/public/hooks/cleanup-media'
+    | '/api/public/hooks/cms-scheduled-publish'
     | '/api/public/hooks/dispatch-activity-reminders'
     | '/api/public/hooks/drip-tick'
     | '/api/public/hooks/flush-scheduled-messages'
@@ -5266,6 +5506,7 @@ export interface RootRouteChildren {
   DocsIndexRoute: typeof DocsIndexRoute
   StoreIndexRoute: typeof StoreIndexRoute
   ApiAiConversationStreamRoute: typeof ApiAiConversationStreamRoute
+  ApiCmsBuilderAiMessageRoute: typeof ApiCmsBuilderAiMessageRoute
   ApiMobileAiRoute: typeof ApiMobileAiRoute
   ApiMobileAiReplyRoute: typeof ApiMobileAiReplyRoute
   ApiMobileAiSttRoute: typeof ApiMobileAiSttRoute
@@ -5287,10 +5528,13 @@ export interface RootRouteChildren {
   ApiPublicBookingRemindersTickRoute: typeof ApiPublicBookingRemindersTickRoute
   ApiPublicBookingSlotsRoute: typeof ApiPublicBookingSlotsRoute
   ApiPublicBrandingSplatRoute: typeof ApiPublicBrandingSplatRoute
+  ApiPublicCmsMediaSplatRoute: typeof ApiPublicCmsMediaSplatRoute
+  ApiPublicCmsPagesSplatRoute: typeof ApiPublicCmsPagesSplatRoute
   ApiPublicHooksAnalyzeConversationsRoute: typeof ApiPublicHooksAnalyzeConversationsRoute
   ApiPublicHooksBirthdayRemindersRoute: typeof ApiPublicHooksBirthdayRemindersRoute
   ApiPublicHooksCampaignDispatchRoute: typeof ApiPublicHooksCampaignDispatchRoute
   ApiPublicHooksCleanupMediaRoute: typeof ApiPublicHooksCleanupMediaRoute
+  ApiPublicHooksCmsScheduledPublishRoute: typeof ApiPublicHooksCmsScheduledPublishRoute
   ApiPublicHooksDispatchActivityRemindersRoute: typeof ApiPublicHooksDispatchActivityRemindersRoute
   ApiPublicHooksDripTickRoute: typeof ApiPublicHooksDripTickRoute
   ApiPublicHooksFlushScheduledMessagesRoute: typeof ApiPublicHooksFlushScheduledMessagesRoute
@@ -6497,6 +6741,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClientWishlistRouteImport
       parentRoute: typeof AuthenticatedClientRoute
     }
+    '/_authenticated/cms/': {
+      id: '/_authenticated/cms/'
+      path: '/cms'
+      fullPath: '/cms/'
+      preLoaderRoute: typeof AuthenticatedCmsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/components': {
+      id: '/_authenticated/cms/components'
+      path: '/cms/components'
+      fullPath: '/cms/components'
+      preLoaderRoute: typeof AuthenticatedCmsComponentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/content-types': {
+      id: '/_authenticated/cms/content-types'
+      path: '/cms/content-types'
+      fullPath: '/cms/content-types'
+      preLoaderRoute: typeof AuthenticatedCmsContentTypesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/design-system': {
+      id: '/_authenticated/cms/design-system'
+      path: '/cms/design-system'
+      fullPath: '/cms/design-system'
+      preLoaderRoute: typeof AuthenticatedCmsDesignSystemRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/email-campaigns': {
+      id: '/_authenticated/cms/email-campaigns'
+      path: '/cms/email-campaigns'
+      fullPath: '/cms/email-campaigns'
+      preLoaderRoute: typeof AuthenticatedCmsEmailCampaignsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/media': {
+      id: '/_authenticated/cms/media'
+      path: '/cms/media'
+      fullPath: '/cms/media'
+      preLoaderRoute: typeof AuthenticatedCmsMediaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/menus': {
+      id: '/_authenticated/cms/menus'
+      path: '/cms/menus'
+      fullPath: '/cms/menus'
+      preLoaderRoute: typeof AuthenticatedCmsMenusRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/pages': {
+      id: '/_authenticated/cms/pages'
+      path: '/cms/pages'
+      fullPath: '/cms/pages'
+      preLoaderRoute: typeof AuthenticatedCmsPagesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/redirects': {
+      id: '/_authenticated/cms/redirects'
+      path: '/cms/redirects'
+      fullPath: '/cms/redirects'
+      preLoaderRoute: typeof AuthenticatedCmsRedirectsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/site-layouts': {
+      id: '/_authenticated/cms/site-layouts'
+      path: '/cms/site-layouts'
+      fullPath: '/cms/site-layouts'
+      preLoaderRoute: typeof AuthenticatedCmsSiteLayoutsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/templates': {
+      id: '/_authenticated/cms/templates'
+      path: '/cms/templates'
+      fullPath: '/cms/templates'
+      preLoaderRoute: typeof AuthenticatedCmsTemplatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/commerce/': {
       id: '/_authenticated/commerce/'
       path: '/commerce'
@@ -7204,6 +7525,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiConversationStreamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cms/builder-ai-message': {
+      id: '/api/cms/builder-ai-message'
+      path: '/api/cms/builder-ai-message'
+      fullPath: '/api/cms/builder-ai-message'
+      preLoaderRoute: typeof ApiCmsBuilderAiMessageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mobile/ai': {
       id: '/api/mobile/ai'
       path: '/api/mobile/ai'
@@ -7596,6 +7924,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClientTicketsNewRouteImport
       parentRoute: typeof AuthenticatedClientTicketsRoute
     }
+    '/_authenticated/cms/content-types/$contentTypeId': {
+      id: '/_authenticated/cms/content-types/$contentTypeId'
+      path: '/$contentTypeId'
+      fullPath: '/cms/content-types/$contentTypeId'
+      preLoaderRoute: typeof AuthenticatedCmsContentTypesContentTypeIdRouteImport
+      parentRoute: typeof AuthenticatedCmsContentTypesRoute
+    }
+    '/_authenticated/cms/email-campaigns/$campaignId': {
+      id: '/_authenticated/cms/email-campaigns/$campaignId'
+      path: '/$campaignId'
+      fullPath: '/cms/email-campaigns/$campaignId'
+      preLoaderRoute: typeof AuthenticatedCmsEmailCampaignsCampaignIdRouteImport
+      parentRoute: typeof AuthenticatedCmsEmailCampaignsRoute
+    }
+    '/_authenticated/cms/entries/$entryId': {
+      id: '/_authenticated/cms/entries/$entryId'
+      path: '/cms/entries/$entryId'
+      fullPath: '/cms/entries/$entryId'
+      preLoaderRoute: typeof AuthenticatedCmsEntriesEntryIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms/pages/$pageId': {
+      id: '/_authenticated/cms/pages/$pageId'
+      path: '/$pageId'
+      fullPath: '/cms/pages/$pageId'
+      preLoaderRoute: typeof AuthenticatedCmsPagesPageIdRouteImport
+      parentRoute: typeof AuthenticatedCmsPagesRoute
+    }
     '/_authenticated/commerce/orders/$orderId': {
       id: '/_authenticated/commerce/orders/$orderId'
       path: '/$orderId'
@@ -7694,6 +8050,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBrandingSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cms-media/$': {
+      id: '/api/public/cms-media/$'
+      path: '/api/public/cms-media/$'
+      fullPath: '/api/public/cms-media/$'
+      preLoaderRoute: typeof ApiPublicCmsMediaSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cms-pages/$': {
+      id: '/api/public/cms-pages/$'
+      path: '/api/public/cms-pages/$'
+      fullPath: '/api/public/cms-pages/$'
+      preLoaderRoute: typeof ApiPublicCmsPagesSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/health/ready': {
       id: '/api/public/health/ready'
       path: '/ready'
@@ -7727,6 +8097,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/cleanup-media'
       fullPath: '/api/public/hooks/cleanup-media'
       preLoaderRoute: typeof ApiPublicHooksCleanupMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/cms-scheduled-publish': {
+      id: '/api/public/hooks/cms-scheduled-publish'
+      path: '/api/public/hooks/cms-scheduled-publish'
+      fullPath: '/api/public/hooks/cms-scheduled-publish'
+      preLoaderRoute: typeof ApiPublicHooksCmsScheduledPublishRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/dispatch-activity-reminders': {
@@ -8693,6 +9070,49 @@ const AuthenticatedChatbotsBotIdRouteWithChildren =
     AuthenticatedChatbotsBotIdRouteChildren,
   )
 
+interface AuthenticatedCmsContentTypesRouteChildren {
+  AuthenticatedCmsContentTypesContentTypeIdRoute: typeof AuthenticatedCmsContentTypesContentTypeIdRoute
+}
+
+const AuthenticatedCmsContentTypesRouteChildren: AuthenticatedCmsContentTypesRouteChildren =
+  {
+    AuthenticatedCmsContentTypesContentTypeIdRoute:
+      AuthenticatedCmsContentTypesContentTypeIdRoute,
+  }
+
+const AuthenticatedCmsContentTypesRouteWithChildren =
+  AuthenticatedCmsContentTypesRoute._addFileChildren(
+    AuthenticatedCmsContentTypesRouteChildren,
+  )
+
+interface AuthenticatedCmsEmailCampaignsRouteChildren {
+  AuthenticatedCmsEmailCampaignsCampaignIdRoute: typeof AuthenticatedCmsEmailCampaignsCampaignIdRoute
+}
+
+const AuthenticatedCmsEmailCampaignsRouteChildren: AuthenticatedCmsEmailCampaignsRouteChildren =
+  {
+    AuthenticatedCmsEmailCampaignsCampaignIdRoute:
+      AuthenticatedCmsEmailCampaignsCampaignIdRoute,
+  }
+
+const AuthenticatedCmsEmailCampaignsRouteWithChildren =
+  AuthenticatedCmsEmailCampaignsRoute._addFileChildren(
+    AuthenticatedCmsEmailCampaignsRouteChildren,
+  )
+
+interface AuthenticatedCmsPagesRouteChildren {
+  AuthenticatedCmsPagesPageIdRoute: typeof AuthenticatedCmsPagesPageIdRoute
+}
+
+const AuthenticatedCmsPagesRouteChildren: AuthenticatedCmsPagesRouteChildren = {
+  AuthenticatedCmsPagesPageIdRoute: AuthenticatedCmsPagesPageIdRoute,
+}
+
+const AuthenticatedCmsPagesRouteWithChildren =
+  AuthenticatedCmsPagesRoute._addFileChildren(
+    AuthenticatedCmsPagesRouteChildren,
+  )
+
 interface AuthenticatedCommerceOrdersRouteChildren {
   AuthenticatedCommerceOrdersOrderIdRoute: typeof AuthenticatedCommerceOrdersOrderIdRoute
 }
@@ -8813,6 +9233,16 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedChatbotsMarketplaceRoute: typeof AuthenticatedChatbotsMarketplaceRoute
   AuthenticatedChatbotsWebhooksRoute: typeof AuthenticatedChatbotsWebhooksRoute
   AuthenticatedClientPortalReadinessRoute: typeof AuthenticatedClientPortalReadinessRoute
+  AuthenticatedCmsComponentsRoute: typeof AuthenticatedCmsComponentsRoute
+  AuthenticatedCmsContentTypesRoute: typeof AuthenticatedCmsContentTypesRouteWithChildren
+  AuthenticatedCmsDesignSystemRoute: typeof AuthenticatedCmsDesignSystemRoute
+  AuthenticatedCmsEmailCampaignsRoute: typeof AuthenticatedCmsEmailCampaignsRouteWithChildren
+  AuthenticatedCmsMediaRoute: typeof AuthenticatedCmsMediaRoute
+  AuthenticatedCmsMenusRoute: typeof AuthenticatedCmsMenusRoute
+  AuthenticatedCmsPagesRoute: typeof AuthenticatedCmsPagesRouteWithChildren
+  AuthenticatedCmsRedirectsRoute: typeof AuthenticatedCmsRedirectsRoute
+  AuthenticatedCmsSiteLayoutsRoute: typeof AuthenticatedCmsSiteLayoutsRoute
+  AuthenticatedCmsTemplatesRoute: typeof AuthenticatedCmsTemplatesRoute
   AuthenticatedCommerceAiRoute: typeof AuthenticatedCommerceAiRoute
   AuthenticatedCommerceAnalyticsRoute: typeof AuthenticatedCommerceAnalyticsRoute
   AuthenticatedCommerceBrandsRoute: typeof AuthenticatedCommerceBrandsRoute
@@ -8869,6 +9299,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBookingIndexRoute: typeof AuthenticatedBookingIndexRoute
   AuthenticatedCampaignsIndexRoute: typeof AuthenticatedCampaignsIndexRoute
   AuthenticatedChatbotsIndexRoute: typeof AuthenticatedChatbotsIndexRoute
+  AuthenticatedCmsIndexRoute: typeof AuthenticatedCmsIndexRoute
   AuthenticatedCommerceIndexRoute: typeof AuthenticatedCommerceIndexRoute
   AuthenticatedCompaniesIndexRoute: typeof AuthenticatedCompaniesIndexRoute
   AuthenticatedContactsIndexRoute: typeof AuthenticatedContactsIndexRoute
@@ -8884,6 +9315,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsIndexRoute: typeof AuthenticatedSettingsIndexRoute
   AuthenticatedWhatsappTemplatesIndexRoute: typeof AuthenticatedWhatsappTemplatesIndexRoute
   AuthenticatedChatbotsBotIdBuilderRoute: typeof AuthenticatedChatbotsBotIdBuilderRoute
+  AuthenticatedCmsEntriesEntryIdRoute: typeof AuthenticatedCmsEntriesEntryIdRoute
   AuthenticatedLivechatVisitorsVisitorIdRoute: typeof AuthenticatedLivechatVisitorsVisitorIdRoute
   AuthenticatedMarketplacePluginsSlugRoute: typeof AuthenticatedMarketplacePluginsSlugRoute
   AuthenticatedMarketplacePluginsIndexRoute: typeof AuthenticatedMarketplacePluginsIndexRoute
@@ -8986,6 +9418,18 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChatbotsWebhooksRoute: AuthenticatedChatbotsWebhooksRoute,
   AuthenticatedClientPortalReadinessRoute:
     AuthenticatedClientPortalReadinessRoute,
+  AuthenticatedCmsComponentsRoute: AuthenticatedCmsComponentsRoute,
+  AuthenticatedCmsContentTypesRoute:
+    AuthenticatedCmsContentTypesRouteWithChildren,
+  AuthenticatedCmsDesignSystemRoute: AuthenticatedCmsDesignSystemRoute,
+  AuthenticatedCmsEmailCampaignsRoute:
+    AuthenticatedCmsEmailCampaignsRouteWithChildren,
+  AuthenticatedCmsMediaRoute: AuthenticatedCmsMediaRoute,
+  AuthenticatedCmsMenusRoute: AuthenticatedCmsMenusRoute,
+  AuthenticatedCmsPagesRoute: AuthenticatedCmsPagesRouteWithChildren,
+  AuthenticatedCmsRedirectsRoute: AuthenticatedCmsRedirectsRoute,
+  AuthenticatedCmsSiteLayoutsRoute: AuthenticatedCmsSiteLayoutsRoute,
+  AuthenticatedCmsTemplatesRoute: AuthenticatedCmsTemplatesRoute,
   AuthenticatedCommerceAiRoute: AuthenticatedCommerceAiRoute,
   AuthenticatedCommerceAnalyticsRoute: AuthenticatedCommerceAnalyticsRoute,
   AuthenticatedCommerceBrandsRoute: AuthenticatedCommerceBrandsRoute,
@@ -9056,6 +9500,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBookingIndexRoute: AuthenticatedBookingIndexRoute,
   AuthenticatedCampaignsIndexRoute: AuthenticatedCampaignsIndexRoute,
   AuthenticatedChatbotsIndexRoute: AuthenticatedChatbotsIndexRoute,
+  AuthenticatedCmsIndexRoute: AuthenticatedCmsIndexRoute,
   AuthenticatedCommerceIndexRoute: AuthenticatedCommerceIndexRoute,
   AuthenticatedCompaniesIndexRoute: AuthenticatedCompaniesIndexRoute,
   AuthenticatedContactsIndexRoute: AuthenticatedContactsIndexRoute,
@@ -9073,6 +9518,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedWhatsappTemplatesIndexRoute,
   AuthenticatedChatbotsBotIdBuilderRoute:
     AuthenticatedChatbotsBotIdBuilderRoute,
+  AuthenticatedCmsEntriesEntryIdRoute: AuthenticatedCmsEntriesEntryIdRoute,
   AuthenticatedLivechatVisitorsVisitorIdRoute:
     AuthenticatedLivechatVisitorsVisitorIdRoute,
   AuthenticatedMarketplacePluginsSlugRoute:
@@ -9160,6 +9606,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocsIndexRoute: DocsIndexRoute,
   StoreIndexRoute: StoreIndexRoute,
   ApiAiConversationStreamRoute: ApiAiConversationStreamRoute,
+  ApiCmsBuilderAiMessageRoute: ApiCmsBuilderAiMessageRoute,
   ApiMobileAiRoute: ApiMobileAiRoute,
   ApiMobileAiReplyRoute: ApiMobileAiReplyRoute,
   ApiMobileAiSttRoute: ApiMobileAiSttRoute,
@@ -9182,11 +9629,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBookingRemindersTickRoute: ApiPublicBookingRemindersTickRoute,
   ApiPublicBookingSlotsRoute: ApiPublicBookingSlotsRoute,
   ApiPublicBrandingSplatRoute: ApiPublicBrandingSplatRoute,
+  ApiPublicCmsMediaSplatRoute: ApiPublicCmsMediaSplatRoute,
+  ApiPublicCmsPagesSplatRoute: ApiPublicCmsPagesSplatRoute,
   ApiPublicHooksAnalyzeConversationsRoute:
     ApiPublicHooksAnalyzeConversationsRoute,
   ApiPublicHooksBirthdayRemindersRoute: ApiPublicHooksBirthdayRemindersRoute,
   ApiPublicHooksCampaignDispatchRoute: ApiPublicHooksCampaignDispatchRoute,
   ApiPublicHooksCleanupMediaRoute: ApiPublicHooksCleanupMediaRoute,
+  ApiPublicHooksCmsScheduledPublishRoute:
+    ApiPublicHooksCmsScheduledPublishRoute,
   ApiPublicHooksDispatchActivityRemindersRoute:
     ApiPublicHooksDispatchActivityRemindersRoute,
   ApiPublicHooksDripTickRoute: ApiPublicHooksDripTickRoute,

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { uploadCmsImage } from '../../media-upload';
+import { uploadCmsImage } from '../../../media-upload';
 
 /**
  * Was a Laravel CSRF-token fetch to a `uploadUrl` route; now a direct

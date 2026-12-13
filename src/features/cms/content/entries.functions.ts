@@ -9,6 +9,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { emitCmsWebhookEvent } from "../reference/webhook-model";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -79,6 +80,23 @@ export const createEntry = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const supabase = context.supabase as Any;
     const userId = context.userId;
+
+    // is_singleton was stored and shown in the UI but never enforced (final
+    // audit, round 4) — a "Site Settings" type could have unlimited entries
+    // created. Ports the real check: a singleton collection allows exactly
+    // one entry, ever.
+    const { data: contentType } = await supabase.from("cms_content_types").select("is_singleton").eq("id", data.contentTypeId).single();
+    if (contentType?.is_singleton) {
+      const { count } = await supabase
+        .from("cms_entries")
+        .select("id", { count: "exact", head: true })
+        .eq("content_type_id", data.contentTypeId)
+        .neq("state", "trashed");
+      if ((count ?? 0) > 0) {
+        throw new Error("This content type is a singleton — it already has an entry and cannot have another.");
+      }
+    }
+
     const { data: row, error } = await supabase
       .from("cms_entries")
       .insert({
@@ -94,6 +112,7 @@ export const createEntry = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw error;
+    await emitCmsWebhookEvent(supabase, data.workspaceId, "cms.entry.created", { entryId: row.id, contentTypeId: data.contentTypeId });
     return row;
   });
 
@@ -201,6 +220,8 @@ export const publishEntry = createServerFn({ method: "POST" })
 
     await enforceVersionRetention(supabase, entry.id);
 
+    await emitCmsWebhookEvent(supabase, entry.workspace_id, "cms.entry.published", { entryId: entry.id, versionNumber: version.version_number });
+
     return { entry: updatedEntry, version };
   });
 
@@ -218,6 +239,7 @@ export const unpublishEntry = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw error;
+    await emitCmsWebhookEvent(supabase, row.workspace_id, "cms.entry.unpublished", { entryId: row.id });
     return row;
   });
 
@@ -369,8 +391,9 @@ export const deleteEntry = createServerFn({ method: "POST" })
   .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
   .handler(async ({ data, context }) => {
     const supabase = context.supabase as Any;
-    const { error } = await supabase.from("cms_entries").update({ state: "trashed" }).eq("id", data.id);
+    const { data: row, error } = await supabase.from("cms_entries").update({ state: "trashed" }).eq("id", data.id).select().single();
     if (error) throw error;
+    await emitCmsWebhookEvent(supabase, row.workspace_id, "cms.entry.trashed", { entryId: row.id });
     return { ok: true };
   });
 
@@ -382,6 +405,7 @@ export const restoreEntry = createServerFn({ method: "POST" })
     const supabase = context.supabase as Any;
     const { data: row, error } = await supabase.from("cms_entries").update({ state: "draft" }).eq("id", data.id).select().single();
     if (error) throw error;
+    await emitCmsWebhookEvent(supabase, row.workspace_id, "cms.entry.restored", { entryId: row.id });
     return row;
   });
 

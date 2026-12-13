@@ -5,16 +5,18 @@
  * This is a scoped v1, not a full port of PageBuilderRenderer.php (Mailpurse,
  * 9,866 lines — the single largest file in that codebase, see
  * UNIFIED_BUILD_SPEC_V2.md §4). It implements real, working rendering for
- * every widget type in schema.ts's ALLOWED_WIDGET_TYPES (the 14 email-safe
- * types plus the page-mode set already wired into the ported editor UI):
- * heading, rich_text, image, button, button_group, icon, badge, divider,
- * spacer, logo, link, social_icons, copyright, grid. Widget types from
- * Mailpurse's fuller page-mode list that aren't implemented here yet
- * (pricing_table, faqs, nav_menu, text_timeline, tabs, social_proof,
- * newsletter_form, login_form, register_form, slider, marquee) render as an
- * empty HTML comment via the `default` case below rather than throwing —
- * finish those as real follow-up work, don't treat this file as complete
- * parity with Mailpurse's page mode.
+ * every widget type the real ported editor (page-builder-internals/elements/)
+ * can actually create: heading, rich_text, image, button, button_group,
+ * icon, badge, divider, spacer, logo, link, social_icons, copyright, grid,
+ * rating, faqs, form_text, form_email, form_textarea, form_select,
+ * form_checkbox, form_radio, form_submit, login_form, register_form,
+ * newsletter_form, nav_menu, social_proof, tabs, testimonial, testimonials,
+ * text_timeline, pricing_table, ai_prompt_input — verified against each
+ * element file's real `type:`/`defaultProps` (final audit, round 4; a
+ * verification fork found the editor could create ~19 widget types this
+ * file had no case for, which would also get silently remapped to
+ * rich_text at save time by schema.ts's validateSection before ever
+ * reaching here — see the ALLOWED_WIDGET_TYPES comment in schema.ts).
  *
  * Output uses flexbox for page mode. Email mode needs table-based layout
  * instead — email-renderer.ts handles that by calling renderWidget() per
@@ -119,6 +121,106 @@ function renderWidget(widget: Widget): string {
         .map((item) => `<div>${esc((item as Record<string, unknown>).text ?? "")}</div>`)
         .join("")}</div>`;
     }
+    case "faqs": {
+      const items = Array.isArray(p.items) ? p.items : [];
+      const align = p.align === "center" || p.align === "right" ? p.align : "left";
+      return `<div style="display:flex;flex-direction:column;gap:${px(p.gap ?? 10)};text-align:${align}">${items
+        .map((it, i) => {
+          const item = it as Record<string, unknown>;
+          const open = i === 0 && p.openFirst === true;
+          return `<details ${open ? "open" : ""} style="border:${px(1)} solid ${esc(p.itemBorderColor ?? "#e5e7eb")};border-radius:${px(p.itemBorderRadius ?? 10)};background:${esc(p.itemBackgroundColor ?? "#ffffff")};padding:12px 16px">
+            <summary style="cursor:pointer;font-weight:600">${esc(item.question ?? "")}</summary>
+            <div style="margin-top:8px;color:#374151">${typeof item.answer === "string" ? item.answer : esc(item.answer ?? "")}</div>
+          </details>`;
+        })
+        .join("")}</div>`;
+    }
+    case "form_text":
+    case "form_email": {
+      const inputType = widget.type === "form_email" ? "email" : "text";
+      return `<div style="width:100%"><label style="display:block;margin-bottom:4px;font-size:13px;font-weight:500;color:${esc(p.labelColor ?? "#374151")}">${esc(p.label ?? (inputType === "email" ? "Email" : "Text Input"))}${p.required ? ' <span style="color:#ef4444">*</span>' : ""}</label><input type="${inputType}" name="${esc(p.name ?? "")}" placeholder="${esc(p.placeholder ?? "")}" ${p.required ? "required" : ""} style="width:100%;padding:8px 12px;border:1px solid ${esc(p.borderColor ?? "#d1d5db")};border-radius:${px(p.borderRadiusTop ?? 6)};background:${esc(p.backgroundColor ?? "#ffffff")};color:${esc(p.textColor ?? "#111827")}" /></div>`;
+    }
+    case "form_textarea":
+      return `<div style="width:100%"><label style="display:block;margin-bottom:4px;font-size:13px;font-weight:500;color:${esc(p.labelColor ?? "#374151")}">${esc(p.label ?? "Message")}${p.required ? ' <span style="color:#ef4444">*</span>' : ""}</label><textarea name="${esc(p.name ?? "")}" placeholder="${esc(p.placeholder ?? "")}" ${p.required ? "required" : ""} rows="4" style="width:100%;padding:8px 12px;border:1px solid ${esc(p.borderColor ?? "#d1d5db")};border-radius:${px(p.borderRadiusTop ?? 6)}"></textarea></div>`;
+    case "form_select": {
+      const options = Array.isArray(p.options) ? p.options : [];
+      return `<div style="width:100%"><label style="display:block;margin-bottom:4px;font-size:13px;font-weight:500">${esc(p.label ?? "Select")}</label><select name="${esc(p.name ?? "")}" ${p.required ? "required" : ""} style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px">${options
+        .map((o) => `<option value="${esc((o as Record<string, unknown>).value ?? o)}">${esc((o as Record<string, unknown>).label ?? o)}</option>`)
+        .join("")}</select></div>`;
+    }
+    case "form_checkbox":
+      return `<label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" name="${esc(p.name ?? "")}" ${p.required ? "required" : ""} /> ${esc(p.label ?? "Checkbox")}</label>`;
+    case "form_radio": {
+      const options = Array.isArray(p.options) ? p.options : [];
+      return `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">${esc(p.label ?? "")}</span>${options
+        .map((o) => `<label style="display:flex;align-items:center;gap:8px"><input type="radio" name="${esc(p.name ?? "")}" value="${esc((o as Record<string, unknown>).value ?? o)}" /> ${esc((o as Record<string, unknown>).label ?? o)}</label>`)
+        .join("")}</div>`;
+    }
+    case "form_submit":
+      return `<button type="submit" style="padding:10px 24px;background:${esc(p.backgroundColor ?? "#2563eb")};color:${esc(p.textColor ?? "#ffffff")};border:none;border-radius:${px(p.borderRadius ?? 6)};font-weight:600;cursor:pointer">${esc(p.label ?? p.text ?? "Submit")}</button>`;
+    case "login_form":
+      return `<form style="display:flex;flex-direction:column;gap:12px;max-width:360px"><div><label style="display:block;margin-bottom:4px;font-size:13px">${esc(p.emailLabel ?? "Email")}</label><input type="email" placeholder="${esc(p.emailPlaceholder ?? "you@example.com")}" style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px" /></div><div><label style="display:block;margin-bottom:4px;font-size:13px">${esc(p.passwordLabel ?? "Password")}</label><input type="password" placeholder="${esc(p.passwordPlaceholder ?? "••••••••")}" style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px" /></div><button type="submit" style="padding:10px 24px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-weight:600">${esc(p.buttonText ?? "Sign In")}</button>${p.showRegisterLink ? `<p style="font-size:13px;color:#6b7280">${esc(p.registerPrefix ?? "Don't have an account?")} <a href="#" style="color:#2563eb">${esc(p.registerText ?? "Create account")}</a></p>` : ""}</form>`;
+    case "register_form":
+      return `<form style="display:flex;flex-direction:column;gap:12px;max-width:360px"><div><label style="display:block;margin-bottom:4px;font-size:13px">${esc(p.emailLabel ?? "Email")}</label><input type="email" placeholder="${esc(p.emailPlaceholder ?? "you@example.com")}" style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px" /></div><div><label style="display:block;margin-bottom:4px;font-size:13px">${esc(p.passwordLabel ?? "Password")}</label><input type="password" placeholder="${esc(p.passwordPlaceholder ?? "••••••••")}" style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px" /></div><div><label style="display:block;margin-bottom:4px;font-size:13px">${esc(p.confirmPasswordLabel ?? "Confirm password")}</label><input type="password" style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px" /></div><button type="submit" style="padding:10px 24px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-weight:600">${esc(p.buttonText ?? "Create account")}</button></form>`;
+    case "newsletter_form":
+      return `<form style="display:flex;gap:8px"><input type="email" placeholder="${esc(p.placeholder ?? "Enter your email")}" style="flex:1;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px" /><button type="submit" style="padding:10px 20px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-weight:600">${esc(p.buttonText ?? "Subscribe")}</button></form>`;
+    case "nav_menu": {
+      const items = Array.isArray(p.items) ? p.items : [];
+      return `<nav style="display:flex;gap:${px(p.gap ?? 20)}">${items
+        .map((it) => {
+          const item = it as Record<string, unknown>;
+          return `<a href="${esc(item.url ?? "#")}" style="color:${esc(p.color ?? "#374151")};text-decoration:none;font-weight:500">${esc(item.label ?? "Link")}</a>`;
+        })
+        .join("")}</nav>`;
+    }
+    case "social_proof": {
+      const avatars = Array.isArray(p.avatars) ? p.avatars : [];
+      const rating = Math.max(0, Math.min(5, Number(p.rating) || 5));
+      return `<div style="display:flex;align-items:center;gap:12px;text-align:${esc(p.align ?? "left")}">${
+        p.showAvatars
+          ? `<div style="display:flex">${avatars.map((a) => `<img src="${esc((a as Record<string, unknown>).url ?? "")}" style="width:${px(p.avatarSize ?? 48)};height:${px(p.avatarSize ?? 48)};border-radius:999px;margin-left:-8px;border:2px solid #fff" />`).join("")}</div>`
+          : ""
+      }<div>${p.showStars ? `<div style="color:${esc(p.starColor ?? "#F59E0B")};font-size:${px(p.starSize ?? 22)}">${"★".repeat(Math.round(rating))}${"☆".repeat(5 - Math.round(rating))}</div>` : ""}<p style="margin:0;color:${esc(p.textColor ?? "#334155")};font-size:${px(p.textSize ?? 18)}">${esc(p.text ?? "Trusted by 1000+ clients")}</p></div></div>`;
+    }
+    case "tabs": {
+      const items = Array.isArray(p.items) ? p.items : [{ title: "Tab 1", content: "Content for tab 1" }];
+      return `<div><div style="display:flex;gap:4px;border-bottom:1px solid #e5e7eb">${items
+        .map((it, i) => `<div style="padding:8px 16px;font-weight:600;${i === 0 ? "border-bottom:2px solid #2563eb" : "color:#6b7280"}">${esc((it as Record<string, unknown>).title ?? `Tab ${i + 1}`)}</div>`)
+        .join("")}</div><div style="padding:16px 0">${esc((items[0] as Record<string, unknown>)?.content ?? "")}</div></div>`;
+    }
+    case "testimonial":
+    case "testimonials": {
+      const items = Array.isArray(p.items) ? p.items : [p];
+      return `<div style="display:flex;gap:16px;flex-wrap:wrap">${items
+        .map((it) => {
+          const item = it as Record<string, unknown>;
+          const rating = Math.max(0, Math.min(5, Number(item.rating) || 0));
+          return `<div style="flex:1;min-width:240px;padding:20px;border-radius:${px(p.borderRadiusTop ?? 10)};border:1px solid #f1f1f1">${rating ? `<div style="color:${esc(p.starColor ?? "#F59E0B")}">${"★".repeat(Math.round(rating))}${"☆".repeat(5 - Math.round(rating))}</div>` : ""}<p style="color:${esc(p.quoteColor ?? "#374151")}">"${esc(item.quote ?? "")}"</p><div style="display:flex;align-items:center;gap:10px;margin-top:12px">${item.avatarUrl ? `<img src="${esc(item.avatarUrl)}" style="width:${px(p.avatarSize ?? 40)};height:${px(p.avatarSize ?? 40)};border-radius:999px" />` : ""}<div><div style="font-weight:600;color:${esc(p.nameColor ?? "#111827")}">${esc(item.name ?? "")}</div><div style="font-size:13px;color:${esc(p.roleColor ?? "#6b7280")}">${esc(item.role ?? "")}</div></div></div></div>`;
+        })
+        .join("")}</div>`;
+    }
+    case "text_timeline": {
+      const items = Array.isArray(p.items) ? p.items : [];
+      return `<div style="display:flex;flex-direction:column;gap:${px(p.gap ?? 34)}">${items
+        .map((it) => {
+          const item = it as Record<string, unknown>;
+          return `<div style="display:flex;gap:16px"><div style="width:12px;height:12px;border-radius:${p.markerShape === "square" ? "0" : "999px"};background:${esc(p.markerColor ?? "#111827")};margin-top:4px;flex-shrink:0"></div><div style="padding:16px;border-radius:${px(p.cardRadius ?? 0)};border:1px solid ${esc(p.cardBorderColor ?? "#f1f1f1")};background:${esc(p.cardColor ?? "#ffffff")};flex:1"><div style="font-weight:600">${esc(item.title ?? "")}</div><div style="font-size:13px;color:#6b7280">${esc(item.date ?? "")}</div><div style="margin-top:6px">${esc(item.description ?? "")}</div></div></div>`;
+        })
+        .join("")}</div>`;
+    }
+    case "pricing_table": {
+      const plan = typeof p.plan === "object" && p.plan ? (p.plan as Record<string, unknown>) : null;
+      const plans = plan ? [plan] : Array.isArray(p.plans) ? p.plans : [];
+      return `<div style="display:flex;gap:16px;flex-wrap:wrap">${plans
+        .map((pl) => {
+          const item = pl as Record<string, unknown>;
+          const features = Array.isArray(item.features) ? item.features : [];
+          return `<div style="flex:1;min-width:220px;padding:24px;border-radius:12px;border:1px solid #e5e7eb;${item.featured ? "border-color:#2563eb;box-shadow:0 0 0 1px #2563eb" : ""}"><h3 style="margin:0 0 4px">${esc(item.title ?? "")}</h3><p style="color:#6b7280;font-size:14px">${esc(item.description ?? "")}</p><div style="font-size:32px;font-weight:700;margin:12px 0">${esc(item.monthlyPrice ?? item.price ?? "")}<span style="font-size:14px;font-weight:400;color:#6b7280">${esc(item.monthlyPeriod ?? item.period ?? "")}</span></div><ul style="list-style:none;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:6px">${features.map((f) => `<li>✓ ${esc(f)}</li>`).join("")}</ul><a href="${esc(item.buttonUrl ?? "#")}" style="display:block;text-align:center;padding:10px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">${esc(item.buttonText ?? "Choose plan")}</a></div>`;
+        })
+        .join("")}</div>`;
+    }
+    case "ai_prompt_input":
+      return `<form action="${esc(p.submitUrl ?? "#")}" style="display:flex;gap:8px;max-width:${px(p.maxWidth ?? 640)};border:1px solid ${esc(p.borderColor ?? "#d1d5db")};border-radius:${px(p.borderRadius ?? 12)};padding:8px;background:${esc(p.backgroundColor ?? "#ffffff")}"><input type="text" placeholder="${esc(p.placeholder ?? "")}" style="flex:1;border:none;outline:none;color:${esc(p.textColor ?? "#111827")}" /><button type="submit" style="padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:8px">Go</button></form>`;
     default:
       return `<!-- widget type "${esc(widget.type)}" not implemented in render.ts yet -->`;
   }

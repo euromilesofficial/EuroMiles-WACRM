@@ -54,7 +54,7 @@ const MODEL_OPTIONS = [
     { value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo' },
 ];
 
-export function useAiBuilder({ aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, builderData, insertSectionAfter, insertSectionAtEnd, replaceSectionByIndex, selectedModel, setSelected, setRailTab, setEditTab, defaultModel = '', enabledModels = [], aiEnabled = true, mode = 'page' }) {
+export function useAiBuilder({ aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, workspaceId = '', accessToken = '', builderData, insertSectionAfter, insertSectionAtEnd, replaceSectionByIndex, selectedModel, setSelected, setRailTab, setEditTab, defaultModel = '', enabledModels = [], aiEnabled = true, mode = 'page' }) {
     const [prompt, setPrompt] = useState('');
     const [screenshot, setScreenshot] = useState(null);
     const [screenshotPreviewUrl, setScreenshotPreviewUrl] = useState(null);
@@ -160,7 +160,6 @@ export function useAiBuilder({ aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, 
         setMessages((prev) => [...prev, optimisticUser]);
 
         setPrompt('');
-        const sentScreenshot = screenshot;
         setScreenshot(null);
         setScreenshotPreviewUrl(null);
 
@@ -181,45 +180,32 @@ export function useAiBuilder({ aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, 
         const shownRef = {};
 
         try {
-            const form = document.getElementById('page-builder-form');
-            const tokenEl = form ? form.querySelector('input[name="_token"]') : null;
-            const metaTokenEl = document.querySelector('meta[name="csrf-token"]');
-            const token = tokenEl && tokenEl.value
-                ? String(tokenEl.value)
-                : (metaTokenEl && metaTokenEl.content ? String(metaTokenEl.content) : '');
-
+            // Was a Laravel CSRF-token + same-origin-cookie call. The real backend
+            // (routes/api/cms/builder-ai-message.ts) is a Supabase Bearer-token
+            // route with a fixed body shape — {workspaceId, mode, operation,
+            // prompt, currentDocument, model, stream} — not the old
+            // section_index/page/raw_prompt/strategy/screenshot FormData shape,
+            // which that route's BodySchema doesn't accept (final audit, round 4;
+            // this was one of the 5 files flagged as "needs real rewiring" and
+            // left untouched through 3 prior audit passes).
             const endpoint = aiMessageUrl || aiUrl;
             const payload = {
+                workspaceId,
+                mode,
                 operation: 'section',
                 prompt: finalPrompt,
-                model: model === 'auto' ? null : model,
-                strategy,
-                section_index: Array.isArray(builderData?.sections) ? builderData.sections.length : 0,
-                page: builderData || {},
+                currentDocument: builderData || undefined,
+                model: model && model !== 'auto' ? model : undefined,
                 stream: true,
-                mode,
             };
             const resp = await fetch(endpoint, {
                 method: 'POST',
-                body: aiMessageUrl ? JSON.stringify(payload) : (() => {
-                    const fd = new FormData();
-                    if (token) fd.append('_token', token);
-                    fd.append('prompt', finalPrompt);
-                    fd.append('raw_prompt', trimmedPrompt);
-                    fd.append('model', String(model));
-                    fd.append('scope', String(scope));
-                    fd.append('section_index', String(payload.section_index));
-                    fd.append('builder_data', JSON.stringify(builderData || {}));
-                    if (sentScreenshot) fd.append('screenshot', sentScreenshot);
-                    return fd;
-                })(),
-                credentials: 'same-origin',
+                body: JSON.stringify(payload),
                 signal: abortRef.current.signal,
                 headers: {
-                    ...(aiMessageUrl ? { 'Content-Type': 'application/json' } : {}),
-                    ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-                    'X-Requested-With': 'XMLHttpRequest',
-                    Accept: aiMessageUrl ? 'text/event-stream, application/json' : 'application/json',
+                    'Content-Type': 'application/json',
+                    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+                    Accept: 'text/event-stream, application/json',
                 },
             });
 

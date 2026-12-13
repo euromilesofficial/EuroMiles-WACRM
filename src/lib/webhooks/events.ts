@@ -7,6 +7,8 @@ export const WEBHOOK_EVENTS = [
   "campaign.sent", "campaign.completed",
   "invoice.paid", "invoice.overdue",
   "workflow.completed", "workflow.failed",
+  "cms.page.created", "cms.page.updated", "cms.page.deleted", "cms.page.published", "cms.page.unpublished",
+  "cms.entry.created", "cms.entry.published", "cms.entry.unpublished", "cms.entry.trashed", "cms.entry.restored",
 ] as const;
 
 export type WebhookEventType = typeof WEBHOOK_EVENTS[number];

@@ -16,8 +16,9 @@ import { Search, Clock } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
+import { useAuth } from "@/hooks/use-auth";
 import { PageBuilderMount } from "@/features/cms/builder/PageBuilderMount";
-import type { BuilderDocument } from "@/features/cms/builder/schema";
+import { cloneSectionsWithNewIds, type BuilderDocument } from "@/features/cms/builder/schema";
 import {
   useSavePageDraft,
   usePublishPage,
@@ -25,6 +26,7 @@ import {
   useSaveAsTemplate,
   useSchedulePagePublish,
   useCreateComponent,
+  useComponents,
 } from "@/features/cms/hooks/use-cms";
 
 export const Route = createFileRoute("/_authenticated/cms/pages/$pageId")({
@@ -45,6 +47,7 @@ function usePage(pageId: string) {
 function PageEditorPage() {
   const { pageId } = Route.useParams();
   const { data: workspace } = useCurrentWorkspace();
+  const { session } = useAuth();
   const { data: page, isLoading } = usePage(pageId);
   const saveDraft = useSavePageDraft();
   const publish = usePublishPage();
@@ -52,12 +55,18 @@ function PageEditorPage() {
   const saveAsTemplate = useSaveAsTemplate();
   const schedulePublish = useSchedulePagePublish();
   const createComponent = useCreateComponent();
+  const { data: components } = useComponents(workspace?.id);
 
   const [pendingDoc, setPendingDoc] = useState<BuilderDocument | null>(null);
+  // Bumped on every component insert so PageBuilderMount remounts with the
+  // merged document as its initialData — the mounted canvas only reads
+  // initialData once, so a plain prop change wouldn't reach it.
+  const [canvasVersion, setCanvasVersion] = useState(0);
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
   const [templateName, setTemplateName] = useState("");
   const [componentDialogOpen, setComponentDialogOpen] = useState(false);
   const [componentName, setComponentName] = useState("");
+  const [insertComponentOpen, setInsertComponentOpen] = useState(false);
   const [seoTitle, setSeoTitle] = useState<string | null>(null);
   const [seoDescription, setSeoDescription] = useState<string | null>(null);
   const [seoCanonicalUrl, setSeoCanonicalUrl] = useState<string | null>(null);
@@ -159,6 +168,41 @@ function PageEditorPage() {
             </PopoverContent>
           </Popover>
 
+          <Popover open={insertComponentOpen} onOpenChange={setInsertComponentOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm">
+                Insert component
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-64">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">Insert into canvas</p>
+              {!components || components.length === 0 ? (
+                <p className="text-xs text-muted-foreground">No saved components yet.</p>
+              ) : (
+                <div className="flex flex-col gap-1">
+                  {components.map((c: { id: string; name: string; content: BuilderDocument }) => (
+                    <Button
+                      key={c.id}
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start"
+                      onClick={() => {
+                        const base = pendingDoc ?? (page.builder_data as BuilderDocument);
+                        const incomingSections = cloneSectionsWithNewIds(c.content?.sections ?? []);
+                        setPendingDoc({ ...base, sections: [...base.sections, ...incomingSections] });
+                        setCanvasVersion((v) => v + 1);
+                        setInsertComponentOpen(false);
+                        toast.success(`Inserted "${c.name}" — click Save draft to persist it`);
+                      }}
+                    >
+                      {c.name}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </PopoverContent>
+          </Popover>
+
           <Dialog open={componentDialogOpen} onOpenChange={setComponentDialogOpen}>
             <DialogTrigger asChild>
               <Button variant="outline" size="sm">
@@ -243,12 +287,13 @@ function PageEditorPage() {
       </div>
       <div className="flex-1 overflow-hidden">
         <PageBuilderMount
-          initialData={page.builder_data as BuilderDocument}
+          key={canvasVersion}
+          initialData={pendingDoc ?? (page.builder_data as BuilderDocument)}
           onChange={setPendingDoc}
           mode="page"
           pageTitle={page.title}
           workspaceId={workspace?.id ?? ""}
-          accessToken=""
+          accessToken={session?.access_token ?? ""}
         />
       </div>
     </div>

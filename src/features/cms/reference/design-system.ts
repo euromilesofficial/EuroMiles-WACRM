@@ -49,14 +49,6 @@ export const DEFAULT_DESIGN_TOKENS: CmsDesignTokens = {
   radius: { default: "md" },
 };
 
-/**
- * One workspace-level settings row, following the base app's existing
- * `settings` table pattern (`scope`, `key`, `value` — confirmed from the
- * base product's Super Admin → Settings model) rather than a new table:
- *   scope = 'workspace', key = 'cms_design_tokens', value = CmsDesignTokens (jsonb)
- */
-export type CmsDesignTokensSettingRow = {
-  scope: "workspace";
-  key: "cms_design_tokens";
-  value: CmsDesignTokens;
-};
+// Storage: a dedicated cms_design_tokens table (migration 00000000000008),
+// not the shared `settings` table — see that migration's comment for why
+// (the shared table has no RLS write policy for scope='workspace').

@@ -137,49 +137,167 @@ split that orphaned the whole feature set from day one. Fixed:
   needing a caller; the latter (global design tokens) is a real gap, see
   below.
 
-## Known remaining gaps (not hidden, not done)
+## Fourth audit pass — the actual build had never been run, and it failed
 
-- `useAiBuilder.js` itself still makes its original CSRF/fetch calls — it
-  has NOT been rewired to call the real `/api/cms/builder-ai-message` route
-  with a Supabase bearer token. The backend exists and is real; the one
-  frontend file that talks to it is the one piece of the original 5
-  "needs rewiring" files still untouched. This means the AI panel inside
-  the mounted builder will not work yet until that file is rewired.
-- `AiBuilderFoundryPanel.jsx`'s suggestions endpoint: still not wired.
-- `AppDashboardPanel.jsx`: still recommended to drop, not ported.
-- `juice` is not in `package.json` — email CSS inlining no-ops until added.
-- No media-library browser screen (upload/reuse existing images across
-  entries/pages) — entry `media` fields and builder image widgets upload
-  directly via `uploadCmsImage()`, but there's no "pick an existing asset"
-  UI yet.
+The user's explicit instruction for this round: find everything remaining
+AND close it, not just document it. A dedicated verification fork checked
+6 previously-unaudited areas (password field handling, RLS on the newer
+tables, `group`/nested fields, media upload wiring, editor/renderer widget
+parity, singleton enforcement) while this session ran `npm install` and a
+real `vite build` for the first time ever on this branch — the "never
+type-checked" gap from the third pass was itself hiding a worse problem.
+
+**Build-breaking bugs found and fixed (nothing in the CMS module could run
+in production before these):**
+
+- `page-builder.jsx` had **50 import statements** pointing at
+  `./page-builder/...`, a directory that doesn't exist — the real ported
+  files live under `./page-builder-internals/...`. Every single import in
+  the file's own module path prefix was wrong. The whole page/email
+  builder failed to even bundle. Fixed by correcting all 50 paths.
+- `page-builder-internals/reusable/imageUploadControl.jsx` imported
+  `uploadCmsImage` from `'../../media-upload'` (2 levels up, lands at
+  `builder/media-upload`) instead of `'../../../media-upload'` (3 levels,
+  the real location at `cms/media-upload.ts`). Fixed.
+- Three real npm dependencies the ported editor imports
+  (`react-range`, `react-color`, `gradflow`) were never added to
+  `package.json` — confirmed each one's exact version from the real
+  Mailpurse `package.json` and installed the same versions here.
+- `media-upload.ts`'s `uploadCmsImage()` has uploaded to a `cms-media`
+  storage bucket and returned `/api/public/cms-media/<path>` URLs since
+  this module's first commit — but no migration ever created that bucket,
+  and no route ever served that URL. Every "uploaded" image would have
+  failed at upload and 404'd if it hadn't. Added migration
+  `00000000000009` (bucket + workspace-scoped RLS, matching every other
+  CMS table's `is_workspace_member` pattern) and
+  `src/routes/api/public/cms-media/$.ts` (mirrors the real
+  `branding/$.ts` serving-route convention exactly).
+- `PageBuilderMount.tsx` hardcoded `uploadUrl=""` — but
+  `imageUploadControl.jsx`'s own comment says this prop IS the workspace
+  id, passed through 30+ call sites inside `page-builder.jsx`. Every image
+  upload from inside the builder's own canvas (not the entry editor) was
+  silently broken. Fixed to `uploadUrl={workspaceId}`.
+
+**Verification fork's findings, fixed:**
+
+- **Editor/renderer widget-vocabulary mismatch (highest severity).** The
+  real ported editor (`page-builder-internals/elements/*.jsx`) can create
+  19 widget types `render.ts` had no case for — `faqs`, `pricing_table`,
+  `login_form`, `register_form`, `newsletter_form`, `nav_menu`,
+  `social_proof`, `tabs`, `testimonial(s)`, `text_timeline`,
+  `ai_prompt_input`, and the 7 `form_*` field types. Worse than just
+  "renders empty": none of these were in `schema.ts`'s
+  `ALLOWED_WIDGET_TYPES.page` list either, so `validateSection` was
+  silently remapping every one of them to `rich_text` **at save time**,
+  destroying the real structured props before the widget ever reached
+  `render.ts`. Verified every real `type:` literal against each element
+  file directly (not guessed), added all 19 to the allow-list, and wrote
+  a real HTML renderer for each in `render.ts`.
+- **Singleton content types were decorative.** `is_singleton` was stored
+  and shown in the UI but `createEntry` never checked it — a "Site
+  Settings" singleton type could have unlimited entries. Added a
+  singleton check in `entries.functions.ts`'s `createEntry` (rejects a
+  second non-trashed entry) and hid the "New entry" button client-side
+  once one exists.
+- **`group`/nested fields silently corrupted on edit.** `CMS_FIELD_TYPES`
+  includes `"group"` (nesting via `parent_field_id`), but the entry
+  editor's `FieldInput` switch had no case for it — it fell to `default`,
+  a plain `<Input>` bound to what's actually a nested object, rendering
+  `"[object Object]"` and overwriting the group's data with a string on
+  any edit. Added a real recursive group case that renders each child
+  field and merges edits into the nested object.
+- **Media upload button was a no-op.** `uploadCmsImage()` was real and
+  exported but the entry editor's upload icon had no `onClick` at all —
+  wired it, and added a "browse existing asset" picker next to it (see
+  below).
+- Password field plaintext storage and RLS on `cms_menus`/`cms_components`/
+  `cms_redirects`/`cms_site_layouts`/`cms_templates` were checked and are
+  correct — verified against real ElmapiCMS source and the actual
+  migration files; not gaps.
+
+**The remaining 7-item list from the third pass — closed:**
+
+- `design-system.ts` (global brand tokens) — wired. The file's own
+  proposed storage (shared `settings` table, `scope='workspace'`) would
+  have silently failed: that table's real RLS has no write policy for
+  `scope='workspace'` at all, only read. Gave it a dedicated
+  `cms_design_tokens` table instead (migration `00000000000008`, same
+  `is_workspace_member` RLS as every other CMS table) with real
+  get/save server fns, a `cms.design-system` settings screen, and the
+  resulting CSS variables injected into every published page's `<head>`.
+- `webhook-model.ts` — wired. It stopped at an event-name catalogue and an
+  unused, speculative `CmsWebhookSubscription` type that duplicated a real
+  table. Discovered `webhook_endpoints`/`webhook_deliveries` are
+  **organization**-scoped, not workspace-scoped like every CMS table —
+  added `emitCmsWebhookEvent()`, which looks up the workspace's
+  `organization_id` and calls the real, already-built
+  `enqueueWebhookEvent()` (`src/lib/webhooks/enqueue.server.ts`). Wired
+  real calls into `createPage`/`savePageDraft`/`publishPage`/
+  `unpublishPage`/`deletePage` and `createEntry`/`publishEntry`/
+  `unpublishEntry`/trash/restore. Registered the new `cms.page.*` /
+  `cms.entry.*` event names into the real `WEBHOOK_EVENTS` list
+  (`src/lib/webhooks/events.ts`) so they show up in the endpoint-config UI.
+- Nested page paths — fixed. Replaced the flat `cms-pages.$slug.ts` route
+  with a real splat route (`cms-pages/$.ts`, same `_splat` convention as
+  `branding/$.ts`) that resolves by the page's real `path` column first,
+  falling back to `slug` for root-level pages.
+- Component library insert-into-canvas — added. "Insert component" button
+  on the page editor lists saved components, clones their sections with
+  fresh ids (new `cloneSectionsWithNewIds()` in `schema.ts` — reusing the
+  same component twice would otherwise collide on section/column/widget
+  ids), and remounts the canvas with the merged document.
+- `useAiBuilder.js` rewiring — done. It was still sending Laravel
+  CSRF/FormData with `credentials: 'same-origin'`, and the real backend
+  (`builder-ai-message.ts`) is a Supabase Bearer-token route with a fixed
+  JSON body shape that doesn't match the old `section_index`/`page`/
+  `raw_prompt`/`strategy`/`screenshot` fields at all. Also found
+  `PageBuilderApp`'s own function signature never destructured
+  `workspaceId` even though `PageBuilderMount.tsx` was already passing it
+  — the value had nowhere to go. Threaded `workspaceId`/`accessToken`
+  through `PageBuilderMount` → `PageBuilderApp` → `useAiBuilder`, and
+  rewired the real fetch to send the real payload shape with a Bearer
+  header. Also fixed `aiModelsUrl`, which pointed at the same POST-only
+  endpoint (a GET to it 404/405'd on every mount) — disabled it; the
+  hook's own static `MODEL_OPTIONS` fallback covers the picker.
+- No media-library browser — added `cms.media` (list/upload/delete/
+  copy-URL grid for a workspace's uploaded images) plus a "browse
+  existing asset" picker wired into the entry editor's media field, both
+  on top of new `listCmsMedia()`/`deleteCmsMedia()` in `media-upload.ts`.
+- Never run through a real build — now has been. `npm install` (1091
+  packages) + `vite build --mode development` succeed end-to-end after the
+  fixes above. `npx tsgo --noEmit` was also run; see below for what it
+  still surfaces.
+
+## What a real build/typecheck still surfaces — honest, not hidden
+
+- `npx tsgo --noEmit -p tsconfig.json` is genuinely slow on this
+  repository's size (15+ minutes of CPU time observed) — Arena should run
+  it in CI with headroom, not expect a quick local pass.
+- Most of the TS errors seen on the first typecheck attempt (routes
+  "not assignable to `keyof FileRoutesByPath`", `cms_entries`/`cms_pages`/
+  `cms_design_tokens` "not assignable to `workspace_invitation_audit`")
+  were **generated-file staleness**, not real code defects:
+  `src/routeTree.gen.ts` and the Supabase `types.ts` hadn't been
+  regenerated to know about this branch's new routes/tables. Running the
+  real `vite build` regenerates `routeTree.gen.ts` automatically and
+  cleared the route-tree class of errors. The Supabase `types.ts` errors
+  need a live Postgres instance (`supabase gen types typescript`) to
+  regenerate — no credentials in this environment to do that; Arena should
+  run that generation step once the new migrations are applied to a real
+  database, before trusting a fully clean typecheck.
+- A handful of pre-existing TS errors on this branch (`crm.tsx`'s
+  `brand.name`, `pricing.tsx`'s `supportEmail`, `dashboard.tsx`'s
+  `/tasks` search param) are **not CMS code** and were not introduced by
+  this work — confirmed they sit in files this module never touches.
+- `juice` (email CSS inlining) is still not in `package.json` — low
+  severity, lower priority than everything above, not closed this round.
 - Multi-locale content (ElmapiCMS §5), content-type schema templates (§2),
-  end-user auth-as-a-service (§9), ElmapiAssistant's own nav/CRUD AI agent
-  (distinct from the page-builder agent and from the now-ported
-  single-shot email-text generator): not built — flagged in
-  `docs/cms/ELMAPICMS_FULL_CATALOG.md` as real ElmapiCMS features,
-  explicitly deferred pending product decisions (see
-  `docs/cms/UNIFIED_BUILD_SPEC_V2.md` §8 for the AI-system dedup question).
-- `design-system.ts` (global design tokens — shared color/font palette
-  applied across the whole site) and `webhook-model.ts` (CMS events →
-  this CRM's existing webhook system) remain unwired — real features,
-  genuinely out of scope for this pass; flagging explicitly rather than
-  silently dropping, same as the other deferred items below.
-- The public page route (`cms-pages.$slug.ts`) resolves by flat `slug`
-  only — hierarchical nested paths (`about/team`) from `movePage`'s
-  `path` column aren't resolved by the route itself yet, only stored and
-  redirect-checked. A visitor hitting a nested page's real `path` won't
-  resolve correctly until the route's `$slug` param is changed to a
-  catch-all and matched against `path` instead of `slug`.
-- Component library is one-way: "Save as component" captures a snapshot;
-  there's no "insert this saved component into the canvas" action in the
-  page builder toolbar yet, so the library is reachable and real but not
-  yet a live, editable-in-one-place component the way symbols usually
-  work.
-- This build has not been run through `tsc`/the app's own build — no
-  `node_modules` in the verification checkout used this session. Every
-  new import was checked by hand against the real exported names, but
-  that is not the same guarantee as a clean compile. Arena should run a
-  type-check before integrating.
+  end-user auth-as-a-service (§9), and ElmapiAssistant's own nav/CRUD AI
+  agent (distinct from the page-builder agent and the single-shot
+  email-text generator) remain genuinely deferred by product decision —
+  flagged in `docs/cms/ELMAPICMS_FULL_CATALOG.md`, cross-checked against
+  Arena's own independent `CMS_GAP_ANALYSIS_vs_ElmapiCMS.md`, which flags
+  the same items as intentional deferrals, not newly-discovered gaps.
 
 ## Where each piece lands in the real repo
 

@@ -8,7 +8,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { History, RotateCcw, Undo2, UploadCloud } from "lucide-react";
+import { History, RotateCcw, Undo2, UploadCloud, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AppTopbar } from "@/components/app/app-topbar";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -95,8 +96,95 @@ function RelationFieldInput({ field, value, onChange }: { field: any; value: unk
   );
 }
 
-function FieldInput({ field, value, onChange }: { field: any; value: unknown; onChange: (v: unknown) => void }) {
+/** "Pick an existing asset" — previously a media field could only upload a new file (final audit, round 4). */
+function MediaLibraryPicker({ workspaceId, onPick }: { workspaceId?: string; onPick: (url: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const { data: assets, isLoading } = useQuery({
+    queryKey: ["cms", "media", workspaceId],
+    queryFn: async () => {
+      const { listCmsMedia } = await import("@/features/cms/media-upload");
+      return listCmsMedia(workspaceId!);
+    },
+    enabled: open && !!workspaceId,
+  });
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="outline" size="icon" disabled={!workspaceId}>
+          <Images className="h-4 w-4" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-72">
+        <p className="mb-2 text-xs font-medium text-muted-foreground">Media library</p>
+        {isLoading ? (
+          <p className="text-xs text-muted-foreground">Loading…</p>
+        ) : !assets || assets.length === 0 ? (
+          <p className="text-xs text-muted-foreground">No images uploaded yet.</p>
+        ) : (
+          <div className="grid max-h-64 grid-cols-4 gap-1.5 overflow-y-auto">
+            {assets.map((asset) => (
+              <button
+                key={asset.path}
+                type="button"
+                className="overflow-hidden rounded border hover:ring-2 hover:ring-primary"
+                onClick={() => {
+                  onPick(asset.url);
+                  setOpen(false);
+                }}
+              >
+                <img src={asset.url} alt={asset.name} className="h-14 w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function FieldInput({
+  field,
+  value,
+  onChange,
+  workspaceId,
+  allFields,
+}: {
+  field: any;
+  value: unknown;
+  onChange: (v: unknown) => void;
+  workspaceId?: string;
+  allFields?: any[];
+}) {
   switch (field.type) {
+    case "group": {
+      // CMS_FIELD_TYPES includes "group" (nesting via parent_field_id), but
+      // the switch had no case for it — it fell to `default`, a plain
+      // <Input> bound to what is actually a nested object, rendering
+      // "[object Object]" and overwriting the group's data with a string on
+      // any edit (final audit, round 4).
+      const children = (allFields ?? []).filter((f) => f.parent_field_id === field.id);
+      const groupValue = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+      if (children.length === 0) {
+        return <p className="text-xs text-muted-foreground">This group has no sub-fields yet.</p>;
+      }
+      return (
+        <div className="space-y-3 rounded-md border p-3">
+          {children.map((child) => (
+            <div key={child.id} className="space-y-1.5">
+              <Label className="text-xs">{child.label}</Label>
+              <FieldInput
+                field={child}
+                value={groupValue[child.name]}
+                onChange={(v) => onChange({ ...groupValue, [child.name]: v })}
+                workspaceId={workspaceId}
+                allFields={allFields}
+              />
+            </div>
+          ))}
+        </div>
+      );
+    }
     case "enumeration": {
       const options: string[] = field.options?.choices ?? [];
       return (
@@ -155,15 +243,39 @@ function FieldInput({ field, value, onChange }: { field: any; value: unknown; on
       return <Input type="email" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />;
     case "password":
       return <Input type="password" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />;
-    case "media":
+    case "media": {
+      // The upload button had no onClick at all — uploadCmsImage() (media-upload.ts)
+      // was real and exported but never called from here (final audit, round 4).
+      const inputId = `cms-media-upload-${field.name}`;
       return (
         <div className="flex items-center gap-2">
           <Input value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} placeholder="Media URL" />
-          <Button type="button" variant="outline" size="icon">
+          <input
+            id={inputId}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file || !workspaceId) return;
+              try {
+                const { uploadCmsImage } = await import("@/features/cms/media-upload");
+                const { url } = await uploadCmsImage(file, workspaceId);
+                onChange(url);
+                toast.success("Image uploaded");
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Upload failed");
+              }
+            }}
+          />
+          <Button type="button" variant="outline" size="icon" disabled={!workspaceId} onClick={() => document.getElementById(inputId)?.click()}>
             <UploadCloud className="h-4 w-4" />
           </Button>
+          <MediaLibraryPicker workspaceId={workspaceId} onPick={onChange} />
         </div>
       );
+    }
     default:
       return <Input value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />;
   }
@@ -293,14 +405,22 @@ function EntryEditorPage() {
           {!fields || fields.length === 0 ? (
             <p className="text-sm text-muted-foreground">This content type has no fields yet — add some first.</p>
           ) : (
-            fields.map((field: any) => (
+            fields
+              .filter((field: any) => !field.parent_field_id)
+              .map((field: any) => (
               <div key={field.id} className="space-y-1.5">
                 <Label>
                   {field.label}
                   {field.validations?.required && <span className="ml-1 text-destructive">*</span>}
                 </Label>
                 {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
-                <FieldInput field={field} value={draftContent[field.name]} onChange={(v) => setFieldValue(field.name, v)} />
+                <FieldInput
+                  field={field}
+                  value={draftContent[field.name]}
+                  onChange={(v) => setFieldValue(field.name, v)}
+                  workspaceId={entry.workspace_id}
+                  allFields={fields}
+                />
               </div>
             ))
           )}

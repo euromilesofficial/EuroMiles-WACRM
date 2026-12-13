@@ -68,6 +68,7 @@ import {
   generateEmailText,
 } from "../email/campaigns.functions";
 import { listTemplates, saveAsTemplate, applyTemplateToPage, applyTemplateToCampaign, deleteTemplate } from "../templates/templates.functions";
+import { getDesignTokens, saveDesignTokens } from "../design/design-tokens.functions";
 
 /* ---------- Content types ---------- */
 
@@ -506,4 +507,21 @@ export function useDeleteTemplate() {
   const queryClient = useQueryClient();
   const fn = useServerFn(deleteTemplate);
   return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "templates"] }) });
+}
+
+/* ---------- Design tokens ---------- */
+
+export function useDesignTokens(workspaceId: string | undefined) {
+  const fn = useServerFn(getDesignTokens);
+  return useQuery({
+    queryKey: ["cms", "design-tokens", workspaceId],
+    queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
+    enabled: !!workspaceId,
+  });
+}
+
+export function useSaveDesignTokens() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(saveDesignTokens);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "design-tokens"] }) });
 }

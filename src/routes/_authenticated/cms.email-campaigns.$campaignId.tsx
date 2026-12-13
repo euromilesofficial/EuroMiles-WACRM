@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
+import { useAuth } from "@/hooks/use-auth";
 import { PageBuilderMount } from "@/features/cms/builder/PageBuilderMount";
 import type { BuilderDocument } from "@/features/cms/builder/schema";
 import {
@@ -58,6 +59,7 @@ const MERGE_TAGS = ["first_name", "last_name", "email", "full_name", "unsubscrib
 function EmailCampaignComposerPage() {
   const { campaignId } = Route.useParams();
   const { data: workspace } = useCurrentWorkspace();
+  const { session } = useAuth();
   const { data: campaign, isLoading, refetch } = useCampaign(campaignId);
   const { data: variants, refetch: refetchVariants } = useVariants(campaignId);
   const saveDraft = useSaveEmailCampaignDraft();
@@ -262,7 +264,7 @@ function EmailCampaignComposerPage() {
           mode="email"
           pageTitle={campaign.name}
           workspaceId={workspace?.id ?? ""}
-          accessToken=""
+          accessToken={session?.access_token ?? ""}
         />
       </div>
     </div>

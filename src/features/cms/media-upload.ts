@@ -68,3 +68,34 @@ export async function uploadCmsImage(file: File, workspaceId: string): Promise<{
 
   return { url: `/api/public/cms-media/${path}` };
 }
+
+export type CmsMediaAsset = { path: string; url: string; name: string; sizeBytes: number; createdAt: string | null };
+
+/**
+ * Lists previously uploaded images for a workspace — there was no "pick an
+ * existing asset" UI; every media field/widget could only upload a brand
+ * new file (final audit, round 4). Direct storage list, same client-side
+ * convention as the upload above (RLS already scopes to the caller's own
+ * workspace folder via cms_media_workspace_select).
+ */
+export async function listCmsMedia(workspaceId: string): Promise<CmsMediaAsset[]> {
+  const { data, error } = await supabase.storage.from("cms-media").list(`workspace/${workspaceId}`, {
+    limit: 200,
+    sortBy: { column: "created_at", order: "desc" },
+  });
+  if (error) throw error;
+  return (data ?? [])
+    .filter((item) => item.id)
+    .map((item) => ({
+      path: `workspace/${workspaceId}/${item.name}`,
+      url: `/api/public/cms-media/workspace/${workspaceId}/${item.name}`,
+      name: item.name,
+      sizeBytes: item.metadata?.size ?? 0,
+      createdAt: item.created_at ?? null,
+    }));
+}
+
+export async function deleteCmsMedia(path: string): Promise<void> {
+  const { error } = await supabase.storage.from("cms-media").remove([path]);
+  if (error) throw error;
+}

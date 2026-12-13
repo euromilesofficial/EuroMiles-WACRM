@@ -32,6 +32,9 @@ import {
   useContentTypes,
 } from "@/features/cms/hooks/use-cms";
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Any = any;
+
 export const Route = createFileRoute("/_authenticated/cms/content-types/$contentTypeId")({
   component: ContentTypeDetailPage,
 });
@@ -51,6 +54,11 @@ function ContentTypeDetailPage() {
   const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
 
   const { data: allContentTypes } = useContentTypes(workspace?.id);
+  const currentContentType = allContentTypes?.find((ct: Any) => ct.id === contentTypeId);
+  // is_singleton was stored/shown but never enforced (final audit, round 4) —
+  // the server now rejects a second entry; mirror that here so the button
+  // disappears instead of surfacing a create-time error.
+  const isSingletonFull = currentContentType?.is_singleton && (entries ?? []).some((e: Any) => e.state !== "trashed");
 
   const [fieldDialogOpen, setFieldDialogOpen] = useState(false);
   const [fieldName, setFieldName] = useState("");
@@ -233,18 +241,24 @@ function ContentTypeDetailPage() {
                     <Archive className="mr-1.5 h-4 w-4" /> Trash {selectedEntryIds.length} selected
                   </Button>
                 )}
-                <Button
-                  size="sm"
-                  onClick={async () => {
-                    const row = await createEntry.mutateAsync({
-                      data: { workspaceId: workspace?.id ?? "", contentTypeId },
-                    });
-                    toast.success("Entry created");
-                    return row;
-                  }}
-                >
-                  <Plus className="mr-1.5 h-4 w-4" /> New entry
-                </Button>
+                {!isSingletonFull && (
+                  <Button
+                    size="sm"
+                    onClick={async () => {
+                      try {
+                        const row = await createEntry.mutateAsync({
+                          data: { workspaceId: workspace?.id ?? "", contentTypeId },
+                        });
+                        toast.success("Entry created");
+                        return row;
+                      } catch (err) {
+                        toast.error(err instanceof Error ? err.message : "Could not create entry");
+                      }
+                    }}
+                  >
+                    <Plus className="mr-1.5 h-4 w-4" /> New entry
+                  </Button>
+                )}
               </div>
             </div>
 
