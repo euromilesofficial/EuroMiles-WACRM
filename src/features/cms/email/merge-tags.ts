@@ -14,7 +14,7 @@ export interface MergeTagRecipient {
   full_name?: string | null;
   name?: string | null;
   unsubscribe_url?: string | null;
-  custom_fields?: Record<string, string | number | null> | null;
+  custom_fields?: Record<string, unknown> | null;
 }
 
 const STANDARD_TAG_KEYS = [

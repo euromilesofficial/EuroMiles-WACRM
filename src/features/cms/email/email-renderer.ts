@@ -4,14 +4,9 @@
  * MAILPURSE_EMAIL_BUILDER_CATALOG.md §4 found missing from Mailpurse's own
  * email renderer (it reuses PageBuilderRenderer's flexbox/div output
  * directly, which breaks in Outlook). This file is new work, not a port.
- *
- * Needs the `juice` package added to package.json (not added here — this
- * package only ships application code, not dependency manifests). Without
- * it, inlineCss() falls back to returning the input unchanged (documented
- * below) rather than throwing, so this file is still safe to import before
- * that dependency lands — just without real inlining until it does.
  */
 
+import juice from "juice";
 import type { BuilderDocument, Column, Section } from "../builder/schema";
 import { renderWidget } from "../builder/render";
 
@@ -75,17 +70,9 @@ function googleFontsLinkTag(fonts: string[]): string {
   return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${family}&display=swap" />`;
 }
 
-/** Inlines a document's <style> rules into each element's style="" attribute. Falls back to returning input unchanged if `juice` isn't installed yet (see file header). */
+/** Inlines a document's <style> rules into each element's style="" attribute, for email clients that strip <style> blocks. */
 async function inlineCss(html: string): Promise<string> {
-  try {
-    // Dynamic import so this file doesn't hard-fail to load before the
-    // dependency is added to package.json.
-    const juiceModule = (await import("juice" as string)) as unknown as { default?: (html: string) => string } & ((html: string) => string);
-    const juice = typeof juiceModule === "function" ? juiceModule : juiceModule.default;
-    return juice ? juice(html) : html;
-  } catch {
-    return html;
-  }
+  return juice(html);
 }
 
 /**

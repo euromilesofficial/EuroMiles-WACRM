@@ -32,7 +32,7 @@ const builderDocumentSchema = z.object({
   style: z.record(z.unknown()).optional(),
   customCss: z.string().optional(),
   sections: z.array(z.record(z.unknown())),
-}) as z.ZodType<BuilderDocument>;
+}) as unknown as z.ZodType<BuilderDocument>;
 
 const createPageSchema = z.object({
   workspaceId: z.string().uuid(),

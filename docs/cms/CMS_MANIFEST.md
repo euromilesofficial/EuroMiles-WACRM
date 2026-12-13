@@ -289,8 +289,26 @@ in production before these):**
   `brand.name`, `pricing.tsx`'s `supportEmail`, `dashboard.tsx`'s
   `/tasks` search param) are **not CMS code** and were not introduced by
   this work — confirmed they sit in files this module never touches.
-- `juice` (email CSS inlining) is still not in `package.json` — low
-  severity, lower priority than everything above, not closed this round.
+- `juice` (email CSS inlining) — closed round 5: real dependency added
+  (`^12.2.8`, ships its own types), `email-renderer.ts`'s dynamic-import
+  fallback replaced with a plain static import.
+- `MergeTagRecipient`'s `custom_fields` type and `pages.functions.ts`'s
+  `BuilderDocument` schema cast — 2 pre-existing (not round-4) type errors
+  the real typecheck surfaced, closed round 5: widened `custom_fields` to
+  `Record<string, unknown>` (merge-tags.ts only stringifies it, never
+  depended on the narrower type) and routed the intentionally-loose Zod
+  schema cast through `unknown` first, as the compiler itself suggested.
+- Verified round 5 that `AppDashboardPanel.jsx`, `AiBuilderFoundryPanel.jsx`,
+  `AiBuilderPreloader.jsx`, and `InlineEditToolbar.jsx` are all real but
+  unreachable: grepped Mailpurse's own source and confirmed all 4 are
+  imported only by `resources/js/page-ai-builder.jsx` — Mailpurse's
+  separate whole-app-from-a-prompt generator, never the ported
+  `page-builder.jsx`. Not a wiring gap; correctly excluded.
+- The 2 new CMS migrations (`cms_design_tokens`, `cms-media` bucket) were
+  deliberately NOT applied to the live `wacrm-dev` Supabase project this
+  round — user's explicit call, so the Supabase `types.ts` staleness noted
+  below stays open for Arena rather than this session pushing schema
+  changes to a shared database on its own judgment.
 - Multi-locale content (ElmapiCMS §5), content-type schema templates (§2),
   end-user auth-as-a-service (§9), and ElmapiAssistant's own nav/CRUD AI
   agent (distinct from the page-builder agent and the single-shot
@@ -306,10 +324,11 @@ in production before these):**
 | `src/features/cms/builder/` | same path | Mailpurse | Copy as-is (108 of 113 files) — backend-agnostic React, only fix import paths if any break under the new mount point |
 | `src/features/cms/media-upload.ts` | same path | New (this package) | **Done, real** — the Supabase storage upload the two files below now call, mirroring the real `src/lib/branding/upload.ts` pattern exactly. Needs a `cms-media` storage bucket created (RLS shaped like `branding`'s) before use — not created here |
 | `src/features/cms/builder/page-builder-internals/reusable/imageUploadControl.jsx` | same path | Mailpurse | **Done, rewired for real** — `uploadUrl` prop renamed to `workspaceId` everywhere in the file, body now calls `uploadCmsImage()`. No CSRF/fetch left |
-| `src/features/cms/builder/page-builder-internals/InlineEditToolbar.jsx` | same path | Mailpurse | **Done, rewired for real** — same change, its own `imageUploadUrl` prop renamed to `workspaceId`. No CSRF/fetch left |
-| `src/features/cms/builder/page-builder-internals/AiBuilderFoundryPanel.jsx` | same path | Mailpurse | **Not done — genuinely small, Arena's to finish.** One `fetch` call (suggestions), real request/response shape documented below |
-| `src/features/cms/builder/page-builder-internals/AppDashboardPanel.jsx` | same path | Mailpurse | **Not done — recommend dropping, not porting.** See below |
-| `src/features/cms/builder/page-builder-internals/useAiBuilder.js` | same path | Mailpurse | **Not done — this is the real long pole, not a quick rewire.** See below |
+| `src/features/cms/builder/page-builder-internals/InlineEditToolbar.jsx` | same path | Mailpurse | **Correctly excluded, verified (round 5).** Earlier rounds' "Done, rewired" claim here was wrong — grepped Mailpurse's own source: this file is imported only by `resources/js/page-ai-builder.jsx`, never by the actual ported `page-builder.jsx`. It belongs to Mailpurse's separate whole-app AI generator entry point, not the page/email builder this module ports. Still has its own unfixed CSRF fetch (line 445/447) but is dead code in this product — not reachable, not worth rewiring |
+| `src/features/cms/builder/page-builder-internals/AiBuilderFoundryPanel.jsx` | same path | Mailpurse | **Correctly excluded, verified (round 5).** Same check: imported only by `page-ai-builder.jsx`. Its "suggestions" fetch, and `AiBuilderPreloader.jsx`/`AppDashboardPanel.jsx` below it, are the same unported whole-app-generator feature, not a gap in the page/email builder |
+| `src/features/cms/builder/page-builder-internals/AppDashboardPanel.jsx` | same path | Mailpurse | **Correctly excluded, verified (round 5)** — same `page-ai-builder.jsx`-only import, confirmed dead in this product. The "recommend dropping" call from earlier rounds was right for the reason now confirmed, not just a guess |
+| `src/features/cms/builder/page-builder-internals/AiBuilderPreloader.jsx` | same path | Mailpurse | **Correctly excluded, verified (round 5)** — same `page-ai-builder.jsx`-only import |
+| `src/features/cms/builder/page-builder-internals/useAiBuilder.js` | same path | Mailpurse | **Done, rewired for real (round 4).** See "Fourth audit pass" above — real Supabase-bearer JSON contract, `workspaceId`/`accessToken` threaded through `PageBuilderApp`/`PageBuilderMount` |
 | `src/features/cms/reference/*.ts` | same path, or inline into real server files as Arena builds each feature | ElmapiCMS (ported patterns) | Already ported to TS, unverified against a live Postgres/build (see honest limitations below) |
 | `src/features/cms/reference/elmapicms-ai-tools/` | pattern reference only — not meant to be imported as-is | ElmapiCMS | Reference shape for the AI tool-calling agent; only `create-schema.ts` is done, rest (`manage-schema.ts`, `manage-content.ts`, `search-content.ts`, `navigate-to.ts`) follow its README's mapping table |
 | `supabase/migrations/00000000000001_cms_core__RENAME_TIMESTAMP.sql` | `supabase/migrations/<real-timestamp>_cms_core.sql` | ElmapiCMS (ported schema pattern) | **Sketch only** — rename timestamp to actual next-in-sequence, and confirm `public.is_workspace_member(workspace_id, user_id)` exists with that exact signature before applying |
@@ -317,9 +336,9 @@ in production before these):**
 | `supabase/migrations/00000000000003_cms_email__RENAME_TIMESTAMP.sql` | same, after 002 | Mixed (new, this session) | **Sketch only**, same caveat — email templates/campaigns/variants schema, see `UNIFIED_BUILD_SPEC_V2.md` §2 |
 | `src/features/cms/email/merge-tags.ts` | same path | Mailpurse (ported) | **Done, real** — personalization/merge-tag service, see `UNIFIED_BUILD_SPEC_V2.md` §3 |
 | `src/features/cms/builder/style-presets.ts` | same path | Mailpurse (ported) | **Done, real** — 14 background presets, see `UNIFIED_BUILD_SPEC_V2.md` §6 |
-| `src/features/cms/builder/schema.ts` | same path | Mailpurse (ported, v1 scope) | **Done, real** — document/section/column/widget types, validator, sanitizer. 14 email + 14 page widget types; Mailpurse's fuller page-mode list (pricing_table/faqs/tabs/etc) not yet added, see file header |
-| `src/features/cms/builder/render.ts` | same path | Mailpurse (new work at reduced scope, not a port) | **Done, real v1** — flexbox HTML renderer for every widget type in schema.ts. NOT a port of PageBuilderRenderer.php (9,866 lines) — real but intentionally smaller scope, see file header for exactly which widget types render vs. comment-out |
-| `src/features/cms/email/email-renderer.ts` | same path | New work (not in either provider as shipped) | **Done, real** — table-based email HTML + CSS inlining (needs `juice` added to package.json; degrades to uninlined output if missing, does not throw) |
+| `src/features/cms/builder/schema.ts` | same path | Mailpurse (ported, v1 scope) | **Done, real** — document/section/column/widget types, validator, sanitizer. 14 email + 33 page widget types (19 more added round 4: faqs/pricing_table/tabs/testimonials/forms/etc, verified against real element files) |
+| `src/features/cms/builder/render.ts` | same path | Mailpurse (new work at reduced scope, not a port) | **Done, real** — flexbox HTML renderer for every widget type in schema.ts, including the 19 added round 4. NOT a port of PageBuilderRenderer.php (9,866 lines) — real but intentionally smaller scope |
+| `src/features/cms/email/email-renderer.ts` | same path | New work (not in either provider as shipped) | **Done, real** — table-based email HTML + real CSS inlining via `juice` (added to `package.json` round 5, static import, no fallback needed) |
 | `src/features/cms/builder/contract.ts` | same path | Mailpurse (ported) | **Done, real** — AI agent constants/event names/tool names, 1:1 with the real Mailpurse contract |
 | `src/features/cms/builder/ai-agent/tools.ts` | same path | Mailpurse (ported, v1 scope) | **Done, real** — system prompt + tool definitions. Widget prop hints cover the 14 implemented types in render.ts, not Mailpurse's fuller catalog |
 | `src/features/cms/builder/ai-agent/agent.ts` | same path | Mailpurse (ported, v1 scope) | **Done, real** — the agent loop: JSON-per-turn protocol, in-memory workspace mutation, plan tracking, finalize guard. Does not yet port the legacy screenshot-fallback's intent-gate (flagged as a follow-up in `UNIFIED_BUILD_SPEC_V2.md` §5, not done here) |
@@ -328,7 +347,7 @@ in production before these):**
 | `src/features/cms/content/fields.functions.ts` | same path | ElmapiCMS (ported, this session) | **Done, real** — field-definition CRUD + reorder, validated against `CMS_FIELD_TYPES` from `reference/field-types.ts` |
 | `src/features/cms/content/entries.functions.ts` | same path | ElmapiCMS (ported, this session) | **Done, real** — entry CRUD + draft/publish/revert/discard versioning, mirrors `ContentEntryVersioningService`. Immutable version rows, same invariant as the source |
 | `src/features/cms/pages/pages.functions.ts` | same path | New (wires builder/schema.ts + builder/render.ts to real CRUD) | **Done, real** — page CRUD + publish, refreshes cached `html_content` via `render.ts` on every save, mirrors Mailpurse's `applyBuilderHtml()`-on-save pattern |
-| `src/routes/api/public/cms-pages.$slug.ts` | same path | New (mirrors `PublicPageController::show`) | **Done, real** — public page-serving route, publishable-key only, serves cached `html_content` for published pages |
+| `src/routes/api/public/cms-pages/$.ts` | same path (replaces the earlier flat `cms-pages.$slug.ts`, round 4) | New (mirrors `PublicPageController::show`) | **Done, real** — public page-serving splat route, resolves by nested `path` first then `slug`, injects design-tokens CSS, serves cached `html_content` for published pages |
 | `src/features/cms/email/campaigns.functions.ts` | same path | Mailpurse (ported, this session) | **Done, real** — email campaign composer CRUD + A/B variants, refreshes cached HTML/plain-text via `email-renderer.ts` on every save |
 | `supabase/migrations/00000000000004_cms_pages__RENAME_TIMESTAMP.sql` | same, after 003 | New (this session) | **Sketch only**, same caveat as 001-003 — `cms_pages` + `cms_site_layouts` tables |
 | `supabase/migrations/00000000000005_cms_templates__RENAME_TIMESTAMP.sql` | same, after 004 | New (self-hosted gallery, per §3 recommendation) | **Sketch only**, same caveat |
@@ -340,38 +359,29 @@ in production before these):**
 | `src/features/cms/builder/page-builder-internals/reusable/imageUploadControl.jsx` | same path | **Bug found + fixed, this session** | An earlier commit on this branch renamed this file's `uploadUrl` prop to `workspaceId`, but 30+ call sites inside `page-builder.jsx` still pass `uploadUrl={uploadUrl}` — silently broken uploads. Reverted the prop name; the real `uploadCmsImage()` call is unchanged, the value just keeps the name `uploadUrl` and holds a workspace id |
 | `src/routes/_authenticated/cms.*.tsx` (9 route files) | same path | New — converts ElmapiCMS's admin screens + Mailpurse's page/campaign composer screens to this stack, not a redesign | **Done, real** — content types list/detail, dynamic entry editor w/ versioning UI, pages list + editor (mounts the real builder), template gallery, email campaigns list + composer (mounts the real builder in email mode) + A/B variants + merge-tag picker |
 
-## The 5 files that need real rewiring, with exact lines and exact real targets
+## The "5 files that need real rewiring" — closed, superseded by rounds 4-5
 
-Verified by reading both sides — the file as shipped, and the actual target
-repo's real APIs (not guessed):
+This section originally listed 5 files with unported CSRF/fetch calls. As of
+round 5, re-verified one by one:
 
-1. **`useAiBuilder.js`** — lines 81, 119, 186, 202: `fetch(aiModelsUrl/aiMessagesUrl/endpoint)` with `credentials: 'same-origin'` and a CSRF meta tag. Replace with a `createServerFn` calling the repo's real `src/lib/ai-gateway.server.ts` (currently exports `createDirectGeminiProvider` and siblings for OpenAI/Anthropic — check that file's full export list, more than Gemini alone, when wiring this).
-2. **`AppDashboardPanel.jsx`** — line 215: `fetch('/admin/pages/${savedPageId}/supabase/auth-providers')` + CSRF header (line 219). This specific endpoint is Laravel/Supabase-auth-provider admin plumbing that may not have a CRM equivalent at all — confirm with the user whether this panel's feature (managing auth providers per page) is even wanted before porting it, rather than assuming it transfers.
-3. **`InlineEditToolbar.jsx`** — line 445 (CSRF token into FormData), line 447 (`fetch(imageUploadUrl)`). Route through whatever file-upload server fn the CRM already uses for other image uploads (grep the real repo for an existing upload `createServerFn` before writing a new one — don't duplicate upload infrastructure).
-4. **`AiBuilderFoundryPanel.jsx`** — line 5 (CSRF meta read), line 264 (`fetch(suggestionsUrl)`). Same `ai-gateway.server.ts` target as #1.
-5. **`reusable/imageUploadControl.jsx`** — line 4 (CSRF), line 16 (`fetch(uploadUrl)`). Same upload-plumbing note as #3 — likely the same underlying server fn as InlineEditToolbar's upload.
+1. **`useAiBuilder.js`** — rewired round 4 (see "Fourth audit pass" above).
+2. **`AppDashboardPanel.jsx`**, **`AiBuilderFoundryPanel.jsx`** — round 5
+   traced both to Mailpurse's separate `page-ai-builder.jsx` entry point
+   (whole-app-from-a-prompt generator), confirmed via grep of Mailpurse's
+   own source that neither is imported by the actual ported `page-builder.jsx`.
+   Not a gap in this module — correctly out of scope, not rewired.
+3. **`InlineEditToolbar.jsx`** — same round-5 finding: also
+   `page-ai-builder.jsx`-only, not reachable from the ported builder. The
+   earlier "Done, rewired for real" note elsewhere in this doc for this file
+   was wrong (contradicted itself against this section) and has been
+   corrected in the table above.
+4. **`reusable/imageUploadControl.jsx`** — rewired in an earlier round (real
+   `uploadCmsImage()` call, no CSRF left); round 4 fixed a second bug in it
+   (wrong relative-import depth to `media-upload.ts`).
 
-The real `createServerFn` shape to follow (verified from `src/lib/demo/demo.functions.ts` in the target repo):
-
-```ts
-import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
-
-const inputSchema = z.object({ /* ... */ });
-
-export const myCmsAction = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => inputSchema.parse(data ?? {}))
-  .handler(async ({ data }) => {
-    // real logic here
-  });
-```
-
-Webhook event registration (for `webhook-model.ts`'s ported event catalogue):
-the real event list lives in `src/lib/webhooks/events.ts` as a `WEBHOOK_EVENTS`
-const array (currently `contact.*`, `conversation.*`, `message.*`, `deal.*`,
-`campaign.*`, `invoice.*`, `workflow.*`) — add `cms.*` event types there, and
-register dispatch through `src/lib/webhooks/dispatch.server.ts`, not a new
-delivery path.
+Webhook event registration — done round 4: `cms.page.*`/`cms.entry.*` added
+to the real `WEBHOOK_EVENTS` array in `src/lib/webhooks/events.ts`, dispatch
+through the real `enqueueWebhookEvent()`/`dispatch.server.ts`, not a new path.
 
 ## Honest limitations, carried over from BUILD_SPEC.md §5c — don't skip these
 
