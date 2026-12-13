@@ -1,0 +1,212 @@
+/**
+ * Entry editor: a dynamic form built from the content type's field
+ * definitions, plus draft/publish/revert/discard controls and version
+ * history. Converts ElmapiCMS's content-entry edit screen + its
+ * versioning UI (ContentEntryVersioningService) — see
+ * docs/cms/ELMAPICMS_FULL_CATALOG.md §3-4.
+ */
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { History, RotateCcw, Undo2, UploadCloud } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { AppTopbar } from "@/components/app/app-topbar";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  useUpdateEntryDraft,
+  usePublishEntry,
+  useRevertEntryToVersion,
+  useDiscardUnpublishedChanges,
+  useEntryVersions,
+} from "@/features/cms/hooks/use-cms";
+import { useQuery } from "@tanstack/react-query";
+
+export const Route = createFileRoute("/_authenticated/cms/entries/$entryId")({
+  component: EntryEditorPage,
+});
+
+function useEntry(entryId: string) {
+  return useQuery({
+    queryKey: ["cms", "entry", entryId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("cms_entries").select("*").eq("id", entryId).single();
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+function useContentTypeFields(contentTypeId: string | undefined) {
+  return useQuery({
+    queryKey: ["cms", "fields-for-entry", contentTypeId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("cms_fields").select("*").eq("content_type_id", contentTypeId!).order("sort_order");
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!contentTypeId,
+  });
+}
+
+function FieldInput({ field, value, onChange }: { field: any; value: unknown; onChange: (v: unknown) => void }) {
+  switch (field.type) {
+    case "longtext":
+    case "richtext":
+      return <Textarea value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} rows={5} />;
+    case "boolean":
+      return <Switch checked={!!value} onCheckedChange={onChange} />;
+    case "number":
+      return <Input type="number" value={(value as number) ?? ""} onChange={(e) => onChange(Number(e.target.value))} />;
+    case "date":
+      return <Input type="date" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />;
+    case "datetime":
+      return <Input type="datetime-local" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />;
+    case "color":
+      return <Input type="color" value={(value as string) ?? "#000000"} onChange={(e) => onChange(e.target.value)} />;
+    case "email":
+      return <Input type="email" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />;
+    case "password":
+      return <Input type="password" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />;
+    case "media":
+      return (
+        <div className="flex items-center gap-2">
+          <Input value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} placeholder="Media URL" />
+          <Button type="button" variant="outline" size="icon">
+            <UploadCloud className="h-4 w-4" />
+          </Button>
+        </div>
+      );
+    default:
+      return <Input value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />;
+  }
+}
+
+function EntryEditorPage() {
+  const { entryId } = Route.useParams();
+  const { data: entry, isLoading } = useEntry(entryId);
+  const { data: fields } = useContentTypeFields(entry?.content_type_id);
+  const { data: versions } = useEntryVersions(entryId);
+
+  const updateDraft = useUpdateEntryDraft();
+  const publish = usePublishEntry();
+  const revert = useRevertEntryToVersion();
+  const discard = useDiscardUnpublishedChanges();
+
+  const [draftContent, setDraftContent] = useState<Record<string, unknown>>({});
+
+  useEffect(() => {
+    if (entry?.draft_content) setDraftContent(entry.draft_content);
+  }, [entry?.id]);
+
+  if (isLoading || !entry) {
+    return <p className="p-6 text-sm text-muted-foreground">Loading…</p>;
+  }
+
+  const setFieldValue = (name: string, value: unknown) => setDraftContent((prev) => ({ ...prev, [name]: value }));
+
+  const handleSaveDraft = async () => {
+    await updateDraft.mutateAsync({ data: { id: entryId, draftContent } });
+    toast.success("Draft saved");
+  };
+
+  const handlePublish = async () => {
+    await handleSaveDraft();
+    await publish.mutateAsync({ data: { id: entryId } });
+    toast.success("Published");
+  };
+
+  return (
+    <div className="flex h-full flex-col">
+      <AppTopbar title="Edit entry" />
+      <div className="flex items-center justify-between border-b px-6 py-3">
+        <div className="flex items-center gap-2">
+          <Badge variant={entry.state === "published" ? "default" : "secondary"}>{entry.state}</Badge>
+          {entry.is_draft_dirty && <Badge variant="outline">Unpublished changes</Badge>}
+        </div>
+        <div className="flex items-center gap-2">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="sm">
+                <History className="mr-1.5 h-4 w-4" /> Version history
+              </Button>
+            </SheetTrigger>
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>Version history</SheetTitle>
+              </SheetHeader>
+              <div className="mt-4 space-y-2">
+                {!versions || versions.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No published versions yet.</p>
+                ) : (
+                  versions.map((v: any) => (
+                    <div key={v.id} className="flex items-center justify-between rounded-md border px-3 py-2">
+                      <div>
+                        <p className="text-sm font-medium">Version {v.version_number}</p>
+                        <p className="text-xs text-muted-foreground">{new Date(v.published_at ?? v.created_at).toLocaleString()}</p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={async () => {
+                          const updated = await revert.mutateAsync({ data: { id: entryId, versionNumber: v.version_number } });
+                          setDraftContent(updated.draft_content);
+                          toast.success(`Reverted to version ${v.version_number}`);
+                        }}
+                      >
+                        <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Revert to this
+                      </Button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
+          {entry.published_version_id && entry.is_draft_dirty && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                const updated = await discard.mutateAsync({ data: { id: entryId } });
+                setDraftContent(updated.draft_content);
+                toast.success("Discarded unpublished changes");
+              }}
+            >
+              <Undo2 className="mr-1.5 h-4 w-4" /> Discard changes
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={handleSaveDraft} disabled={updateDraft.isPending}>
+            Save draft
+          </Button>
+          <Button size="sm" onClick={handlePublish} disabled={publish.isPending}>
+            Publish
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="mx-auto max-w-2xl space-y-5">
+          {!fields || fields.length === 0 ? (
+            <p className="text-sm text-muted-foreground">This content type has no fields yet — add some first.</p>
+          ) : (
+            fields.map((field: any) => (
+              <div key={field.id} className="space-y-1.5">
+                <Label>
+                  {field.label}
+                  {field.validations?.required && <span className="ml-1 text-destructive">*</span>}
+                </Label>
+                {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
+                <FieldInput field={field} value={draftContent[field.name]} onChange={(v) => setFieldValue(field.name, v)} />
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

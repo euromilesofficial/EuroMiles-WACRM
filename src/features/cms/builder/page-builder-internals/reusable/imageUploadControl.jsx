@@ -2,24 +2,26 @@ import React, { useRef, useState } from 'react';
 import { uploadCmsImage } from '../../media-upload';
 
 /**
- * Was a Laravel CSRF-token fetch to a `workspaceId` route; now a direct
+ * Was a Laravel CSRF-token fetch to a `uploadUrl` route; now a direct
  * Supabase storage upload via `uploadCmsImage` (see media-upload.ts),
  * matching the real app's existing `branding/upload.ts` pattern. The
- * `workspaceId` prop below is kept as `workspaceId` everywhere it's threaded
- * through this file, so the rename is visible at every call site rather
- * than quietly overloading the old prop name.
+ * `uploadUrl` prop is kept as-is (not renamed to workspaceId) because
+ * page-builder.jsx has 30+ call sites passing `uploadUrl={uploadUrl}` down
+ * into this file's exported components — renaming the prop here without
+ * touching every call site silently breaks uploads everywhere. The value
+ * PageBuilderMount.tsx passes through that same prop is the workspace id.
  */
-async function uploadImageFile(workspaceId, file) {
-    if (!workspaceId || !file) {
+async function uploadImageFile(uploadUrl, file) {
+    if (!uploadUrl || !file) {
         return '';
     }
-    const { url } = await uploadCmsImage(file, workspaceId);
+    const { url } = await uploadCmsImage(file, uploadUrl);
     return url;
 }
 
 export { uploadImageFile };
 
-function DropzoneUpload({ workspaceId, onUploaded, accept = 'image/png,image/jpeg,image/jpg,image/gif,image/webp,image/svg+xml' }) {
+function DropzoneUpload({ uploadUrl, onUploaded, accept = 'image/png,image/jpeg,image/jpg,image/gif,image/webp,image/svg+xml' }) {
     const inputRef = useRef(null);
     const [isDragging, setIsDragging] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
@@ -32,7 +34,7 @@ function DropzoneUpload({ workspaceId, onUploaded, accept = 'image/png,image/jpe
         if (!file) return;
         setIsUploading(true);
         try {
-            const url = await uploadImageFile(workspaceId, file);
+            const url = await uploadImageFile(uploadUrl, file);
             onUploaded(url);
         } catch (err) {
             window.alert(err && err.message ? err.message : 'Upload failed');
@@ -130,7 +132,7 @@ function DropzoneUpload({ workspaceId, onUploaded, accept = 'image/png,image/jpe
     );
 }
 
-export function UploadButton({ workspaceId, onUploaded, accept = 'image/png,image/jpeg,image/jpg,image/gif,image/webp,image/svg+xml', buttonClassName = '' }) {
+export function UploadButton({ uploadUrl, onUploaded, accept = 'image/png,image/jpeg,image/jpg,image/gif,image/webp,image/svg+xml', buttonClassName = '' }) {
     const inputRef = useRef(null);
 
     return (
@@ -146,7 +148,7 @@ export function UploadButton({ workspaceId, onUploaded, accept = 'image/png,imag
                     if (!file) return;
 
                     try {
-                        const url = await uploadImageFile(workspaceId, file);
+                        const url = await uploadImageFile(uploadUrl, file);
                         onUploaded(url);
                     } catch (err) {
                         window.alert(err && err.message ? err.message : 'Upload failed');
@@ -171,7 +173,7 @@ export function UploadButton({ workspaceId, onUploaded, accept = 'image/png,imag
 export function ImageUrlUploadControl({
     value,
     onChange,
-    workspaceId,
+    uploadUrl,
     onUploaded,
     onRemove,
     placeholder = 'Enter image URL',
@@ -238,11 +240,11 @@ export function ImageUrlUploadControl({
 
     const handleFile = async (file) => {
         if (!file) return;
-        if (!workspaceId) return;
+        if (!uploadUrl) return;
 
         setIsUploading(true);
         try {
-            const url = await uploadImageFile(workspaceId, file);
+            const url = await uploadImageFile(uploadUrl, file);
             handleUploaded(url);
         } catch (err) {
             window.alert(err && err.message ? err.message : 'Upload failed');
@@ -318,7 +320,7 @@ export function ImageUrlUploadControl({
                                     e.stopPropagation();
                                     triggerPicker();
                                 }}
-                                disabled={!workspaceId || isUploading}
+                                disabled={!uploadUrl || isUploading}
                                 className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 bg-white/90 text-gray-700 shadow-sm hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed dark:border-gray-700 dark:bg-gray-900/80 dark:text-gray-200"
                                 title="Change"
                                 aria-label="Change"
@@ -491,7 +493,7 @@ export function ImageUrlUploadControl({
 export function MultiImageUploadControl({
     value,
     onChange,
-    workspaceId,
+    uploadUrl,
     accept = 'image/png,image/jpeg,image/jpg,image/gif,image/webp,image/svg+xml',
 }) {
     const inputRef = useRef(null);
@@ -515,7 +517,7 @@ export function MultiImageUploadControl({
 
     const triggerPicker = (mode, index) => {
         actionRef.current = { mode: mode === 'replace' ? 'replace' : 'new', index: Number.isFinite(Number(index)) ? Number(index) : -1 };
-        if (!workspaceId) {
+        if (!uploadUrl) {
             const url = window.prompt('Image URL');
             if (!url) return;
             if (actionRef.current.mode === 'replace' && actionRef.current.index >= 0) {
@@ -532,10 +534,10 @@ export function MultiImageUploadControl({
 
     const handleFile = async (file) => {
         if (!file) return;
-        if (!workspaceId) return;
+        if (!uploadUrl) return;
         setIsUploading(true);
         try {
-            const url = await uploadImageFile(workspaceId, file);
+            const url = await uploadImageFile(uploadUrl, file);
             const next = normalized.slice();
             if (actionRef.current.mode === 'replace' && actionRef.current.index >= 0 && actionRef.current.index < next.length) {
                 next[actionRef.current.index] = { url };

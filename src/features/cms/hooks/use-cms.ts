@@ -1,0 +1,281 @@
+/**
+ * React Query hooks wrapping every CMS/email server function, matching
+ * this repo's real pattern (see src/hooks/use-marketing.ts): useServerFn()
+ * to bind a createServerFn, useQuery/useMutation around it, invalidate the
+ * relevant query key on success.
+ */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  createContentType,
+  updateContentType,
+  deleteContentType,
+  listContentTypes,
+} from "../content/content-types.functions";
+import { createField, updateField, deleteField, reorderFields, listFields } from "../content/fields.functions";
+import {
+  createEntry,
+  updateEntryDraft,
+  publishEntry,
+  revertEntryToVersion,
+  discardUnpublishedChanges,
+  listEntryVersions,
+  listEntries,
+  deleteEntry,
+} from "../content/entries.functions";
+import { createPage, savePageDraft, publishPage, unpublishPage, listPages, deletePage } from "../pages/pages.functions";
+import {
+  createEmailCampaign,
+  saveEmailCampaignDraft,
+  createEmailCampaignVariant,
+  listEmailCampaigns,
+  deleteEmailCampaign,
+} from "../email/campaigns.functions";
+import { listTemplates, saveAsTemplate, applyTemplateToPage, applyTemplateToCampaign, deleteTemplate } from "../templates/templates.functions";
+
+/* ---------- Content types ---------- */
+
+export function useContentTypes(workspaceId: string | undefined) {
+  const fn = useServerFn(listContentTypes);
+  return useQuery({
+    queryKey: ["cms", "content-types", workspaceId],
+    queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
+    enabled: !!workspaceId,
+  });
+}
+
+export function useCreateContentType() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createContentType);
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "content-types"] }),
+  });
+}
+
+export function useUpdateContentType() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(updateContentType);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "content-types"] }) });
+}
+
+export function useDeleteContentType() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteContentType);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "content-types"] }) });
+}
+
+/* ---------- Fields ---------- */
+
+export function useFields(contentTypeId: string | undefined) {
+  const fn = useServerFn(listFields);
+  return useQuery({
+    queryKey: ["cms", "fields", contentTypeId],
+    queryFn: () => fn({ data: { contentTypeId: contentTypeId! } }),
+    enabled: !!contentTypeId,
+  });
+}
+
+export function useCreateField() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createField);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "fields"] }) });
+}
+
+export function useUpdateField() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(updateField);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "fields"] }) });
+}
+
+export function useDeleteField() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteField);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "fields"] }) });
+}
+
+export function useReorderFields() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(reorderFields);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "fields"] }) });
+}
+
+/* ---------- Entries ---------- */
+
+export function useEntries(contentTypeId: string | undefined, state?: "draft" | "published" | "trashed") {
+  const fn = useServerFn(listEntries);
+  return useQuery({
+    queryKey: ["cms", "entries", contentTypeId, state],
+    queryFn: () => fn({ data: { contentTypeId: contentTypeId!, state } }),
+    enabled: !!contentTypeId,
+  });
+}
+
+export function useEntryVersions(entryId: string | undefined) {
+  const fn = useServerFn(listEntryVersions);
+  return useQuery({
+    queryKey: ["cms", "entry-versions", entryId],
+    queryFn: () => fn({ data: { entryId: entryId! } }),
+    enabled: !!entryId,
+  });
+}
+
+function invalidateEntries(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["cms", "entries"] });
+  queryClient.invalidateQueries({ queryKey: ["cms", "entry-versions"] });
+}
+
+export function useCreateEntry() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createEntry);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function useUpdateEntryDraft() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(updateEntryDraft);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function usePublishEntry() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(publishEntry);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function useRevertEntryToVersion() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(revertEntryToVersion);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function useDiscardUnpublishedChanges() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(discardUnpublishedChanges);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function useDeleteEntry() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteEntry);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+/* ---------- Pages ---------- */
+
+export function usePages(workspaceId: string | undefined) {
+  const fn = useServerFn(listPages);
+  return useQuery({
+    queryKey: ["cms", "pages", workspaceId],
+    queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
+    enabled: !!workspaceId,
+  });
+}
+
+function invalidatePages(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["cms", "pages"] });
+}
+
+export function useCreatePage() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createPage);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
+}
+
+export function useSavePageDraft() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(savePageDraft);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
+}
+
+export function usePublishPage() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(publishPage);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
+}
+
+export function useUnpublishPage() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(unpublishPage);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
+}
+
+export function useDeletePage() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deletePage);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
+}
+
+/* ---------- Email campaigns ---------- */
+
+export function useEmailCampaigns(workspaceId: string | undefined) {
+  const fn = useServerFn(listEmailCampaigns);
+  return useQuery({
+    queryKey: ["cms", "email-campaigns", workspaceId],
+    queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
+    enabled: !!workspaceId,
+  });
+}
+
+function invalidateCampaigns(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["cms", "email-campaigns"] });
+}
+
+export function useCreateEmailCampaign() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createEmailCampaign);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateCampaigns(queryClient) });
+}
+
+export function useSaveEmailCampaignDraft() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(saveEmailCampaignDraft);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateCampaigns(queryClient) });
+}
+
+export function useCreateEmailCampaignVariant() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createEmailCampaignVariant);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateCampaigns(queryClient) });
+}
+
+export function useDeleteEmailCampaign() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteEmailCampaign);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateCampaigns(queryClient) });
+}
+
+/* ---------- Templates ---------- */
+
+export function useTemplates(workspaceId: string | undefined, kind: "page" | "email") {
+  const fn = useServerFn(listTemplates);
+  return useQuery({
+    queryKey: ["cms", "templates", workspaceId, kind],
+    queryFn: () => fn({ data: { workspaceId: workspaceId!, kind } }),
+    enabled: !!workspaceId,
+  });
+}
+
+export function useSaveAsTemplate() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(saveAsTemplate);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "templates"] }) });
+}
+
+export function useApplyTemplateToPage() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(applyTemplateToPage);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
+}
+
+export function useApplyTemplateToCampaign() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(applyTemplateToCampaign);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateCampaigns(queryClient) });
+}
+
+export function useDeleteTemplate() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteTemplate);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "templates"] }) });
+}

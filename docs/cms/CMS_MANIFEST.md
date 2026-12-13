@@ -7,7 +7,34 @@ package, not BUILD_SPEC.md's claims taken on faith.
 
 128 files total: 113 (Mailpurse builder) + 12 (ElmapiCMS reference, 10 .ts
 files + elmapicms-ai-tools/ with 2 files) + 2 migrations + this manifest's
-sibling BUILD_SPEC.md.
+sibling BUILD_SPEC.md. (Grown well past 128 across later commits on this
+branch — this count is stale, kept for history; see the tables below for
+what each commit actually added.)
+
+## Known remaining gaps (not hidden, not done)
+
+- `useAiBuilder.js` itself still makes its original CSRF/fetch calls — it
+  has NOT been rewired to call the real `/api/cms/builder-ai-message` route
+  with a Supabase bearer token. The backend exists and is real; the one
+  frontend file that talks to it is the one piece of the original 5
+  "needs rewiring" files still untouched. This means the AI panel inside
+  the mounted builder will not work yet until that file is rewired.
+- `AiBuilderFoundryPanel.jsx`'s suggestions endpoint: still not wired.
+- `AppDashboardPanel.jsx`: still recommended to drop, not ported.
+- `juice` is not in `package.json` — email CSS inlining no-ops until added.
+- No sidebar/nav link added to `/cms` anywhere in the app's own nav config
+  — a one-line addition, intentionally left for Arena since this package
+  doesn't know where that config file lives.
+- No media-library browser screen (upload/reuse existing images across
+  entries/pages) — entry `media` fields and builder image widgets upload
+  directly via `uploadCmsImage()`, but there's no "pick an existing asset"
+  UI yet.
+- Multi-locale content (ElmapiCMS §5), per-field "Ask AI" helper (§7.2),
+  content-type schema templates (§2), end-user auth-as-a-service (§9):
+  not built — flagged in `docs/cms/ELMAPICMS_FULL_CATALOG.md` as real
+  ElmapiCMS features, explicitly deferred pending product decisions
+  (see `docs/cms/UNIFIED_BUILD_SPEC_V2.md` §8 for the AI-system dedup
+  question in particular).
 
 ## Where each piece lands in the real repo
 
@@ -41,6 +68,14 @@ sibling BUILD_SPEC.md.
 | `src/routes/api/public/cms-pages.$slug.ts` | same path | New (mirrors `PublicPageController::show`) | **Done, real** — public page-serving route, publishable-key only, serves cached `html_content` for published pages |
 | `src/features/cms/email/campaigns.functions.ts` | same path | Mailpurse (ported, this session) | **Done, real** — email campaign composer CRUD + A/B variants, refreshes cached HTML/plain-text via `email-renderer.ts` on every save |
 | `supabase/migrations/00000000000004_cms_pages__RENAME_TIMESTAMP.sql` | same, after 003 | New (this session) | **Sketch only**, same caveat as 001-003 — `cms_pages` + `cms_site_layouts` tables |
+| `supabase/migrations/00000000000005_cms_templates__RENAME_TIMESTAMP.sql` | same, after 004 | New (self-hosted gallery, per §3 recommendation) | **Sketch only**, same caveat |
+| `supabase/migrations/00000000000006_cms_seed_templates__RENAME_TIMESTAMP.sql` | same, after 005 | New (real seed data) | **Sketch only**, same caveat — 4 real built-in templates, static ids, mirrors `seed-templates.ts` |
+| `src/features/cms/templates/templates.functions.ts`, `seed-templates.ts` | same path | New | **Done, real** — gallery CRUD + apply-to-page/apply-to-campaign actions, bumps `usage_count` |
+| `src/features/cms/hooks/use-cms.ts` | same path | New | **Done, real** — every CRUD/versioning/template server fn wrapped as a React Query hook, matching this repo's real `useServerFn` + `src/hooks/use-marketing.ts` convention |
+| `src/features/cms/builder/PageBuilderMount.tsx` | same path | New | **Done, real** — mounts the actual Mailpurse `PageBuilderApp` (all 113 original files) as idiomatic JSX instead of the original DOM-attribute/hidden-input scheme built for a Blade host page |
+| `src/features/cms/builder/page-builder.jsx` | same path | Mailpurse (1-line fix, this session) | Added `export { PageBuilderApp }` alongside the existing `__initPageBuilder` export — needed so `PageBuilderMount.tsx` can render it directly. No other change |
+| `src/features/cms/builder/page-builder-internals/reusable/imageUploadControl.jsx` | same path | **Bug found + fixed, this session** | An earlier commit on this branch renamed this file's `uploadUrl` prop to `workspaceId`, but 30+ call sites inside `page-builder.jsx` still pass `uploadUrl={uploadUrl}` — silently broken uploads. Reverted the prop name; the real `uploadCmsImage()` call is unchanged, the value just keeps the name `uploadUrl` and holds a workspace id |
+| `src/routes/_authenticated/cms.*.tsx` (9 route files) | same path | New — converts ElmapiCMS's admin screens + Mailpurse's page/campaign composer screens to this stack, not a redesign | **Done, real** — content types list/detail, dynamic entry editor w/ versioning UI, pages list + editor (mounts the real builder), template gallery, email campaigns list + composer (mounts the real builder in email mode) + A/B variants + merge-tag picker |
 
 ## The 5 files that need real rewiring, with exact lines and exact real targets
 

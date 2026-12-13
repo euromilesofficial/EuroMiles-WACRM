@@ -15405,4 +15405,4 @@ function WidgetInspector({ widget, onChange, uploadUrl, megaMenus = [], editTab 
 
 const { __initPageBuilder } = createPageBuilderRuntime({ PageBuilderApp });
 
-export { __initPageBuilder };
+export { __initPageBuilder, PageBuilderApp };
