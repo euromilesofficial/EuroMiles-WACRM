@@ -594,16 +594,38 @@ MAILPURSE_CMS_CATALOG.md) and keep hunting gaps without stopping. Shipped:
    DNS-resolving IP-range checks on create, update, and — the part that
    actually closes the DNS-rebinding hole — again right before every send.
 
-Still open from the two catalogs, deliberately not built this round:
-ElmapiCMS's end-user-auth-as-a-service (9 models, OAuth2/PKCE, JWT
-rotation — a different, much larger product surface than "CMS + email";
-the catalog's own verdict was "likely out of scope for v1," reaffirmed
-here), project-level templates (catalog's own "recommend skipping"),
-OpenAPI doc generation for the public content API, customizable per-user
-list-view columns, multi-locale content linking/translation UI (columns
-exist, no UI), direct-to-storage S3 multipart upload (current single-PUT
-path is fine until large-file/video needs arise), and per-field "Ask AI"
-text-improve helper.
+Continued in the same pass (still under the "migrate everything real and
+in-scope from both catalogs" instruction):
+
+6. **Customizable entries list columns** (ElmapiCMS `ColumnSetting`) —
+   per-user, per-content-type column picker (`cms_column_settings`, scoped
+   to the owning user, not workspace-shared — a personal UI preference).
+7. **Per-field "Ask AI" text helper** (ElmapiCMS `ContentTextAgent`) — a
+   small single-field improve/generate tool on every longtext/richtext
+   field in the entry editor, reusing the same single-shot
+   `ai-gateway.server.ts` pattern `generateEmailText` already established.
+8. **Multi-locale content linking + translate-with-AI** (ElmapiCMS
+   `ContentEntryTranslationService`) — `cms_entries.locale`/
+   `translation_group_id` existed since the first migration with zero
+   linking/creation logic behind them. Added link/unlink, as-is copy into
+   a new locale, and AI machine-translation (collects every string value
+   out of `draft_content`, translates in one batched call, restores them
+   into the original structure so field types/keys never change).
+9. **Per-content-type entry export/import** (ElmapiCMS `ContentController`
+   export/import — a narrower, content-only slice of the portable-package
+   idea; no project/schema packaging) — download/upload a content type's
+   entries as one JSON file.
+
+Still open from the two catalogs, deliberately not built: ElmapiCMS's
+end-user-auth-as-a-service (9 models, OAuth2/PKCE, JWT rotation — a
+different, much larger product surface than "CMS + email"; the catalog's
+own verdict was "likely out of scope for v1," reaffirmed here),
+project-level templates (catalog's own "recommend skipping"), OpenAPI doc
+generation for the public content API (no public content API exists yet —
+BUILD_SPEC's own "what not to build yet" phase-1 decision, so this has no
+prerequisite to document against), and direct-to-storage S3 multipart
+upload (current single-PUT path is fine until large-file/video needs
+arise).
 
 ## Supersession notice, unchanged from BUILD_SPEC.md
 
