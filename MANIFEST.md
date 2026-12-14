@@ -507,6 +507,59 @@ phase 1. No MCP server until the AI tools it wraps exist and work in-app
 first. Smallest real pilot to ship end-to-end first: the announcement bar
 (one global content block, no page-builder complexity).
 
+## Sixth audit pass — gap sweep ("enterprise-grade, no duplication")
+
+Triggered by an explicit instruction to close remaining gaps for an
+"enterprise-grade CMS and email newsletter system" while avoiding any
+duplication of real CRM infra. Checked `src/features/marketing/campaigns`
+and `src/features/marketing/automation` first — both are empty README
+scaffolds, no real code — and `src/features/crm/contacts`/`src/lib/email/*`
+— both real and extended rather than duplicated. Shipped, in order:
+
+1. **Page version history / revert** — `cms_entries` had real
+   publish/revert versioning (`cms_entry_versions`); `cms_pages`, the
+   module's primary content type, had none — every save permanently
+   overwrote `builder_data`/`html_content` with no undo. Added
+   `cms_page_versions` (migration 00000000000012), mirroring the entries
+   pattern exactly: snapshot-on-publish only, 50-version retention cap,
+   revert re-publishes as a new version (never a dangling draft). UI:
+   "History" dialog in the page editor toolbar.
+2. **Email campaign sending, audience, delivery reports** — extended the
+   real `contacts` table (not a new "subscribers" entity) and the real
+   `email_accounts`/`sendResendEmail()` sender (not a second one) to
+   actually send `cms_email_campaigns` to a tag-filtered audience, track
+   per-recipient delivery (`cms_email_campaign_sends`), and show a
+   delivery report. Documented as synchronous/not queued — an honest
+   limitation; a real queue belongs to `marketing/automation` once that
+   scaffold is built, not duplicated here.
+3. **Sitemap.xml, robots.txt, per-page noindex** — nothing generated
+   either anywhere in this module. New `cms_pages.seo_noindex` column,
+   `cms-sitemap[.]xml.ts`/`cms-robots[.]txt.ts` (per-workspace, same
+   `?workspaceId=` convention as `cms-pages/$.ts`), noindex checkbox in
+   the SEO popover. Distinct from the platform's own top-level
+   `sitemap[.]xml.ts` (marketing site, booking pages, vcards) — checked
+   that file first; not a duplicate, a different site's sitemap.
+4. **Bounce/complaint suppression** — Resend's `email.bounced`/
+   `email.complained` webhook events were never handled (only
+   `email.received`, for the inbox). Added a branch in the existing
+   per-account webhook endpoint (already signature-verified) that marks
+   matching contacts `email_unsubscribed`, closing the loop with the
+   sending feature above.
+5. **Rate limiting on the public lead-form submit route** — had only a
+   honeypot. Reused the chat widget's existing in-memory limiter
+   (`checkWidgetRate`) rather than building a second one.
+6. Fixed a stale "9 migrations" count in `install-cms-module.mjs`'s help
+   text (there are 13 now; the script's actual file-discovery was already
+   dynamic, only the printed text was stale).
+
+Still open, lower priority / deliberately deferred: `cms_site_layouts` and
+`cms_email_campaigns` have no version history (pages were the priority —
+the module's primary content type); scheduled campaign *sending* (the
+`status` column has always allowed `'scheduled'` but nothing sets or acts
+on it — per that column's own comment from day 1, sending automation
+belongs to `marketing/automation` once real, not to this module, so this
+was left alone on purpose, not missed).
+
 ## Supersession notice, unchanged from BUILD_SPEC.md
 
 `wacrm-app` (real React UI + `BACKEND-PLAN.md`) is the primary skeleton as of
