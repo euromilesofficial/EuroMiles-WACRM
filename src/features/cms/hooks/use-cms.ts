@@ -32,6 +32,7 @@ import {
   duplicateEntry,
   bulkTrashEntries,
   bulkPublishEntries,
+  improveFieldText,
 } from "../content/entries.functions";
 import {
   createPage,
@@ -272,6 +273,11 @@ export function useBulkPublishEntries() {
   const queryClient = useQueryClient();
   const fn = useServerFn(bulkPublishEntries);
   return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
+}
+
+export function useImproveFieldText() {
+  const fn = useServerFn(improveFieldText);
+  return useMutation({ mutationFn: fn });
 }
 
 /* ---------- Pages ---------- */

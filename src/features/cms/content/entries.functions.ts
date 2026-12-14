@@ -519,3 +519,40 @@ export const bulkPublishEntries = createServerFn({ method: "POST" })
     }
     return results;
   });
+
+const improveFieldTextSchema = z.object({
+  currentText: z.string().max(20000),
+  instruction: z.string().min(1).max(300),
+});
+
+/**
+ * Per-field "Ask AI" text helper — ports ElmapiCMS's ContentTextAgent
+ * (ELMAPICMS_FULL_CATALOG.md §7.2: a tiny 27-line single-field improve/
+ * generate helper, explicitly distinct from the big tool-calling page-
+ * builder agent and from the standalone email-text generator). Same
+ * single-shot generateText pattern as campaigns.functions.ts's
+ * generateEmailText — reuses the real ai-gateway.server.ts, not a new
+ * AI integration.
+ */
+export const improveFieldText = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => improveFieldTextSchema.parse(v))
+  .handler(async ({ data }) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) throw new Error("Missing GEMINI_API_KEY");
+
+    const { createDirectGeminiProvider } = await import("@/lib/ai-gateway.server");
+    const { generateText } = await import("ai");
+    const gateway = createDirectGeminiProvider(apiKey);
+    const model = gateway("gemini-2.5-flash");
+
+    const { text } = await generateText({
+      model,
+      system: "You improve or generate short pieces of content-entry field text. Respond with ONLY the resulting text — no preamble, no quotes, no markdown fences.",
+      prompt: data.currentText.trim()
+        ? `Current text:\n"""${data.currentText}"""\n\nInstruction: ${data.instruction}`
+        : `Write new text. Instruction: ${data.instruction}`,
+    });
+
+    return { text: text.trim() };
+  });

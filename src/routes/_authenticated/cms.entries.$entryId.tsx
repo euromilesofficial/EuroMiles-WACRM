@@ -8,7 +8,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { History, RotateCcw, Undo2, UploadCloud, Images } from "lucide-react";
+import { History, RotateCcw, Undo2, UploadCloud, Images, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,6 +27,7 @@ import {
   useRevertEntryToVersion,
   useDiscardUnpublishedChanges,
   useEntryVersions,
+  useImproveFieldText,
 } from "@/features/cms/hooks/use-cms";
 import { useQuery } from "@tanstack/react-query";
 
@@ -143,6 +144,48 @@ function MediaLibraryPicker({ workspaceId, onPick }: { workspaceId?: string; onP
   );
 }
 
+/** Per-field "Ask AI" helper — ElmapiCMS's ContentTextAgent (ELMAPICMS_FULL_CATALOG.md §7.2), a small single-field improve/generate tool distinct from the page-builder's own agent. */
+function AskAiTextButton({ currentText, onResult }: { currentText: string; onResult: (text: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [instruction, setInstruction] = useState("");
+  const improve = useImproveFieldText();
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="ghost" size="icon" className="h-6 w-6" title="Ask AI">
+          <Sparkles className="h-3.5 w-3.5" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-72 space-y-2">
+        <Label className="text-xs">{currentText.trim() ? "Improve this text" : "Generate text"}</Label>
+        <Input
+          value={instruction}
+          onChange={(e) => setInstruction(e.target.value)}
+          placeholder={currentText.trim() ? "e.g. make it more concise" : "e.g. a short welcome message"}
+        />
+        <Button
+          size="sm"
+          className="w-full"
+          disabled={improve.isPending || !instruction.trim()}
+          onClick={async () => {
+            try {
+              const result = await improve.mutateAsync({ data: { currentText, instruction: instruction.trim() } });
+              onResult(result.text);
+              setOpen(false);
+              setInstruction("");
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "AI request failed");
+            }
+          }}
+        >
+          {improve.isPending ? "Thinking…" : "Generate"}
+        </Button>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function FieldInput({
   field,
   value,
@@ -228,7 +271,14 @@ function FieldInput({
       );
     case "longtext":
     case "richtext":
-      return <Textarea value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} rows={5} />;
+      return (
+        <div className="relative">
+          <Textarea value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} rows={5} className="pr-8" />
+          <div className="absolute right-1 top-1">
+            <AskAiTextButton currentText={(value as string) ?? ""} onResult={onChange} />
+          </div>
+        </div>
+      );
     case "boolean":
       return <Switch checked={!!value} onCheckedChange={onChange} />;
     case "number":
