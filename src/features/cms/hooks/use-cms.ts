@@ -17,6 +17,7 @@ import {
   createContentTypeFromTemplate,
 } from "../content/content-types.functions";
 import { createField, updateField, deleteField, reorderFields, listFields } from "../content/fields.functions";
+import { getColumnSettings, saveColumnSettings } from "../content/column-settings.functions";
 import {
   createEntry,
   updateEntryDraft,
@@ -278,6 +279,24 @@ export function useBulkPublishEntries() {
 export function useImproveFieldText() {
   const fn = useServerFn(improveFieldText);
   return useMutation({ mutationFn: fn });
+}
+
+export function useColumnSettings(page: string | undefined) {
+  const fn = useServerFn(getColumnSettings);
+  return useQuery({
+    queryKey: ["cms", "column-settings", page],
+    queryFn: () => fn({ data: { page: page! } }),
+    enabled: !!page,
+  });
+}
+
+export function useSaveColumnSettings() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(saveColumnSettings);
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (_result, variables) => queryClient.invalidateQueries({ queryKey: ["cms", "column-settings", variables.data.page] }),
+  });
 }
 
 /* ---------- Pages ---------- */

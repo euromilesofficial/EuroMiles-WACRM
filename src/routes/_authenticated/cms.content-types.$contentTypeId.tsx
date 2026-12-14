@@ -6,7 +6,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, GripVertical, Copy, Undo2, Archive } from "lucide-react";
+import { Plus, Trash2, GripVertical, Copy, Undo2, Archive, Columns3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AppTopbar } from "@/components/app/app-topbar";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
 import { CMS_FIELD_TYPES, type CmsFieldType } from "@/features/cms/reference/field-types";
@@ -30,6 +31,8 @@ import {
   useRestoreEntry,
   useBulkTrashEntries,
   useContentTypes,
+  useColumnSettings,
+  useSaveColumnSettings,
 } from "@/features/cms/hooks/use-cms";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -52,6 +55,10 @@ function ContentTypeDetailPage() {
   const restoreEntry = useRestoreEntry();
   const bulkTrashEntries = useBulkTrashEntries();
   const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
+  const columnSettingsPage = `entries:${contentTypeId}`;
+  const { data: columnSettings } = useColumnSettings(columnSettingsPage);
+  const saveColumnSettings = useSaveColumnSettings();
+  const visibleColumns: string[] = columnSettings?.columns ?? [];
 
   const { data: allContentTypes } = useContentTypes(workspace?.id);
   const currentContentType = allContentTypes?.find((ct: Any) => ct.id === contentTypeId);
@@ -227,6 +234,29 @@ function ContentTypeDetailPage() {
                 </TabsList>
               </Tabs>
               <div className="flex items-center gap-2">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <Columns3 className="mr-1.5 h-4 w-4" /> Columns
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-64 space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">Show field columns</p>
+                    {(fields ?? []).map((field: Any) => (
+                      <label key={field.id} className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                          checked={visibleColumns.includes(field.name)}
+                          onCheckedChange={(checked) => {
+                            const next = checked ? [...visibleColumns, field.name] : visibleColumns.filter((c) => c !== field.name);
+                            saveColumnSettings.mutate({ data: { page: columnSettingsPage, columns: next } });
+                          }}
+                        />
+                        {field.label}
+                      </label>
+                    ))}
+                    {(fields ?? []).length === 0 && <p className="text-xs text-muted-foreground">No fields yet.</p>}
+                  </PopoverContent>
+                </Popover>
                 {selectedEntryIds.length > 0 && (
                   <Button
                     variant="outline"
@@ -281,6 +311,15 @@ function ContentTypeDetailPage() {
                     <Link to="/cms/entries/$entryId" params={{ entryId: entry.id }} className="flex-1 text-sm">
                       {entry.draft_content?.title ?? entry.id}
                     </Link>
+                    {visibleColumns.map((columnName) => {
+                      const raw = (entry.draft_content as Record<string, unknown> | null)?.[columnName];
+                      const display = raw == null ? "" : typeof raw === "object" ? JSON.stringify(raw) : String(raw);
+                      return (
+                        <span key={columnName} className="w-32 shrink-0 truncate text-xs text-muted-foreground" title={display}>
+                          {display}
+                        </span>
+                      );
+                    })}
                     <Badge variant={entry.state === "published" ? "default" : "secondary"}>{entry.state}</Badge>
                     {entry.state === "trashed" ? (
                       <Button
