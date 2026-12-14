@@ -560,6 +560,51 @@ on it — per that column's own comment from day 1, sending automation
 belongs to `marketing/automation` once real, not to this module, so this
 was left alone on purpose, not missed).
 
+## Seventh audit pass — migrating remaining cataloged features + bug fixes found along the way
+
+Triggered by an explicit instruction to migrate everything still real and
+in-scope from both source catalogs (ELMAPICMS_FULL_CATALOG.md,
+MAILPURSE_CMS_CATALOG.md) and keep hunting gaps without stopping. Shipped:
+
+1. **sendEmailCampaign race/stuck-status fix** — no guard against sending
+   empty content; a check-then-act race let two concurrent sends
+   double-fire; any setup failure after the status flip left the campaign
+   stuck in "sending" forever. Fixed with a conditional claim-update and a
+   status reset on failure.
+2. **AI page-builder chat history** (ElmapiCMS/Mailpurse: `AiBuilderMessage`)
+   — useAiBuilder.js already read `aiMessagesUrl`; nothing served it, and
+   no `pageId` was even threaded down to the builder. New
+   `cms_ai_builder_messages` table + GET/DELETE route; `pageId` now flows
+   PageBuilderMount → page-builder.jsx → useAiBuilder.js → the POST body.
+3. **SVG upload XSS scan + CSP on cms-media/$.ts** — `image/svg+xml` was an
+   allowed upload type with no content scan (Mailpurse's own upload
+   handler has one) and no mitigation at serve time; SVG is the one format
+   that can carry `<script>`, served same-origin. Added the scan plus,
+   as the actual enforcing control, `Content-Security-Policy: script-src
+   'none'; sandbox` on any SVG response.
+4. **Content-type (collection) templates** (ElmapiCMS `CollectionTemplate`)
+   — save a content type's field schema as a reusable starter, apply it
+   when creating a new content type. Distinct from the page/email template
+   gallery, which stores body content, not field schemas.
+5. **Webhook SSRF guard** (ElmapiCMS `WebhookUrlSafety`) — the real,
+   pre-existing CRM webhook dispatcher (`src/lib/webhooks/dispatch.server.ts`,
+   not CMS code) fetched any endpoint URL with no check beyond
+   creation-time HTTPS. A workspace admin could point a webhook at an
+   internal service and have the server request it on their behalf. Added
+   DNS-resolving IP-range checks on create, update, and — the part that
+   actually closes the DNS-rebinding hole — again right before every send.
+
+Still open from the two catalogs, deliberately not built this round:
+ElmapiCMS's end-user-auth-as-a-service (9 models, OAuth2/PKCE, JWT
+rotation — a different, much larger product surface than "CMS + email";
+the catalog's own verdict was "likely out of scope for v1," reaffirmed
+here), project-level templates (catalog's own "recommend skipping"),
+OpenAPI doc generation for the public content API, customizable per-user
+list-view columns, multi-locale content linking/translation UI (columns
+exist, no UI), direct-to-storage S3 multipart upload (current single-PUT
+path is fine until large-file/video needs arise), and per-field "Ask AI"
+text-improve helper.
+
 ## Supersession notice, unchanged from BUILD_SPEC.md
 
 `wacrm-app` (real React UI + `BACKEND-PLAN.md`) is the primary skeleton as of
