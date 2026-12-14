@@ -12,6 +12,7 @@
  * `workspace/<workspaceId>/...`. Not created by this file.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { sbAny } from "@/lib/supabase/untyped";
 
 export const CMS_MEDIA_MAX_BYTES = 10 * 1024 * 1024;
 
@@ -117,5 +118,59 @@ export async function listCmsMedia(workspaceId: string): Promise<CmsMediaAsset[]
 
 export async function deleteCmsMedia(path: string): Promise<void> {
   const { error } = await supabase.storage.from("cms-media").remove([path]);
+  if (error) throw error;
+}
+
+export type CmsMediaAssetMetadata = {
+  altText: string | null;
+  title: string | null;
+  caption: string | null;
+  description: string | null;
+};
+
+/**
+ * Ports ElmapiCMS's AssetMetadata (alt text/title/caption/description kept
+ * alongside the raw storage object, cms_media_assets). Direct-client reads/
+ * writes, same convention as every other function in this file — RLS on
+ * cms_media_assets already scopes rows to the caller's workspace.
+ */
+export async function getCmsMediaMetadata(workspaceId: string, storagePath: string): Promise<CmsMediaAssetMetadata> {
+  const { data, error } = await sbAny(supabase)
+    .from("cms_media_assets")
+    .select("alt_text, title, caption, description")
+    .eq("workspace_id", workspaceId)
+    .eq("storage_path", storagePath)
+    .maybeSingle();
+  if (error) throw error;
+  return {
+    altText: data?.alt_text ?? null,
+    title: data?.title ?? null,
+    caption: data?.caption ?? null,
+    description: data?.description ?? null,
+  };
+}
+
+export async function saveCmsMediaMetadata(
+  workspaceId: string,
+  storagePath: string,
+  metadata: CmsMediaAssetMetadata,
+): Promise<void> {
+  const { error } = await sbAny(supabase).from("cms_media_assets").upsert(
+    {
+      workspace_id: workspaceId,
+      storage_path: storagePath,
+      alt_text: metadata.altText,
+      title: metadata.title,
+      caption: metadata.caption,
+      description: metadata.description,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "workspace_id,storage_path" },
+  );
+  if (error) throw error;
+}
+
+export async function deleteCmsMediaMetadata(workspaceId: string, storagePath: string): Promise<void> {
+  const { error } = await sbAny(supabase).from("cms_media_assets").delete().eq("workspace_id", workspaceId).eq("storage_path", storagePath);
   if (error) throw error;
 }

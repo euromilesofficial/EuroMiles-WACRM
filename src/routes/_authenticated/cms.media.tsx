@@ -12,8 +12,20 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AppTopbar } from "@/components/app/app-topbar";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
-import { listCmsMedia, deleteCmsMedia, uploadCmsImage, type CmsMediaAsset } from "@/features/cms/media-upload";
-import { Upload, Trash2, Copy } from "lucide-react";
+import {
+  listCmsMedia,
+  deleteCmsMedia,
+  uploadCmsImage,
+  getCmsMediaMetadata,
+  saveCmsMediaMetadata,
+  deleteCmsMediaMetadata,
+  type CmsMediaAsset,
+  type CmsMediaAssetMetadata,
+} from "@/features/cms/media-upload";
+import { Upload, Trash2, Copy, Pencil } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/_authenticated/cms/media")({
   component: MediaLibraryPage,
@@ -25,6 +37,70 @@ function useCmsMedia(workspaceId: string | undefined) {
     queryFn: () => listCmsMedia(workspaceId!),
     enabled: !!workspaceId,
   });
+}
+
+function AssetMetadataButton({ workspaceId, asset }: { workspaceId: string; asset: CmsMediaAsset }) {
+  const [open, setOpen] = useState(false);
+  const [metadata, setMetadata] = useState<CmsMediaAssetMetadata | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={async (next) => {
+        setOpen(next);
+        if (next && !metadata) setMetadata(await getCmsMediaMetadata(workspaceId, asset.path));
+      }}
+    >
+      <PopoverTrigger asChild>
+        <Button size="icon" variant="ghost" className="h-6 w-6">
+          <Pencil className="h-3.5 w-3.5" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-72 space-y-2">
+        <p className="text-xs font-medium text-muted-foreground">Image metadata</p>
+        {!metadata ? (
+          <p className="text-xs text-muted-foreground">Loading…</p>
+        ) : (
+          <>
+            <div className="space-y-1">
+              <Label className="text-xs">Alt text</Label>
+              <Input
+                value={metadata.altText ?? ""}
+                onChange={(e) => setMetadata({ ...metadata, altText: e.target.value })}
+                placeholder="Describes the image for accessibility and SEO"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Title</Label>
+              <Input value={metadata.title ?? ""} onChange={(e) => setMetadata({ ...metadata, title: e.target.value })} />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Caption</Label>
+              <Input value={metadata.caption ?? ""} onChange={(e) => setMetadata({ ...metadata, caption: e.target.value })} />
+            </div>
+            <Button
+              size="sm"
+              className="w-full"
+              disabled={saving}
+              onClick={async () => {
+                setSaving(true);
+                try {
+                  await saveCmsMediaMetadata(workspaceId, asset.path, metadata);
+                  toast.success("Saved");
+                  setOpen(false);
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              {saving ? "Saving…" : "Save"}
+            </Button>
+          </>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 function MediaLibraryPage() {
@@ -86,6 +162,7 @@ function MediaLibraryPage() {
                     {asset.name}
                   </span>
                   <div className="flex shrink-0 gap-1">
+                    {workspace?.id && <AssetMetadataButton workspaceId={workspace.id} asset={asset} />}
                     <Button
                       size="icon"
                       variant="ghost"
@@ -104,6 +181,7 @@ function MediaLibraryPage() {
                       onClick={async () => {
                         if (!confirm(`Delete "${asset.name}"? This cannot be undone.`)) return;
                         await deleteCmsMedia(asset.path);
+                        if (workspace?.id) await deleteCmsMediaMetadata(workspace.id, asset.path);
                         await invalidate();
                         toast.success("Deleted");
                       }}
