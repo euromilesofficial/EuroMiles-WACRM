@@ -627,6 +627,45 @@ prerequisite to document against), and direct-to-storage S3 multipart
 upload (current single-PUT path is fine until large-file/video needs
 arise).
 
+## Eighth audit pass — remaining real gaps found by re-reading both catalogs against current state
+
+1. **Site-layout version history + revert** — `cms_page_versions` gave pages
+   real publish/revert versioning (Seventh pass); site layouts (header/
+   footer/mega-menu, global chrome reused on every page) never got it —
+   arguably higher blast radius than a single page. New
+   `cms_site_layout_versions`, same snapshot-on-publish/revert-republishes
+   shape, History sheet in `cms.site-layouts.tsx`.
+2. **Media library alt text / title / caption** (ElmapiCMS `AssetMetadata`,
+   §6) — the media library only ever listed raw storage objects; no alt
+   text was ever persisted for a CMS image, a real accessibility/SEO gap.
+   New `cms_media_assets` table + a per-asset edit popover in
+   `cms.media.tsx`.
+3. **A/B subject-line variants made to actually do something** — found
+   while re-checking the email catalog: `cms_email_campaign_variants` has
+   stored subject/content/split/winner since day 1, and the composer could
+   create a variant, but `sendEmailCampaign` never read any of it — every
+   recipient always got the main campaign regardless. This was the exact
+   "preheader" dead-feature pattern MAILPURSE_EMAIL_BUILDER_CATALOG.md §2
+   flagged in Mailpurse itself, except self-built here. Now a real random
+   split-send by `split_percentage`, plus edit/delete/winner-toggle UI.
+4. **Media upload size/mime-type limits enforced server-side**
+   (MAILPURSE_CMS_CATALOG.md §1.6's explicit flag) — `media-upload.ts`'s
+   validation was client-side only; a direct Storage API call could bypass
+   it entirely. Now enforced on the bucket itself (`file_size_limit`/
+   `allowed_mime_types`), independent of any application code path.
+5. **Entries list + pages list search** (ElmapiCMS `search()`, §3) — zero
+   search existed on either list. Both lists are already fetched
+   unpaginated, so this is a client-side substring match rather than a
+   server round trip.
+
+Still open, same reasons as before: ElmapiCMS's end-user-auth-as-a-service,
+project-level templates, OpenAPI docs (no public content API to document),
+S3 multipart upload. Lower-priority/not pursued this pass: bulk media
+metadata edit/destroy, image replace-in-place/crop (§6), webhook
+collection-scoping (§8 — the webhook system itself is a confirmed dedup
+point; only the scoping idea is net-new and is cosmetic next to the SSRF
+guard already ported).
+
 ## Supersession notice, unchanged from BUILD_SPEC.md
 
 `wacrm-app` (real React UI + `BACKEND-PLAN.md`) is the primary skeleton as of
