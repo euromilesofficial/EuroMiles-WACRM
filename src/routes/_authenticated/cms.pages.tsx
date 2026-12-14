@@ -26,6 +26,8 @@ function PagesListPage() {
 
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
+  const [search, setSearch] = useState("");
+  const filteredPages = (pages ?? []).filter((page: any) => page.title.toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <div className="flex h-full flex-col">
@@ -35,6 +37,8 @@ function PagesListPage() {
           <Link to="/cms/templates" search={{ kind: "page" }} className="text-sm text-muted-foreground hover:underline">
             Browse templates
           </Link>
+          <div className="flex items-center gap-2">
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search pages…" className="h-8 w-48" />
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button size="sm">
@@ -62,17 +66,20 @@ function PagesListPage() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
 
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
-        ) : !pages || pages.length === 0 ? (
+        ) : filteredPages.length === 0 ? (
           <Card>
-            <CardContent className="py-12 text-center text-sm text-muted-foreground">No pages yet.</CardContent>
+            <CardContent className="py-12 text-center text-sm text-muted-foreground">
+              {search.trim() ? "No pages match your search." : "No pages yet."}
+            </CardContent>
           </Card>
         ) : (
           <div className="divide-y rounded-md border">
-            {pages.map((page: any) => (
+            {filteredPages.map((page: any) => (
               <div key={page.id} className="flex items-center justify-between px-4 py-3">
                 <Link to="/cms/pages/$pageId" params={{ pageId: page.id }} className="text-sm font-medium hover:underline">
                   {page.title}
