@@ -129,6 +129,67 @@ export const createEmailCampaignVariant = createServerFn({ method: "POST" })
     return row;
   });
 
+export const listEmailCampaignVariants = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ campaignId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: rows, error } = await supabase
+      .from("cms_email_campaign_variants")
+      .select("*")
+      .eq("campaign_id", data.campaignId)
+      .order("name", { ascending: true });
+    if (error) throw error;
+    return rows;
+  });
+
+const updateVariantSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().min(1).max(50).optional(),
+  subject: z.string().optional(),
+  htmlContent: z.string().optional(),
+  splitPercentage: z.number().min(0).max(100).optional(),
+});
+
+export const updateEmailCampaignVariant = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => updateVariantSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const patch: Record<string, unknown> = {};
+    if (data.name !== undefined) patch.name = data.name;
+    if (data.subject !== undefined) patch.subject = data.subject;
+    if (data.htmlContent !== undefined) patch.html_content = data.htmlContent;
+    if (data.splitPercentage !== undefined) patch.split_percentage = data.splitPercentage;
+    const { data: row, error } = await supabase.from("cms_email_campaign_variants").update(patch).eq("id", data.id).select().single();
+    if (error) throw error;
+    return row;
+  });
+
+export const deleteEmailCampaignVariant = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { error } = await supabase.from("cms_email_campaign_variants").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const setWinningEmailCampaignVariant = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ campaignId: z.string().uuid(), variantId: z.string().uuid().nullable() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    // null variantId means "the main/control content won" — clear every variant's flag either way.
+    await supabase.from("cms_email_campaign_variants").update({ is_winner: false }).eq("campaign_id", data.campaignId);
+    if (data.variantId) {
+      const { error } = await supabase.from("cms_email_campaign_variants").update({ is_winner: true }).eq("id", data.variantId);
+      if (error) throw error;
+    }
+    return { ok: true };
+  });
+
 export const listEmailCampaigns = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .validator((v) => z.object({ workspaceId: z.string().uuid() }).parse(v))
@@ -370,6 +431,7 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
 
     let acc: Awaited<ReturnType<typeof resolveSendingAccount>>;
     let contacts: Array<{ id: string; name: string | null; email: string }>;
+    let variants: Array<{ id: string; subject: string | null; html_content: string | null; split_percentage: number | null }>;
     try {
       acc = await resolveSendingAccount(supabase, campaign.email_account_id, campaign.workspace_id);
 
@@ -386,9 +448,35 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
       if (contactsError) throw contactsError;
       if (!contactsData?.length) throw new Error("No contacts match this campaign's audience — nothing to send.");
       contacts = contactsData;
+
+      const { data: variantsData, error: variantsError } = await supabase
+        .from("cms_email_campaign_variants")
+        .select("id, subject, html_content, split_percentage")
+        .eq("campaign_id", campaign.id);
+      if (variantsError) throw variantsError;
+      variants = variantsData ?? [];
     } catch (setupError) {
       await resetToDraft();
       throw setupError;
+    }
+
+    // Ports Mailpurse's A/B subject-line testing (MAILPURSE_EMAIL_BUILDER_
+    // CATALOG.md §2) for real — cms_email_campaign_variants previously
+    // stored subject/html_content/split_percentage with nothing ever
+    // reading them at send time. Each contact is randomly assigned to one
+    // variant (by cumulative split_percentage) or the main/control content;
+    // which one is recorded on cms_email_campaign_sends.variant_id so a
+    // later delivery report could show it.
+    const totalSplit = variants.reduce((sum, v) => sum + (v.split_percentage ?? 0), 0);
+    function pickVariant(): (typeof variants)[number] | null {
+      if (variants.length === 0 || totalSplit <= 0) return null;
+      const roll = Math.random() * 100;
+      let cumulative = 0;
+      for (const v of variants) {
+        cumulative += v.split_percentage ?? 0;
+        if (roll < cumulative) return v;
+      }
+      return null; // beyond the allocated split — falls through to the main/control content
     }
 
     const { sendResendEmail } = await import("@/lib/email/send.server");
@@ -397,9 +485,10 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
     let failed = 0;
 
     for (const contact of contacts) {
+      const variant = pickVariant();
       const { data: sendRow, error: sendRowError } = await supabase
         .from("cms_email_campaign_sends")
-        .insert({ campaign_id: campaign.id, contact_id: contact.id, status: "pending" })
+        .insert({ campaign_id: campaign.id, contact_id: contact.id, status: "pending", variant_id: variant?.id ?? null })
         .select("id")
         .single();
       if (sendRowError) {
@@ -422,9 +511,9 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
           fromEmail: acc.from_email,
           fromName: acc.from_name,
           to: contact.email,
-          subject: personalizeContent(campaign.subject ?? "", recipient),
+          subject: personalizeContent(variant?.subject || campaign.subject || "", recipient),
           text: personalizeContent(campaign.plain_text_content ?? "", recipient),
-          html: personalizeContent(campaign.html_content ?? "", recipient),
+          html: personalizeContent(variant?.html_content || campaign.html_content || "", recipient),
           replyTo: acc.reply_to,
         });
         await supabase.from("cms_email_campaign_sends").update({ status: "sent", sent_at: new Date().toISOString() }).eq("id", sendRow.id);

@@ -7,7 +7,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Sparkles, Eye, Send, BarChart3 } from "lucide-react";
+import { Plus, Sparkles, Eye, Send, BarChart3, Trash2, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,6 +32,10 @@ import {
   useSendTestEmail,
   useSendEmailCampaign,
   useCampaignDeliveryReport,
+  useEmailCampaignVariants,
+  useUpdateEmailCampaignVariant,
+  useDeleteEmailCampaignVariant,
+  useSetWinningEmailCampaignVariant,
 } from "@/features/cms/hooks/use-cms";
 
 export const Route = createFileRoute("/_authenticated/cms/email-campaigns/$campaignId")({
@@ -43,17 +47,6 @@ function useCampaign(id: string) {
     queryKey: ["cms", "email-campaign", id],
     queryFn: async () => {
       const { data, error } = await supabase.from("cms_email_campaigns").select("*").eq("id", id).single();
-      if (error) throw error;
-      return data;
-    },
-  });
-}
-
-function useVariants(campaignId: string) {
-  return useQuery({
-    queryKey: ["cms", "email-campaign-variants", campaignId],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("cms_email_campaign_variants").select("*").eq("campaign_id", campaignId);
       if (error) throw error;
       return data;
     },
@@ -78,10 +71,13 @@ function EmailCampaignComposerPage() {
   const { data: workspace } = useCurrentWorkspace();
   const { session } = useAuth();
   const { data: campaign, isLoading, refetch } = useCampaign(campaignId);
-  const { data: variants, refetch: refetchVariants } = useVariants(campaignId);
+  const { data: variants, refetch: refetchVariants } = useEmailCampaignVariants(campaignId);
   const { data: resendAccounts } = useConnectedResendAccounts(workspace?.id);
   const saveDraft = useSaveEmailCampaignDraft();
   const createVariant = useCreateEmailCampaignVariant();
+  const updateVariant = useUpdateEmailCampaignVariant();
+  const deleteVariant = useDeleteEmailCampaignVariant();
+  const setWinningVariant = useSetWinningEmailCampaignVariant();
   const saveAsTemplate = useSaveAsTemplate();
   const generateEmailText = useGenerateEmailText();
   const previewPersonalized = usePreviewEmailCampaignPersonalized();
@@ -94,6 +90,7 @@ function EmailCampaignComposerPage() {
   const [previewText, setPreviewText] = useState<string | null>(null);
   const [variantDialogOpen, setVariantDialogOpen] = useState(false);
   const [variantName, setVariantName] = useState("Variant B");
+  const [variantSubject, setVariantSubject] = useState("");
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
   const [templateName, setTemplateName] = useState("");
   const [aiDialogOpen, setAiDialogOpen] = useState(false);
@@ -190,13 +187,19 @@ function EmailCampaignComposerPage() {
               <DialogHeader>
                 <DialogTitle>Add an A/B subject-line variant</DialogTitle>
               </DialogHeader>
-              <Input value={variantName} onChange={(e) => setVariantName(e.target.value)} placeholder="Variant name" />
+              <div className="space-y-2">
+                <Input value={variantName} onChange={(e) => setVariantName(e.target.value)} placeholder="Variant name" />
+                <Input value={variantSubject} onChange={(e) => setVariantSubject(e.target.value)} placeholder="Alternate subject line" />
+              </div>
               <DialogFooter>
                 <Button
                   onClick={async () => {
-                    await createVariant.mutateAsync({ data: { campaignId, name: variantName, splitPercentage: 50 } });
+                    await createVariant.mutateAsync({
+                      data: { campaignId, name: variantName, subject: variantSubject || undefined, splitPercentage: 50 },
+                    });
                     toast.success("Variant added");
                     setVariantDialogOpen(false);
+                    setVariantSubject("");
                     refetchVariants();
                   }}
                 >
@@ -415,7 +418,79 @@ function EmailCampaignComposerPage() {
             </div>
           </PopoverContent>
         </Popover>
-        {variants && variants.length > 0 && <Badge variant="outline">{variants.length} variant(s)</Badge>}
+        {variants && variants.length > 0 && (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Badge variant="outline" className="cursor-pointer">
+                {variants.length} variant(s)
+              </Badge>
+            </PopoverTrigger>
+            <PopoverContent className="w-96 space-y-3">
+              <p className="text-xs font-medium text-muted-foreground">A/B subject-line variants</p>
+              {variants.map((v: any) => (
+                <div key={v.id} className="space-y-1.5 rounded-md border p-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium">{v.name}</span>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        size="icon"
+                        variant={v.is_winner ? "default" : "ghost"}
+                        className="h-6 w-6"
+                        title="Mark as winner"
+                        onClick={async () => {
+                          await setWinningVariant.mutateAsync({ data: { campaignId, variantId: v.is_winner ? null : v.id } });
+                          refetchVariants();
+                        }}
+                      >
+                        <Trophy className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-6 w-6 text-destructive"
+                        onClick={async () => {
+                          await deleteVariant.mutateAsync({ data: { id: v.id } });
+                          refetchVariants();
+                        }}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                  <Input
+                    defaultValue={v.subject ?? ""}
+                    placeholder="Alternate subject line"
+                    onBlur={async (e) => {
+                      if (e.target.value === (v.subject ?? "")) return;
+                      await updateVariant.mutateAsync({ data: { id: v.id, subject: e.target.value } });
+                      refetchVariants();
+                    }}
+                  />
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span>Split %</span>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={100}
+                      defaultValue={v.split_percentage ?? 0}
+                      className="h-7 w-20"
+                      onBlur={async (e) => {
+                        const next = Number(e.target.value);
+                        if (next === (v.split_percentage ?? 0)) return;
+                        await updateVariant.mutateAsync({ data: { id: v.id, splitPercentage: next } });
+                        refetchVariants();
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+              <p className="text-[11px] text-muted-foreground">
+                Each send randomly assigns a contact to a variant by its split %, or the main subject/content otherwise. Mark a winner once
+                results are in — it&apos;s a record only, not an automatic re-send.
+              </p>
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
 
       <div className="flex-1 overflow-hidden">

@@ -80,6 +80,10 @@ import {
   createEmailCampaign,
   saveEmailCampaignDraft,
   createEmailCampaignVariant,
+  listEmailCampaignVariants,
+  updateEmailCampaignVariant,
+  deleteEmailCampaignVariant,
+  setWinningEmailCampaignVariant,
   listEmailCampaigns,
   deleteEmailCampaign,
   previewEmailCampaignPersonalized,
@@ -620,6 +624,30 @@ export function useCreateEmailCampaignVariant() {
   const queryClient = useQueryClient();
   const fn = useServerFn(createEmailCampaignVariant);
   return useMutation({ mutationFn: fn, onSuccess: () => invalidateCampaigns(queryClient) });
+}
+
+export function useEmailCampaignVariants(campaignId: string | undefined) {
+  const fn = useServerFn(listEmailCampaignVariants);
+  return useQuery({
+    queryKey: ["cms", "email-campaign-variants", campaignId],
+    queryFn: () => fn({ data: { campaignId: campaignId! } }),
+    enabled: !!campaignId,
+  });
+}
+
+export function useUpdateEmailCampaignVariant() {
+  const fn = useServerFn(updateEmailCampaignVariant);
+  return useMutation({ mutationFn: fn });
+}
+
+export function useDeleteEmailCampaignVariant() {
+  const fn = useServerFn(deleteEmailCampaignVariant);
+  return useMutation({ mutationFn: fn });
+}
+
+export function useSetWinningEmailCampaignVariant() {
+  const fn = useServerFn(setWinningEmailCampaignVariant);
+  return useMutation({ mutationFn: fn });
 }
 
 export function useDeleteEmailCampaign() {
