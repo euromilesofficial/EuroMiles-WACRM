@@ -18,6 +18,18 @@ import { sbAny } from "@/lib/supabase/untyped";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Admin = any;
 
+/** Marks every contact in this workspace matching a bounced/complained "to" address as unsubscribed from future CMS email sends (contacts.email_unsubscribed, see EuroMilesCMS/.../email/campaigns.functions.ts). Best-effort — a contact that doesn't exist yet (e.g. the address was never in `contacts`) is simply a no-op. */
+async function suppressBouncedOrComplainedRecipients(admin: Admin, workspaceId: string, payload: Record<string, unknown>): Promise<void> {
+  const data = payload.data as Record<string, unknown> | null;
+  const to = Array.isArray(data?.to) ? (data!.to as unknown[]).filter((v): v is string => typeof v === "string") : [];
+  if (to.length === 0) return;
+  await admin
+    .from("contacts")
+    .update({ email_unsubscribed: true, email_unsubscribed_at: new Date().toISOString() })
+    .eq("workspace_id", workspaceId)
+    .in("email", to.map((e) => e.toLowerCase()));
+}
+
 export interface EmailAccountRow {
   id: string;
   workspace_id: string;
@@ -340,6 +352,17 @@ export async function handleEmailWebhook(
 
   const payload = await readPayload(request, rawBody);
   if (!payload) return new Response("unsupported payload", { status: 400 });
+
+  // Resend's own delivery-status events (bounce/complaint), not an inbound
+  // message — suppresses the recipient from future CMS newsletter sends.
+  // Added for campaigns.functions.ts's sendEmailCampaign(): without this,
+  // a hard-bounced or spam-complained address would keep being emailed on
+  // every future campaign, which is a real deliverability/reputation risk
+  // at any real sending volume.
+  if (account.provider === "resend" && (payload.type === "email.bounced" || payload.type === "email.complained")) {
+    await suppressBouncedOrComplainedRecipients(admin, account.workspace_id, payload);
+    return Response.json({ ok: true });
+  }
 
   try {
     const inbound = account.provider === "resend" && payload.type === "email.received"
