@@ -11,8 +11,13 @@
  * public side of a lead form — the insert is necessarily unauthenticated,
  * which is exactly why cms_form_submissions has no public INSERT policy
  * at all; this route is the only writer.
+ *
+ * Rate-limited per (IP, page) using the same in-memory limiter the public
+ * chat widget already uses (checkWidgetRate) — not a new scheme — since an
+ * unauthenticated POST endpoint with no CAPTCHA is an easy spam target.
  */
 import { createFileRoute } from "@tanstack/react-router";
+import { checkWidgetRate } from "@/lib/widget/widget-runtime.server";
 
 export const Route = createFileRoute("/api/public/cms-forms/submit")({
   server: {
@@ -38,6 +43,12 @@ export const Route = createFileRoute("/api/public/cms-forms/submit")({
           form = await request.formData();
         } catch {
           return new Response("Invalid form submission", { status: 400 });
+        }
+
+        const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+        const pageIdForRateLimit = String(form.get("page_id") ?? "");
+        if (!checkWidgetRate(`cms-form:${ip}:${pageIdForRateLimit}`, 10)) {
+          return new Response("Too many submissions — try again in a minute.", { status: 429 });
         }
 
         // Honeypot — a real visitor never fills a visually-hidden field.
