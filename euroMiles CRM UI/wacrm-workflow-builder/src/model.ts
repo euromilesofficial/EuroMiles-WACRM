@@ -1,5 +1,5 @@
 import { SEED_AI_CONNECTIONS, type AiConnection } from "./aiProviders";
-import { defaultAgent, type AgentConfig } from "./agent";
+import { defaultAgent, type AgentConfig, type ToolRisk } from "./agent";
 
 /* Workflow Builder data model, seed data and state reducer.
    Everything here is local demo data. There is no execution engine, no OAuth and no server:
@@ -194,15 +194,30 @@ export function reduce(s: State, a: Action): State {
 }
 
 const KEY = "wacrm-workflow-builder-v1";
+const RISKS: ToolRisk[] = ["Read", "Write", "External send", "Destructive"];
+/** Fail-closed migration for saved agents. Never binds a connection; never trusts missing risk. */
+export function migrateAgent(a: AgentConfig): AgentConfig {
+  const legacyNoConn = !("connectionId" in (a as object)) || typeof a.connectionId !== "string";
+  const tools = (a.tools ?? []).map((t) => {
+    const known = RISKS.includes(t.risk);
+    const risk: ToolRisk = known ? t.risk : "Destructive";
+    return { ...t, risk, approval: risk === "Read" ? !!t.approval : true };
+  });
+  return { ...a, connectionId: legacyNoConn ? "" : a.connectionId, credential: legacyNoConn ? "" : a.credential, tools };
+}
+
 export function loadState(): State {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<State>;
       // Migrate saves made before AI connections existed.
+      // A01: legacy agents are never bound to a connection. connectionId stays empty,
+      // so validateAgent blocks publish and live runs until a person picks a verified connection.
+      // A05: tool risk is normalised fail-closed. Unknown or missing risk counts as non-read and needs approval.
       const workflows = (parsed.workflows ?? SEED_WORKFLOWS).map((w) => ({
         ...w,
-        graph: { ...w.graph, nodes: w.graph.nodes.map((n) => (n.agent && !("connectionId" in (n.agent as object)) ? { ...n, agent: { ...n.agent, connectionId: "ai1", credential: "OpenAI · Sales team (simulated)" } as AgentConfig } : n)) }
+        graph: { ...w.graph, nodes: w.graph.nodes.map((n) => (n.agent ? { ...n, agent: migrateAgent(n.agent as AgentConfig) } : n)) }
       }));
       return { workflows, runs: parsed.runs ?? SEED_RUNS, onboarded: !!parsed.onboarded, aiConnections: parsed.aiConnections ?? SEED_AI_CONNECTIONS };
     }

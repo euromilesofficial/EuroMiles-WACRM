@@ -1,6 +1,6 @@
 # Multi-Provider AI Model Connections (BYOAI): Review, Audit, Build
 
-Date: 2026-12-01. Input: "WACRM Workflow Builder — Multi-Provider AI Agent Architecture" (a proposal, pasted in conversation).
+Date: 2026-11-13. Input: "WACRM Workflow Builder — Multi-Provider AI Agent Architecture" (a proposal, pasted in conversation).
 
 ## 1. Review
 The proposal is right on the core decisions:
@@ -12,7 +12,7 @@ The proposal is right on the core decisions:
 
 Weaknesses in the document:
 - It mixes proposal text with scraped page artifacts (logo images from third-party sites, a "OpenAPI" slip, an "OpenNode" question). None of that belongs in the spec. This build uses no logos.
-- Some claims were time-sensitive and are no longer exact. Checked on 2026-12-01 against public reporting (sources below).
+- Some claims were time-sensitive and are no longer exact. Checked on 2026-11-13 against public reporting (sources below).
 - It omits data protection: which customer data may go to a third-party model, provider training terms, and data residency. These are launch blockers for an enterprise product.
 
 ## 2. Audit of the claims (checked against public sources)
