@@ -34,6 +34,8 @@ import {
   savePageDraft,
   publishPage,
   unpublishPage,
+  listPageVersions,
+  revertPageToVersion,
   listPages,
   deletePage,
   movePage,
@@ -277,6 +279,21 @@ export function usePublishPage() {
 export function useUnpublishPage() {
   const queryClient = useQueryClient();
   const fn = useServerFn(unpublishPage);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
+}
+
+export function usePageVersions(pageId: string | undefined) {
+  const fn = useServerFn(listPageVersions);
+  return useQuery({
+    queryKey: ["cms", "page-versions", pageId],
+    queryFn: () => fn({ data: { pageId: pageId! } }),
+    enabled: !!pageId,
+  });
+}
+
+export function useRevertPageToVersion() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(revertPageToVersion);
   return useMutation({ mutationFn: fn, onSuccess: () => invalidatePages(queryClient) });
 }
 

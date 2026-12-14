@@ -4,6 +4,13 @@
  * content-type entries. html_content is a cached render, refreshed via
  * ../builder/render.ts on every save, matching Mailpurse's own
  * applyBuilderHtml()-on-save pattern (MAILPURSE_CMS_CATALOG.md §1.4).
+ *
+ * Version history (round 6): entries.functions.ts has a real, immutable
+ * publish/revert versioning system (cms_entry_versions) — pages had none,
+ * every save overwrote builder_data/html_content for good. Mirrors that
+ * same pattern (snapshot on publish, not on every autosave; revert
+ * re-publishes as a new version rather than leaving it as a dangling
+ * draft) against cms_page_versions instead of typed entries.
  */
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -17,6 +24,49 @@ import { resolveNavMenus, listMenusForEditor as resolveMenusForEditor } from "..
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
+
+const PAGE_VERSION_RETENTION_CAP = 50;
+
+async function enforcePageVersionRetention(supabase: Any, pageId: string) {
+  const { data: versions, error } = await supabase
+    .from("cms_page_versions")
+    .select("id, version_number")
+    .eq("page_id", pageId)
+    .order("version_number", { ascending: false });
+  if (error) throw error;
+  const toPrune = (versions ?? []).slice(PAGE_VERSION_RETENTION_CAP);
+  if (toPrune.length > 0) {
+    await supabase.from("cms_page_versions").delete().in("id", toPrune.map((v: Any) => v.id));
+  }
+}
+
+async function snapshotPageVersion(supabase: Any, page: Any, userId: string | undefined, label: string | null = null) {
+  const { data: lastVersion } = await supabase
+    .from("cms_page_versions")
+    .select("version_number")
+    .eq("page_id", page.id)
+    .order("version_number", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const nextVersionNumber = (lastVersion?.version_number ?? 0) + 1;
+
+  const { data: version, error } = await supabase
+    .from("cms_page_versions")
+    .insert({
+      workspace_id: page.workspace_id,
+      page_id: page.id,
+      version_number: nextVersionNumber,
+      label,
+      builder_data: page.builder_data,
+      html_content: page.html_content,
+      created_by: userId ?? null,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  await enforcePageVersionRetention(supabase, page.id);
+  return version;
+}
 
 function slugify(input: string): string {
   return input
@@ -189,6 +239,59 @@ export const publishPage = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw error;
+    await snapshotPageVersion(supabase, row, userId);
+    await emitCmsWebhookEvent(supabase, row.workspace_id, "cms.page.published", { pageId: row.id, title: row.title, slug: row.slug });
+    return row;
+  });
+
+export const listPageVersions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ pageId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: rows, error } = await supabase
+      .from("cms_page_versions")
+      .select("id, version_number, label, created_at, created_by")
+      .eq("page_id", data.pageId)
+      .order("version_number", { ascending: false });
+    if (error) throw error;
+    return rows;
+  });
+
+const revertPageSchema = z.object({ id: z.string().uuid(), versionNumber: z.number().int().positive() });
+
+/** Restores a historical version's builder_data and re-publishes it as a brand-new version — mirrors revertEntryToVersion's behavior exactly (re-publish immediately, don't leave it as a dangling unpublished draft). */
+export const revertPageToVersion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => revertPageSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+
+    const { data: sourceVersion, error: versionError } = await supabase
+      .from("cms_page_versions")
+      .select("*")
+      .eq("page_id", data.id)
+      .eq("version_number", data.versionNumber)
+      .single();
+    if (versionError) throw versionError;
+
+    const { data: row, error } = await supabase
+      .from("cms_pages")
+      .update({
+        builder_data: sourceVersion.builder_data,
+        html_content: sourceVersion.html_content,
+        status: "published",
+        published_at: new Date().toISOString(),
+        updated_by: userId,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (error) throw error;
+
+    await snapshotPageVersion(supabase, row, userId, `Revert to v${data.versionNumber}${sourceVersion.label ? ` (${sourceVersion.label})` : ""}`);
     await emitCmsWebhookEvent(supabase, row.workspace_id, "cms.page.published", { pageId: row.id, title: row.title, slug: row.slug });
     return row;
   });

@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Search, Clock } from "lucide-react";
+import { Search, Clock, History } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
@@ -28,6 +28,8 @@ import {
   useSchedulePagePublish,
   useCreateComponent,
   useComponents,
+  usePageVersions,
+  useRevertPageToVersion,
 } from "@/features/cms/hooks/use-cms";
 
 export const Route = createFileRoute("/_authenticated/cms/pages/$pageId")({
@@ -49,7 +51,7 @@ function PageEditorPage() {
   const { pageId } = Route.useParams();
   const { data: workspace } = useCurrentWorkspace();
   const { session } = useAuth();
-  const { data: page, isLoading } = usePage(pageId);
+  const { data: page, isLoading, refetch: refetchPage } = usePage(pageId);
   const saveDraft = useSavePageDraft();
   const publish = usePublishPage();
   const unpublish = useUnpublishPage();
@@ -57,6 +59,9 @@ function PageEditorPage() {
   const schedulePublish = useSchedulePagePublish();
   const createComponent = useCreateComponent();
   const { data: components } = useComponents(workspace?.id);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const { data: versions } = usePageVersions(historyOpen ? pageId : undefined);
+  const revertToVersion = useRevertPageToVersion();
 
   const [pendingDoc, setPendingDoc] = useState<BuilderDocument | null>(null);
   // Bumped on every component insert so PageBuilderMount remounts with the
@@ -295,6 +300,49 @@ function PageEditorPage() {
                   Save
                 </Button>
               </DialogFooter>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm">
+                <History className="mr-1.5 h-4 w-4" /> History
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg">
+              <DialogHeader>
+                <DialogTitle>Version history</DialogTitle>
+              </DialogHeader>
+              {!versions ? (
+                <p className="text-sm text-muted-foreground">Loading…</p>
+              ) : versions.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No published versions yet — publishing this page creates the first one.</p>
+              ) : (
+                <div className="max-h-96 space-y-2 overflow-y-auto">
+                  {versions.map((v: { id: string; version_number: number; label: string | null; created_at: string }) => (
+                    <div key={v.id} className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
+                      <div>
+                        <div className="font-medium">v{v.version_number}{v.label ? ` — ${v.label}` : ""}</div>
+                        <div className="text-xs text-muted-foreground">{new Date(v.created_at).toLocaleString()}</div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={revertToVersion.isPending}
+                        onClick={async () => {
+                          await revertToVersion.mutateAsync({ data: { id: pageId, versionNumber: v.version_number } });
+                          setPendingDoc(null);
+                          setCanvasVersion((n) => n + 1);
+                          await refetchPage();
+                          toast.success(`Reverted to v${v.version_number} and republished`);
+                          setHistoryOpen(false);
+                        }}
+                      >
+                        Revert
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </DialogContent>
           </Dialog>
           {page.status === "published" ? (
