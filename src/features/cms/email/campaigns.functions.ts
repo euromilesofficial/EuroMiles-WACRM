@@ -348,30 +348,55 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
     if (campaign.status === "sent" || campaign.status === "sending") {
       throw new Error(`Campaign is already ${campaign.status}.`);
     }
-
-    const acc = await resolveSendingAccount(supabase, campaign.email_account_id, campaign.workspace_id);
-
-    let contactsQuery = supabase
-      .from("contacts")
-      .select("id, name, email")
-      .eq("workspace_id", campaign.workspace_id)
-      .eq("email_unsubscribed", false)
-      .not("email", "is", null);
-    if (campaign.audience_tags?.length) {
-      contactsQuery = contactsQuery.overlaps("tags", campaign.audience_tags);
+    if (!campaign.html_content?.trim()) {
+      throw new Error("This campaign has no content yet — open it in the builder and save before sending.");
     }
-    const { data: contacts, error: contactsError } = await contactsQuery;
-    if (contactsError) throw contactsError;
-    if (!contacts?.length) throw new Error("No contacts match this campaign's audience — nothing to send.");
 
-    await supabase.from("cms_email_campaigns").update({ status: "sending" }).eq("id", campaign.id);
+    // Conditional update guards against a double-click/two-tab race: if another
+    // call already flipped this campaign to "sending" between the select above
+    // and here, no row matches and claimed is empty, so this call backs off.
+    const { data: claimed, error: claimError } = await supabase
+      .from("cms_email_campaigns")
+      .update({ status: "sending" })
+      .eq("id", campaign.id)
+      .in("status", ["draft", "scheduled"])
+      .select("id");
+    if (claimError) throw claimError;
+    if (!claimed?.length) throw new Error("Campaign is already being sent.");
+
+    // Status is "sending" from here on — any throw below must reset it back
+    // to "draft" first, or the campaign gets stuck and can never be sent.
+    const resetToDraft = () => supabase.from("cms_email_campaigns").update({ status: "draft" }).eq("id", campaign.id);
+
+    let acc: Awaited<ReturnType<typeof resolveSendingAccount>>;
+    let contacts: Array<{ id: string; name: string | null; email: string }>;
+    try {
+      acc = await resolveSendingAccount(supabase, campaign.email_account_id, campaign.workspace_id);
+
+      let contactsQuery = supabase
+        .from("contacts")
+        .select("id, name, email")
+        .eq("workspace_id", campaign.workspace_id)
+        .eq("email_unsubscribed", false)
+        .not("email", "is", null);
+      if (campaign.audience_tags?.length) {
+        contactsQuery = contactsQuery.overlaps("tags", campaign.audience_tags);
+      }
+      const { data: contactsData, error: contactsError } = await contactsQuery;
+      if (contactsError) throw contactsError;
+      if (!contactsData?.length) throw new Error("No contacts match this campaign's audience — nothing to send.");
+      contacts = contactsData;
+    } catch (setupError) {
+      await resetToDraft();
+      throw setupError;
+    }
 
     const { sendResendEmail } = await import("@/lib/email/send.server");
     const origin = process.env.APP_ORIGIN ?? "";
     let sent = 0;
     let failed = 0;
 
-    for (const contact of contacts as Array<{ id: string; name: string | null; email: string }>) {
+    for (const contact of contacts) {
       const { data: sendRow, error: sendRowError } = await supabase
         .from("cms_email_campaign_sends")
         .insert({ campaign_id: campaign.id, contact_id: contact.id, status: "pending" })
