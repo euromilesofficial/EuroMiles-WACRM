@@ -11,6 +11,10 @@ import {
   updateContentType,
   deleteContentType,
   listContentTypes,
+  createContentTypeTemplate,
+  listContentTypeTemplates,
+  deleteContentTypeTemplate,
+  createContentTypeFromTemplate,
 } from "../content/content-types.functions";
 import { createField, updateField, deleteField, reorderFields, listFields } from "../content/fields.functions";
 import {
@@ -108,6 +112,33 @@ export function useUpdateContentType() {
 export function useDeleteContentType() {
   const queryClient = useQueryClient();
   const fn = useServerFn(deleteContentType);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "content-types"] }) });
+}
+
+export function useContentTypeTemplates(workspaceId: string | undefined) {
+  const fn = useServerFn(listContentTypeTemplates);
+  return useQuery({
+    queryKey: ["cms", "content-type-templates", workspaceId],
+    queryFn: () => fn({ data: { workspaceId: workspaceId! } }),
+    enabled: !!workspaceId,
+  });
+}
+
+export function useCreateContentTypeTemplate() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createContentTypeTemplate);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "content-type-templates"] }) });
+}
+
+export function useDeleteContentTypeTemplate() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(deleteContentTypeTemplate);
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "content-type-templates"] }) });
+}
+
+export function useCreateContentTypeFromTemplate() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createContentTypeFromTemplate);
   return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "content-types"] }) });
 }
 
