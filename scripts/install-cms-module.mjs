@@ -19,7 +19,7 @@
  *   --target <path>        Required for anything but --plan with no target. Root of the real CRM repo.
  *   --plan                 Print what would happen. Default when no action flag is given.
  *   --copy-files           Copy src/features/cms, the cms.*.tsx routes, and the public media route into --target.
- *   --prepare-migrations   Copy the 9 *_RENAME_TIMESTAMP.sql migrations into --target/supabase/migrations
+ *   --prepare-migrations   Copy the *_RENAME_TIMESTAMP.sql migrations into --target/supabase/migrations
  *                          with real, sequential timestamp filenames that sort after --target's existing migrations.
  *   --force                Overwrite files that already exist at the destination (default: skip existing files, report them).
  *   --all                  Shorthand for --copy-files --prepare-migrations.
@@ -166,7 +166,7 @@ log(`source: ${SRC_ROOT}`);
 if (planOnly) {
   log("\nPLAN (no files written — pass --copy-files / --prepare-migrations / --all to act):");
   log("  1. Copy src/features/cms and the cms.*.tsx routes + public media route into --target.");
-  log("  2. Rename the 9 *_RENAME_TIMESTAMP.sql migrations to real, sequential timestamps and copy into --target/supabase/migrations.");
+  log("  2. Rename the *_RENAME_TIMESTAMP.sql migrations to real, sequential timestamps and copy into --target/supabase/migrations.");
   log("  3. Report any of this module's npm dependencies missing from --target/package.json (you install them).");
   log("  4. Print — never run — the command to apply the migrations against a real database.");
   log("\nManual checklist, in order, before you apply the migrations for real:");
