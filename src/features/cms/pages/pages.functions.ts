@@ -135,6 +135,7 @@ const saveDraftSchema = z.object({
   title: z.string().min(1).max(200).optional(),
   seoMeta: seoMetaSchema.optional(),
   seoCanonicalUrl: z.string().optional(),
+  seoNoindex: z.boolean().optional(),
   scheduledPublishAt: z.string().datetime().nullable().optional(),
 });
 
@@ -158,6 +159,7 @@ export const savePageDraft = createServerFn({ method: "POST" })
     if (data.title) patch.title = data.title;
     if (data.seoMeta) patch.meta = data.seoMeta;
     if (data.seoCanonicalUrl !== undefined) patch.seo_canonical_url = data.seoCanonicalUrl;
+    if (data.seoNoindex !== undefined) patch.seo_noindex = data.seoNoindex;
     if (data.scheduledPublishAt !== undefined) patch.scheduled_publish_at = data.scheduledPublishAt;
 
     const { data: row, error } = await supabase.from("cms_pages").update(patch).eq("id", data.id).select().single();

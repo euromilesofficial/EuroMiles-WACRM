@@ -47,7 +47,7 @@ export const Route = createFileRoute("/api/public/cms-pages/$")({
         // to slug for pages that predate path being populated or sit at root.
         const { data: page, error } = await supabase
           .from("cms_pages")
-          .select("html_content, status, meta, title, path, slug, seo_canonical_url")
+          .select("html_content, status, meta, title, path, slug, seo_canonical_url, seo_noindex")
           .eq("workspace_id", workspaceId)
           .or(`path.eq.${path},slug.eq.${path}`)
           .eq("status", "published")
@@ -77,6 +77,7 @@ export const Route = createFileRoute("/api/public/cms-pages/$")({
             seoDescription: meta.description ?? null,
             seoOgImageUrl: meta.featuredImage ?? null,
             seoCanonicalUrl: page.seo_canonical_url ?? null,
+            seoNoindex: page.seo_noindex === true,
           },
           { siteOrigin: url.origin },
         );
@@ -90,6 +91,7 @@ export const Route = createFileRoute("/api/public/cms-pages/$")({
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${resolved.title}</title>
+  ${resolved.noindex ? `<meta name="robots" content="noindex,nofollow" />` : ""}
   ${resolved.description ? `<meta name="description" content="${resolved.description}" />` : ""}
   <link rel="canonical" href="${resolved.canonical}" />
   ${resolved.ogImage ? `<meta property="og:image" content="${resolved.ogImage}" />` : ""}

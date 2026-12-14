@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, Clock, History } from "lucide-react";
@@ -77,6 +78,7 @@ function PageEditorPage() {
   const [seoTitle, setSeoTitle] = useState<string | null>(null);
   const [seoDescription, setSeoDescription] = useState<string | null>(null);
   const [seoCanonicalUrl, setSeoCanonicalUrl] = useState<string | null>(null);
+  const [seoNoindex, setSeoNoindex] = useState<boolean | null>(null);
   const [scheduledAt, setScheduledAt] = useState<string | null>(null);
 
   if (isLoading || !page) {
@@ -92,6 +94,7 @@ function PageEditorPage() {
         builderData: pendingDoc,
         seoMeta: { title: seoTitle ?? (meta.title as string), description: seoDescription ?? (meta.description as string), featuredImage: meta.featuredImage as string },
         seoCanonicalUrl: seoCanonicalUrl ?? page.seo_canonical_url ?? undefined,
+        seoNoindex: seoNoindex ?? page.seo_noindex ?? undefined,
       },
     });
     toast.success("Draft saved");
@@ -131,6 +134,10 @@ function PageEditorPage() {
                 <Label className="text-xs">Canonical URL</Label>
                 <Input defaultValue={page.seo_canonical_url ?? ""} onChange={(e) => setSeoCanonicalUrl(e.target.value)} placeholder="Falls back to this page's own URL" />
               </div>
+              <label className="flex items-center gap-2 text-xs">
+                <Checkbox defaultChecked={page.seo_noindex ?? false} onCheckedChange={(checked) => setSeoNoindex(checked === true)} />
+                Hide from search engines (noindex) and from the sitemap
+              </label>
             </PopoverContent>
           </Popover>
 

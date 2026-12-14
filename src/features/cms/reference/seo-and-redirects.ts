@@ -9,6 +9,7 @@ export type CmsSeoFields = {
   seoDescription: string | null;
   seoOgImageUrl: string | null;
   seoCanonicalUrl: string | null;
+  seoNoindex?: boolean;
 };
 
 export type ResolvedMetaTags = {
@@ -16,6 +17,7 @@ export type ResolvedMetaTags = {
   description: string | null;
   ogImage: string | null;
   canonical: string | null;
+  noindex: boolean;
 };
 
 /**
@@ -33,6 +35,7 @@ export function resolveMetaTags(
     description: entry.seoDescription?.trim() || siteDefaults.defaultDescription || null,
     ogImage: entry.seoOgImageUrl?.trim() || siteDefaults.defaultOgImage || null,
     canonical: entry.seoCanonicalUrl?.trim() || `${siteDefaults.siteOrigin}/${entry.path}`,
+    noindex: entry.seoNoindex === true,
   };
 }
 

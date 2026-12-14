@@ -290,6 +290,8 @@ import { Route as ApiMobileAiReplyRouteImport } from './routes/api/mobile/ai-rep
 import { Route as ApiMobileAiSttRouteImport } from './routes/api/mobile/ai-stt'
 import { Route as ApiMobileAiTtsRouteImport } from './routes/api/mobile/ai-tts'
 import { Route as ApiPublicChangelogDotpdfRouteImport } from './routes/api/public/changelog[.]pdf'
+import { Route as ApiPublicCmsRobotsDottxtRouteImport } from './routes/api/public/cms-robots[.]txt'
+import { Route as ApiPublicCmsSitemapDotxmlRouteImport } from './routes/api/public/cms-sitemap[.]xml'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicManifestDotwebmanifestRouteImport } from './routes/api/public/manifest[.]webmanifest'
 import { Route as ApiPublicOgDotpngRouteImport } from './routes/api/public/og[.]png'
@@ -2023,6 +2025,18 @@ const ApiPublicChangelogDotpdfRoute =
     path: '/api/public/changelog.pdf',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCmsRobotsDottxtRoute =
+  ApiPublicCmsRobotsDottxtRouteImport.update({
+    id: '/api/public/cms-robots.txt',
+    path: '/api/public/cms-robots.txt',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicCmsSitemapDotxmlRoute =
+  ApiPublicCmsSitemapDotxmlRouteImport.update({
+    id: '/api/public/cms-sitemap.xml',
+    path: '/api/public/cms-sitemap.xml',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   id: '/api/public/health',
   path: '/api/public/health',
@@ -3154,6 +3168,8 @@ export interface FileRoutesByFullPath {
   '/api/mobile/ai-stt': typeof ApiMobileAiSttRoute
   '/api/mobile/ai-tts': typeof ApiMobileAiTtsRoute
   '/api/public/changelog.pdf': typeof ApiPublicChangelogDotpdfRoute
+  '/api/public/cms-robots.txt': typeof ApiPublicCmsRobotsDottxtRoute
+  '/api/public/cms-sitemap.xml': typeof ApiPublicCmsSitemapDotxmlRoute
   '/api/public/health': typeof ApiPublicHealthRouteWithChildren
   '/api/public/manifest.webmanifest': typeof ApiPublicManifestDotwebmanifestRoute
   '/api/public/og.png': typeof ApiPublicOgDotpngRoute
@@ -3579,6 +3595,8 @@ export interface FileRoutesByTo {
   '/api/mobile/ai-stt': typeof ApiMobileAiSttRoute
   '/api/mobile/ai-tts': typeof ApiMobileAiTtsRoute
   '/api/public/changelog.pdf': typeof ApiPublicChangelogDotpdfRoute
+  '/api/public/cms-robots.txt': typeof ApiPublicCmsRobotsDottxtRoute
+  '/api/public/cms-sitemap.xml': typeof ApiPublicCmsSitemapDotxmlRoute
   '/api/public/health': typeof ApiPublicHealthRouteWithChildren
   '/api/public/manifest.webmanifest': typeof ApiPublicManifestDotwebmanifestRoute
   '/api/public/og.png': typeof ApiPublicOgDotpngRoute
@@ -4015,6 +4033,8 @@ export interface FileRoutesById {
   '/api/mobile/ai-stt': typeof ApiMobileAiSttRoute
   '/api/mobile/ai-tts': typeof ApiMobileAiTtsRoute
   '/api/public/changelog.pdf': typeof ApiPublicChangelogDotpdfRoute
+  '/api/public/cms-robots.txt': typeof ApiPublicCmsRobotsDottxtRoute
+  '/api/public/cms-sitemap.xml': typeof ApiPublicCmsSitemapDotxmlRoute
   '/api/public/health': typeof ApiPublicHealthRouteWithChildren
   '/api/public/manifest.webmanifest': typeof ApiPublicManifestDotwebmanifestRoute
   '/api/public/og.png': typeof ApiPublicOgDotpngRoute
@@ -4451,6 +4471,8 @@ export interface FileRouteTypes {
     | '/api/mobile/ai-stt'
     | '/api/mobile/ai-tts'
     | '/api/public/changelog.pdf'
+    | '/api/public/cms-robots.txt'
+    | '/api/public/cms-sitemap.xml'
     | '/api/public/health'
     | '/api/public/manifest.webmanifest'
     | '/api/public/og.png'
@@ -4876,6 +4898,8 @@ export interface FileRouteTypes {
     | '/api/mobile/ai-stt'
     | '/api/mobile/ai-tts'
     | '/api/public/changelog.pdf'
+    | '/api/public/cms-robots.txt'
+    | '/api/public/cms-sitemap.xml'
     | '/api/public/health'
     | '/api/public/manifest.webmanifest'
     | '/api/public/og.png'
@@ -5311,6 +5335,8 @@ export interface FileRouteTypes {
     | '/api/mobile/ai-stt'
     | '/api/mobile/ai-tts'
     | '/api/public/changelog.pdf'
+    | '/api/public/cms-robots.txt'
+    | '/api/public/cms-sitemap.xml'
     | '/api/public/health'
     | '/api/public/manifest.webmanifest'
     | '/api/public/og.png'
@@ -5550,6 +5576,8 @@ export interface RootRouteChildren {
   ApiMobileAiSttRoute: typeof ApiMobileAiSttRoute
   ApiMobileAiTtsRoute: typeof ApiMobileAiTtsRoute
   ApiPublicChangelogDotpdfRoute: typeof ApiPublicChangelogDotpdfRoute
+  ApiPublicCmsRobotsDottxtRoute: typeof ApiPublicCmsRobotsDottxtRoute
+  ApiPublicCmsSitemapDotxmlRoute: typeof ApiPublicCmsSitemapDotxmlRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRouteWithChildren
   ApiPublicManifestDotwebmanifestRoute: typeof ApiPublicManifestDotwebmanifestRoute
   ApiPublicOgDotpngRoute: typeof ApiPublicOgDotpngRoute
@@ -7614,6 +7642,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChangelogDotpdfRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cms-robots.txt': {
+      id: '/api/public/cms-robots.txt'
+      path: '/api/public/cms-robots.txt'
+      fullPath: '/api/public/cms-robots.txt'
+      preLoaderRoute: typeof ApiPublicCmsRobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cms-sitemap.xml': {
+      id: '/api/public/cms-sitemap.xml'
+      path: '/api/public/cms-sitemap.xml'
+      fullPath: '/api/public/cms-sitemap.xml'
+      preLoaderRoute: typeof ApiPublicCmsSitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/health': {
       id: '/api/public/health'
       path: '/api/public/health'
@@ -9675,6 +9717,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMobileAiSttRoute: ApiMobileAiSttRoute,
   ApiMobileAiTtsRoute: ApiMobileAiTtsRoute,
   ApiPublicChangelogDotpdfRoute: ApiPublicChangelogDotpdfRoute,
+  ApiPublicCmsRobotsDottxtRoute: ApiPublicCmsRobotsDottxtRoute,
+  ApiPublicCmsSitemapDotxmlRoute: ApiPublicCmsSitemapDotxmlRoute,
   ApiPublicHealthRoute: ApiPublicHealthRouteWithChildren,
   ApiPublicManifestDotwebmanifestRoute: ApiPublicManifestDotwebmanifestRoute,
   ApiPublicOgDotpngRoute: ApiPublicOgDotpngRoute,
