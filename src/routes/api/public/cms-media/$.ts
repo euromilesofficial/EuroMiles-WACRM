@@ -26,12 +26,18 @@ export const Route = createFileRoute("/api/public/cms-media/$")({
           return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
         }
 
+        const contentType = data.type || "application/octet-stream";
         return new Response(await data.arrayBuffer(), {
           status: 200,
           headers: {
-            "content-type": data.type || "application/octet-stream",
+            "content-type": contentType,
             "cache-control": "public, max-age=31536000, immutable",
             "x-content-type-options": "nosniff",
+            // SVG is the one format here that can carry a <script> — media-upload.ts
+            // scans for it client-side, but that's bypassable by a direct Storage
+            // write, so this CSP is the real enforcing control: it disables script
+            // execution for this response even if malicious SVG content got stored.
+            ...(contentType === "image/svg+xml" ? { "content-security-policy": "script-src 'none'; sandbox" } : {}),
           },
         });
       },

@@ -37,6 +37,24 @@ export function validateCmsImageFile(file: File): string | null {
 }
 
 /**
+ * SVG-specific XSS content scan, ported from Mailpurse's PageController's
+ * upload-image rule (MAILPURSE_CMS_CATALOG.md §1.6: SVG is the one image
+ * format that can carry executable script, so it gets a dedicated check
+ * the other raster formats don't need). This is a client-side gate only —
+ * see cms-media/$.ts for the server-side CSP header that's the actual
+ * enforcing control, since a client check alone can't stop a direct
+ * Storage write bypassing this function.
+ */
+export async function scanSvgForXss(file: File): Promise<string | null> {
+  if (file.type !== "image/svg+xml") return null;
+  const text = await file.text();
+  if (/<\s*script|on\w+\s*=|javascript:|<\s*foreignObject/i.test(text)) {
+    return "This SVG contains script or event-handler content and can't be uploaded.";
+  }
+  return null;
+}
+
+/**
  * Uploads one CMS content image and returns its delivery URL, in the same
  * `{ url }` shape the Mailpurse components (`imageUploadControl.jsx`,
  * `InlineEditToolbar.jsx`) already expect from their old Laravel endpoint —
@@ -46,6 +64,8 @@ export function validateCmsImageFile(file: File): string | null {
 export async function uploadCmsImage(file: File, workspaceId: string): Promise<{ url: string }> {
   const invalid = validateCmsImageFile(file);
   if (invalid) throw new Error(invalid);
+  const svgIssue = await scanSvgForXss(file);
+  if (svgIssue) throw new Error(svgIssue);
 
   const id =
     typeof crypto !== "undefined" && "randomUUID" in crypto
