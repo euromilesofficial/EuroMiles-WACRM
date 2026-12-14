@@ -8,12 +8,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, History, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { AppTopbar } from "@/components/app/app-topbar";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
 import { useAuth } from "@/hooks/use-auth";
@@ -25,7 +26,18 @@ import {
   publishSiteLayout,
   listSiteLayouts,
   deleteSiteLayout,
+  listSiteLayoutVersions,
+  revertSiteLayoutToVersion,
 } from "@/features/cms/pages/site-layouts.functions";
+
+function useSiteLayoutVersions(siteLayoutId: string | undefined) {
+  const fn = useServerFn(listSiteLayoutVersions);
+  return useQuery({
+    queryKey: ["cms", "site-layout-versions", siteLayoutId],
+    queryFn: () => fn({ data: { siteLayoutId: siteLayoutId! } }),
+    enabled: !!siteLayoutId,
+  });
+}
 
 export const Route = createFileRoute("/_authenticated/cms/site-layouts")({
   component: SiteLayoutsPage,
@@ -50,19 +62,29 @@ function SiteLayoutsPage() {
   const saveFn = useServerFn(saveSiteLayoutDraft);
   const publishFn = useServerFn(publishSiteLayout);
   const deleteFn = useServerFn(deleteSiteLayout);
+  const revertFn = useServerFn(revertSiteLayoutToVersion);
 
   const create = useMutation({ mutationFn: createFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "site-layouts"] }) });
   const save = useMutation({ mutationFn: saveFn });
   const publish = useMutation({ mutationFn: publishFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "site-layouts"] }) });
   const del = useMutation({ mutationFn: deleteFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cms", "site-layouts"] }) });
+  const revert = useMutation({
+    mutationFn: revertFn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cms", "site-layouts"] });
+      queryClient.invalidateQueries({ queryKey: ["cms", "site-layout-versions"] });
+    },
+  });
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [type, setType] = useState<"header" | "footer" | "megamenu">("header");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pendingDoc, setPendingDoc] = useState<BuilderDocument | null>(null);
+  const [canvasVersion, setCanvasVersion] = useState(0);
 
   const selected = (layouts ?? []).find((l: any) => l.id === selectedId);
+  const { data: versions } = useSiteLayoutVersions(selected?.id);
 
   return (
     <div className="flex h-full flex-col">
@@ -153,6 +175,44 @@ function SiteLayoutsPage() {
               <div className="flex items-center justify-between border-b px-4 py-2">
                 <h2 className="text-sm font-medium">{selected.name}</h2>
                 <div className="flex gap-2">
+                  <Sheet>
+                    <SheetTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        <History className="mr-1.5 h-4 w-4" /> History
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent>
+                      <SheetHeader>
+                        <SheetTitle>Version history</SheetTitle>
+                      </SheetHeader>
+                      <div className="mt-4 space-y-2">
+                        {!versions || versions.length === 0 ? (
+                          <p className="text-sm text-muted-foreground">No published versions yet.</p>
+                        ) : (
+                          versions.map((v: any) => (
+                            <div key={v.id} className="flex items-center justify-between rounded-md border px-3 py-2">
+                              <div>
+                                <p className="text-sm font-medium">Version {v.version_number}</p>
+                                <p className="text-xs text-muted-foreground">{new Date(v.created_at).toLocaleString()}</p>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={async () => {
+                                  await revert.mutateAsync({ data: { id: selected.id, versionNumber: v.version_number } });
+                                  setPendingDoc(null);
+                                  setCanvasVersion((n) => n + 1);
+                                  toast.success(`Reverted to version ${v.version_number}`);
+                                }}
+                              >
+                                <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Revert to this
+                              </Button>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </SheetContent>
+                  </Sheet>
                   <Button
                     variant="outline"
                     size="sm"
@@ -178,7 +238,7 @@ function SiteLayoutsPage() {
               </div>
               <div className="flex-1 overflow-hidden">
                 <PageBuilderMount
-                  key={selected.id}
+                  key={`${selected.id}:${canvasVersion}`}
                   initialData={selected.builder_data as BuilderDocument}
                   onChange={setPendingDoc}
                   mode="page"

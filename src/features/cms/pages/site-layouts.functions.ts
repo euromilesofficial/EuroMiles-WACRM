@@ -71,11 +71,53 @@ export const saveSiteLayoutDraft = createServerFn({ method: "POST" })
     return row;
   });
 
+const LAYOUT_VERSION_RETENTION_CAP = 50;
+
+async function enforceLayoutVersionRetention(supabase: Any, siteLayoutId: string): Promise<void> {
+  const { data: versions } = await supabase
+    .from("cms_site_layout_versions")
+    .select("id")
+    .eq("site_layout_id", siteLayoutId)
+    .order("version_number", { ascending: false });
+  const stale = (versions ?? []).slice(LAYOUT_VERSION_RETENTION_CAP);
+  if (stale.length > 0) {
+    await supabase.from("cms_site_layout_versions").delete().in("id", stale.map((v: Any) => v.id));
+  }
+}
+
+async function snapshotLayoutVersion(supabase: Any, layout: Any, userId: string, label: string | null = null): Any {
+  const { data: last } = await supabase
+    .from("cms_site_layout_versions")
+    .select("version_number")
+    .eq("site_layout_id", layout.id)
+    .order("version_number", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const nextVersionNumber = (last?.version_number ?? 0) + 1;
+  const { data: version, error } = await supabase
+    .from("cms_site_layout_versions")
+    .insert({
+      workspace_id: layout.workspace_id,
+      site_layout_id: layout.id,
+      version_number: nextVersionNumber,
+      label,
+      builder_data: layout.builder_data,
+      html_content: layout.html_content,
+      created_by: userId,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  await enforceLayoutVersionRetention(supabase, layout.id);
+  return version;
+}
+
 export const publishSiteLayout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((v) => z.object({ id: z.string().uuid() }).parse(v))
   .handler(async ({ data, context }) => {
     const supabase = context.supabase as Any;
+    const userId = context.userId;
     const { data: row, error } = await supabase
       .from("cms_site_layouts")
       .update({ status: "published" })
@@ -83,6 +125,58 @@ export const publishSiteLayout = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw error;
+    await snapshotLayoutVersion(supabase, row, userId);
+    return row;
+  });
+
+export const listSiteLayoutVersions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ siteLayoutId: z.string().uuid() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: rows, error } = await supabase
+      .from("cms_site_layout_versions")
+      .select("id, version_number, label, created_at, created_by")
+      .eq("site_layout_id", data.siteLayoutId)
+      .order("version_number", { ascending: false });
+    if (error) throw error;
+    return rows;
+  });
+
+export const revertSiteLayoutToVersion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => z.object({ id: z.string().uuid(), versionNumber: z.number().int().positive() }).parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+
+    const { data: sourceVersion, error: sourceError } = await supabase
+      .from("cms_site_layout_versions")
+      .select("builder_data, html_content, label")
+      .eq("site_layout_id", data.id)
+      .eq("version_number", data.versionNumber)
+      .single();
+    if (sourceError) throw sourceError;
+
+    const { data: row, error } = await supabase
+      .from("cms_site_layouts")
+      .update({
+        builder_data: sourceVersion.builder_data,
+        html_content: sourceVersion.html_content,
+        status: "published",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (error) throw error;
+
+    await snapshotLayoutVersion(
+      supabase,
+      row,
+      userId,
+      `Revert to v${data.versionNumber}${sourceVersion.label ? ` (${sourceVersion.label})` : ""}`,
+    );
     return row;
   });
 
