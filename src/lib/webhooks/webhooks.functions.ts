@@ -45,6 +45,10 @@ export const createWebhookEndpoint = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d: z.infer<typeof CreateSchema>) => CreateSchema.parse(d))
   .handler(async ({ data, context }) => {
+    const { checkWebhookUrlSafety } = await import("./url-safety.server");
+    const urlIssue = await checkWebhookUrlSafety(data.url);
+    if (urlIssue) throw new Error(urlIssue);
+
     const orgId = await getOrgId(context.supabase, context.userId);
     const { randomSecret, sha256Hex } = await import("./dispatch.server");
     const { full, prefix } = randomSecret();
@@ -80,7 +84,7 @@ export const updateWebhookEndpoint = createServerFn({ method: "POST" })
       id: z.string().uuid(),
       name: z.string().min(1).max(120).optional(),
       description: z.string().max(500).optional(),
-      url: z.string().url().max(2048).optional(),
+      url: z.string().url().max(2048).refine((u) => u.startsWith("https://"), "HTTPS required").optional(),
       events: z.array(z.string()).max(100).optional(),
       headers: z.record(z.string(), z.string().max(1024)).optional(),
       timeoutMs: z.number().int().min(1000).max(30000).optional(),
@@ -89,6 +93,12 @@ export const updateWebhookEndpoint = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.url !== undefined) {
+      const { checkWebhookUrlSafety } = await import("./url-safety.server");
+      const urlIssue = await checkWebhookUrlSafety(data.url);
+      if (urlIssue) throw new Error(urlIssue);
+    }
+
     const orgId = await getOrgId(context.supabase, context.userId);
     const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (data.name !== undefined) patch.name = data.name;

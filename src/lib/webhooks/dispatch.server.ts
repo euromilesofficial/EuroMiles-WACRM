@@ -5,6 +5,7 @@
  * replay-resistant. Consumers verify by recomputing HMAC and comparing timing-safe.
  */
 import { sbAny } from "@/lib/supabase/untyped";
+import { checkWebhookUrlSafety } from "./url-safety.server";
 
 export { WEBHOOK_EVENTS } from "./events";
 
@@ -89,7 +90,17 @@ export async function sendOneDelivery(
   let error_message: string | null = null;
   const response_headers: Record<string, string> = {};
 
-  try {
+  // Re-checked here, not just at endpoint creation: DNS rebinding can make
+  // a hostname resolve to a public IP when the endpoint was created and a
+  // private one by the time this fires — resolving right before the actual
+  // fetch is the only check that can't be bypassed that way. Falls through
+  // to the normal failure/retry/dead-letter bookkeeping below rather than
+  // skipping it, so an unsafe endpoint still gets recorded and eventually
+  // auto-disabled like any other failing one.
+  const urlIssue = await checkWebhookUrlSafety(endpoint.url);
+  if (urlIssue) {
+    error_message = urlIssue;
+  } else try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), endpoint.timeout_ms);
     const res = await fetch(endpoint.url, {
