@@ -8,7 +8,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { History, RotateCcw, Undo2, UploadCloud, Images, Sparkles } from "lucide-react";
+import { History, RotateCcw, Undo2, UploadCloud, Images, Sparkles, Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,8 +28,13 @@ import {
   useDiscardUnpublishedChanges,
   useEntryVersions,
   useImproveFieldText,
+  useTranslations,
+  useCreateTranslation,
+  useTranslateWithAi,
+  useUnlinkTranslation,
 } from "@/features/cms/hooks/use-cms";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/cms/entries/$entryId")({
   component: EntryEditorPage,
@@ -342,6 +347,11 @@ function EntryEditorPage() {
   const unpublish = useUnpublishEntry();
   const revert = useRevertEntryToVersion();
   const discard = useDiscardUnpublishedChanges();
+  const { data: translations } = useTranslations(entryId);
+  const createTranslation = useCreateTranslation();
+  const translateWithAi = useTranslateWithAi();
+  const unlinkTranslation = useUnlinkTranslation();
+  const [newLocale, setNewLocale] = useState("");
 
   const [draftContent, setDraftContent] = useState<Record<string, unknown>>({});
 
@@ -416,6 +426,86 @@ function EntryEditorPage() {
               </div>
             </SheetContent>
           </Sheet>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Languages className="mr-1.5 h-4 w-4" /> {entry.locale}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 space-y-3">
+              <p className="text-xs font-medium text-muted-foreground">Translations</p>
+              {(translations ?? []).length <= 1 ? (
+                <p className="text-xs text-muted-foreground">No linked translations yet.</p>
+              ) : (
+                <div className="space-y-1">
+                  {(translations ?? []).map((t: any) => (
+                    <div key={t.id} className="flex items-center justify-between text-sm">
+                      {t.id === entryId ? (
+                        <span className="font-medium">{t.locale} (this entry)</span>
+                      ) : (
+                        <Link to="/cms/entries/$entryId" params={{ entryId: t.id }} className="hover:underline">
+                          {t.locale}
+                        </Link>
+                      )}
+                      {t.id === entryId && (translations ?? []).length > 1 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 px-1.5 text-xs text-muted-foreground"
+                          onClick={async () => {
+                            await unlinkTranslation.mutateAsync({ data: { entryId } });
+                            toast.success("Unlinked from translation group");
+                          }}
+                        >
+                          Unlink
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="space-y-1.5 border-t pt-3">
+                <Label className="text-xs">New locale code</Label>
+                <Input value={newLocale} onChange={(e) => setNewLocale(e.target.value)} placeholder="e.g. fr, de, es" />
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="flex-1"
+                    disabled={createTranslation.isPending || !newLocale.trim()}
+                    onClick={async () => {
+                      try {
+                        const row = await createTranslation.mutateAsync({ data: { entryId, locale: newLocale.trim() } });
+                        toast.success(`Created ${newLocale} copy`);
+                        setNewLocale("");
+                        return row;
+                      } catch (err) {
+                        toast.error(err instanceof Error ? err.message : "Failed to create translation");
+                      }
+                    }}
+                  >
+                    Copy as-is
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="flex-1"
+                    disabled={translateWithAi.isPending || !newLocale.trim()}
+                    onClick={async () => {
+                      try {
+                        await translateWithAi.mutateAsync({ data: { entryId, locale: newLocale.trim() } });
+                        toast.success(`Translated to ${newLocale}`);
+                        setNewLocale("");
+                      } catch (err) {
+                        toast.error(err instanceof Error ? err.message : "Translation failed");
+                      }
+                    }}
+                  >
+                    <Sparkles className="mr-1.5 h-3.5 w-3.5" /> {translateWithAi.isPending ? "Translating…" : "Translate with AI"}
+                  </Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
           {entry.published_version_id && entry.is_draft_dirty && (
             <Button
               variant="outline"

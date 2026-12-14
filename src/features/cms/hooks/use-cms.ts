@@ -34,6 +34,11 @@ import {
   bulkTrashEntries,
   bulkPublishEntries,
   improveFieldText,
+  linkTranslation,
+  unlinkTranslation,
+  listTranslations,
+  createTranslation,
+  translateWithAi,
 } from "../content/entries.functions";
 import {
   createPage,
@@ -279,6 +284,44 @@ export function useBulkPublishEntries() {
 export function useImproveFieldText() {
   const fn = useServerFn(improveFieldText);
   return useMutation({ mutationFn: fn });
+}
+
+export function useTranslations(entryId: string | undefined) {
+  const fn = useServerFn(listTranslations);
+  return useQuery({
+    queryKey: ["cms", "entry-translations", entryId],
+    queryFn: () => fn({ data: { entryId: entryId! } }),
+    enabled: !!entryId,
+  });
+}
+
+function invalidateTranslations(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["cms", "entry-translations"] });
+  invalidateEntries(queryClient);
+}
+
+export function useLinkTranslation() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(linkTranslation);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateTranslations(queryClient) });
+}
+
+export function useUnlinkTranslation() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(unlinkTranslation);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateTranslations(queryClient) });
+}
+
+export function useCreateTranslation() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(createTranslation);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateTranslations(queryClient) });
+}
+
+export function useTranslateWithAi() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(translateWithAi);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateTranslations(queryClient) });
 }
 
 export function useColumnSettings(page: string | undefined) {

@@ -556,3 +556,207 @@ export const improveFieldText = createServerFn({ method: "POST" })
 
     return { text: text.trim() };
   });
+
+// ── Multi-locale content (ElmapiCMS: ContentEntryTranslationService) ───────
+// ELMAPICMS_FULL_CATALOG.md §5: cms_entries.locale/translation_group_id
+// columns already existed with no linking/creation UI or logic at all.
+
+const linkTranslationSchema = z.object({ entryId: z.string().uuid(), targetEntryId: z.string().uuid() });
+
+/** Joins two entries into the same translation group (same logical content, different locales). */
+export const linkTranslation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => linkTranslationSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const [{ data: a, error: aError }, { data: b, error: bError }] = await Promise.all([
+      supabase.from("cms_entries").select("id, content_type_id, locale, translation_group_id").eq("id", data.entryId).single(),
+      supabase.from("cms_entries").select("id, content_type_id, locale, translation_group_id").eq("id", data.targetEntryId).single(),
+    ]);
+    if (aError) throw aError;
+    if (bError) throw bError;
+    if (a.content_type_id !== b.content_type_id) throw new Error("Both entries must be the same content type.");
+    if (a.locale === b.locale) throw new Error("Both entries already have the same locale.");
+
+    const groupId = a.translation_group_id ?? b.translation_group_id ?? crypto.randomUUID();
+    const { error } = await supabase
+      .from("cms_entries")
+      .update({ translation_group_id: groupId })
+      .in("id", [data.entryId, data.targetEntryId]);
+    if (error) throw error;
+    return { translationGroupId: groupId };
+  });
+
+const unlinkTranslationSchema = z.object({ entryId: z.string().uuid() });
+
+export const unlinkTranslation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => unlinkTranslationSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { error } = await supabase.from("cms_entries").update({ translation_group_id: null }).eq("id", data.entryId);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+const listTranslationsSchema = z.object({ entryId: z.string().uuid() });
+
+/** Lists the sibling locales of an entry's translation group (including itself), for the entry editor's locale switcher. */
+export const listTranslations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => listTranslationsSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: entry, error } = await supabase.from("cms_entries").select("translation_group_id").eq("id", data.entryId).single();
+    if (error) throw error;
+    if (!entry.translation_group_id) return [];
+    const { data: siblings, error: siblingsError } = await supabase
+      .from("cms_entries")
+      .select("id, locale, state")
+      .eq("translation_group_id", entry.translation_group_id)
+      .order("locale", { ascending: true });
+    if (siblingsError) throw siblingsError;
+    return siblings;
+  });
+
+const createTranslationSchema = z.object({ entryId: z.string().uuid(), locale: z.string().min(2).max(10) });
+
+/** Spawns a new-locale copy of an entry's draft content, in the same translation group (creating one if the source has none yet). */
+export const createTranslation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => createTranslationSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+
+    const { data: source, error: sourceError } = await supabase
+      .from("cms_entries")
+      .select("workspace_id, content_type_id, locale, translation_group_id, draft_content")
+      .eq("id", data.entryId)
+      .single();
+    if (sourceError) throw sourceError;
+    if (source.locale === data.locale) throw new Error(`This entry is already in locale "${data.locale}".`);
+
+    const groupId = source.translation_group_id ?? crypto.randomUUID();
+    if (!source.translation_group_id) {
+      await supabase.from("cms_entries").update({ translation_group_id: groupId }).eq("id", data.entryId);
+    }
+
+    const { data: row, error } = await supabase
+      .from("cms_entries")
+      .insert({
+        workspace_id: source.workspace_id,
+        content_type_id: source.content_type_id,
+        locale: data.locale,
+        translation_group_id: groupId,
+        draft_content: source.draft_content,
+        state: "draft",
+        is_draft_dirty: false,
+        created_by: userId,
+        updated_by: userId,
+      })
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+/** Recursively machine-translates every string value in a draft_content object, leaving keys/structure and non-string values untouched. */
+async function translateDraftContent(draftContent: unknown, targetLocale: string): Promise<unknown> {
+  const strings: string[] = [];
+  const collect = (node: unknown): unknown => {
+    if (typeof node === "string") {
+      strings.push(node);
+      return { __stringIndex: strings.length - 1 };
+    }
+    if (Array.isArray(node)) return node.map(collect);
+    if (node && typeof node === "object") {
+      return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, collect(v)]));
+    }
+    return node;
+  };
+  const skeleton = collect(draftContent);
+  if (strings.length === 0) return draftContent;
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("Missing GEMINI_API_KEY");
+  const { createDirectGeminiProvider } = await import("@/lib/ai-gateway.server");
+  const { generateText } = await import("ai");
+  const gateway = createDirectGeminiProvider(apiKey);
+  const model = gateway("gemini-2.5-flash");
+
+  const { text } = await generateText({
+    model,
+    system: `Translate each array item into the language with locale code "${targetLocale}". Respond with ONLY a JSON array of the same length and order, translated strings only, no commentary.`,
+    prompt: JSON.stringify(strings),
+  });
+  let translated: string[];
+  try {
+    translated = JSON.parse(text.match(/\[[\s\S]*\]/)?.[0] ?? "[]");
+  } catch {
+    translated = strings;
+  }
+  if (!Array.isArray(translated) || translated.length !== strings.length) translated = strings;
+
+  const restore = (node: unknown): unknown => {
+    if (node && typeof node === "object" && "__stringIndex" in (node as Record<string, unknown>)) {
+      const idx = (node as Record<string, unknown>).__stringIndex as number;
+      return translated[idx] ?? strings[idx];
+    }
+    if (Array.isArray(node)) return node.map(restore);
+    if (node && typeof node === "object") {
+      return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, restore(v)]));
+    }
+    return node;
+  };
+  return restore(skeleton);
+}
+
+const translateWithAiSchema = z.object({ entryId: z.string().uuid(), locale: z.string().min(2).max(10) });
+
+/**
+ * Ports ContentController::translateWithAi() (ElmapiCMS) — a concrete
+ * AI-backed content feature, not just schema support: creates a new-locale
+ * entry (same mechanism as createTranslation) with every text field
+ * machine-translated via the real ai-gateway.server.ts.
+ */
+export const translateWithAi = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => translateWithAiSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+
+    const { data: source, error: sourceError } = await supabase
+      .from("cms_entries")
+      .select("workspace_id, content_type_id, locale, translation_group_id, draft_content")
+      .eq("id", data.entryId)
+      .single();
+    if (sourceError) throw sourceError;
+    if (source.locale === data.locale) throw new Error(`This entry is already in locale "${data.locale}".`);
+
+    const translatedContent = await translateDraftContent(source.draft_content, data.locale);
+
+    const groupId = source.translation_group_id ?? crypto.randomUUID();
+    if (!source.translation_group_id) {
+      await supabase.from("cms_entries").update({ translation_group_id: groupId }).eq("id", data.entryId);
+    }
+
+    const { data: row, error } = await supabase
+      .from("cms_entries")
+      .insert({
+        workspace_id: source.workspace_id,
+        content_type_id: source.content_type_id,
+        locale: data.locale,
+        translation_group_id: groupId,
+        draft_content: translatedContent,
+        state: "draft",
+        is_draft_dirty: false,
+        created_by: userId,
+        updated_by: userId,
+      })
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
