@@ -1,8 +1,19 @@
 /**
  * Email campaign composer CRUD — content only (subject/from/reply-to/
- * builder_data/variants). Sending/scheduling stays this CRM's own
- * automation/workflow layer, not rebuilt here — see
- * UNIFIED_BUILD_SPEC_V2.md §2. Targets supabase/migrations/..._cms_email.sql.
+ * builder_data/variants) — plus real sending, round 6. The original
+ * comment here deferred sending to "this CRM's own automation/workflow
+ * layer" (UNIFIED_BUILD_SPEC_V2.md §2), but that layer
+ * (src/features/marketing/campaigns, src/features/marketing/automation)
+ * is an empty README scaffold with no code — a composer that can never
+ * send isn't an email system. sendEmailCampaign()/sendTestEmail() below
+ * reuse this CRM's real existing sending infra (email_accounts +
+ * sendResendEmail() from src/lib/email/send.server.ts — the same path
+ * the inbox's outbound email channel already uses) and its real
+ * `contacts` table as the only audience source, so there is still no
+ * second parallel system here, only the missing "send" action on top of
+ * infra that already exists. Targets
+ * supabase/migrations/..._cms_email.sql and
+ * supabase/migrations/..._cms_email_campaign_sending.sql.
  */
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -226,4 +237,205 @@ export const generateEmailText = createServerFn({ method: "POST" })
     } catch {
       return { subject: "", body: text };
     }
+  });
+
+const updateAudienceSchema = z.object({
+  id: z.string().uuid(),
+  emailAccountId: z.string().uuid().nullable(),
+  audienceTags: z.array(z.string()).optional(),
+});
+
+/** Picks which connected email_accounts row a campaign sends from, and which contact tags it targets (empty/omitted = every contact with an email in this workspace). */
+export const updateCampaignAudience = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => updateAudienceSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: row, error } = await supabase
+      .from("cms_email_campaigns")
+      .update({ email_account_id: data.emailAccountId, audience_tags: data.audienceTags ?? null })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+/** Resolves the campaign's chosen email_accounts row and validates it can actually send — same checks src/lib/inbox/outbound.server.ts's email branch already applies, not a new validation scheme. */
+async function resolveSendingAccount(supabase: Any, emailAccountId: string | null, workspaceId: string) {
+  if (!emailAccountId) throw new Error("Choose a connected email account to send from first.");
+  const { data: acc, error } = await supabase
+    .from("email_accounts")
+    .select("provider, from_email, from_name, reply_to, api_key_ciphertext, status, status_reason, workspace_id")
+    .eq("id", emailAccountId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!acc || acc.workspace_id !== workspaceId) throw new Error("Email account not found for this workspace.");
+  if (acc.provider !== "resend" || !acc.api_key_ciphertext || !acc.from_email) {
+    throw new Error("This email account cannot send yet. Reconnect it with Resend.");
+  }
+  if (acc.status && acc.status !== "connected") {
+    throw new Error(`Email account is ${acc.status}${acc.status_reason ? ` — ${acc.status_reason}` : ""}.`);
+  }
+  return acc as { from_email: string; from_name: string | null; reply_to: string | null; api_key_ciphertext: string };
+}
+
+const sendTestSchema = z.object({ id: z.string().uuid(), testEmail: z.string().email() });
+
+/** Sends the campaign's current cached HTML to one address, unsubscribe link included (pointing nowhere real — there's no send row for a test), so recipients see the real footer. */
+export const sendTestEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => sendTestSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: campaign, error } = await supabase
+      .from("cms_email_campaigns")
+      .select("workspace_id, subject, html_content, plain_text_content, email_account_id")
+      .eq("id", data.id)
+      .single();
+    if (error) throw error;
+
+    const acc = await resolveSendingAccount(supabase, campaign.email_account_id, campaign.workspace_id);
+    const recipient: MergeTagRecipient = {
+      first_name: "Test",
+      last_name: "Recipient",
+      email: data.testEmail,
+      unsubscribe_url: "#",
+    };
+
+    const { sendResendEmail } = await import("@/lib/email/send.server");
+    await sendResendEmail({
+      apiKeyCipher: acc.api_key_ciphertext,
+      fromEmail: acc.from_email,
+      fromName: acc.from_name,
+      to: data.testEmail,
+      subject: `[TEST] ${personalizeContent(campaign.subject ?? "", recipient)}`,
+      text: personalizeContent(campaign.plain_text_content ?? "", recipient),
+      html: personalizeContent(campaign.html_content ?? "", recipient),
+      replyTo: acc.reply_to,
+    });
+    return { ok: true };
+  });
+
+const sendCampaignSchema = z.object({ id: z.string().uuid() });
+
+/**
+ * Real send: resolves the campaign's audience from `contacts` (workspace
+ * members with an email, not unsubscribed, optionally filtered to
+ * `audience_tags`), personalizes subject/html/text per recipient, sends
+ * through the workspace's connected Resend account one at a time, and
+ * records one cms_email_campaign_sends row per recipient (also the
+ * unsubscribe-link token and the delivery report's data source).
+ *
+ * Synchronous, best-effort, not queued — honest limitation, not hidden:
+ * fine for the list sizes a drop-in module without a background-job
+ * runner can responsibly handle; a workspace sending to thousands of
+ * contacts needs this moved onto a real queue once one exists (the
+ * cms.form.submitted-style webhook hook is the same seam to use for that
+ * later — this function's shape doesn't need to change, just who calls it).
+ */
+export const sendEmailCampaign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => sendCampaignSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: campaign, error } = await supabase
+      .from("cms_email_campaigns")
+      .select("id, workspace_id, subject, html_content, plain_text_content, email_account_id, audience_tags, status")
+      .eq("id", data.id)
+      .single();
+    if (error) throw error;
+    if (campaign.status === "sent" || campaign.status === "sending") {
+      throw new Error(`Campaign is already ${campaign.status}.`);
+    }
+
+    const acc = await resolveSendingAccount(supabase, campaign.email_account_id, campaign.workspace_id);
+
+    let contactsQuery = supabase
+      .from("contacts")
+      .select("id, name, email")
+      .eq("workspace_id", campaign.workspace_id)
+      .eq("email_unsubscribed", false)
+      .not("email", "is", null);
+    if (campaign.audience_tags?.length) {
+      contactsQuery = contactsQuery.overlaps("tags", campaign.audience_tags);
+    }
+    const { data: contacts, error: contactsError } = await contactsQuery;
+    if (contactsError) throw contactsError;
+    if (!contacts?.length) throw new Error("No contacts match this campaign's audience — nothing to send.");
+
+    await supabase.from("cms_email_campaigns").update({ status: "sending" }).eq("id", campaign.id);
+
+    const { sendResendEmail } = await import("@/lib/email/send.server");
+    const origin = process.env.APP_ORIGIN ?? "";
+    let sent = 0;
+    let failed = 0;
+
+    for (const contact of contacts as Array<{ id: string; name: string | null; email: string }>) {
+      const { data: sendRow, error: sendRowError } = await supabase
+        .from("cms_email_campaign_sends")
+        .insert({ campaign_id: campaign.id, contact_id: contact.id, status: "pending" })
+        .select("id")
+        .single();
+      if (sendRowError) {
+        failed += 1;
+        continue;
+      }
+
+      const nameParts = (contact.name ?? "").trim().split(/\s+/);
+      const recipient: MergeTagRecipient = {
+        first_name: nameParts[0] ?? "",
+        last_name: nameParts.slice(1).join(" "),
+        full_name: contact.name ?? "",
+        email: contact.email,
+        unsubscribe_url: `${origin}/api/public/cms-email/unsubscribe?token=${sendRow.id}`,
+      };
+
+      try {
+        await sendResendEmail({
+          apiKeyCipher: acc.api_key_ciphertext,
+          fromEmail: acc.from_email,
+          fromName: acc.from_name,
+          to: contact.email,
+          subject: personalizeContent(campaign.subject ?? "", recipient),
+          text: personalizeContent(campaign.plain_text_content ?? "", recipient),
+          html: personalizeContent(campaign.html_content ?? "", recipient),
+          replyTo: acc.reply_to,
+        });
+        await supabase.from("cms_email_campaign_sends").update({ status: "sent", sent_at: new Date().toISOString() }).eq("id", sendRow.id);
+        sent += 1;
+      } catch (sendError) {
+        await supabase
+          .from("cms_email_campaign_sends")
+          .update({ status: "failed", error: sendError instanceof Error ? sendError.message : String(sendError) })
+          .eq("id", sendRow.id);
+        failed += 1;
+      }
+    }
+
+    await supabase.from("cms_email_campaigns").update({ status: "sent", sent_at: new Date().toISOString() }).eq("id", campaign.id);
+    return { sent, failed, total: contacts.length };
+  });
+
+const campaignReportSchema = z.object({ id: z.string().uuid() });
+
+/** Per-recipient delivery report — the real data behind marketing/campaigns' own promised "delivery reports", scoped to this one campaign. */
+export const getCampaignDeliveryReport = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => campaignReportSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const { data: rows, error } = await supabase
+      .from("cms_email_campaign_sends")
+      .select("id, status, error, sent_at, created_at, contacts(name, email)")
+      .eq("campaign_id", data.id)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    const summary = {
+      total: rows?.length ?? 0,
+      sent: rows?.filter((r: Any) => r.status === "sent").length ?? 0,
+      failed: rows?.filter((r: Any) => r.status === "failed").length ?? 0,
+      pending: rows?.filter((r: Any) => r.status === "pending").length ?? 0,
+    };
+    return { summary, rows: rows ?? [] };
   });

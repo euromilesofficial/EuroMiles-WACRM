@@ -11,6 +11,8 @@ export interface ResendSendInput {
   to: string;
   subject: string;
   text: string;
+  /** Optional rich body (Resend accepts both `text` and `html` on one send) — added for CMS newsletter campaigns, which render real HTML; inbox replies still pass text only and are unaffected. */
+  html?: string | null;
   replyTo?: string | null;
   inReplyTo?: string | null;
   references?: string | null;
@@ -43,6 +45,7 @@ export async function sendResendEmail(input: ResendSendInput): Promise<{ message
       to: [input.to],
       subject: input.subject,
       text: input.text,
+      ...(input.html ? { html: input.html } : {}),
       ...(input.replyTo ? { reply_to: input.replyTo } : {}),
       ...(input.attachments?.length ? { attachments: input.attachments } : {}),
       ...(Object.keys(headers).length ? { headers } : {}),

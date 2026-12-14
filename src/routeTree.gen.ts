@@ -359,6 +359,7 @@ import { Route as ApiPublicBookingPageRouteImport } from './routes/api/public/bo
 import { Route as ApiPublicBookingRemindersTickRouteImport } from './routes/api/public/booking/reminders-tick'
 import { Route as ApiPublicBookingSlotsRouteImport } from './routes/api/public/booking/slots'
 import { Route as ApiPublicBrandingSplatRouteImport } from './routes/api/public/branding/$'
+import { Route as ApiPublicCmsEmailUnsubscribeRouteImport } from './routes/api/public/cms-email/unsubscribe'
 import { Route as ApiPublicCmsFormsSubmitRouteImport } from './routes/api/public/cms-forms/submit'
 import { Route as ApiPublicCmsMediaSplatRouteImport } from './routes/api/public/cms-media/$'
 import { Route as ApiPublicCmsPagesSplatRouteImport } from './routes/api/public/cms-pages/$'
@@ -2423,6 +2424,12 @@ const ApiPublicBrandingSplatRoute = ApiPublicBrandingSplatRouteImport.update({
   path: '/api/public/branding/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCmsEmailUnsubscribeRoute =
+  ApiPublicCmsEmailUnsubscribeRouteImport.update({
+    id: '/api/public/cms-email/unsubscribe',
+    path: '/api/public/cms-email/unsubscribe',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicCmsFormsSubmitRoute = ApiPublicCmsFormsSubmitRouteImport.update({
   id: '/api/public/cms-forms/submit',
   path: '/api/public/cms-forms/submit',
@@ -3237,6 +3244,7 @@ export interface FileRoutesByFullPath {
   '/api/public/booking/reminders-tick': typeof ApiPublicBookingRemindersTickRoute
   '/api/public/booking/slots': typeof ApiPublicBookingSlotsRoute
   '/api/public/branding/$': typeof ApiPublicBrandingSplatRoute
+  '/api/public/cms-email/unsubscribe': typeof ApiPublicCmsEmailUnsubscribeRoute
   '/api/public/cms-forms/submit': typeof ApiPublicCmsFormsSubmitRoute
   '/api/public/cms-media/$': typeof ApiPublicCmsMediaSplatRoute
   '/api/public/cms-pages/$': typeof ApiPublicCmsPagesSplatRoute
@@ -3660,6 +3668,7 @@ export interface FileRoutesByTo {
   '/api/public/booking/reminders-tick': typeof ApiPublicBookingRemindersTickRoute
   '/api/public/booking/slots': typeof ApiPublicBookingSlotsRoute
   '/api/public/branding/$': typeof ApiPublicBrandingSplatRoute
+  '/api/public/cms-email/unsubscribe': typeof ApiPublicCmsEmailUnsubscribeRoute
   '/api/public/cms-forms/submit': typeof ApiPublicCmsFormsSubmitRoute
   '/api/public/cms-media/$': typeof ApiPublicCmsMediaSplatRoute
   '/api/public/cms-pages/$': typeof ApiPublicCmsPagesSplatRoute
@@ -4096,6 +4105,7 @@ export interface FileRoutesById {
   '/api/public/booking/reminders-tick': typeof ApiPublicBookingRemindersTickRoute
   '/api/public/booking/slots': typeof ApiPublicBookingSlotsRoute
   '/api/public/branding/$': typeof ApiPublicBrandingSplatRoute
+  '/api/public/cms-email/unsubscribe': typeof ApiPublicCmsEmailUnsubscribeRoute
   '/api/public/cms-forms/submit': typeof ApiPublicCmsFormsSubmitRoute
   '/api/public/cms-media/$': typeof ApiPublicCmsMediaSplatRoute
   '/api/public/cms-pages/$': typeof ApiPublicCmsPagesSplatRoute
@@ -4531,6 +4541,7 @@ export interface FileRouteTypes {
     | '/api/public/booking/reminders-tick'
     | '/api/public/booking/slots'
     | '/api/public/branding/$'
+    | '/api/public/cms-email/unsubscribe'
     | '/api/public/cms-forms/submit'
     | '/api/public/cms-media/$'
     | '/api/public/cms-pages/$'
@@ -4954,6 +4965,7 @@ export interface FileRouteTypes {
     | '/api/public/booking/reminders-tick'
     | '/api/public/booking/slots'
     | '/api/public/branding/$'
+    | '/api/public/cms-email/unsubscribe'
     | '/api/public/cms-forms/submit'
     | '/api/public/cms-media/$'
     | '/api/public/cms-pages/$'
@@ -5389,6 +5401,7 @@ export interface FileRouteTypes {
     | '/api/public/booking/reminders-tick'
     | '/api/public/booking/slots'
     | '/api/public/branding/$'
+    | '/api/public/cms-email/unsubscribe'
     | '/api/public/cms-forms/submit'
     | '/api/public/cms-media/$'
     | '/api/public/cms-pages/$'
@@ -5553,6 +5566,7 @@ export interface RootRouteChildren {
   ApiPublicBookingRemindersTickRoute: typeof ApiPublicBookingRemindersTickRoute
   ApiPublicBookingSlotsRoute: typeof ApiPublicBookingSlotsRoute
   ApiPublicBrandingSplatRoute: typeof ApiPublicBrandingSplatRoute
+  ApiPublicCmsEmailUnsubscribeRoute: typeof ApiPublicCmsEmailUnsubscribeRoute
   ApiPublicCmsFormsSubmitRoute: typeof ApiPublicCmsFormsSubmitRoute
   ApiPublicCmsMediaSplatRoute: typeof ApiPublicCmsMediaSplatRoute
   ApiPublicCmsPagesSplatRoute: typeof ApiPublicCmsPagesSplatRoute
@@ -8083,6 +8097,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBrandingSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cms-email/unsubscribe': {
+      id: '/api/public/cms-email/unsubscribe'
+      path: '/api/public/cms-email/unsubscribe'
+      fullPath: '/api/public/cms-email/unsubscribe'
+      preLoaderRoute: typeof ApiPublicCmsEmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cms-forms/submit': {
       id: '/api/public/cms-forms/submit'
       path: '/api/public/cms-forms/submit'
@@ -9671,6 +9692,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBookingRemindersTickRoute: ApiPublicBookingRemindersTickRoute,
   ApiPublicBookingSlotsRoute: ApiPublicBookingSlotsRoute,
   ApiPublicBrandingSplatRoute: ApiPublicBrandingSplatRoute,
+  ApiPublicCmsEmailUnsubscribeRoute: ApiPublicCmsEmailUnsubscribeRoute,
   ApiPublicCmsFormsSubmitRoute: ApiPublicCmsFormsSubmitRoute,
   ApiPublicCmsMediaSplatRoute: ApiPublicCmsMediaSplatRoute,
   ApiPublicCmsPagesSplatRoute: ApiPublicCmsPagesSplatRoute,

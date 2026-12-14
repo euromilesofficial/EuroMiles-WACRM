@@ -7,25 +7,31 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Sparkles, Eye } from "lucide-react";
+import { Plus, Sparkles, Eye, Send, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentWorkspace } from "@/hooks/use-workspace";
 import { useAuth } from "@/hooks/use-auth";
 import { PageBuilderMount } from "@/features/cms/builder/PageBuilderMount";
 import type { BuilderDocument } from "@/features/cms/builder/schema";
+import { listEmailAccounts } from "@/lib/email/accounts.functions";
 import {
   useSaveEmailCampaignDraft,
   useCreateEmailCampaignVariant,
   useSaveAsTemplate,
   useGenerateEmailText,
   usePreviewEmailCampaignPersonalized,
+  useUpdateCampaignAudience,
+  useSendTestEmail,
+  useSendEmailCampaign,
+  useCampaignDeliveryReport,
 } from "@/features/cms/hooks/use-cms";
 
 export const Route = createFileRoute("/_authenticated/cms/email-campaigns/$campaignId")({
@@ -56,17 +62,32 @@ function useVariants(campaignId: string) {
 
 const MERGE_TAGS = ["first_name", "last_name", "email", "full_name", "unsubscribe_url"];
 
+function useConnectedResendAccounts(workspaceId: string | undefined) {
+  return useQuery({
+    queryKey: ["email-accounts", workspaceId, "resend-connected"],
+    queryFn: async () => {
+      const { accounts } = await listEmailAccounts({ data: { workspaceId: workspaceId! } });
+      return accounts.filter((a) => a.provider === "resend" && a.status === "connected");
+    },
+    enabled: !!workspaceId,
+  });
+}
+
 function EmailCampaignComposerPage() {
   const { campaignId } = Route.useParams();
   const { data: workspace } = useCurrentWorkspace();
   const { session } = useAuth();
   const { data: campaign, isLoading, refetch } = useCampaign(campaignId);
   const { data: variants, refetch: refetchVariants } = useVariants(campaignId);
+  const { data: resendAccounts } = useConnectedResendAccounts(workspace?.id);
   const saveDraft = useSaveEmailCampaignDraft();
   const createVariant = useCreateEmailCampaignVariant();
   const saveAsTemplate = useSaveAsTemplate();
   const generateEmailText = useGenerateEmailText();
   const previewPersonalized = usePreviewEmailCampaignPersonalized();
+  const updateAudience = useUpdateCampaignAudience();
+  const sendTest = useSendTestEmail();
+  const sendCampaign = useSendEmailCampaign();
 
   const [pendingDoc, setPendingDoc] = useState<BuilderDocument | null>(null);
   const [subject, setSubject] = useState<string | null>(null);
@@ -79,6 +100,11 @@ function EmailCampaignComposerPage() {
   const [aiEmailType, setAiEmailType] = useState("");
   const [previewDialogOpen, setPreviewDialogOpen] = useState(false);
   const [previewResult, setPreviewResult] = useState<{ subject: string; html: string } | null>(null);
+  const [testEmail, setTestEmail] = useState("");
+  const [testDialogOpen, setTestDialogOpen] = useState(false);
+  const [sendConfirmOpen, setSendConfirmOpen] = useState(false);
+  const [reportDialogOpen, setReportDialogOpen] = useState(false);
+  const { data: report } = useCampaignDeliveryReport(reportDialogOpen ? campaignId : undefined);
 
   if (isLoading || !campaign) {
     return <p className="p-6 text-sm text-muted-foreground">Loading…</p>;
@@ -214,10 +240,145 @@ function EmailCampaignComposerPage() {
             </DialogContent>
           </Dialog>
 
+          <Dialog open={reportDialogOpen} onOpenChange={setReportDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm">
+                <BarChart3 className="mr-1.5 h-4 w-4" /> Delivery report
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Delivery report</DialogTitle>
+              </DialogHeader>
+              {report ? (
+                <div className="space-y-3">
+                  <div className="flex gap-4 text-sm">
+                    <span>Total: {report.summary.total}</span>
+                    <span className="text-green-600">Sent: {report.summary.sent}</span>
+                    <span className="text-amber-600">Pending: {report.summary.pending}</span>
+                    <span className="text-destructive">Failed: {report.summary.failed}</span>
+                  </div>
+                  <div className="max-h-96 overflow-y-auto">
+                    {report.rows.map((r: { id: string; status: string; contacts?: { name?: string | null; email?: string | null } | null }) => (
+                      <div key={r.id} className="flex items-center justify-between border-b py-1.5 text-xs">
+                        <span>{r.contacts?.name ?? r.contacts?.email ?? "—"}</span>
+                        <Badge variant={r.status === "sent" ? "secondary" : r.status === "failed" ? "destructive" : "outline"}>{r.status}</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Loading…</p>
+              )}
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm">
+                Send test
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Send a test email</DialogTitle>
+              </DialogHeader>
+              <Input value={testEmail} onChange={(e) => setTestEmail(e.target.value)} placeholder="you@example.com" type="email" />
+              <DialogFooter>
+                <Button
+                  disabled={!testEmail.trim() || sendTest.isPending}
+                  onClick={async () => {
+                    if (pendingDoc) await saveDraft.mutateAsync({ data: { id: campaignId, builderData: pendingDoc } });
+                    try {
+                      await sendTest.mutateAsync({ data: { id: campaignId, testEmail: testEmail.trim() } });
+                      toast.success("Test email sent");
+                      setTestDialogOpen(false);
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : "Could not send test email");
+                    }
+                  }}
+                >
+                  {sendTest.isPending ? "Sending…" : "Send test"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={sendConfirmOpen} onOpenChange={setSendConfirmOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" disabled={campaign.status === "sent" || campaign.status === "sending"}>
+                <Send className="mr-1.5 h-4 w-4" /> {campaign.status === "sent" ? "Sent" : campaign.status === "sending" ? "Sending…" : "Send"}
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Send this campaign now?</DialogTitle>
+              </DialogHeader>
+              <p className="text-sm text-muted-foreground">
+                This sends the current draft to every contact in this workspace with an email address
+                {campaign.audience_tags?.length ? ` tagged ${campaign.audience_tags.join(", ")}` : ""}, who hasn't
+                unsubscribed. This cannot be undone.
+              </p>
+              <DialogFooter>
+                <Button
+                  disabled={sendCampaign.isPending}
+                  onClick={async () => {
+                    if (pendingDoc) await saveDraft.mutateAsync({ data: { id: campaignId, builderData: pendingDoc } });
+                    try {
+                      const result = await sendCampaign.mutateAsync({ data: { id: campaignId } });
+                      toast.success(`Sent to ${result.sent} of ${result.total} contacts`);
+                      setSendConfirmOpen(false);
+                      refetch();
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : "Send failed");
+                    }
+                  }}
+                >
+                  {sendCampaign.isPending ? "Sending…" : "Send now"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
           <Button size="sm" onClick={handleSave} disabled={saveDraft.isPending}>
             Save draft
           </Button>
         </div>
+      </div>
+
+      <div className="flex items-center gap-4 border-b px-4 py-3">
+        <div className="flex min-w-[220px] flex-col gap-1">
+          <Label className="text-xs">Send from</Label>
+          <Select
+            value={campaign.email_account_id ?? undefined}
+            onValueChange={(value) => updateAudience.mutate({ data: { id: campaignId, emailAccountId: value, audienceTags: campaign.audience_tags ?? undefined } })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder={resendAccounts?.length ? "Choose a connected account" : "No connected Resend account"} />
+            </SelectTrigger>
+            <SelectContent>
+              {(resendAccounts ?? []).map((a) => (
+                <SelectItem key={a.id} value={a.id}>
+                  {a.display_name} ({a.from_email})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex min-w-[220px] flex-1 flex-col gap-1">
+          <Label className="text-xs">Audience tags (optional — blank sends to every contact with an email)</Label>
+          <Input
+            defaultValue={campaign.audience_tags?.join(", ") ?? ""}
+            placeholder="e.g. newsletter, vip"
+            onBlur={(e) => {
+              const tags = e.target.value.split(",").map((t) => t.trim()).filter(Boolean);
+              updateAudience.mutate({ data: { id: campaignId, emailAccountId: campaign.email_account_id ?? null, audienceTags: tags.length ? tags : undefined } });
+            }}
+          />
+        </div>
+        <Badge variant={campaign.status === "sent" ? "secondary" : "outline"} className="capitalize">
+          {campaign.status}
+        </Badge>
       </div>
 
       <div className="flex items-center gap-4 border-b px-4 py-3">

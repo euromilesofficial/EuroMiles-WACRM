@@ -69,6 +69,10 @@ import {
   deleteEmailCampaign,
   previewEmailCampaignPersonalized,
   generateEmailText,
+  updateCampaignAudience,
+  sendTestEmail,
+  sendEmailCampaign,
+  getCampaignDeliveryReport,
 } from "../email/campaigns.functions";
 import { listTemplates, saveAsTemplate, applyTemplateToPage, applyTemplateToCampaign, deleteTemplate } from "../templates/templates.functions";
 import { getDesignTokens, saveDesignTokens } from "../design/design-tokens.functions";
@@ -503,6 +507,32 @@ export function usePreviewEmailCampaignPersonalized() {
 export function useGenerateEmailText() {
   const fn = useServerFn(generateEmailText);
   return useMutation({ mutationFn: fn });
+}
+
+export function useUpdateCampaignAudience() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(updateCampaignAudience);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateCampaigns(queryClient) });
+}
+
+export function useSendTestEmail() {
+  const fn = useServerFn(sendTestEmail);
+  return useMutation({ mutationFn: fn });
+}
+
+export function useSendEmailCampaign() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(sendEmailCampaign);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateCampaigns(queryClient) });
+}
+
+export function useCampaignDeliveryReport(campaignId: string | undefined) {
+  const fn = useServerFn(getCampaignDeliveryReport);
+  return useQuery({
+    queryKey: ["cms", "campaign-delivery-report", campaignId],
+    queryFn: () => fn({ data: { id: campaignId! } }),
+    enabled: !!campaignId,
+  });
 }
 
 /* ---------- Templates ---------- */
