@@ -285,6 +285,7 @@ import { Route as AuthenticatedWhatsappTemplatesDraftsRouteImport } from './rout
 import { Route as AuthenticatedWidgetsWidgetIdRouteImport } from './routes/_authenticated/widgets_.$widgetId'
 import { Route as ApiAiConversationStreamRouteImport } from './routes/api/ai/conversation-stream'
 import { Route as ApiCmsBuilderAiMessageRouteImport } from './routes/api/cms/builder-ai-message'
+import { Route as ApiCmsBuilderAiMessagesRouteImport } from './routes/api/cms/builder-ai-messages'
 import { Route as ApiMobileAiRouteImport } from './routes/api/mobile/ai'
 import { Route as ApiMobileAiReplyRouteImport } from './routes/api/mobile/ai-reply'
 import { Route as ApiMobileAiSttRouteImport } from './routes/api/mobile/ai-stt'
@@ -1999,6 +2000,11 @@ const ApiCmsBuilderAiMessageRoute = ApiCmsBuilderAiMessageRouteImport.update({
   path: '/api/cms/builder-ai-message',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCmsBuilderAiMessagesRoute = ApiCmsBuilderAiMessagesRouteImport.update({
+  id: '/api/cms/builder-ai-messages',
+  path: '/api/cms/builder-ai-messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMobileAiRoute = ApiMobileAiRouteImport.update({
   id: '/api/mobile/ai',
   path: '/api/mobile/ai',
@@ -3163,6 +3169,7 @@ export interface FileRoutesByFullPath {
   '/widgets/$widgetId': typeof AuthenticatedWidgetsWidgetIdRoute
   '/api/ai/conversation-stream': typeof ApiAiConversationStreamRoute
   '/api/cms/builder-ai-message': typeof ApiCmsBuilderAiMessageRoute
+  '/api/cms/builder-ai-messages': typeof ApiCmsBuilderAiMessagesRoute
   '/api/mobile/ai': typeof ApiMobileAiRoute
   '/api/mobile/ai-reply': typeof ApiMobileAiReplyRoute
   '/api/mobile/ai-stt': typeof ApiMobileAiSttRoute
@@ -3590,6 +3597,7 @@ export interface FileRoutesByTo {
   '/widgets/$widgetId': typeof AuthenticatedWidgetsWidgetIdRoute
   '/api/ai/conversation-stream': typeof ApiAiConversationStreamRoute
   '/api/cms/builder-ai-message': typeof ApiCmsBuilderAiMessageRoute
+  '/api/cms/builder-ai-messages': typeof ApiCmsBuilderAiMessagesRoute
   '/api/mobile/ai': typeof ApiMobileAiRoute
   '/api/mobile/ai-reply': typeof ApiMobileAiReplyRoute
   '/api/mobile/ai-stt': typeof ApiMobileAiSttRoute
@@ -4028,6 +4036,7 @@ export interface FileRoutesById {
   '/_authenticated/widgets_/$widgetId': typeof AuthenticatedWidgetsWidgetIdRoute
   '/api/ai/conversation-stream': typeof ApiAiConversationStreamRoute
   '/api/cms/builder-ai-message': typeof ApiCmsBuilderAiMessageRoute
+  '/api/cms/builder-ai-messages': typeof ApiCmsBuilderAiMessagesRoute
   '/api/mobile/ai': typeof ApiMobileAiRoute
   '/api/mobile/ai-reply': typeof ApiMobileAiReplyRoute
   '/api/mobile/ai-stt': typeof ApiMobileAiSttRoute
@@ -4466,6 +4475,7 @@ export interface FileRouteTypes {
     | '/widgets/$widgetId'
     | '/api/ai/conversation-stream'
     | '/api/cms/builder-ai-message'
+    | '/api/cms/builder-ai-messages'
     | '/api/mobile/ai'
     | '/api/mobile/ai-reply'
     | '/api/mobile/ai-stt'
@@ -4893,6 +4903,7 @@ export interface FileRouteTypes {
     | '/widgets/$widgetId'
     | '/api/ai/conversation-stream'
     | '/api/cms/builder-ai-message'
+    | '/api/cms/builder-ai-messages'
     | '/api/mobile/ai'
     | '/api/mobile/ai-reply'
     | '/api/mobile/ai-stt'
@@ -5330,6 +5341,7 @@ export interface FileRouteTypes {
     | '/_authenticated/widgets_/$widgetId'
     | '/api/ai/conversation-stream'
     | '/api/cms/builder-ai-message'
+    | '/api/cms/builder-ai-messages'
     | '/api/mobile/ai'
     | '/api/mobile/ai-reply'
     | '/api/mobile/ai-stt'
@@ -5571,6 +5583,7 @@ export interface RootRouteChildren {
   StoreIndexRoute: typeof StoreIndexRoute
   ApiAiConversationStreamRoute: typeof ApiAiConversationStreamRoute
   ApiCmsBuilderAiMessageRoute: typeof ApiCmsBuilderAiMessageRoute
+  ApiCmsBuilderAiMessagesRoute: typeof ApiCmsBuilderAiMessagesRoute
   ApiMobileAiRoute: typeof ApiMobileAiRoute
   ApiMobileAiReplyRoute: typeof ApiMobileAiReplyRoute
   ApiMobileAiSttRoute: typeof ApiMobileAiSttRoute
@@ -7605,6 +7618,13 @@ declare module '@tanstack/react-router' {
       path: '/api/cms/builder-ai-message'
       fullPath: '/api/cms/builder-ai-message'
       preLoaderRoute: typeof ApiCmsBuilderAiMessageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cms/builder-ai-messages': {
+      id: '/api/cms/builder-ai-messages'
+      path: '/api/cms/builder-ai-messages'
+      fullPath: '/api/cms/builder-ai-messages'
+      preLoaderRoute: typeof ApiCmsBuilderAiMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mobile/ai': {
@@ -9712,6 +9732,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoreIndexRoute: StoreIndexRoute,
   ApiAiConversationStreamRoute: ApiAiConversationStreamRoute,
   ApiCmsBuilderAiMessageRoute: ApiCmsBuilderAiMessageRoute,
+  ApiCmsBuilderAiMessagesRoute: ApiCmsBuilderAiMessagesRoute,
   ApiMobileAiRoute: ApiMobileAiRoute,
   ApiMobileAiReplyRoute: ApiMobileAiReplyRoute,
   ApiMobileAiSttRoute: ApiMobileAiSttRoute,

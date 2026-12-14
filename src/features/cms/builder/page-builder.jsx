@@ -6057,7 +6057,7 @@ function RichTextStyleInspector({ widget, onChange }) {
     );
 }
 
-function PageBuilderApp({ initialData, onChange, uploadUrl, aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, pageTitle, settingsUrl, previewUrl, renderHtmlUrl, testEmailUrl, templateName, deliveryServers = [], aiEnabled = true, aiDefaultModel = '', aiEnabledModels = [], embedMode, mode = 'page', megaMenus = [], navMenus = [], lists = [], templatesApi = null, initialGlobals = null, layoutType = '', megaMenuBuilderEnabled = false, workspaceId = '', accessToken = '' }) {
+function PageBuilderApp({ initialData, onChange, uploadUrl, aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, pageId = '', pageTitle, settingsUrl, previewUrl, renderHtmlUrl, testEmailUrl, templateName, deliveryServers = [], aiEnabled = true, aiDefaultModel = '', aiEnabledModels = [], embedMode, mode = 'page', megaMenus = [], navMenus = [], lists = [], templatesApi = null, initialGlobals = null, layoutType = '', megaMenuBuilderEnabled = false, workspaceId = '', accessToken = '' }) {
     if (typeof window !== 'undefined') {
         window.__MP_MEGA_MENUS = megaMenus;
         window.__MP_NAV_MENUS = navMenus;
@@ -9630,6 +9630,7 @@ function PageBuilderApp({ initialData, onChange, uploadUrl, aiUrl, aiMessageUrl,
         aiMessageUrl,
         aiModelsUrl,
         aiMessagesUrl,
+        pageId,
         workspaceId,
         accessToken,
         builderData: page,

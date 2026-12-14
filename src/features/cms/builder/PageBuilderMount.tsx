@@ -20,10 +20,12 @@ export interface PageBuilderMountProps {
   workspaceId: string;
   accessToken: string;
   pageTitle?: string;
+  /** cms_pages.id — keys AI chat history (cms_ai_builder_messages). Omit for surfaces with no real page row yet (e.g. a template being authored). */
+  pageId?: string;
 }
 
 /** Builds the real AI-builder endpoint URLs useAiBuilder.js expects, pointed at the real backend (routes/api/cms/builder-ai-message.ts). */
-function buildAiUrls() {
+function buildAiUrls(pageId?: string) {
   return {
     aiMessageUrl: "/api/cms/builder-ai-message",
     // aiModelsUrl previously pointed at the SAME endpoint, which only exports a
@@ -31,12 +33,14 @@ function buildAiUrls() {
     // round 4). The route doesn't expose a model-list GET variant, so leave
     // this unset: useAiBuilder.js's own MODEL_OPTIONS fallback list covers it.
     aiModelsUrl: "",
-    aiMessagesUrl: "", // chat-history persistence (AiBuilderMessage) not ported yet — see docs/cms/UNIFIED_BUILD_SPEC_V2.md §5
+    // Chat-history persistence (AiBuilderMessage) — keyed per page, so only
+    // wire it up when this mount actually has a real page id.
+    aiMessagesUrl: pageId ? `/api/cms/builder-ai-messages?pageId=${pageId}` : "",
     aiUrl: "", // legacy screenshot fallback intentionally not ported, see §5
   };
 }
 
-export function PageBuilderMount({ initialData, onChange, mode = "page", workspaceId, accessToken, pageTitle }: PageBuilderMountProps) {
+export function PageBuilderMount({ initialData, onChange, mode = "page", workspaceId, accessToken, pageTitle, pageId }: PageBuilderMountProps) {
   // navMenus has no fetch of its own inside page-builder.jsx — it was
   // hardcoded to [] here, so the nav_menu widget's "— Select a menu —"
   // dropdown had nothing to show even when cms_menus had real rows
@@ -51,7 +55,7 @@ export function PageBuilderMount({ initialData, onChange, mode = "page", workspa
     [onChange],
   );
 
-  const { aiMessageUrl, aiModelsUrl, aiMessagesUrl, aiUrl } = buildAiUrls();
+  const { aiMessageUrl, aiModelsUrl, aiMessagesUrl, aiUrl } = buildAiUrls(pageId);
 
   return (
     <PageBuilderApp
@@ -69,6 +73,7 @@ export function PageBuilderMount({ initialData, onChange, mode = "page", workspa
       aiMessageUrl={aiMessageUrl}
       aiModelsUrl={aiModelsUrl}
       aiMessagesUrl={aiMessagesUrl}
+      pageId={pageId ?? ""}
       accessToken={accessToken}
       aiEnabled
       deliveryServers={[]}

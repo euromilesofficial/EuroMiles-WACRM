@@ -54,7 +54,7 @@ const MODEL_OPTIONS = [
     { value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo' },
 ];
 
-export function useAiBuilder({ aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, workspaceId = '', accessToken = '', builderData, insertSectionAfter, insertSectionAtEnd, replaceSectionByIndex, selectedModel, setSelected, setRailTab, setEditTab, defaultModel = '', enabledModels = [], aiEnabled = true, mode = 'page' }) {
+export function useAiBuilder({ aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, pageId = '', workspaceId = '', accessToken = '', builderData, insertSectionAfter, insertSectionAtEnd, replaceSectionByIndex, selectedModel, setSelected, setRailTab, setEditTab, defaultModel = '', enabledModels = [], aiEnabled = true, mode = 'page' }) {
     const [prompt, setPrompt] = useState('');
     const [screenshot, setScreenshot] = useState(null);
     const [screenshotPreviewUrl, setScreenshotPreviewUrl] = useState(null);
@@ -191,6 +191,7 @@ export function useAiBuilder({ aiUrl, aiMessageUrl, aiModelsUrl, aiMessagesUrl, 
             const endpoint = aiMessageUrl || aiUrl;
             const payload = {
                 workspaceId,
+                pageId: pageId || undefined,
                 mode,
                 operation: 'section',
                 prompt: finalPrompt,

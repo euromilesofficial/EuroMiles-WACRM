@@ -14,15 +14,17 @@
  * inventing a new convention.
  */
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { runAgent } from "@/features/cms/builder/ai-agent/agent";
 import { formatSseEvent, type SseEvent } from "@/features/cms/builder/contract";
 import { emptyDocument, type BuilderDocument } from "@/features/cms/builder/schema";
+import { sbAny } from "@/lib/supabase/untyped";
 
 const BodySchema = z.object({
   workspaceId: z.string().uuid(),
+  pageId: z.string().uuid().optional(),
   mode: z.enum(["page", "email"]).default("page"),
   operation: z.enum(["page", "section", "iteration"]).default("page"),
   prompt: z.string().min(1).max(4000),
@@ -30,6 +32,57 @@ const BodySchema = z.object({
   model: z.string().optional(),
   stream: z.boolean().optional().default(true),
 });
+
+/**
+ * Persists chat history (cms_ai_builder_messages, ports Mailpurse's
+ * AiBuilderMessage — MAILPURSE_CMS_CATALOG.md §6). Best-effort: a history
+ * write failure must never break the actual AI generation it's logging.
+ */
+async function persistAiBuilderMessages(
+  supabase: SupabaseClient<Database>,
+  body: z.infer<typeof BodySchema>,
+  userId: string,
+  events: SseEvent[],
+): Promise<void> {
+  if (!body.pageId) return;
+  try {
+    const admin = sbAny(supabase);
+    const { data: page } = await admin.from("cms_pages").select("workspace_id").eq("id", body.pageId).maybeSingle();
+    if (!page) return;
+
+    const done = events.find((e) => e.event === "done");
+    const error = events.find((e) => e.event === "error");
+    const clarification = events.find((e) => e.event === "clarification");
+    const lastSection = [...events].reverse().find((e) => e.event === "section_ready");
+    const plan = [...events].reverse().find((e) => e.event === "plan");
+
+    const summary =
+      (clarification?.data.question as string | undefined) ??
+      (error?.data.message as string | undefined) ??
+      (done?.data.summary as string | undefined) ??
+      "Done.";
+    const type = clarification ? "clarification" : error ? "error" : "summary";
+
+    await admin.from("cms_ai_builder_messages").insert([
+      { workspace_id: page.workspace_id, page_id: body.pageId, role: "user", content: body.prompt, scope: body.operation, created_by: userId },
+      {
+        workspace_id: page.workspace_id,
+        page_id: body.pageId,
+        role: "assistant",
+        type,
+        content: summary,
+        section: lastSection?.data.section ?? null,
+        plan: plan?.data.plan ?? null,
+        scope: body.operation,
+        model: body.model ?? null,
+        status: error ? "error" : "done",
+        created_by: userId,
+      },
+    ]);
+  } catch (err) {
+    console.error("[builder-ai-message] failed to persist chat history:", (err as Error).message);
+  }
+}
 
 export const Route = createFileRoute("/api/cms/builder-ai-message")({
   server: {
@@ -122,6 +175,7 @@ export const Route = createFileRoute("/api/cms/builder-ai-message")({
             currentDocument,
             onEvent: (e) => events.push(e),
           });
+          await persistAiBuilderMessages(supabase, body, userData.user.id, events);
           return Response.json({
             success: true,
             data: { operation: body.operation, events, result: result.document, rounds: result.rounds },
@@ -129,6 +183,7 @@ export const Route = createFileRoute("/api/cms/builder-ai-message")({
         }
 
         const encoder = new TextEncoder();
+        const capturedEvents: SseEvent[] = [];
         const stream = new ReadableStream<Uint8Array>({
           async start(controller) {
             controller.enqueue(encoder.encode(formatSseEvent({ event: "agent.start", data: { connected: true } })));
@@ -141,17 +196,19 @@ export const Route = createFileRoute("/api/cms/builder-ai-message")({
                 prompt: body.prompt,
                 currentDocument,
                 onEvent: (event) => {
+                  capturedEvents.push(event);
                   if (request.signal.aborted) return;
                   controller.enqueue(encoder.encode(formatSseEvent(event)));
                 },
               });
             } catch (err) {
               if (!request.signal.aborted) {
-                controller.enqueue(
-                  encoder.encode(formatSseEvent({ event: "error", data: { message: (err as Error).message } })),
-                );
+                const errorEvent: SseEvent = { event: "error", data: { message: (err as Error).message } };
+                capturedEvents.push(errorEvent);
+                controller.enqueue(encoder.encode(formatSseEvent(errorEvent)));
               }
             } finally {
+              await persistAiBuilderMessages(supabase, body, userData.user.id, capturedEvents);
               controller.close();
             }
           },

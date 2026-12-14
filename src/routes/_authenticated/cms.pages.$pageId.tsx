@@ -379,6 +379,7 @@ function PageEditorPage() {
           onChange={setPendingDoc}
           mode="page"
           pageTitle={page.title}
+          pageId={pageId}
           workspaceId={workspace?.id ?? ""}
           accessToken={session?.access_token ?? ""}
         />
