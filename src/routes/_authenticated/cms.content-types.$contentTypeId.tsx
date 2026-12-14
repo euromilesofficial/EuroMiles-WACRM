@@ -4,9 +4,9 @@
  * Field types: see src/features/cms/reference/field-types.ts (CMS_FIELD_TYPES).
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, GripVertical, Copy, Undo2, Archive, Columns3 } from "lucide-react";
+import { Plus, Trash2, GripVertical, Copy, Undo2, Archive, Columns3, Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +33,8 @@ import {
   useContentTypes,
   useColumnSettings,
   useSaveColumnSettings,
+  useExportContentType,
+  useImportContentTypeEntries,
 } from "@/features/cms/hooks/use-cms";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -59,6 +61,9 @@ function ContentTypeDetailPage() {
   const { data: columnSettings } = useColumnSettings(columnSettingsPage);
   const saveColumnSettings = useSaveColumnSettings();
   const visibleColumns: string[] = columnSettings?.columns ?? [];
+  const exportContentType = useExportContentType();
+  const importEntries = useImportContentTypeEntries();
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   const { data: allContentTypes } = useContentTypes(workspace?.id);
   const currentContentType = allContentTypes?.find((ct: Any) => ct.id === contentTypeId);
@@ -257,6 +262,47 @@ function ContentTypeDetailPage() {
                     {(fields ?? []).length === 0 && <p className="text-xs text-muted-foreground">No fields yet.</p>}
                   </PopoverContent>
                 </Popover>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={exportContentType.isPending}
+                  onClick={async () => {
+                    const payload = await exportContentType.mutateAsync({ data: { contentTypeId } });
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `${payload.contentType.slug}-export.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                >
+                  <Download className="mr-1.5 h-4 w-4" /> Export
+                </Button>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept="application/json"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!file || !workspace?.id) return;
+                    try {
+                      const parsed = JSON.parse(await file.text());
+                      if (parsed.format !== "euromiles-cms-content-export") throw new Error("Not a recognized export file.");
+                      const result = await importEntries.mutateAsync({
+                        data: { workspaceId: workspace.id, contentTypeId, entries: parsed.entries ?? [] },
+                      });
+                      toast.success(`Imported ${result.imported} entries`);
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : "Import failed");
+                    }
+                  }}
+                />
+                <Button variant="outline" size="sm" disabled={importEntries.isPending} onClick={() => importInputRef.current?.click()}>
+                  <Upload className="mr-1.5 h-4 w-4" /> Import
+                </Button>
                 {selectedEntryIds.length > 0 && (
                   <Button
                     variant="outline"

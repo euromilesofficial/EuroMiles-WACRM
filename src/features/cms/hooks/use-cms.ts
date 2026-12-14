@@ -39,6 +39,8 @@ import {
   listTranslations,
   createTranslation,
   translateWithAi,
+  exportContentType,
+  importContentTypeEntries,
 } from "../content/entries.functions";
 import {
   createPage,
@@ -322,6 +324,17 @@ export function useTranslateWithAi() {
   const queryClient = useQueryClient();
   const fn = useServerFn(translateWithAi);
   return useMutation({ mutationFn: fn, onSuccess: () => invalidateTranslations(queryClient) });
+}
+
+export function useExportContentType() {
+  const fn = useServerFn(exportContentType);
+  return useMutation({ mutationFn: fn });
+}
+
+export function useImportContentTypeEntries() {
+  const queryClient = useQueryClient();
+  const fn = useServerFn(importContentTypeEntries);
+  return useMutation({ mutationFn: fn, onSuccess: () => invalidateEntries(queryClient) });
 }
 
 export function useColumnSettings(page: string | undefined) {

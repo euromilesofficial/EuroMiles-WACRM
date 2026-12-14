@@ -760,3 +760,67 @@ export const translateWithAi = createServerFn({ method: "POST" })
     if (error) throw error;
     return row;
   });
+
+// ── Content export/import per content type (ElmapiCMS: ContentController
+// export/import, §3; a narrower, content-only slice of the portable
+// zip-package mechanism in §12 — no project/schema-template packaging,
+// just "back up or move one content type's entries as JSON"). ───────────
+
+const exportContentTypeSchema = z.object({ contentTypeId: z.string().uuid() });
+
+export const exportContentType = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => exportContentTypeSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const [{ data: contentType, error: ctError }, { data: fields, error: fieldsError }, { data: entries, error: entriesError }] =
+      await Promise.all([
+        supabase.from("cms_content_types").select("name, slug, is_singleton").eq("id", data.contentTypeId).single(),
+        supabase
+          .from("cms_fields")
+          .select("type, name, label, description, placeholder, options, validations, sort_order")
+          .eq("content_type_id", data.contentTypeId)
+          .order("sort_order", { ascending: true }),
+        supabase
+          .from("cms_entries")
+          .select("locale, state, draft_content")
+          .eq("content_type_id", data.contentTypeId)
+          .neq("state", "trashed"),
+      ]);
+    if (ctError) throw ctError;
+    if (fieldsError) throw fieldsError;
+    if (entriesError) throw entriesError;
+
+    return { format: "euromiles-cms-content-export", version: 1, contentType, fields, entries };
+  });
+
+const importContentTypeEntriesSchema = z.object({
+  workspaceId: z.string().uuid(),
+  contentTypeId: z.string().uuid(),
+  entries: z.array(z.object({ locale: z.string().optional(), draft_content: z.unknown() })).max(5000),
+});
+
+/** Imports entries (content only, not fields) into an existing content type — matching field names in draft_content already line up since cms_entries stores it as a flexible jsonb blob. */
+export const importContentTypeEntries = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((v) => importContentTypeEntriesSchema.parse(v))
+  .handler(async ({ data, context }) => {
+    const supabase = context.supabase as Any;
+    const userId = context.userId;
+
+    const rows = data.entries.map((e) => ({
+      workspace_id: data.workspaceId,
+      content_type_id: data.contentTypeId,
+      locale: e.locale ?? "en",
+      draft_content: e.draft_content,
+      state: "draft",
+      is_draft_dirty: false,
+      created_by: userId,
+      updated_by: userId,
+    }));
+    if (rows.length === 0) return { imported: 0 };
+
+    const { error } = await supabase.from("cms_entries").insert(rows);
+    if (error) throw error;
+    return { imported: rows.length };
+  });
