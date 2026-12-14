@@ -52,6 +52,12 @@ function ContentTypeDetailPage() {
   const deleteField = useDeleteField();
   const [entryStateFilter, setEntryStateFilter] = useState<"draft" | "published" | "trashed" | undefined>(undefined);
   const { data: entries, isLoading: entriesLoading } = useEntries(contentTypeId, entryStateFilter);
+  const [entrySearch, setEntrySearch] = useState("");
+  const filteredEntries = (entries ?? []).filter((entry: Any) => {
+    if (!entrySearch.trim()) return true;
+    const needle = entrySearch.trim().toLowerCase();
+    return JSON.stringify(entry.draft_content ?? {}).toLowerCase().includes(needle);
+  });
   const createEntry = useCreateEntry();
   const duplicateEntry = useDuplicateEntry();
   const restoreEntry = useRestoreEntry();
@@ -239,6 +245,12 @@ function ContentTypeDetailPage() {
                 </TabsList>
               </Tabs>
               <div className="flex items-center gap-2">
+                <Input
+                  value={entrySearch}
+                  onChange={(e) => setEntrySearch(e.target.value)}
+                  placeholder="Search entries…"
+                  className="h-8 w-48"
+                />
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" size="sm">
@@ -340,13 +352,15 @@ function ContentTypeDetailPage() {
 
             {entriesLoading ? (
               <p className="text-sm text-muted-foreground">Loading…</p>
-            ) : !entries || entries.length === 0 ? (
+            ) : filteredEntries.length === 0 ? (
               <Card>
-                <CardContent className="py-8 text-center text-sm text-muted-foreground">No entries yet.</CardContent>
+                <CardContent className="py-8 text-center text-sm text-muted-foreground">
+                  {entrySearch.trim() ? "No entries match your search." : "No entries yet."}
+                </CardContent>
               </Card>
             ) : (
               <div className="divide-y rounded-md border">
-                {entries.map((entry: any) => (
+                {filteredEntries.map((entry: any) => (
                   <div key={entry.id} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50">
                     <Checkbox
                       checked={selectedEntryIds.includes(entry.id)}
