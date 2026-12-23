@@ -123,7 +123,7 @@ export const Route = createFileRoute("/api/public/widget/config/$widgetId")({
         if (w.allowed_domains && w.allowed_domains.length > 0 && pageUrl) {
           try {
             const host = new URL(pageUrl).hostname;
-            // Entries may be saved with a scheme or port (e.g. "https://wrapcoders.bid");
+            // Entries may be saved with a scheme or port (e.g. "https://app.example.com");
             // compare on the bare hostname so they match.
             const ok = w.allowed_domains.some((raw) => {
               const d = String(raw)

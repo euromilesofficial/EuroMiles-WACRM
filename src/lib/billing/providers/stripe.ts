@@ -1,5 +1,5 @@
 /**
- * Stripe adapter — default gateway for WACRM billing.
+ * Stripe adapter — default gateway for EuroMilesCRM billing.
  *
  * This adapter is written against the Stripe REST API directly (no SDK) so it
  * runs in the Cloudflare Worker SSR runtime. Wire STRIPE_SECRET_KEY and

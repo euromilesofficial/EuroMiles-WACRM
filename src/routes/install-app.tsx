@@ -79,8 +79,8 @@ function InstallAppPage() {
   useEffect(() => {
     setPlatform(detectPlatform());
     setInstalled(isStandalone());
-    setPromptable(Boolean(window.__wacrmInstallPrompt));
-    const refresh = () => setPromptable(Boolean(window.__wacrmInstallPrompt));
+    setPromptable(Boolean(window.__euromilesCrmInstallPrompt));
+    const refresh = () => setPromptable(Boolean(window.__euromilesCrmInstallPrompt));
     const onInstalled = () => {
       setInstalled(true);
       setPromptable(false);
@@ -94,7 +94,7 @@ function InstallAppPage() {
   }, []);
 
   async function triggerInstall() {
-    const evt = window.__wacrmInstallPrompt as BeforeInstallPromptEvent | null | undefined;
+    const evt = window.__euromilesCrmInstallPrompt as BeforeInstallPromptEvent | null | undefined;
     if (!evt) {
       toast.info("Use your browser's Install / Add to Home Screen option to install.");
       return;
@@ -107,7 +107,7 @@ function InstallAppPage() {
       } else {
         toast("Install cancelled");
       }
-      window.__wacrmInstallPrompt = null;
+      window.__euromilesCrmInstallPrompt = null;
       setPromptable(false);
     } catch (e) {
       toast.error((e as Error).message || "Install prompt failed");

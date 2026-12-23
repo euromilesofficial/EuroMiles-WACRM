@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "wacrm-mobile",
+      "name": "euromiles-crm-mobile",
       "dependencies": {
         "@hookform/resolvers": "^3.9.0",
         "@react-native-community/netinfo": "11.3.1",

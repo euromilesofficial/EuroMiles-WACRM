@@ -17,7 +17,7 @@ import { isUuid } from "@/lib/tenant/active-tenant";
 import { supabase } from "@/integrations/supabase/client";
 
 // SSR-only fallback; the browser always uses window.location.origin.
-const ORIGIN_FALLBACK = "https://wrapcoders.bid";
+const ORIGIN_FALLBACK = "https://app.euromilescrm.com";
 
 function origin(): string {
   return typeof window === "undefined" ? ORIGIN_FALLBACK : window.location.origin;

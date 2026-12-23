@@ -135,7 +135,7 @@ function TermsOfServicePage() {
       <h2>13. Contact us</h2>
       <p>
         If you have questions about these Terms, please contact us at{" "}
-        <a href="mailto:legal@wacrm.app">legal@wacrm.app</a>.
+        <a href="mailto:legal@euromilescrm.com">legal@euromilescrm.com</a>.
       </p>
     </LegalPageShell>
   );

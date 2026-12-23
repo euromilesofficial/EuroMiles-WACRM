@@ -3,8 +3,8 @@
  *
  * Every request must carry:
  *   Authorization:       Bearer <WA_QR_WORKER_TOKEN>
- *   X-WACRM-Timestamp: unix seconds (rejected if skew > 300s)
- *   X-WACRM-Signature: sha256=<hex HMAC(signingSecret, `${ts}.${rawBody}`)>
+ *   X-EuroMiles-CRM-Timestamp: unix seconds (rejected if skew > 300s)
+ *   X-EuroMiles-CRM-Signature: sha256=<hex HMAC(signingSecret, `${ts}.${rawBody}`)>
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { config } from './config.js';
@@ -28,8 +28,8 @@ export function authenticate(req, res, next) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const timestamp = req.get('x-wacrm-timestamp') || '';
-  const provided = (req.get('x-wacrm-signature') || '').replace(/^sha256=/, '');
+  const timestamp = req.get('x-euromiles-crm-timestamp') || '';
+  const provided = (req.get('x-euromiles-crm-signature') || '').replace(/^sha256=/, '');
   const ts = Number(timestamp);
   if (!Number.isFinite(ts)) return res.status(400).json({ error: 'Bad timestamp' });
   if (Math.abs(Math.floor(Date.now() / 1000) - ts) > config.maxSkewSeconds) {

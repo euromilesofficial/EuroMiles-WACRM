@@ -166,7 +166,15 @@ CREATE POLICY "ws members manage vcards" ON public.vcards FOR ALL TO authenticat
   USING (workspace_id IN (SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid()))
   WITH CHECK (workspace_id IN (SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid()));
 CREATE POLICY "public vcards readable" ON public.vcards FOR SELECT TO anon, authenticated USING (is_public = true);
-CREATE POLICY "vcard views insert" ON public.vcard_views FOR INSERT TO anon, authenticated WITH CHECK (true);
+CREATE POLICY "vcard views insert" ON public.vcard_views
+  FOR INSERT TO anon, authenticated
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.vcards
+      WHERE id = vcard_id
+        AND (is_public = true OR (auth.uid() IS NOT NULL AND created_by = auth.uid()))
+    )
+  );
 CREATE POLICY "vcard views readable by ws" ON public.vcard_views FOR SELECT TO authenticated
   USING (vcard_id IN (SELECT id FROM public.vcards WHERE workspace_id IN (SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid())));
 

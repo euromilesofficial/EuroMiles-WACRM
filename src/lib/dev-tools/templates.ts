@@ -12,16 +12,16 @@ const MANIFEST_JSON = (slug: string, name: string) => `{
   "slug": "${slug}",
   "name": "${name}",
   "version": "1.0.0",
-  "description": "A WACRM plugin",
+  "description": "A EuroMilesCRM plugin",
   "author": "Your Name",
   "license": "MIT",
   "entry": "dist/index.js",
   "permissions": ["contacts:read", "messages:read"],
   "extensionPoints": ["dashboard-widget", "sidebar-menu"],
-  "engines": { "wacrm": ">=1.0.0" }
+  "engines": { "euromiles-crm": ">=1.0.0" }
 }`;
 
-const PLUGIN_ENTRY = (slug: string) => `import { definePlugin } from "@wacrm/sdk";
+const PLUGIN_ENTRY = (slug: string) => `import { definePlugin } from "@euromiles-crm/sdk";
 
 export default definePlugin({
   slug: "${slug}",
@@ -53,14 +53,14 @@ export default definePlugin({
 
 const README = (name: string) => `# ${name}
 
-A WACRM plugin built with the Extension SDK.
+A EuroMilesCRM plugin built with the Extension SDK.
 
 ## Develop
 \`\`\`bash
-wacrm dev          # hot-reload sandbox
-wacrm test         # run tests
-wacrm build        # bundle to dist/
-wacrm publish      # publish to Marketplace
+euromiles-crm dev          # hot-reload sandbox
+euromiles-crm test         # run tests
+euromiles-crm build        # bundle to dist/
+euromiles-crm publish      # publish to Marketplace
 \`\`\`
 
 See the SDK docs at /developer/tools/sdk.
@@ -96,7 +96,7 @@ const BASE_TEMPLATES: Template[] = [
     files: [
       { path: "manifest.json", contents: MANIFEST_JSON("ai-summarizer", "AI Summarizer") },
       { path: "src/index.ts", contents:
-`import { definePlugin } from "@wacrm/sdk";
+`import { definePlugin } from "@euromiles-crm/sdk";
 import { z } from "zod";
 
 export default definePlugin({
@@ -124,7 +124,7 @@ export default definePlugin({
     files: [
       { path: "manifest.json", contents: MANIFEST_JSON("wf-slack", "Slack Notifier Node") },
       { path: "src/index.ts", contents:
-`import { definePlugin } from "@wacrm/sdk";
+`import { definePlugin } from "@euromiles-crm/sdk";
 
 export default definePlugin({
   slug: "wf-slack",
@@ -185,7 +185,7 @@ export default definePlugin({
     files: [
       { path: "manifest.json", contents: MANIFEST_JSON("stripe-sync", "Stripe Sync") },
       { path: "src/index.ts", contents:
-`import { definePlugin } from "@wacrm/sdk";
+`import { definePlugin } from "@euromiles-crm/sdk";
 
 export default definePlugin({
   slug: "stripe-sync",
@@ -212,7 +212,7 @@ export function createTemplates(brandName: string): Template[] {
     ...template,
     files: template.files.map((file) => ({
       ...file,
-      contents: file.contents.replaceAll("WACRM", brandName),
+      contents: file.contents.replaceAll("EuroMilesCRM", brandName),
     })),
   }));
 }
@@ -292,10 +292,10 @@ await ctx.storage.set("config", config);`,
   {
     title: "Call the AI Gateway",
     language: "typescript",
-    description: "Invoke Lovable AI with the built-in provider abstraction.",
+    description: "Invoke the configured AI provider with the built-in abstraction.",
     code:
 `const reply = await ctx.api.ai.chat({
-  model: "google/gemini-2.5-flash",
+  model: "google/gemini-3.8-flash",
   messages: [{ role: "user", content: "Draft a follow-up." }],
 });`,
   },

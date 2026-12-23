@@ -77,7 +77,7 @@ export const upsertWidget = createServerFn({ method: "POST" })
       workspaceId: uuid, dashboardId: uuid,
       type: z.string(), title: z.string().min(1).max(120),
       dataSource: z.string(),
-      config: z.record(z.unknown()).optional(),
+      config: z.record(z.string(), z.unknown()).optional(),
       position: z.unknown().optional(), size: z.unknown().optional(),
       refreshIntervalS: z.number().int().min(0).max(3600).optional(),
     }).parse(d))
@@ -121,7 +121,7 @@ export const runMetricQuery = createServerFn({ method: "POST" })
         metric: z.string(),
         range: z.object({ preset: z.string(), from: z.string().optional(), to: z.string().optional() }),
         granularity: z.string().optional(),
-        filters: z.record(z.unknown()).optional(),
+        filters: z.record(z.string(), z.unknown()).optional(),
         groupBy: z.array(z.string()).optional(),
       }),
       cacheTtlS: z.number().int().min(0).max(3600).optional(),
@@ -308,7 +308,7 @@ export const upsertKpi = createServerFn({ method: "POST" })
       unit: z.enum(["count","currency","percent","duration_ms"]).optional(),
       target: z.number().nullable().optional(),
       direction: z.enum(["higher","lower","neutral"]).optional(),
-      formula: z.object({ source: z.string(), aggregation: z.string().optional(), filters: z.record(z.unknown()).optional() }),
+      formula: z.object({ source: z.string(), aggregation: z.string().optional(), filters: z.record(z.string(), z.unknown()).optional() }),
     }).parse(d))
   .handler(async ({ data, context }) => {
     const payload = {
@@ -458,7 +458,7 @@ export const updateDashboard = createServerFn({ method: "POST" })
       isDefault: z.boolean().optional(),
       icon: z.string().max(60).nullable().optional(),
       tags: z.array(z.string().max(40)).max(20).optional(),
-      layout: z.record(z.unknown()).optional(),
+      layout: z.record(z.string(), z.unknown()).optional(),
     }).parse(d))
   .handler(async ({ data, context }) => {
     const patch: Record<string, unknown> = {};

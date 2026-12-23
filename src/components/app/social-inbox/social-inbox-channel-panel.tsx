@@ -49,13 +49,13 @@ const COPY: Record<SocialInboxPlatform, PlatformCopy> = {
   linkedin: {
     title: "LinkedIn Comments",
     intro:
-      "Comments on posts published from WACRM are pulled into the Inbox every 5 minutes. Inbox replies are posted as replies to the comment.",
+      "Comments on posts published from EuroMilesCRM are pulled into the Inbox every 5 minutes. Inbox replies are posted as replies to the comment.",
     connectLabel: "Connect LinkedIn",
     connectTo: { to: "/social" },
     requirements: [
       "LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET are set on the server.",
       "Reading and replying to comments needs LinkedIn's r_member_social permission (or the Community Management API) approved for your LinkedIn app.",
-      "Only posts published through WACRM are watched.",
+      "Only posts published through EuroMilesCRM are watched.",
     ],
   },
   tiktok: {
@@ -208,9 +208,8 @@ export function SocialInboxChannelPanel({ platform }: { platform: SocialInboxPla
           <div className="flex items-center gap-2">
             <code className="flex-1 min-w-0 truncate rounded bg-muted px-2 py-1 text-xs">{webhookUrl}</code>
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
-              className="h-7 w-7"
               aria-label="Copy callback URL"
               onClick={() => {
                 void navigator.clipboard.writeText(webhookUrl);

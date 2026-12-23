@@ -7,7 +7,7 @@ import { useBrandName } from "@/hooks/use-brand-name";
 import { usePlatformBranding } from "@/hooks/use-platform-branding";
 import { useTheme } from "@/shared/providers/theme-provider";
 import type { ReactNode } from "react";
-import defaultLogo from "@/assets/wacrm-logo.png";
+import defaultLogo from "@/assets/euromiles-crm-logo.png";
 
 export function Brand({ children }: { children?: ReactNode }) {
   return (

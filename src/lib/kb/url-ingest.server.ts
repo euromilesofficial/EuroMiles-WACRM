@@ -42,7 +42,7 @@ export async function extractFromUrl(url: string): Promise<UrlExtractResult> {
   const res = await fetch(parsed.toString(), {
     method: "GET",
     headers: {
-      "User-Agent": "WACRMKBBot/1.0 (+https://wacrm.app)",
+      "User-Agent": "EuroMilesCRMKBBot/1.0 (+https://euromilescrm.com)",
       Accept: "text/html,application/xhtml+xml",
     },
     redirect: "follow",

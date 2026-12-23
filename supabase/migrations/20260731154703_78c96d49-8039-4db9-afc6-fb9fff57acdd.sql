@@ -50,7 +50,8 @@ CREATE POLICY "Members view their workspace deliveries" ON public.wa_qr_webhook_
     )
   );
 
--- 5. Cron helper now sends the private cron token instead of the public anon key
+-- 5. Cron helper sends the private cron token sourced from Supabase Vault
+-- (superseded by 20260924121023_wa_cron_post_from_vault.sql & 20260924170000_wa_cron_post_from_vault.sql)
 CREATE OR REPLACE FUNCTION public._wa_cron_post(_path text, _body jsonb DEFAULT '{}'::jsonb)
 RETURNS bigint
 LANGUAGE plpgsql
@@ -58,10 +59,28 @@ SECURITY DEFINER
 SET search_path = public
 AS $fn$
 DECLARE
-  _base text := 'https://project--206182b2-0a34-4382-9e54-92466a9ffea8.lovable.app';
-  _token text := '3b458e0c03856e1ec5db7698d05a90bcedbbfafe70ab27797141bf8ce1560b59';
-  _req bigint;
+  _base  text;
+  _token text;
+  _req   bigint;
 BEGIN
+  IF to_regclass('vault.decrypted_secrets') IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  EXECUTE $q$
+    SELECT max(decrypted_secret) FILTER (WHERE name = 'wacrm_cron_base_url'),
+           max(decrypted_secret) FILTER (WHERE name = 'wacrm_cron_token')
+      FROM vault.decrypted_secrets
+     WHERE name IN ('wacrm_cron_base_url', 'wacrm_cron_token')
+  $q$ INTO _base, _token;
+
+  _base  := rtrim(btrim(COALESCE(_base, '')), '/');
+  _token := btrim(COALESCE(_token, ''));
+
+  IF _base !~ '^https?://[^/[:space:]]+' OR _token = '' THEN
+    RETURN NULL;
+  END IF;
+
   SELECT net.http_post(
     url := _base || _path,
     headers := jsonb_build_object('Content-Type','application/json','x-cron-token',_token),

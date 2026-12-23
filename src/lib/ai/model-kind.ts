@@ -21,7 +21,7 @@ export function pickChatModelId(
   )?.model_id;
 }
 
-// These are the text chat models used by WACRM's AI features. Keep this small:
+// These are the text chat models used by EuroMilesCRM's AI features. Keep this small:
 // provider /models endpoints also return moderation, speech and image models.
 export const APP_CHAT_MODELS: Partial<Record<string, readonly string[]>> = {
   // Current stable text models only. Order is the app preference: economical

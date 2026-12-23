@@ -555,6 +555,7 @@ async function applyInboundReaction(
     .select("id, metadata")
     .eq("workspace_id", workspaceId)
     .eq("external_message_id", targetId)
+    .limit(1)
     .maybeSingle();
   if (!target) return;
 
@@ -581,14 +582,20 @@ export async function processInboundMessage(
   correlationId: string,
 ): Promise<void> {
   // Idempotency at the message level too — we may see the same message id
-  // across multiple envelopes (Meta re-delivers on 5xx).
-  const { data: dup } = await supabaseAdmin
+  // across multiple envelopes (Meta re-delivers on 5xx, and keeps retrying
+  // with backoff while a slow media download holds the response open).
+  //
+  // This deliberately does NOT use `.maybeSingle()`: that errors out when more
+  // than one row matches, which left `data` null and let the duplicate through.
+  // Once two copies existed the guard stayed broken for that message id, so a
+  // single lost race turned into eight copies of the same photo.
+  const { data: dups } = await supabaseAdmin
     .from("messages" as never)
     .select("id")
     .eq("workspace_id", account.workspaceId)
     .eq("external_message_id", ev.externalMessageId)
-    .maybeSingle();
-  if (dup) return;
+    .limit(1);
+  if ((dups?.length ?? 0) > 0) return;
 
   // A reaction is not a message of its own: it belongs on the message it
   // targets, so it is folded into that message's metadata.reactions instead.
@@ -669,6 +676,11 @@ export async function processInboundMessage(
     } as never)
     .select("id")
     .single();
+  // A concurrent delivery of the same webhook won the race while we were
+  // downloading media. The unique index on (workspace_id, external_message_id)
+  // rejects this copy, which is the outcome we want: stop here rather than
+  // re-running the chatbot and answering the customer twice.
+  if (error?.code === "23505") return;
   if (error) throw error;
   const messageId = (inserted as { id: string }).id;
 
@@ -710,9 +722,61 @@ export async function processInboundMessage(
     } as never)
     .eq("id", conversationId);
 
+  // A reply that a parked workflow is waiting for belongs to that workflow:
+  // resume it first. A parked `ask_question`/`wait_for_reply` node lives in the
+  // graph and continues from here, so the answer is not lost and the customer
+  // is not answered twice by two different engines.
+  //
+  // Best-effort by design: a workflow problem must never fail message
+  // ingestion, which has already committed the message row above.
+  let resumedWorkflow = false;
+  if (!isOutboundEcho && ev.text?.trim()) {
+    try {
+      const { resumeParkedRunForMessage } = await import("@/lib/workflows/resume.server");
+      const resumed = await resumeParkedRunForMessage(supabaseAdmin, {
+        workspaceId: account.workspaceId,
+        contactId,
+        conversationId,
+        text: ev.text,
+      });
+      resumedWorkflow = resumed.resumed;
+      if (resumed.resumed) {
+        await log({
+          workspaceId: account.workspaceId,
+          channelAccountId: account.id,
+          provider,
+          level: "info",
+          scope: "workflow",
+          message: "inbound message resumed a parked workflow run",
+          data: { run_id: resumed.runId, contact_id: contactId, conversation_id: conversationId },
+          correlationId,
+        });
+      }
+    } catch (err) {
+      console.error("[whatsapp-webhook] workflow resume failed:", (err as Error).message);
+    }
+  }
+
   // An echo is the agent's own reply, sent from their phone — never trigger
   // the chatbot on it, or it would answer the agent instead of the customer.
   if (!isOutboundEcho && ev.type === "text" && ev.text?.trim()) {
+    // The parked workflow consumed this turn; answering as well would send the
+    // customer two different replies to one message. Workspaces that run the
+    // chatbot alongside automations can turn this off
+    // (workspaces.preferences.automation_resume_suppresses_chatbot).
+    if (resumedWorkflow) {
+      let suppress = true;
+      try {
+        const { workspaceSuppressesChatbotOnResume } = await import(
+          "@/lib/workflows/resume-settings.server"
+        );
+        suppress = await workspaceSuppressesChatbotOnResume(supabaseAdmin, account.workspaceId);
+      } catch {
+        // Default to suppressing: a duplicate reply is worse than a quiet one.
+        suppress = true;
+      }
+      if (suppress) return;
+    }
     try {
       await runWhatsAppChatbot({ provider, account, ev, conversationId, contactId });
     } catch (err) {
@@ -816,6 +880,7 @@ export async function processStatusEvent(
     .select("id, status, sent_at, delivered_at, read_at")
     .eq("workspace_id", account.workspaceId)
     .eq("external_message_id", ev.externalMessageId)
+    .limit(1)
     .maybeSingle();
 
   if (outboxRow) {
@@ -846,7 +911,7 @@ export async function processStatusEvent(
   // outbox-sent ones in `external_message_id` — match either.
   const { data: msgRows } = await supabaseAdmin
     .from("messages" as never)
-    .select("id, status, delivered_at, read_at")
+    .select("id, status, delivered_at, read_at, conversation_id")
     .eq("workspace_id", account.workspaceId)
     .or(
       `external_message_id.eq."${ev.externalMessageId}",provider_message_id.eq."${ev.externalMessageId}"`,
@@ -864,12 +929,72 @@ export async function processStatusEvent(
       messagePatch.delivered_at = earliest(raw.delivered_at, ev.timestamp);
     }
     if (ev.status === "failed" && advance) {
-      messagePatch.failed_reason = [ev.errorCode, ev.errorMessage].filter(Boolean).join(": ") || "Delivery failed";
+      messagePatch.failed_reason =
+        [ev.errorCode, ev.errorMessage].filter(Boolean).join(": ") || "Delivery failed";
     }
     await supabaseAdmin
       .from("messages" as never)
       .update(messagePatch as never)
       .eq("id", raw.id as string);
+  }
+
+  // Fire `trigger.message.failed` workflow automations. Best-effort: a trigger
+  // fan-out failure must never break delivery-receipt processing.
+  if (ev.status === "failed") {
+    await emitMessageFailedTriggers(account, ev, msgRows ?? []);
+  }
+}
+
+/**
+ * Fan out a failed delivery to automations listening on `trigger.message.failed`.
+ * Matches the per-automation filters (`channel_id`, `failure_reason`) from
+ * `trigger_config`, and dedupes per external message id so provider retries of
+ * the same receipt cannot start duplicate runs.
+ */
+async function emitMessageFailedTriggers(
+  account: ChannelAccountRecord,
+  ev: NormalizedStatusEvent,
+  msgRows: Array<Record<string, unknown>>,
+): Promise<void> {
+  try {
+    const first = msgRows[0] ?? {};
+    const conversationId = (first.conversation_id as string | null) ?? null;
+    const reason =
+      [ev.errorCode, ev.errorMessage].filter(Boolean).join(": ") || "Delivery failed";
+
+    let contactId: string | null = null;
+    if (conversationId) {
+      const { data: conversation } = await supabaseAdmin
+        .from("conversations" as never)
+        .select("contact_id")
+        .eq("id", conversationId)
+        .maybeSingle();
+      contactId = ((conversation as { contact_id?: string | null } | null)?.contact_id) ?? null;
+    }
+
+    const { enqueueEventRuns, configMatches } = await import("@/lib/workflows/fanout.server");
+    await enqueueEventRuns(supabaseAdmin as never, {
+      workspaceId: account.workspaceId,
+      eventType: "trigger.message.failed",
+      payload: {
+        message: {
+          id: (first.id as string | undefined) ?? null,
+          external_message_id: ev.externalMessageId,
+          status: "failed",
+        },
+        contact: contactId ? { id: contactId } : null,
+        contact_id: contactId,
+        conversation_id: conversationId,
+        channel_id: account.id,
+        failure_reason: reason,
+      },
+      idempotencyKey: `msg_failed:${ev.externalMessageId}`,
+      matches: (cfg) =>
+        configMatches(cfg, "channel_id", account.id) &&
+        configMatches(cfg, "failure_reason", reason),
+    });
+  } catch {
+    /* trigger fan-out is best-effort by design */
   }
 }
 

@@ -1,14 +1,16 @@
-# WACRM WhatsApp QR Worker
+# EuroMilesCRM WhatsApp QR Worker
 
 Stateful companion service that holds the long-lived WhatsApp (Baileys) sockets
-WACRM's serverless backend cannot host. It implements
+EuroMilesCRM's serverless backend cannot host. The full HTTP contract is in
 [`docs/whatsapp-qr-worker-contract.md`](../docs/whatsapp-qr-worker-contract.md)
-in both directions:
+(**WhatsApp QR Worker ↔ EuroMilesCRM HTTP Contract**), also published on the docs
+site at `docs/index.html#doc-whatsapp-qr-worker-contract`. It works in both
+directions:
 
 - **App → worker**: `POST /sessions`, `GET /sessions/:id/qr`, `DELETE /sessions/:id`,
   `POST /sessions/:id/send` — all Bearer-token + HMAC authenticated.
 - **Worker → app**: signed webhooks to `/api/public/whatsapp/qr-webhook` with a
-  unique `X-WACRM-Event-Id`, exponential-backoff retries and dead-lettering.
+  unique `X-EuroMiles-CRM-Event-Id`, exponential-backoff retries and dead-lettering.
 
 ## 1. Generate the three shared secrets
 
@@ -25,7 +27,7 @@ openssl rand -hex 32   # WA_QR_WEBHOOK_SECRET
 ```bash
 # on the server
 cd ~/apps
-git clone <your repo> wacrm && cd wacrm/qr-worker
+git clone <your repo> euromiles-crm && cd euromiles-crm/qr-worker
 npm install --omit=dev
 cp .env.example .env && nano .env      # paste the three secrets
 mkdir -p data/auth logs
@@ -57,14 +59,14 @@ without a valid token *and* signature.
 ### Docker alternative
 
 ```bash
-docker build -t wacrm-wa-qr-worker .
+docker build -t euromiles-crm-wa-qr-worker .
 docker run -d --name wa-qr --env-file .env -p 8787:8787 \
-  -v $PWD/data:/app/data --restart unless-stopped wacrm-wa-qr-worker
+  -v $PWD/data:/app/data --restart unless-stopped euromiles-crm-wa-qr-worker
 ```
 
-## 3. Configure WACRM
+## 3. Configure EuroMilesCRM
 
-Add these project secrets in WACRM (Backend → Secrets):
+Add these project secrets in EuroMilesCRM (Backend → Secrets):
 
 | Secret | Value |
 | --- | --- |
@@ -79,5 +81,32 @@ session from the WhatsApp panel — a QR code appears within a few seconds.
 ## Operations
 
 - `GET /status` (authenticated) lists live sessions and dead-letter count.
-- Logs: `npx pm2 logs wacrm-wa-qr-worker` (QR payloads and signatures are redacted).
+- Logs: `npx pm2 logs euromiles-crm-wa-qr-worker` (QR payloads and signatures are redacted).
 - Rotating a secret: add the new value on both sides, deploy, then remove the old.
+
+### What happens automatically
+
+- **Restart.** On boot the worker re-opens every session that has credentials
+  in `data/auth`, so a deploy or a crash does not take connected numbers
+  offline. A folder whose scan never completed (no `creds.json`) is skipped.
+- **Dropped connection.** A socket that drops is reconnected with backoff
+  (3s, 10s, 30s, 60s, then every 2 min) until it comes back. Only an explicit
+  logout from the phone ends the session and deletes its credentials.
+
+### Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Health check passes but no QR appears | The app is calling the worker without a request signature. `/health` is the only unauthenticated route, so it passes while everything else answers 401. | Make sure `WA_QR_WORKER_SIGNING_SECRET` is set **in the app** and matches the worker's, then redeploy the app. |
+| `401 Timestamp outside allowed window` | The app server and the worker server clocks differ by more than 5 minutes. | Enable NTP on both machines. |
+| `401 Invalid signature` | The two sides hold different `WA_QR_WORKER_SIGNING_SECRET` values. | Re-copy the secret to both and restart. |
+| Session shows connected, no messages arrive | The worker cannot reach `EUROMILES_CRM_WEBHOOK_URL`. | `GET /status` shows a rising `dead_letters`; check egress and the URL. |
+| Inbound photos/documents arrive empty | Known limitation — media is not downloaded yet (see below). | — |
+
+### Known limitation
+
+Inbound **media** (photos, videos, audio, documents) is reported to the app
+with `media_url: null`, so the message arrives with its type but no file.
+Text, delivery receipts, replies and outbound media all work. Downloading
+inbound media needs a storage path on the worker plus an app-side fetch, which
+is not built yet.
