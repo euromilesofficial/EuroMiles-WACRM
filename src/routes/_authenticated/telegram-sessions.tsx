@@ -35,7 +35,7 @@ export const Route = createFileRoute("/_authenticated/telegram-sessions")({
 
 type TgSession = {
   id: string; // short public id like ASHPRw2H
-  name: string; // e.g. Wacrm
+  name: string; // e.g. EuroMilesCRM
   displayName: string; // e.g. Stay Anonymous
   username: string; // e.g. stay_anonymous (no @)
   phone?: string;

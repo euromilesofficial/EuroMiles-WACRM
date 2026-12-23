@@ -1,5 +1,5 @@
 /**
- * WACRM Design Tokens — TypeScript mirror
+ * EuroMilesCRM Design Tokens — TypeScript mirror
  * ----------------------------------------------------------------------------
  * Consumed by charts, canvas/SVG, and JS-driven visuals. Values are the
  * CSS custom property names in `src/styles.css`; read them with

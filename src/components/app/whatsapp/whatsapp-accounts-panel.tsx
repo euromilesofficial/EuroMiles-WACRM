@@ -226,7 +226,7 @@ function AccountCard({
   const tokenScopes = (meta as { token_scopes?: string[] | null }).token_scopes;
 
   const publicOrigin =
-    typeof window !== "undefined" ? window.location.origin : "https://wrapcoders.bid";
+    typeof window !== "undefined" ? window.location.origin : "https://app.euromilescrm.com";
   const webhookUrl = `${publicOrigin}/api/public/webhooks/whatsapp`;
 
   return (

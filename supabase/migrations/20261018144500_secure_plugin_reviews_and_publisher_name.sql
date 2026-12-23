@@ -1,6 +1,6 @@
 -- Show the current product publisher name for official marketplace listings.
 UPDATE public.plugins
-SET publisher_name = 'WRAPCODERS'
+SET publisher_name = 'EuroMiles'
 WHERE lower(coalesce(publisher_name, '')) IN ('wacrm', 'swiffer');
 
 -- A review must belong to a workspace where the reviewer is a member and

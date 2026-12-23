@@ -24,8 +24,29 @@ export type WorkflowGraph = {
   edges: WorkflowEdge[];
 };
 
-export type WorkflowRunStatus = "pending" | "running" | "success" | "failed" | "cancelled";
-export type StepStatus = "pending" | "running" | "success" | "failed" | "skipped";
+/**
+ * `waiting` is a first-class run state: the engine has suspended mid-graph and
+ * persisted its position, waiting for an external event (a reply, an API call
+ * back, or a timed-out sweep) to resume it. See `wait.server.ts`.
+ */
+export type WorkflowRunStatus = "pending" | "running" | "waiting" | "success" | "failed" | "cancelled";
+export type StepStatus = "pending" | "running" | "waiting" | "success" | "failed" | "skipped";
+
+/** What a suspended run is waiting for. */
+export type WaitKind = "reply" | "api_call" | "question";
+
+/** Everything needed to re-enter a run at the node that suspended it. */
+export type ResumeState = {
+  runId: string;
+  /** Index into `orderNodes(graph)` to resume from (the waiting node itself). */
+  fromIndex: number;
+  /** Variables snapshot as persisted on the run row at suspend time. */
+  variables: Record<string, unknown>;
+  /** The step row that was parked, reused instead of inserting a duplicate. */
+  stepId?: string | null;
+  /** Wait metadata persisted at suspend time (attempts, config, …). */
+  waitMeta?: Record<string, unknown>;
+};
 
 export type RunContext = {
   runId: string;

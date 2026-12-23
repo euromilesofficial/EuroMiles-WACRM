@@ -245,7 +245,7 @@ const testInput = z.object({
   userInput: z.string().min(1).max(4000),
   model: z.string().optional(),
   temperature: z.number().min(0).max(2).optional(),
-  variables: z.record(z.string()).optional(),
+  variables: z.record(z.string(), z.string()).optional(),
 });
 
 export const runPromptTest = createServerFn({ method: "POST" })
@@ -260,7 +260,7 @@ export const runPromptTest = createServerFn({ method: "POST" })
     }
 
     let output = "";
-    let model = data.model ?? "google/gemini-2.5-flash";
+    let model = data.model ?? "google/gemini-3.8-flash";
     let success = true;
     let errorMsg: string | null = null;
     try {

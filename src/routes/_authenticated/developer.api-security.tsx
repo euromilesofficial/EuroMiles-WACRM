@@ -385,7 +385,7 @@ function IpRulesPanel() {
                   {r.is_active ? <Badge>Active</Badge> : <Badge variant="outline">Disabled</Badge>}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button size="icon" variant="ghost" onClick={() => delMut.mutate(r.id)}>
+                  <Button size="icon" variant="outline" onClick={() => delMut.mutate(r.id)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </TableCell>
@@ -413,8 +413,8 @@ function SigningPanel() {
         <CardContent className="space-y-3 text-sm">
           <p>Attach these headers to each request:</p>
           <CodeBlock
-            text={`X-WACRM-Timestamp: 1731523200
-X-WACRM-Signature: sha256=<hex>
+            text={`X-EuroMiles-CRM-Timestamp: 1731523200
+X-EuroMiles-CRM-Signature: sha256=<hex>
 
 signature = HMAC_SHA256(secret, "\${timestamp}.\${method}.\${path}.\${body}")`}
           />
@@ -436,7 +436,7 @@ signature = HMAC_SHA256(secret, "\${timestamp}.\${method}.\${path}.\${body}")`}
         <CardContent className="space-y-3 text-sm">
           <CodeBlock
             text={`// Outbound (${BRAND_NAME} → your server)
-Header: X-WACRM-Signature: t=<ts>,v1=<hex>
+Header: X-EuroMiles-CRM-Signature: t=<ts>,v1=<hex>
 
 expected = HMAC_SHA256(endpoint_secret, "\${t}.\${raw_body}")
 timingSafeEqual(v1, expected) === true`}
@@ -491,8 +491,8 @@ function CodeBlock({ text }: { text: string }) {
       </pre>
       <Button
         size="icon"
-        variant="ghost"
-        className="absolute top-1 right-1 h-7 w-7"
+        variant="outline"
+        className="absolute top-1 right-1"
         onClick={() => {
           navigator.clipboard.writeText(text);
           toast.success("Copied");

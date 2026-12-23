@@ -53,8 +53,16 @@ playwright/.cache
 *.tsbuildinfo
 .tscache
 
+# Supabase CLI linked project temp metadata
+supabase/.temp/
+
 # Migration recovery snapshots (temporary, may contain sensitive dumps)
 .migration-recovery/
+
+# Local build/tool artifacts (not part of the project)
+.npm-cache/
+.continue/
+*.zip
 
 # Local sync tooling (not part of the project)
 auto-pull.ps1
@@ -75,3 +83,7 @@ tmp/codex-local-transcribe.ps1
 tmp/codex-make-video-sheets.ps1
 tmp/codex-transcribe-videos.mjs
 tmp/codex-video-review.mjs
+
+# Local RLS test stack (generated): PostgREST binary, test JWT secret, migration report.
+# Committed by accident in 06a3d1e; never needed by the build or by CI.
+.rls-stack/

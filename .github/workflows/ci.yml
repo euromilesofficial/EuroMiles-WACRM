@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main, rebrand-and-harden, workflow-builder-ui]
+  pull_request:
+    branches: [main, workflow-builder-ui]
+
+# One run per ref: a second push to the same branch cancels the build that the
+# first one started rather than queueing behind it.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-security:
+    name: Lint, Typecheck, Unit Tests & Security Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsgo --noEmit -p tsconfig.json
+
+      - name: Run offline unit tests
+        run: npm test
+
+      - name: Run security scan
+        run: npm run security:scan && npm run security:policies
+
+      # Live-Supabase cross-tenant RLS matrix and Playwright E2E suites require a
+      # dedicated ephemeral/staging Supabase project and RLS_TEST_HARNESS_SECRET.
+      # Keep gated until repository secrets are provisioned.
+      - name: Run live Supabase RLS matrix (gated on secrets)
+        if: ${{ env.RLS_TEST_HARNESS_SECRET != '' && env.VITE_SUPABASE_URL != '' }}
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RLS_TEST_HARNESS_SECRET: ${{ secrets.RLS_TEST_HARNESS_SECRET }}
+        run: npm run test:rls
+
+  # No job here ever ran `npm run build`, so for ten consecutive green runs the
+  # bundle nobody produced was also the gate nobody measured. `npm run build` is
+  # a three-phase sequential build (client -> ssr -> nitro) and is the only gate
+  # that catches bundler, SSR and Nitro-preset breakage.
+  #
+  # The trigger list below also leaned on PR #2 staying open: CI currently
+  # reaches this branch through the `pull_request` base rule (`main`), not a
+  # push rule. The branch is listed explicitly so coverage survives that PR
+  # merging or closing.
+  production-build:
+    name: Production build (NITRO_PRESET=node-server)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NITRO_PRESET: node-server
+      APP_MODE: production
+      VITE_APP_MODE: production
+      DEMO_MODE: "false"
+      VITE_DEMO_MODE: "false"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # The node preset must leave a server entrypoint behind — `Dockerfile`
+      # starts it with `node .output/server/index.mjs`. Anything else is a build
+      # that "succeeded" without producing something runnable.
+      - name: Assert the node server entrypoint exists
+        run: |
+          set -euo pipefail
+          test -f .output/server/index.mjs
+          du -sh .output
+          find .output -maxdepth 2 -type d | sort | head -20

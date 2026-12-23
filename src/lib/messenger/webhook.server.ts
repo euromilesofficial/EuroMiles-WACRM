@@ -350,6 +350,7 @@ async function processMessagingEvent(
       .select("id, metadata")
       .eq("workspace_id", account.workspace_id)
       .eq("provider_message_id", reaction.mid)
+      .limit(1)
       .maybeSingle();
     const row = target as { id: string; metadata: Record<string, unknown> | null } | null;
     if (!row) return none;
@@ -497,6 +498,25 @@ async function processMessagingEvent(
       throw new Error(`message insert failed: ${msgErr.message}`);
     }
 
+    // Automations listening on an inbound message. Messenger has no parked-run
+    // resume path, so `replied_already` is always false and only the chatbot
+    // competes for the turn.
+    if (direction === "inbound") {
+      const { emitInboundMessageTriggers } = await import(
+        "@/lib/workflows/inbound-triggers.server"
+      );
+      await emitInboundMessageTriggers(admin as never, {
+        workspaceId: account.workspace_id,
+        channel: "messenger",
+        conversationId,
+        contactId,
+        externalMessageId: providerMessageId,
+        text: text || null,
+        messageType,
+        repliedAlready: false,
+      });
+    }
+
     // Trigger chatbot auto-reply on inbound customer messages only.
     if (opts.allowChatbot && direction === "inbound" && (text.trim() || attachments.length > 0)) {
       try {
@@ -519,11 +539,26 @@ async function processMessagingEvent(
   if (delivery) {
     const mids = delivery.mids ?? [];
     if (mids.length === 0) return none;
-    await admin
+    const { data: deliveredRows } = await admin
       .from("messages")
       .update({ status: "delivered" })
       .eq("workspace_id", account.workspace_id)
-      .in("provider_message_id", mids);
+      .in("provider_message_id", mids)
+      .select("id, conversation_id, message_type");
+    const { emitDeliveryReceiptTriggers } = await import(
+      "@/lib/workflows/inbound-triggers.server"
+    );
+    for (const row of (deliveredRows ?? []) as Array<Record<string, unknown>>) {
+      await emitDeliveryReceiptTriggers(admin as never, {
+        workspaceId: account.workspace_id,
+        channel: "messenger",
+        status: "delivered",
+        messageId: (row.id as string) ?? null,
+        conversationId: (row.conversation_id as string | null) ?? null,
+        externalMessageId: null,
+        isTemplate: String(row.message_type ?? "") === "template",
+      });
+    }
     return none;
   }
 
@@ -543,13 +578,28 @@ async function processMessagingEvent(
     const conv = convRaw as { id: string } | null;
     if (!conv) return none;
 
-    await admin
+    const { data: readRows } = await admin
       .from("messages")
       .update({ status: "read" })
       .eq("conversation_id", conv.id)
       .eq("direction", "outbound")
       .lte("created_at", watermarkIso)
-      .neq("status", "read");
+      .neq("status", "read")
+      .select("id, conversation_id, message_type");
+    const { emitDeliveryReceiptTriggers: emitReadReceipts } = await import(
+      "@/lib/workflows/inbound-triggers.server"
+    );
+    for (const row of (readRows ?? []) as Array<Record<string, unknown>>) {
+      await emitReadReceipts(admin as never, {
+        workspaceId: account.workspace_id,
+        channel: "messenger",
+        status: "read",
+        messageId: (row.id as string) ?? null,
+        conversationId: (row.conversation_id as string | null) ?? null,
+        externalMessageId: null,
+        isTemplate: String(row.message_type ?? "") === "template",
+      });
+    }
 
     // This receipt means the customer read an outbound reply. It does not
     // mean an agent has read the customer's pending inbound messages.
@@ -816,7 +866,7 @@ async function runMessengerChatbot(args: RunBotArgs): Promise<boolean> {
     .join("\n\n");
 
   let reply = bot.fallback_message ?? "Thanks for your message! We'll get back to you shortly.";
-  let model = bot.model ?? "google/gemini-2.5-flash";
+  let model = bot.model ?? "google/gemini-3.8-flash";
   let providerKind = "";
   try {
     const { runChat } = await import("@/lib/ai/complete.functions");
@@ -825,7 +875,7 @@ async function runMessengerChatbot(args: RunBotArgs): Promise<boolean> {
       feature: "chatbot:messenger",
       primaryProviderId: bot.provider_id,
       request: {
-        model: bot.model || "google/gemini-2.5-flash",
+        model: bot.model || "google/gemini-3.8-flash",
         temperature: bot.temperature ?? 0.4,
         max_tokens: bot.max_tokens ?? 500,
         messages: [

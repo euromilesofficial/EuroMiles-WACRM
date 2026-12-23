@@ -434,7 +434,7 @@ const META_AVAILABILITY: Record<string, string> = {
 /**
  * Pull items that exist only in Meta (added in Commerce Manager) into the
  * workspace's products. Items already linked to a local product are left
- * alone: WACRM is the source of truth for those and the next push would
+ * alone: EuroMilesCRM is the source of truth for those and the next push would
  * overwrite whatever an import changed.
  */
 export const importFromMetaCatalog = createServerFn({ method: "POST" })

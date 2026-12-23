@@ -275,7 +275,7 @@ export const publishPluginVersion = createServerFn({ method: "POST" })
         pluginId: z.string().uuid(),
         version: z.string().regex(/^\d+\.\d+\.\d+([+\-][\w.]+)?$/),
         changelog: z.string().max(4000).optional(),
-        manifest: z.record(z.unknown()).default({}),
+        manifest: z.record(z.string(), z.unknown()).default({}),
         entry_url: z.string().url().refine((url) => new URL(url).protocol === "https:", "Plugin code must use HTTPS"),
         permissions: z.array(z.string()).default([]),
         min_app_version: z.string().optional(),

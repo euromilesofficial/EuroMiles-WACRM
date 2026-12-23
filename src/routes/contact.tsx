@@ -77,7 +77,7 @@ function ContactPage() {
     );
     const body = encodeURIComponent(lines.join("\n"));
 
-    window.location.href = `mailto:${supportEmail ?? "hello@wacrm.app"}?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${supportEmail ?? "hello@euromilescrm.com"}?subject=${subject}&body=${body}`;
   };
 
   return (

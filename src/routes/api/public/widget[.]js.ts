@@ -10,8 +10,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 const SCRIPT = `(function(){
-  if (window.__WACRMChatLoaded) return;
-  window.__WACRMChatLoaded = true;
+  if (window.__EuroMilesCRMChatLoaded) return;
+  window.__EuroMilesCRMChatLoaded = true;
 
   function readConfig() {
     var scripts = document.getElementsByTagName('script');
@@ -22,11 +22,11 @@ const SCRIPT = `(function(){
         if (raw) { try { return JSON.parse(raw); } catch(e) {} }
       }
     }
-    return (window.WACRMChat && window.WACRMChat.config) || {};
+    return (window.EuroMilesCRMChat && window.EuroMilesCRMChat.config) || {};
   }
 
   var cfg = readConfig();
-  if (!cfg.botId) { console.warn('[WACRM] missing botId'); return; }
+  if (!cfg.botId) { console.warn('[EuroMilesCRM] missing botId'); return; }
 
   var host = cfg.host || (new URL(document.currentScript ? document.currentScript.src : location.href)).origin;
   var accent = cfg.color || '#075E54';
@@ -125,14 +125,14 @@ const SCRIPT = `(function(){
 
   window.addEventListener('message', function(e){
     if (!e.data || typeof e.data !== 'object') return;
-    if (e.data.wacrm === 'close') close();
-    if (e.data.wacrm === 'unread' && !isOpen) {
-      btn.style.animation = 'wacrm-pulse 1.2s ease-out 2';
+    if (e.data.euromilesCrm === 'close') close();
+    if (e.data.euromilesCrm === 'unread' && !isOpen) {
+      btn.style.animation = 'euromiles-crm-pulse 1.2s ease-out 2';
     }
   });
 
   var style = document.createElement('style');
-  style.textContent = '@keyframes wacrm-pulse{0%{box-shadow:0 0 0 0 ' + accent + '80}70%{box-shadow:0 0 0 18px ' + accent + '00}100%{box-shadow:0 0 0 0 ' + accent + '00}}';
+  style.textContent = '@keyframes euromiles-crm-pulse{0%{box-shadow:0 0 0 0 ' + accent + '80}70%{box-shadow:0 0 0 18px ' + accent + '00}100%{box-shadow:0 0 0 0 ' + accent + '00}}';
   document.head.appendChild(style);
 
   function boot() {
@@ -145,7 +145,7 @@ const SCRIPT = `(function(){
     boot();
   }
 
-  window.WACRMChat = {
+  window.EuroMilesCRMChat = {
     config: cfg,
     open: open,
     close: close,

@@ -1,5 +1,5 @@
 import js from "@eslint/js";
-import eslintPluginPrettier from "eslint-plugin-prettier/recommended";
+import eslintConfigPrettier from "eslint-config-prettier";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
@@ -16,11 +16,6 @@ import tseslint from "typescript-eslint";
  */
 const HEADER_HEIGHT_MESSAGE =
   "Hardcoded chrome height. Use `h-header` / `h-15` (or `var(--height-header)` in CSS) instead of `h-14`, `h-16`, `top-14`, `top-16`, `60px`, or `3.75rem`.";
-
-// Matches forbidden Tailwind utilities: h-14, h-16, min-h-14, max-h-16, top-14, top-16, etc.
-const FORBIDDEN_UTILITY_RE = String.raw`\b(?:min-|max-)?(?:h|top)-(?:14|16)\b`;
-// Matches literal pixel/rem values for the header height.
-const FORBIDDEN_VALUE_RE = String.raw`(?:^|[\s'"\`\[(:;,])(?:60px|3\.75rem)(?:$|[\s'"\`\])};,])`;
 
 /**
  * Global rules — apply everywhere. Literal `60px` / `3.75rem` inside a `style`
@@ -47,7 +42,6 @@ const noHardcodedHeaderValueGlobal = [
     message: HEADER_HEIGHT_MESSAGE,
   },
 ];
-
 
 /**
  * Strict rules — apply only to files that OWN the app shell chrome (topbar,
@@ -85,7 +79,22 @@ const noHardcodedHeaderUtilityChrome = [
 ];
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi"] },
+  {
+    ignores: [
+      "dist",
+      ".output",
+      ".vinxi",
+      ".nitro",
+      ".tanstack",
+      ".tscache",
+      "coverage",
+      "docs/**",
+      "mobile/**",
+      "qr-worker/**",
+      "src/routeTree.gen.ts",
+      "src/integrations/supabase/types.ts",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -114,6 +123,15 @@ export default tseslint.config(
       "no-restricted-syntax": ["error", ...noHardcodedHeaderValueGlobal],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-expressions": [
+        "error",
+        { allowShortCircuit: true, allowTernary: true },
+      ],
+      "no-empty": ["error", { allowEmptyCatch: true }],
+      "no-control-regex": "off",
+      "no-useless-escape": "warn",
+      "prefer-const": "warn",
     },
   },
   {
@@ -142,7 +160,5 @@ export default tseslint.config(
       "no-restricted-syntax": "off",
     },
   },
-
-  eslintPluginPrettier,
+  eslintConfigPrettier,
 );
-

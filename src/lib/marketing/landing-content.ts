@@ -6,10 +6,10 @@ import { BRAND_NAME } from "@/lib/branding/brand";
  * read can never drift from what visitors see.
  */
 
-// Canonical production host, matching sitemap.xml, robots.txt and DOCS_BASE_URL.
-// Not a lovable.app preview subdomain: those are assigned by the platform and
-// cannot be renamed from here.
-export const SITE_URL = "https://wrapcoders.bid";
+// Canonical production host, matching sitemap.xml and robots.txt.
+export const SITE_URL =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_APP_ORIGIN) ||
+  "https://euromilescrm.com";
 export const OG_IMAGE_URL = `${SITE_URL}/api/public/og.png`;
 
 export function getLandingContent(brandName: string) {
@@ -49,14 +49,14 @@ export const LANDING_FAQS: Faq[] = [
   {
     id: "self-host",
     category: "deployment",
-    q: "Can I self-host WACRM?",
+    q: "Can I self-host EuroMilesCRM?",
     a: "Yes — ship it with Docker, Cloudflare Workers, a VPS via systemd, or cPanel. Full instructions in the docs.",
   },
   {
     id: "cloud-api",
     category: "channels",
     q: "Do you support the official WhatsApp Cloud API?",
-    a: "Yes. WACRM is built directly on Meta's Cloud API — no third-party gateways or proxies.",
+    a: "Yes. EuroMilesCRM is built directly on Meta's Cloud API — no third-party gateways or proxies.",
   },
   {
     id: "multi-tenant",
@@ -148,8 +148,8 @@ export function getLandingFaqs(brandName: string): Faq[] {
   const name = brandName.trim() || BRAND_NAME;
   return LANDING_FAQS.map((faq) => ({
     ...faq,
-    q: faq.q.replaceAll("WACRM", name),
-    a: faq.a.replaceAll("WACRM", name),
+    q: faq.q.replaceAll("EuroMilesCRM", name),
+    a: faq.a.replaceAll("EuroMilesCRM", name),
   }));
 }
 

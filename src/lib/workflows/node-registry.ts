@@ -9,7 +9,7 @@ export type NodeKind = "trigger" | "action" | "logic" | "ai";
 export type FieldSchema = {
   key: string;
   label: string;
-  type: "text" | "textarea" | "number" | "boolean" | "select" | "json" | "reference";
+  type: "text" | "textarea" | "number" | "boolean" | "select" | "json" | "reference" | "model";
   placeholder?: string;
   required?: boolean;
   options?: Array<{ value: string; label: string }>;
@@ -25,6 +25,17 @@ export type NodeDefinition = {
   label: string;
   description: string;
   icon: string; // lucide-react icon name
+  /**
+   * `false` marks a node the palette must not offer as usable: it is registered
+   * (so existing graphs still render and are named correctly) but
+   * `executeNode` has no case for it and throws "is not supported yet". Omitted
+   * means implemented.
+   *
+   * `tests/unit/workflow-node-handlers.test.ts` scans the engine for a handler
+   * for every type that does not set this, so the two cannot drift apart
+   * silently — which is exactly how eight of these were offered for months.
+   */
+  implemented?: boolean;
   inputs?: FieldSchema[];
   /** Output schema shape (for downstream variable mapping) */
   outputSchema?: Record<string, "string" | "number" | "boolean" | "object" | "array">;
@@ -32,12 +43,6 @@ export type NodeDefinition = {
   async?: boolean;
 };
 
-/** Options shared by the AI nodes. Values must match what the AI layer accepts. */
-const AI_MODEL_OPTIONS = [
-  { value: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash (fast, default)" },
-  { value: "google/gemini-2.5-flash-lite", label: "Gemini 2.5 Flash-Lite (cheapest)" },
-  { value: "google/gemini-2.5-pro", label: "Gemini 2.5 Pro (most capable)" },
-];
 const TONE_OPTIONS = [
   { value: "professional", label: "Professional" },
   { value: "friendly", label: "Friendly" },
@@ -65,7 +70,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "trigger",
     category: "WhatsApp",
     label: "New message",
-    description: "Fires when a customer sends an inbound WhatsApp message.",
+    description:
+      "Fires when a customer sends an inbound message on any channel. The payload carries replied_already — true if a parked workflow run had already answered — so a graph can decide whether a second automatic reply is wanted.",
     icon: "MessageCircle",
     inputs: [
       { key: "keyword", label: "Keyword filter", type: "text", placeholder: "e.g. HELP" },
@@ -76,8 +82,10 @@ export const NODE_REGISTRY: NodeDefinition[] = [
         { value: "regex", label: "Regex" },
       ] },
       { key: "channel_id", label: "Channel", type: "reference", reference: "channel" },
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
     ],
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.message.delivered",
@@ -87,7 +95,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     description: "Fires when an outbound message is delivered to the recipient.",
     icon: "CheckCheck",
     inputs: [{ key: "channel_id", label: "Channel", type: "reference", reference: "channel" }],
-    outputSchema: { message: "object", contact: "object" },
+    outputSchema: { channel: "string", status: "string", contact_id: "string", conversation_id: "string", message_id: "string", is_template: "boolean", template_name: "string", occurred_at: "string" },
   },
   {
     type: "trigger.message.read",
@@ -97,7 +105,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     description: "Fires when the recipient reads (blue-ticks) an outbound message.",
     icon: "Eye",
     inputs: [{ key: "channel_id", label: "Channel", type: "reference", reference: "channel" }],
-    outputSchema: { message: "object", contact: "object" },
+    outputSchema: { channel: "string", status: "string", contact_id: "string", conversation_id: "string", message_id: "string", is_template: "boolean", template_name: "string", occurred_at: "string" },
   },
   {
     type: "trigger.template.delivered",
@@ -110,7 +118,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "template_id", label: "Template", type: "reference", reference: "wa_template" },
       { key: "channel_id", label: "Channel", type: "reference", reference: "channel" },
     ],
-    outputSchema: { message: "object", template: "object", contact: "object" },
+    outputSchema: { channel: "string", status: "string", contact_id: "string", conversation_id: "string", message_id: "string", is_template: "boolean", template_name: "string", occurred_at: "string" },
   },
   {
     type: "trigger.conversation.created",
@@ -236,7 +244,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     outputSchema: { task: "object", assignee: "object" },
   },
   {
+    // Hidden from the palette: the campaign engine never emits on completion (§D)
     type: "trigger.campaign.completed",
+    implemented: false,
     kind: "trigger",
     category: "Marketing",
     label: "Campaign completed",
@@ -248,7 +258,29 @@ export const NODE_REGISTRY: NodeDefinition[] = [
 
   // ─── Time Triggers ───────────────────────────────────────────
   {
+    type: "trigger.link.clicked",
+    kind: "trigger",
+    category: "Marketing",
+    label: "Link clicked",
+    description:
+      "Fires when a tracked link in an outbound message is tapped. Links in campaign template variables and workflow messages are wrapped automatically when link tracking is configured.",
+    icon: "MousePointerClick",
+    inputs: [
+      { key: "link_label", label: "Link label contains", type: "text", placeholder: "any link" },
+      { key: "url_contains", label: "Target URL contains", type: "text", placeholder: "example.com/pricing" },
+    ],
+    outputSchema: {
+      url: "string",
+      link_label: "string",
+      clicked_at: "string",
+      contact: "object",
+      campaign: "object",
+    },
+  },
+  {
+    // Hidden from the palette: nothing sweeps it — see docs/workflow-trigger-wiring-audit.md §C
     type: "trigger.schedule.once",
+    implemented: false,
     kind: "trigger",
     category: "Schedule",
     label: "Schedule (one-time)",
@@ -260,7 +292,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     ],
   },
   {
+    // Hidden from the palette: nothing sweeps it — see docs/workflow-trigger-wiring-audit.md §C
     type: "trigger.schedule.cron",
+    implemented: false,
     kind: "trigger",
     category: "Schedule",
     label: "Recurring (cron)",
@@ -272,7 +306,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     ],
   },
   {
+    // Hidden from the palette: no anchor event; waiting inside a graph is logic.delay's job
     type: "trigger.schedule.delay",
+    implemented: false,
     kind: "trigger",
     category: "Schedule",
     label: "Delay after event",
@@ -290,9 +326,33 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     ],
   },
 
+  // ─── Helpdesk Triggers ───────────────────────────────────────
+  {
+    type: "trigger.helpdesk.sla_escalated",
+    kind: "trigger",
+    category: "Helpdesk",
+    label: "SLA escalated",
+    description:
+      "Fires when an SLA escalation rule with a workflow event name escalates a ticket.",
+    icon: "AlarmClock",
+    inputs: [
+      {
+        key: "event",
+        label: "Event name filter",
+        type: "text",
+        placeholder: "sla.escalated",
+        helpText:
+          "Matches the escalation rule's workflow event name. Leave empty to catch every SLA escalation.",
+      },
+    ],
+    outputSchema: { event: "string", ticket_id: "string", level: "number" },
+  },
+
   // ─── Integration Triggers ────────────────────────────────────
   {
+    // Hidden from the palette: no public route exists to receive it (§D)
     type: "trigger.webhook",
+    implemented: false,
     kind: "trigger",
     category: "Integrations",
     label: "Webhook received",
@@ -309,7 +369,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     outputSchema: { headers: "object", body: "object", query: "object" },
   },
   {
+    // Hidden from the palette: no public route exists to receive it (§D)
     type: "trigger.api",
+    implemented: false,
     kind: "trigger",
     category: "Integrations",
     label: "API trigger",
@@ -326,7 +388,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     outputSchema: { payload: "object", caller: "object" },
   },
   {
+    // Hidden from the palette: no run path enqueues it; builder 'run' simulates without queueing (§E)
     type: "trigger.manual",
+    implemented: false,
     kind: "trigger",
     category: "Integrations",
     label: "Manual trigger",
@@ -395,9 +459,20 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "logic",
     category: "Logic",
     label: "Loop over items",
-    description: "Iterate over an array and run child nodes per item.",
+    description:
+      "Resolve an item list for downstream steps, hard-capped by Max iterations. Materials the array only — this engine walks each node once, so per-item sub-graph re-execution is not implied.",
     icon: "Repeat",
-    inputs: [{ key: "items", label: "Items expression", type: "text", required: true }],
+    inputs: [
+      { key: "items", label: "Items expression", type: "text", required: true },
+      {
+        key: "max_iterations",
+        label: "Max iterations",
+        type: "number",
+        placeholder: "1000",
+        helpText: "Hard safety cap (1-10000). Extra items are dropped and flagged as truncated.",
+      },
+    ],
+    outputSchema: { count: "number", total: "number", truncated: "boolean", iterations: "array" },
   },
   {
     type: "logic.boolean",
@@ -680,34 +755,55 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "action",
     category: "WhatsApp",
     label: "Archive conversation",
-    description: "Archive or close a conversation.",
+    description: "Archive a conversation, optionally marking it resolved.",
     icon: "Archive",
     inputs: [
       { key: "conversation_id", label: "Conversation", type: "reference", reference: "conversation", required: true },
-      { key: "reason", label: "Reason", type: "text" },
+      { key: "reason", label: "Reason", type: "text", helpText: "Stored on the conversation for whoever reviews it later." },
+      { key: "also_resolve", label: "Mark resolved too", type: "boolean" },
     ],
+    outputSchema: { conversation_id: "string", archived: "boolean", resolved: "boolean" },
   },
   {
     type: "action.crm.handoff",
     kind: "action",
     category: "WhatsApp",
     label: "Handoff to human",
-    description: "Pause bot replies and route the conversation to a human agent or team.",
+    description:
+      "Stop the bot answering and route the conversation to a person: an agent the workspace routing rules pick, a specific agent, or the handoff queue.",
     icon: "Headphones",
     inputs: [
       { key: "conversation_id", label: "Conversation", type: "reference", reference: "conversation", required: true },
-      { key: "assignee_id", label: "Assign to agent", type: "reference", reference: "user" },
-      { key: "team_id", label: "Assign to team", type: "reference", reference: "team" },
-      { key: "priority", label: "Priority", type: "select", options: [
-        { value: "low", label: "Low" },
-        { value: "normal", label: "Normal" },
-        { value: "high", label: "High" },
-        { value: "urgent", label: "Urgent" },
-      ] },
+      {
+        key: "mode",
+        label: "Route to",
+        type: "select",
+        options: [
+          { value: "auto", label: "Whoever is free (workspace routing rules)" },
+          { value: "agent", label: "A specific agent" },
+          { value: "queue", label: "The handoff queue" },
+        ],
+        helpText: "\"Whoever is free\" uses the strategy set in Messaging → Handoff settings.",
+      },
+      { key: "assignee_id", label: "Agent", type: "reference", reference: "user", helpText: "Only used when routing to a specific agent." },
+      { key: "reason", label: "Reason shown to the agent", type: "text", placeholder: "Customer asked for a human" },
+      { key: "required_skills", label: "Required skills", type: "text", placeholder: "billing, spanish" },
+      {
+        key: "priority",
+        label: "Set conversation priority",
+        type: "select",
+        helpText: "Leave blank to keep whatever priority the conversation has.",
+        options: [
+          { value: "low", label: "Low" },
+          { value: "normal", label: "Normal" },
+          { value: "high", label: "High" },
+          { value: "urgent", label: "Urgent" },
+        ],
+      },
+      { key: "pause_bot", label: "Stop the chatbot on this thread", type: "boolean", helpText: "On by default. The workspace setting can also do this." },
       { key: "note", label: "Internal note", type: "textarea", placeholder: "Context for the agent picking this up" },
-      { key: "pause_bot", label: "Pause chatbot", type: "boolean" },
     ],
-    outputSchema: { handoff_id: "string", assignee_id: "string" },
+    outputSchema: { handoff_state: "string", assignee_id: "string", queue_position: "number", branch: "string" },
   },
 
 
@@ -746,16 +842,22 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "action",
     category: "CRM",
     label: "Create lead",
-    description: "Create a new lead in the CRM.",
+    description:
+      "Create a lead in the CRM, filling anything left blank from the contact. A lead with the same email in this workspace is reused instead of duplicated.",
     icon: "UserSearch",
     inputs: [
       { key: "contact_id", label: "Contact", type: "reference", reference: "contact" },
+      { key: "name", label: "Full name", type: "text", placeholder: "{{contact.name}}" },
+      { key: "email", label: "Email", type: "text", placeholder: "{{contact.email}}" },
+      { key: "phone", label: "Phone", type: "text", placeholder: "{{contact.phone}}" },
+      { key: "company", label: "Company", type: "text" },
       { key: "source", label: "Source", type: "text", placeholder: "whatsapp" },
       { key: "score", label: "Lead score", type: "number" },
       { key: "owner_id", label: "Owner", type: "reference", reference: "user" },
+      { key: "notes", label: "Notes", type: "textarea" },
       { key: "fields", label: "Extra fields (JSON)", type: "json" },
     ],
-    outputSchema: { lead_id: "string" },
+    outputSchema: { lead_id: "string", created: "boolean", duplicate: "boolean" },
   },
   {
     type: "action.contact.add_tag",
@@ -886,7 +988,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "ai",
     category: "AI",
     label: "AI classify",
-    description: "Classify text into labels via Lovable AI.",
+    description: "Classify text into labels via your configured AI provider.",
     icon: "Bot",
     inputs: [
       { key: "text", label: "Text expression", type: "textarea", required: true },
@@ -894,19 +996,6 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "fallback", label: "Fallback label", type: "text" },
     ],
     outputSchema: { label: "string", provider_kind: "string", model: "string" },
-  },
-  {
-    type: "ai.summarize",
-    kind: "ai",
-    category: "AI",
-    label: "AI summarize",
-    description: "Produce a short summary of the input text.",
-    icon: "Sparkles",
-    inputs: [
-      { key: "text", label: "Text", type: "textarea", required: true },
-      { key: "max_words", label: "Max words", type: "number", placeholder: "80" },
-    ],
-    outputSchema: { summary: "string" },
   },
   {
     type: "ai.generate_reply",
@@ -1010,15 +1099,40 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "action",
     category: "Integrations",
     label: "Database update",
-    description: "Update rows in a platform table (RLS-scoped).",
+    description:
+      "Update rows in one of this workspace's CRM tables, always scoped to the workspace. Only the tables listed under \"Match\" can be written; anything else is refused with the list of valid names.",
     icon: "Database",
     inputs: [
-      { key: "table", label: "Table", type: "text", required: true, placeholder: "contacts" },
-      { key: "match", label: "Match (JSON)", type: "json", required: true, helpText: "e.g. { id: '{{contact.id}}' }" },
-      { key: "values", label: "Values (JSON)", type: "json", required: true },
-      { key: "upsert", label: "Upsert", type: "boolean" },
+      {
+        key: "table",
+        label: "Table",
+        type: "select",
+        required: true,
+        options: [
+          { value: "contacts", label: "Contacts" },
+          { value: "companies", label: "Companies" },
+          { value: "deals", label: "Deals" },
+          { value: "leads", label: "Leads" },
+          { value: "tasks", label: "Tasks" },
+          { value: "conversations", label: "Conversations" },
+        ],
+      },
+      {
+        key: "match",
+        label: "Match rows where (JSON)",
+        type: "json",
+        required: true,
+        helpText: "e.g. { \"id\": \"{{contact.id}}\" }. Required: a node with no match condition would rewrite the whole table.",
+      },
+      { key: "values", label: "Set these fields (JSON)", type: "json", required: true, helpText: "e.g. { \"status\": \"qualified\" }" },
+      {
+        key: "upsert",
+        label: "Create the row if nothing matches",
+        type: "boolean",
+        helpText: "Off by default: a workflow that matches nothing should say so, not silently create data.",
+      },
     ],
-    outputSchema: { rows_affected: "number" },
+    outputSchema: { rows_affected: "number", table: "string", created: "boolean" },
   },
 
   // ─── AI Nodes ────────────────────────────────────────────────
@@ -1038,7 +1152,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "goal", label: "Goal", type: "text" },
       { key: "language", label: "Language", type: "select", options: [{ value: "", label: "Auto (match customer)" }, ...LANGUAGE_OPTIONS] },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider", helpText: "Blank = workspace default." },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
       { key: "temperature", label: "Temperature", type: "number" },
       { key: "system", label: "System prompt override", type: "textarea" },
     ],
@@ -1053,6 +1167,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     icon: "FileText",
     inputs: [
       { key: "conversation", label: "Conversation", type: "textarea", required: true },
+      // The AI handler falls back to `text` when `conversation` is empty, so the
+      // plain-text case is offered explicitly instead of needing the trick.
+      { key: "text", label: "Or plain text", type: "textarea" },
       { key: "style", label: "Style", type: "select", options: [
         { value: "bullet-points", label: "Bullet points" },
         { value: "paragraph", label: "Paragraph" },
@@ -1064,7 +1181,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
         { value: "detailed", label: "Detailed" },
       ] },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { summary: "string", model: "string" },
   },
@@ -1078,7 +1195,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     inputs: [
       { key: "text", label: "Text", type: "textarea", required: true },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { sentiment: "string", score: "number", emotions: "array", reason: "string" },
   },
@@ -1093,7 +1210,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "text", label: "Message", type: "textarea", required: true },
       { key: "intents", label: "Allowed intents (JSON array)", type: "json", helpText: `e.g. ["question","complaint","purchase_interest","cancellation"]` },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { intent: "string", confidence: "number", entities: "object" },
   },
@@ -1107,7 +1224,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     inputs: [
       { key: "conversation", label: "Source", type: "textarea", required: true },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { note: "string" },
   },
@@ -1125,7 +1242,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "tone", label: "Tone", type: "select", options: TONE_OPTIONS },
       { key: "subject", label: "Subject hint", type: "text" },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { subject: "string", body: "string" },
   },
@@ -1140,7 +1257,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "text", label: "Text", type: "textarea", required: true },
       { key: "style", label: "Style", type: "text", placeholder: "clearer and more professional" },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { text: "string" },
   },
@@ -1155,7 +1272,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "text", label: "Text", type: "textarea", required: true },
       { key: "target_language", label: "Target language", type: "select", required: true, options: LANGUAGE_OPTIONS },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { text: "string", language: "string" },
   },
@@ -1170,7 +1287,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "conversation", label: "Conversation", type: "textarea", required: true },
       { key: "categories", label: "Categories (JSON array)", type: "json", helpText: `e.g. ["sales","support","billing"]` },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { category: "string", confidence: "number", tags: "array" },
   },
@@ -1184,7 +1301,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     inputs: [
       { key: "lead", label: "Lead / conversation", type: "textarea", required: true },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { score: "number", grade: "string", reasons: "array", next_action: "string", buying_intent: "string" },
   },
@@ -1199,7 +1316,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "text", label: "Text", type: "textarea", required: true },
       { key: "fields", label: "Fields (JSON array)", type: "json", helpText: `e.g. [{"name":"email"},{"name":"budget","type":"number"}]` },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { data: "object" },
   },
@@ -1220,9 +1337,34 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       ] },
       { key: "goal", label: "Goal", type: "text" },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { message: "string" },
+  },
+  {
+    // Design + decision layer landed (src/lib/workflows/ai-agent-plan.ts); the
+    // provider loop is not built yet, so the palette must not offer it. See
+    // docs/ai-agent-node-design.md.
+    type: "ai.agent",
+    kind: "action",
+    category: "AI",
+    label: "AI Agent",
+    description:
+      "Let a model choose and run tools within limits you set: an allowed-tool list, a step budget, a token ceiling and an approval gate for sensitive actions. Not runnable yet — registered so a designed graph can be saved and reviewed.",
+    icon: "Bot",
+    implemented: false,
+    async: true,
+    inputs: [
+      { key: "system", label: "Instructions", type: "textarea", placeholder: "You are a support agent for…" },
+      { key: "allowed_tools", label: "Allowed tools (comma-separated node types)", type: "text", placeholder: "action.task.create, action.notify.internal" },
+      { key: "approval_required_tools", label: "Tools needing approval", type: "text", placeholder: "action.whatsapp.send_message" },
+      { key: "max_steps", label: "Max steps", type: "number", placeholder: "6" },
+      { key: "max_tool_calls", label: "Max tool calls per step", type: "number", placeholder: "3" },
+      { key: "budget_tokens", label: "Token budget", type: "number", placeholder: "20000" },
+      { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
+      { key: "model", label: "Model", type: "text" },
+    ],
+    outputSchema: { text: "string", steps: "number", tool_calls: "array", stopped_reason: "string" },
   },
   {
     type: "ai.decision",
@@ -1236,7 +1378,7 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "options", label: "Options (JSON array)", type: "json", required: true, helpText: `e.g. ["approve","reject","needs_review"]` },
       { key: "criteria", label: "Decision criteria", type: "textarea" },
       { key: "provider_id", label: "AI Provider", type: "reference", reference: "ai_provider" },
-      { key: "model", label: "Model", type: "select", options: AI_MODEL_OPTIONS },
+      { key: "model", label: "Model", type: "model" },
     ],
     outputSchema: { decision: "string", confidence: "number", reason: "string" },
   },
@@ -1251,8 +1393,10 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     inputs: [
       { key: "channels", label: "Channels (comma-separated)", type: "text", placeholder: "whatsapp,instagram,email,sms" },
       { key: "keyword", label: "Keyword filter", type: "text" },
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
     ],
-    outputSchema: { channel: "string", message: "object", contact: "object", conversation: "object" },
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.instagram.message.received",
@@ -1261,7 +1405,11 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Instagram DM received",
     description: "Fires on inbound Instagram Direct Message.",
     icon: "Instagram",
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.messenger.message.received",
@@ -1270,7 +1418,11 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Messenger message received",
     description: "Fires on inbound Facebook Messenger message.",
     icon: "MessageSquare",
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.telegram.message.received",
@@ -1279,7 +1431,11 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Telegram message received",
     description: "Fires on inbound Telegram message.",
     icon: "Send",
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.email.received",
@@ -1288,7 +1444,11 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Email received",
     description: "Fires on inbound email to a shared inbox.",
     icon: "Mail",
-    outputSchema: { email: "object", contact: "object", conversation: "object" },
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.sms.received",
@@ -1297,7 +1457,11 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "SMS received",
     description: "Fires on inbound SMS message.",
     icon: "Smartphone",
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
     type: "trigger.livechat.message.received",
@@ -1306,10 +1470,16 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     label: "Live Chat message received",
     description: "Fires on inbound Live Chat message from the website widget.",
     icon: "MessageCircle",
-    outputSchema: { message: "object", contact: "object", conversation: "object" },
+    inputs: [
+      { key: "reentry_limit", label: "Max runs per contact", type: "number", placeholder: "Unlimited" },
+      { key: "reentry_window_minutes", label: "Within (minutes)", type: "number", placeholder: "1440" },
+    ],
+    outputSchema: { channel: "string", contact_id: "string", conversation_id: "string", message_id: "string", text: "string", replied_already: "boolean", occurred_at: "string" },
   },
   {
+    // Hidden from the palette: needs telephony, same blocker as action.call.initiate (§D)
     type: "trigger.call.completed",
+    implemented: false,
     kind: "trigger",
     category: "Omnichannel",
     label: "Call completed",
@@ -1332,7 +1502,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "action",
     category: "Omnichannel",
     label: "Send message (smart channel)",
-    description: "Send a message via the contact's preferred channel with automatic fallback.",
+    description:
+      "Send on the channel that will actually reach this contact: the preferred one, then the fallbacks, then WhatsApp / email / SMS. Channels with no sender or no credentials are skipped and reported, not retried forever.",
     icon: "Send",
     inputs: [
       { key: "contact_id", label: "Contact", type: "reference", reference: "contact", required: true },
@@ -1348,8 +1519,26 @@ export const NODE_REGISTRY: NodeDefinition[] = [
         { value: "livechat", label: "Live Chat" },
       ] },
       { key: "fallback_channels", label: "Fallback channels (comma-separated)", type: "text", placeholder: "whatsapp,email,sms" },
+      {
+        key: "template_id",
+        label: "WhatsApp template",
+        type: "text",
+        helpText: "Required for a WhatsApp send: workflows may only use approved templates.",
+      },
+      {
+        key: "subject",
+        label: "Email subject",
+        type: "text",
+        helpText: "Required for an email send if that is the channel that ends up being used.",
+      },
     ],
-    outputSchema: { channel_used: "string", message_id: "string", status: "string" },
+    outputSchema: {
+      channel_used: "string",
+      message_id: "string",
+      status: "string",
+      fallback_used: "boolean",
+      attempts: "object",
+    },
   },
   {
     type: "action.instagram.send_message",
@@ -1404,20 +1593,9 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     outputSchema: { message_id: "string", status: "string" },
   },
   {
-    type: "action.livechat.send_message",
-    kind: "action",
-    category: "Omnichannel",
-    label: "Send Live Chat message",
-    description: "Push a message to the customer's active Live Chat session.",
-    icon: "MessageCircle",
-    inputs: [
-      { key: "conversation_id", label: "Conversation", type: "reference", reference: "conversation", required: true },
-      { key: "body", label: "Message body", type: "textarea", required: true },
-    ],
-    outputSchema: { message_id: "string", status: "string" },
-  },
-  {
     type: "action.call.initiate",
+    // Registered but NOT implemented in executeNode — see `implemented`.
+    implemented: false,
     kind: "action",
     category: "Omnichannel",
     label: "Initiate call",
@@ -1437,7 +1615,8 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "logic",
     category: "Omnichannel",
     label: "Wait for reply",
-    description: "Pause until the contact replies on any channel, or timeout expires and continue down the fallback branch.",
+    description:
+      "Suspend the run (status = waiting) until the contact replies, then resume here. On timeout the run resumes with replied = false so you can branch on it.",
     icon: "Hourglass",
     async: true,
     inputs: [
@@ -1457,20 +1636,38 @@ export const NODE_REGISTRY: NodeDefinition[] = [
     kind: "action",
     category: "Omnichannel",
     label: "Multi-channel cascade",
-    description: "Try channels one-by-one with a wait between each. Stops as soon as the contact replies. Falls through to CRM handoff if all fail.",
+    description:
+      "Send on one channel, wait for a reply, then try the next. Each step parks the run, so a reply hours later still stops the chain. Routes to a \"replied\" or \"exhausted\" branch.",
     icon: "Waypoints",
     async: true,
     inputs: [
       { key: "contact_id", label: "Contact", type: "reference", reference: "contact", required: true },
-      { key: "steps", label: "Cascade steps (JSON)", type: "json", required: true, helpText: `e.g. [{"channel":"instagram","body":"Hi {{contact.name}}","wait_hours":24},{"channel":"whatsapp","body":"Following up","wait_hours":24},{"channel":"email","subject":"Checking in","body":"Hi there","wait_hours":48}]` },
-      { key: "on_no_reply", label: "On all-no-reply", type: "select", options: [
-        { value: "create_task", label: "Create CRM task + notify sales" },
-        { value: "notify_only", label: "Notify sales only" },
-        { value: "nothing", label: "Do nothing" },
-      ] },
-      { key: "assignee_id", label: "Assign task to", type: "reference", reference: "user" },
+      {
+        key: "steps",
+        label: "Cascade steps (JSON)",
+        type: "json",
+        required: true,
+        helpText: `e.g. [{"channel":"whatsapp","template_id":"…","body":"Hi {{contact.name}}","wait_hours":24},{"channel":"email","subject":"Checking in","body":"Hi there","wait_hours":48},{"channel":"sms","body":"Last try","wait_hours":0}]`,
+      },
+      {
+        key: "on_no_reply",
+        label: "When every step is used up",
+        type: "select",
+        options: [
+          { value: "create_task", label: "Create a CRM task for whoever owns the contact" },
+          { value: "notify_only", label: "Notify the team only" },
+          { value: "nothing", label: "Do nothing (route the \"exhausted\" branch yourself)" },
+        ],
+      },
+      { key: "assignee_id", label: "Assign the task to", type: "reference", reference: "user" },
     ],
-    outputSchema: { replied: "boolean", channel_used: "string", steps_completed: "number", task_id: "string" },
+    outputSchema: {
+      replied: "boolean",
+      channel_used: "string",
+      steps_completed: "number",
+      task_id: "string",
+      branch: "string",
+    },
   },
 
   // ─── Live Chat Triggers ──────────────────────────────────────
@@ -1897,6 +2094,124 @@ export const NODE_REGISTRY: NodeDefinition[] = [
       { key: "appointment_id", label: "Appointment ID", type: "text", required: true },
     ],
     outputSchema: { scheduled: "number" },
+  },
+
+  // ─── Suspend / resume family (control.*) ─────────────────────
+  // `control.wait_for_api_call` and `control.resume_from_api` intentionally
+  // share ONE implementation: `resume_from_api` is the explicit "this is where
+  // the callback lands" marker for graphs that need a visible resume point,
+  // while `wait_for_api_call` reads better as a step in a linear flow. Same
+  // behaviour, same token, so there is nothing to keep in sync.
+  {
+    type: "control.wait_for_api_call",
+    kind: "logic",
+    category: "Logic",
+    label: "Wait for API call",
+    description:
+      "Suspend the run and expose a resume URL. An external system POSTs to it (optionally HMAC-signed) to continue the run with {{resume.body.…}}.",
+    icon: "Webhook",
+    async: true,
+    inputs: [
+      { key: "label", label: "Wait label", type: "text", placeholder: "Awaiting payment confirmation" },
+      { key: "timeout", label: "Timeout duration", type: "number", placeholder: "72" },
+      { key: "timeout_unit", label: "Timeout unit", type: "select", options: [
+        { value: "minutes", label: "Minutes" },
+        { value: "hours", label: "Hours" },
+        { value: "days", label: "Days" },
+      ] },
+    ],
+    outputSchema: { received: "boolean", timed_out: "boolean", body: "object", received_at: "string" },
+  },
+  {
+    type: "control.resume_from_api",
+    kind: "logic",
+    category: "Logic",
+    label: "Resume from API",
+    description:
+      "Alias of Wait for API call: an explicit resume point for graphs where the inbound callback is the visual anchor of the flow.",
+    icon: "Play",
+    async: true,
+    inputs: [
+      { key: "label", label: "Resume label", type: "text", placeholder: "Callback received" },
+      { key: "timeout", label: "Timeout duration", type: "number", placeholder: "72" },
+      { key: "timeout_unit", label: "Timeout unit", type: "select", options: [
+        { value: "minutes", label: "Minutes" },
+        { value: "hours", label: "Hours" },
+        { value: "days", label: "Days" },
+      ] },
+    ],
+    outputSchema: { received: "boolean", timed_out: "boolean", body: "object" },
+  },
+  {
+    type: "control.ask_question",
+    kind: "logic",
+    category: "Logic",
+    label: "Ask a question",
+    description:
+      "Send a question, suspend until the reply, validate it (not empty / one of options / regex / number / date) and save it. Invalid answers re-prompt up to Max retries, then fall through with gave_up = true.",
+    icon: "MessageCircleQuestion",
+    async: true,
+    inputs: [
+      { key: "message", label: "Question", type: "textarea", required: true, placeholder: "What is your order number?" },
+      { key: "validation", label: "Validation", type: "select", options: [
+        { value: "any", label: "Any answer" },
+        { value: "not_empty", label: "Not empty" },
+        { value: "one_of", label: "One of the options" },
+        { value: "regex", label: "Matches a pattern" },
+        { value: "number", label: "Number" },
+        { value: "date", label: "Date" },
+      ] },
+      { key: "options", label: "Allowed options", type: "text", placeholder: "yes, no, maybe" },
+      { key: "pattern", label: "Regex pattern", type: "text", placeholder: "^ORD-[0-9]{6}$" },
+      { key: "max_retries", label: "Max retries", type: "number", placeholder: "2" },
+      { key: "retry_message", label: "Retry message", type: "textarea", placeholder: "Sorry, that doesn't look right. Try again?" },
+      { key: "timeout", label: "Timeout duration", type: "number", placeholder: "24" },
+      { key: "timeout_unit", label: "Timeout unit", type: "select", options: [
+        { value: "minutes", label: "Minutes" },
+        { value: "hours", label: "Hours" },
+        { value: "days", label: "Days" },
+      ] },
+      { key: "output_variable", label: "Save answer as", type: "text", placeholder: "order_number" },
+      { key: "contact_id", label: "Contact", type: "reference", reference: "contact" },
+    ],
+    outputSchema: { answer: "string", attempts: "number", gave_up: "boolean", reason: "string" },
+  },
+
+  // ─── New triggers ────────────────────────────────────────────
+  {
+    type: "trigger.message.failed",
+    kind: "trigger",
+    category: "WhatsApp",
+    label: "Message failed",
+    description: "Fires when an outbound message's delivery receipt comes back failed.",
+    icon: "MessageSquareX",
+    inputs: [
+      { key: "channel_id", label: "Channel", type: "reference", reference: "channel" },
+      { key: "failure_reason", label: "Failure reason filter", type: "text", placeholder: "e.g. 131026 (undeliverable)" },
+    ],
+    outputSchema: { message: "object", contact: "object", failure_reason: "string" },
+  },
+  {
+    type: "trigger.contact.date_field",
+    kind: "trigger",
+    category: "CRM",
+    label: "Date field (annual)",
+    description:
+      "Fires once per year per contact, on/before/after a Date custom field (birthday, visa expiry, intake deadline) at a set time of day. Feb 29 falls back to Feb 28 in non-leap years.",
+    icon: "CalendarClock",
+    inputs: [
+      { key: "date_field", label: "Date field", type: "reference", reference: "custom_field" , required: true },
+      { key: "when", label: "When", type: "select", options: [
+        { value: "on_date", label: "On the date" },
+        { value: "days_before", label: "Days before" },
+        { value: "days_after", label: "Days after" },
+        { value: "hours_before", label: "Hours before" },
+        { value: "hours_after", label: "Hours after" },
+      ] },
+      { key: "offset", label: "Offset", type: "number", placeholder: "0" },
+      { key: "time_of_day", label: "Time of day (HH:MM)", type: "text", placeholder: "09:00", helpText: "Workspace timezone." },
+    ],
+    outputSchema: { contact: "object", date_value: "string", occurrence_year: "number" },
   },
 ];
 

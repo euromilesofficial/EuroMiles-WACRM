@@ -253,7 +253,7 @@ const gatewayFlowSource = `<!DOCTYPE html>
 </body>
 </html>`;
 
-// WACRM-brand adaptation: light mode uses a transparent document and brand-
+// EuroMilesCRM-brand adaptation: light mode uses a transparent document and brand-
 // green lines. Dark mode uses a black document that the host iframe composites
 // with `screen`, making the black surface disappear while preserving the white
 // flow lines. This avoids Chromium painting a transparent srcDoc viewport white.

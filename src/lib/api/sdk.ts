@@ -1,14 +1,14 @@
 /**
- * WACRM JS SDK — thin fetch wrapper over the public REST API.
+ * EuroMilesCRM JS SDK — thin fetch wrapper over the public REST API.
  * Works in browsers, Node 18+, Deno, and edge runtimes.
  *
  * Usage:
- *   const wacrm = new WACRMClient({ apiKey: "wdf_live_..." });
- *   await wacrm.contacts.list({ limit: 20 });
- *   await wacrm.messages.send({ to: "+123", body: "hi" });
+ *   const client = new EuroMilesCRMClient({ apiKey: "wdf_live_..." });
+ *   await client.contacts.list({ limit: 20 });
+ *   await client.messages.send({ to: "+123", body: "hi" });
  */
 
-export interface WACRMClientOptions {
+export interface EuroMilesCRMClientOptions {
   apiKey: string;
   baseUrl?: string;
   fetch?: typeof fetch;
@@ -20,19 +20,19 @@ export interface ApiEnvelope<T> {
   errors?: Array<{ status: string; code: string; title: string }>;
 }
 
-export class WACRMApiError extends Error {
+export class EuroMilesCRMApiError extends Error {
   constructor(public status: number, public code: string, message: string, public requestId?: string) {
     super(message);
-    this.name = "WACRMApiError";
+    this.name = "EuroMilesCRMApiError";
   }
 }
 
-export class WACRMClient {
+export class EuroMilesCRMClient {
   private baseUrl: string;
   private apiKey: string;
   private fetchImpl: typeof fetch;
 
-  constructor(opts: WACRMClientOptions) {
+  constructor(opts: EuroMilesCRMClientOptions) {
     this.apiKey = opts.apiKey;
     this.baseUrl = (opts.baseUrl ?? "/api/public/v1").replace(/\/$/, "");
     this.fetchImpl = opts.fetch ?? fetch;
@@ -56,7 +56,7 @@ export class WACRMClient {
     const json = (await res.json().catch(() => ({}))) as ApiEnvelope<T>;
     if (!res.ok) {
       const err = json.errors?.[0];
-      throw new WACRMApiError(res.status, err?.code ?? "unknown", err?.title ?? res.statusText, json.meta?.request_id);
+      throw new EuroMilesCRMApiError(res.status, err?.code ?? "unknown", err?.title ?? res.statusText, json.meta?.request_id);
     }
     return json;
   }

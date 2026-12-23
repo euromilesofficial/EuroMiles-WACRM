@@ -267,6 +267,20 @@ export async function bridgeMessage(a: BridgeMessageArgs): Promise<void> {
       },
     } as never);
 
+    // Automations listening on an inbound live-chat message. A widget visitor is
+    // the customer here; a bot reply never looks like one.
+    if (a.direction === "inbound") {
+      const { emitInboundMessageTriggers } = await import("@/lib/workflows/inbound-triggers.server");
+      await emitInboundMessageTriggers(db as never, {
+        workspaceId: a.workspaceId,
+        channel: "livechat",
+        conversationId: a.conversationId,
+        text: a.body || null,
+        messageType: primary ? "media" : "text",
+        repliedAlready: false,
+      });
+    }
+
     const preview = a.body.trim()
       ? a.body.slice(0, 200)
       : primary

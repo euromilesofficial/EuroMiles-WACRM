@@ -51,17 +51,17 @@ export const passwordSchema = z
 
 export const positiveNumber = (label = "Value") =>
   z.coerce
-    .number({ invalid_type_error: `${label} must be a number` })
+    .number({ error: `${label} must be a number` })
     .positive({ message: `${label} must be positive` });
 
 export const nonNegativeInt = (label = "Value") =>
   z.coerce
-    .number({ invalid_type_error: `${label} must be a number` })
+    .number({ error: `${label} must be a number` })
     .int({ message: `${label} must be a whole number` })
     .nonnegative({ message: `${label} cannot be negative` });
 
 export const currencyAmount = z.coerce
-  .number({ invalid_type_error: "Enter an amount" })
+  .number({ error: "Enter an amount" })
   .nonnegative({ message: "Amount cannot be negative" })
   .max(1_000_000_000, { message: "Amount is too large" });
 

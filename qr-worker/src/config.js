@@ -16,15 +16,15 @@ export const config = {
   port: Number(process.env.PORT || 8787),
   host: process.env.HOST || "0.0.0.0",
 
-  /** Bearer token the WACRM app must present on every inbound call. */
+  /** Bearer token the EuroMilesCRM app must present on every inbound call. */
   workerToken: required("WA_QR_WORKER_TOKEN"),
   /** HMAC secret for app → worker request signing. */
   signingSecret: required("WA_QR_WORKER_SIGNING_SECRET"),
   /** HMAC secret for worker → app webhook signing. */
   webhookSecret: required("WA_QR_WEBHOOK_SECRET"),
-  /** Absolute URL of the WACRM webhook endpoint. */
+  /** Absolute URL of the EuroMilesCRM webhook endpoint. */
   webhookUrl:
-    process.env.WACRM_WEBHOOK_URL || "https://wrapcoders.bid/api/public/whatsapp/qr-webhook",
+    process.env.EUROMILES_CRM_WEBHOOK_URL || "https://app.example.com/api/public/whatsapp/qr-webhook",
 
   /** Where Baileys auth state is persisted. MUST survive restarts. */
   authDir: process.env.WA_AUTH_DIR || "./data/auth",

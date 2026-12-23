@@ -556,7 +556,7 @@ export const upsertDeployment = createServerFn({ method: "POST" })
     channel_account_id: z.string().nullable().optional(),
     enabled: z.boolean().optional(),
     business_hours_only: z.boolean().optional(),
-    config: z.record(z.unknown()).optional(),
+    config: z.record(z.string(), z.unknown()).optional(),
   }).parse(v))
   .handler(async ({ data, context }) => {
     await assertChatbotRole(sbAny(context.supabase), context.userId, { workspaceId: data.workspaceId }, ["owner", "admin", "manager"]);
@@ -885,7 +885,7 @@ export const chatbotChat = createServerFn({ method: "POST" })
         primaryProviderId: bot.provider_id,
         request: {
           messages,
-          model: bot.model || "google/gemini-2.5-flash",
+          model: bot.model || "google/gemini-3.8-flash",
           temperature: bot.temperature ?? 0.4,
           max_tokens: bot.max_tokens ?? 800,
         },

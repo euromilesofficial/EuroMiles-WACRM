@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "WACRM",
-    "slug": "wacrm",
-    "scheme": "wacrm",
+    "name": "EuroMilesCRM",
+    "slug": "euromiles-crm",
+    "scheme": "euromilescrm",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
@@ -15,17 +15,17 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.wacrm.app",
+      "bundleIdentifier": "com.euromilescrm.app",
       "associatedDomains": [
-        "applinks:wacrm.app",
-        "applinks:app.wacrm.com"
+        "applinks:euromilescrm.com",
+        "applinks:app.euromilescrm.com"
       ],
       "infoPlist": {
         "NSCameraUsageDescription": "Take photos, scan documents, and read QR/barcodes.",
         "NSPhotoLibraryUsageDescription": "Attach media from your photo library.",
         "NSPhotoLibraryAddUsageDescription": "Save captured photos and scanned documents.",
         "NSMicrophoneUsageDescription": "Record voice notes for conversations.",
-        "NSFaceIDUsageDescription": "Use Face ID to unlock WACRM and protect workspace data.",
+        "NSFaceIDUsageDescription": "Use Face ID to unlock EuroMilesCRM and protect workspace data.",
         "NSLocationWhenInUseUsageDescription": "Attach your location to conversations and check-ins.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Track field visits and location-based automations.",
         "NSContactsUsageDescription": "Import contacts into your CRM.",
@@ -33,7 +33,7 @@
       }
     },
     "android": {
-      "package": "com.wacrm.app",
+      "package": "com.euromilescrm.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#075E54"
@@ -56,8 +56,8 @@
           "action": "VIEW",
           "autoVerify": true,
           "data": [
-            { "scheme": "https", "host": "wacrm.app", "pathPrefix": "/" },
-            { "scheme": "https", "host": "app.wacrm.com", "pathPrefix": "/" }
+            { "scheme": "https", "host": "euromilescrm.com", "pathPrefix": "/" },
+            { "scheme": "https", "host": "app.euromilescrm.com", "pathPrefix": "/" }
           ],
           "category": ["BROWSABLE", "DEFAULT"]
         }
@@ -68,7 +68,7 @@
       "expo-secure-store",
       "expo-notifications",
       "expo-localization",
-      ["expo-local-authentication", { "faceIDPermission": "Use Face ID to unlock WACRM." }],
+      ["expo-local-authentication", { "faceIDPermission": "Use Face ID to unlock EuroMilesCRM." }],
       ["expo-image-picker", { "photosPermission": "Allow access to attach media." }],
       ["expo-camera", { "cameraPermission": "Take photos, scan documents, and read QR/barcodes.", "microphonePermission": "Record voice notes and video." }],
       ["expo-location", { "locationAlwaysAndWhenInUsePermission": "Attach your location to conversations and check-ins." }],
@@ -76,9 +76,9 @@
     ],
     "experiments": { "typedRoutes": true },
     "extra": {
-      "SUPABASE_URL": "https://qupmndmtvmttuemiakpf.supabase.co",
-      "SUPABASE_ANON_KEY": "sb_publishable_vIQQo4PPa-PbG3Zs-kz5vw_bdCne7Sh",
-      "API_BASE_URL": "https://wrapcoders.bid"
+      "SUPABASE_URL": "${EXPO_PUBLIC_SUPABASE_URL}",
+      "SUPABASE_ANON_KEY": "${EXPO_PUBLIC_SUPABASE_ANON_KEY}",
+      "API_BASE_URL": "${EXPO_PUBLIC_API_BASE_URL}"
     }
   }
 }

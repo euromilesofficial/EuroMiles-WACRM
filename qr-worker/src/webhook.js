@@ -1,8 +1,8 @@
 /**
- * Worker → WACRM webhook sender.
+ * Worker → EuroMilesCRM webhook sender.
  *
- * At-least-once delivery: every event gets a stable X-WACRM-Event-Id and is
- * retried with exponential backoff on 5xx/network failures. WACRM dedupes by
+ * At-least-once delivery: every event gets a stable X-EuroMiles-CRM-Event-Id and is
+ * retried with exponential backoff on 5xx/network failures. EuroMilesCRM dedupes by
  * event id, so retrying the *same* id is always safe. 4xx is terminal.
  */
 import { randomUUID } from 'node:crypto';
@@ -25,9 +25,9 @@ async function post(eventId, body) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-WACRM-Timestamp': timestamp,
-      'X-WACRM-Signature': `sha256=${sign(config.webhookSecret, timestamp, rawBody)}`,
-      'X-WACRM-Event-Id': eventId,
+      'X-EuroMiles-CRM-Timestamp': timestamp,
+      'X-EuroMiles-CRM-Signature': `sha256=${sign(config.webhookSecret, timestamp, rawBody)}`,
+      'X-EuroMiles-CRM-Event-Id': eventId,
     },
     body: rawBody,
   });

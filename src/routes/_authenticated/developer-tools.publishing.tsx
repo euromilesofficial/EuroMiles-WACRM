@@ -12,12 +12,12 @@ export const Route = createFileRoute("/_authenticated/developer-tools/publishing
 });
 
 const STEPS: { title: string; body: string; code?: string }[] = [
-  { title: "1. Lint the manifest", body: "Ensure required fields (slug, name, version, permissions) are correct.", code: "wacrm lint" },
-  { title: "2. Bundle a production build", body: "Produce a tree-shaken, minified dist/ folder.", code: "wacrm build --minify" },
-  { title: "3. Run the review suite", body: "Automated checks for security, permissions, and compatibility.", code: "wacrm review" },
-  { title: "4. Bump the version", body: "Follow semver. Breaking → major, feature → minor, fix → patch.", code: "wacrm version minor" },
-  { title: "5. Publish", body: "Upload to the Marketplace. The first release is draft until you promote it.", code: "wacrm publish" },
-  { title: "6. Promote", body: "Move the release from draft to public, or invite beta testers.", code: "wacrm promote --stable" },
+  { title: "1. Lint the manifest", body: "Ensure required fields (slug, name, version, permissions) are correct.", code: "euromiles-crm lint" },
+  { title: "2. Bundle a production build", body: "Produce a tree-shaken, minified dist/ folder.", code: "euromiles-crm build --minify" },
+  { title: "3. Run the review suite", body: "Automated checks for security, permissions, and compatibility.", code: "euromiles-crm review" },
+  { title: "4. Bump the version", body: "Follow semver. Breaking → major, feature → minor, fix → patch.", code: "euromiles-crm version minor" },
+  { title: "5. Publish", body: "Upload to the Marketplace. The first release is draft until you promote it.", code: "euromiles-crm publish" },
+  { title: "6. Promote", body: "Move the release from draft to public, or invite beta testers.", code: "euromiles-crm promote --stable" },
 ];
 
 const CHECKLIST = [
@@ -94,7 +94,7 @@ function PublishingGuide() {
           <p><strong className="text-foreground">Security:</strong> No hardcoded credentials, respects declared permissions, all outbound URLs allowlisted.</p>
           <p><strong className="text-foreground">Performance:</strong> First render under 300 ms, no unnecessary polling, memory ≤ 50 MB.</p>
           <p><strong className="text-foreground">Quality:</strong> Handles error states, respects accessibility, follows <Brand /> design tokens.</p>
-          <p><strong className="text-foreground">Compatibility:</strong> Declares the correct <code>engines.wacrm</code> range.</p>
+          <p><strong className="text-foreground">Compatibility:</strong> Declares the correct <code>engines["euromiles-crm"]</code> range.</p>
         </CardContent>
       </Card>
     </div>

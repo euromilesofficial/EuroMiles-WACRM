@@ -9,12 +9,13 @@ import { LazyDemoCredentials } from "@/components/auth/demo-credentials-lazy";
 import { DEMO_MODE_ENABLED } from "@/lib/demo/mode";
 import { usePlatformRuntime } from "@/hooks/use-platform-runtime";
 import { usePlatformBranding } from "@/hooks/use-platform-branding";
-import wacrmLogo from "@/assets/wacrm-logo.png";
+import defaultLogo from "@/assets/euromiles-crm-logo.png";
 import { safeNext, safeNextFromSearch } from "@/lib/auth/next-path";
 import { APP_VERSION_LABEL } from "@/lib/app-version";
 import { getHostedDomainBrand } from "@/lib/white-label/hosted-domain";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { requireAuthEntry } from "@/lib/setup/first-run-guard";
 
 type Mode = "sign-in" | "sign-up" | "magic-link";
 
@@ -44,6 +45,12 @@ export const Route = createFileRoute("/auth")({
     ],
   }),
   beforeLoad: async ({ location, search }) => {
+    // An install with no super admin has nothing to sign in to — send the
+    // operator to the wizard before they can create an ordinary account.
+    // Checked on the server too, so a fresh deployment never paints the
+    // sign-in form at all; the rest of this guard needs the browser session.
+    await requireAuthEntry();
+
     if (typeof window === "undefined") return;
 
     // Use a race to avoid hanging the route transition if Supabase is slow
@@ -88,7 +95,7 @@ function AuthPage() {
     retry: false,
   });
   const displayName = domainBrand?.brand_name || brand.platformName;
-  const displayLogo = domainBrand?.logo_url || brand.logoUrl || wacrmLogo;
+  const displayLogo = domainBrand?.logo_url || brand.logoUrl || defaultLogo;
   const loginLayout = domainBrand?.login_layout ?? "split";
   const publicColor = (value: string | null | undefined) =>
     value && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : undefined;

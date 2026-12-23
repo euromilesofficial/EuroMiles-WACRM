@@ -162,7 +162,7 @@ export function WebhookConfigDialog({
                 id="wh-url"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://your-app.example.com/hooks/wacrm"
+                placeholder="https://your-app.example.com/hooks/euromiles-crm"
               />
               {!urlValid && (
                 <p className="text-xs text-destructive flex items-center gap-1">
@@ -186,12 +186,12 @@ export function WebhookConfigDialog({
                   <code className="flex-1 rounded-control border border-border bg-muted/40 px-3 py-2 text-xs font-mono truncate">
                     {showSecret ? existing.secret : `whsec_••••••••••••${existing.secretLast4}`}
                   </code>
-                  <Button size="icon" variant="ghost" onClick={() => setShowSecret((s) => !s)}>
+                  <Button size="icon" variant="outline" onClick={() => setShowSecret((s) => !s)}>
                     {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </Button>
                   <Button
                     size="icon"
-                    variant="ghost"
+                    variant="outline"
                     onClick={() => copy(existing.secret, "Secret")}
                   >
                     <Copy className="h-4 w-4" />
@@ -214,7 +214,7 @@ export function WebhookConfigDialog({
               <p className="text-[11px] text-muted-foreground">
                 Verify each request with an HMAC-SHA256 of the raw body using this secret, compared
                 to the
-                <code className="mx-1 rounded bg-muted px-1">X-WACRM-Signature</code> header.
+                <code className="mx-1 rounded bg-muted px-1">X-EuroMiles-CRM-Signature</code> header.
               </p>
             </div>
 

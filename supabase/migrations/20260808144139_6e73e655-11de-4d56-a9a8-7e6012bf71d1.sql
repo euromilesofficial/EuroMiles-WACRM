@@ -1,3 +1,5 @@
+-- Superseded by 20260924121023_wa_cron_post_from_vault.sql & 20260924170000_wa_cron_post_from_vault.sql.
+-- Sources `wacrm_cron_base_url` and `wacrm_cron_token` from Supabase Vault.
 CREATE OR REPLACE FUNCTION public._wa_cron_post(_path text, _body jsonb DEFAULT '{}'::jsonb)
 RETURNS bigint
 LANGUAGE plpgsql
@@ -5,10 +7,28 @@ SECURITY DEFINER
 SET search_path = public, net
 AS $fn$
 DECLARE
-  _base text := 'https://project--206182b2-0a34-4382-9e54-92466a9ffea8.lovable.app';
-  _token text := 'a9f604eda39c156079fef8165723e2fa0383acf1b77d3c2184708d6e926be27b';
-  _req bigint;
+  _base  text;
+  _token text;
+  _req   bigint;
 BEGIN
+  IF to_regclass('vault.decrypted_secrets') IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  EXECUTE $q$
+    SELECT max(decrypted_secret) FILTER (WHERE name = 'wacrm_cron_base_url'),
+           max(decrypted_secret) FILTER (WHERE name = 'wacrm_cron_token')
+      FROM vault.decrypted_secrets
+     WHERE name IN ('wacrm_cron_base_url', 'wacrm_cron_token')
+  $q$ INTO _base, _token;
+
+  _base  := rtrim(btrim(COALESCE(_base, '')), '/');
+  _token := btrim(COALESCE(_token, ''));
+
+  IF _base !~ '^https?://[^/[:space:]]+' OR _token = '' THEN
+    RETURN NULL;
+  END IF;
+
   SELECT net.http_post(
     url := _base || _path,
     headers := jsonb_build_object('Content-Type','application/json','x-cron-token',_token),
