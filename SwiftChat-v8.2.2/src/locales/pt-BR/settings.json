@@ -1,0 +1,4229 @@
+{
+  "ai": {
+    "modelSelect": {
+      "loading": "Carregando modelos…",
+      "noProvider": "Nenhum provedor de IA configurado ainda — adicione um em Configurações → IA.",
+      "placeholder": "Selecione um modelo",
+      "unavailable": "{{model}} · indisponível"
+    },
+    "settings": {
+      "access": {
+        "allowedRolesDesc": "Apenas estas funções de workspace podem invocar recursos de IA.",
+        "allowedRolesTitle": "Funções permitidas",
+        "perUserDailyDesc": "Máximo de solicitações de IA por usuário por dia. Em branco = ilimitado.",
+        "perUserDailyTitle": "Limite diário por usuário"
+      },
+      "audit": {
+        "empty": "Nenhuma alteração nas configurações de IA ainda.",
+        "entriesLabel": "registros",
+        "loading": "Carregando log de auditoria",
+        "systemActor": "Sistema"
+      },
+      "businessContext": {
+        "description": "Descreva seu negócio — produtos, serviços, regras de preços, políticas, horário de funcionamento, tom. O assistente de resposta de IA usa isso para basear as respostas sugeridas na caixa de entrada.",
+        "loadError": "Falha ao carregar o contexto de negócios",
+        "loading": "Carregando contexto de negócios",
+        "placeholder": "ex: Somos uma padaria boutique em Dhaka. Entregamos em um raio de 10 km, pedidos no mesmo dia encerram às 14h, bolos personalizados precisam de 48 horas de antecedência",
+        "readOnly": "Somente leitura",
+        "readOnlyHint": "· Apenas proprietários e administradores do workspace podem editar isso.",
+        "save": "Salvar contexto",
+        "title": "Contexto de negócios"
+      },
+      "description": "Personalize como a IA se comporta neste workspace — provedores, prompts, cotas, moderação e trilha de auditoria.",
+      "limits": {
+        "alerts": {
+          "dailyRequests": "Limite diário de solicitações atingido.",
+          "monthlyCost": "Limite de custo mensal atingido.",
+          "monthlyRequests": "Limite mensal de solicitações atingido.",
+          "title": "Alerta de cota"
+        },
+        "dailyRequestsHint": "Bloqueia novas chamadas de IA quando atingido.",
+        "dailyRequestsTitle": "Solicitações diárias",
+        "dailyTokensHint": "Tokens de prompt + conclusão.",
+        "dailyTokensTitle": "Tokens diários",
+        "monthlyCostHint": "Limite de custo de uso de IA para o workspace.",
+        "monthlyCostTitle": "Limite de custo mensal (USD)",
+        "monthlyRequestsHint": "Mês civil contínuo.",
+        "monthlyRequestsTitle": "Solicitações mensais",
+        "monthlyTokensTitle": "Tokens mensais",
+        "noLimit": "Sem limite",
+        "usedLabel": "Usado: {{value}}"
+      },
+      "loading": "Carregando configurações de IA",
+      "model": {
+        "autoModel": "Automático (recomendado)",
+        "autoModelWithResolved": "Automático ({{model}})",
+        "autoProvider": "Automático (provedor configurado)",
+        "autoProviderActive": "Roteia para {{provider}}",
+        "chooseModel": "Escolher modelo",
+        "conversationActionsAuto": "Adicionar automaticamente quando houver confiança",
+        "conversationActionsDesc": "Escolha se a IA sugere tarefas de acompanhamento e notas permanentes para revisão com um clique, se as adiciona automaticamente ou se executa apenas quando solicitado.",
+        "conversationActionsOff": "Desativado (apenas menu manual)",
+        "conversationActionsSuggest": "Sugerir antes de adicionar (Recomendado)",
+        "conversationActionsTitle": "Tarefas e notas da caixa de entrada",
+        "defaultModelDesc": "Modelo selecionado usado por padrão em todos os recursos de IA.",
+        "defaultModelTitle": "Modelo padrão",
+        "defaultProviderDesc": "Provedor usado quando um recurso não tem uma substituição explícita.",
+        "defaultProviderTitle": "Provedor padrão",
+        "maxTokensDesc": "Limite superior de tokens por resposta de IA.",
+        "maxTokensTitle": "Máximo de tokens",
+        "temperatureDesc": "Mais alto = mais criativo. Mais baixo = mais determinístico.",
+        "temperatureScale": "0.0 preciso · 0.7 equilibrado · 1.2+ criativo",
+        "temperatureTitle": "Temperatura"
+      },
+      "moderation": {
+        "addTerm": "Adicionar",
+        "blocklistAddPlaceholder": "Adicione uma frase ou palavra-chave (Enter ou vírgula)…",
+        "blocklistBulkEdit": "Edição em massa",
+        "blocklistChipView": "Visualização em tags",
+        "blocklistClear": "Limpar tudo",
+        "blocklistDesc": "Uma frase por linha. Correspondência que não diferencia maiúsculas de minúsculas.",
+        "blocklistEmpty": "Nenhuma frase bloqueada ainda — adicione termos acima ou cole uma lista.",
+        "blocklistPlaceholder": "ex: nome-do-concorrente\npalavra-chave-interna",
+        "blocklistTitle": "Lista de bloqueio personalizada",
+        "categories": {
+          "harassment": "Assédio",
+          "hate": "Discurso de ódio",
+          "illegal": "Atividade ilegal",
+          "self_harm": "Autolesão",
+          "sexual": "Conteúdo sexual",
+          "violence": "Violência"
+        },
+        "categoriesAllSelected": "Todas as categorias ({{count}})",
+        "categoriesClear": "Limpar",
+        "categoriesCount": "{{count}} selecionadas",
+        "categoriesDesc": "Recusar conteúdo que corresponda a qualquer categoria selecionada.",
+        "categoriesNone": "Selecionar categorias…",
+        "categoriesSelectAll": "Selecionar todas",
+        "categoriesTitle": "Categorias bloqueadas",
+        "enabledDesc": "Verificar cada prompt e resposta antes de armazenar ou enviar.",
+        "enabledTitle": "Moderação de conteúdo",
+        "removeTermAria": "Remover {{term}}",
+        "blocklistCount_one": "{{count}} frase",
+        "blocklistCount_many": "{{count}} frases",
+        "blocklistCount_other": "{{count}} frases"
+      },
+      "privacy": {
+        "auditTrailDesc": "Registrar quem altera as configurações de IA e o que foi alterado.",
+        "auditTrailTitle": "Ativar trilha de auditoria de configurações",
+        "logPromptsDesc": "Armazenar prompts enviados para auditoria e análise.",
+        "logPromptsTitle": "Registrar prompts",
+        "logResponsesDesc": "Armazenar respostas da IA junto com os prompts.",
+        "logResponsesTitle": "Registrar respostas",
+        "redactPiiDesc": "Mascarar automaticamente e-mails, números de telefone e IDs antes de enviar aos provedores.",
+        "redactPiiTitle": "Ocultar PII",
+        "retentionDesc": "Excluir automaticamente registros de IA mais antigos que este período.",
+        "retentionTitle": "Retenção (dias)",
+        "trainingOptOutDesc": "Enviar cabeçalhos de retenção zero para provedores compatíveis.",
+        "trainingOptOutTitle": "Recusar treinamento do provedor"
+      },
+      "prompts": {
+        "orgDesc": "Aplicado a cada chamada de IA em toda a sua organização. Marca, tom, regras rígidas.",
+        "orgTitle": "Prompt da organização",
+        "stackHint": "Os prompts são empilhados na ordem: <b>Organização</b> → <b>Workspace</b> → prompt do sistema por recurso. Modelos de prompt reutilizáveis ficam na seção <b>AI Studio → Prompts</b>.",
+        "systemDesc": "Substituição opcional para a persona do assistente padrão. Deixe vazio para herdar.",
+        "systemTitle": "Substituição do prompt do sistema",
+        "workspaceDesc": "Contexto em nível de equipe/workspace anexado após o prompt da organização.",
+        "workspaceTitle": "Prompt do workspace"
+      },
+      "providers": {
+        "apiKeyAria": "Chave de API {{kind}}",
+        "byokDescription": "Salvar outra chave para o mesmo provedor rotaciona a credencial existente de forma segura.",
+        "byokTitle": "BYOK do tenant",
+        "description": "Use um provedor da plataforma ou traga sua própria chave OpenAI/Gemini. As chaves do tenant são criptografadas em repouso e nunca mais serão exibidas. O uso da API é cobrado na conta proprietária da chave.",
+        "empty": "Nenhum provedor de IA está disponível para este workspace. Peça ao administrador da plataforma para configurar um antes de usar os recursos de IA.",
+        "encryptAndSave": "Criptografar e salvar",
+        "loading": "Carregando provedores",
+        "orgIdPlaceholder": "ID da organização OpenAI (opcional)",
+        "platformKey": "Chave da plataforma",
+        "removeAria": "Remover {{name}}",
+        "removeConfirm": "Remover {{name}} e sua chave de API criptografada?",
+        "tenantKey": "Chave do tenant",
+        "title": "Provedores de IA"
+      },
+      "readOnlyFooter": "Apenas proprietários e administradores do workspace podem alterar estas configurações.",
+      "reset": "Redefinir",
+      "roles": {
+        "admin": "Administrador",
+        "agent": "Agente",
+        "member": "Membro",
+        "owner": "Proprietário",
+        "viewer": "Visualizador"
+      },
+      "tabs": {
+        "access": "Acesso",
+        "audit": "Log de auditoria",
+        "limits": "Limites e custos",
+        "model": "Modelo",
+        "moderation": "Moderação",
+        "privacy": "Privacidade",
+        "prompts": "Prompts"
+      },
+      "title": "Configurações de IA",
+      "unlimited": "Ilimitado"
+    },
+    "tools": {
+      "availableTools": "Ferramentas disponíveis",
+      "empty": "Nenhuma execução ainda.",
+      "justNow": "agora mesmo",
+      "recentExecutions": "Execuções recentes",
+      "title": "Ações de IA",
+      "countAvailable_one": "{{count}} ferramenta disponível",
+      "countAvailable_many": "{{count}} ferramentas disponíveis",
+      "countAvailable_other": "{{count}} ferramentas disponíveis"
+    }
+  },
+  "backups": {
+    "actions": {
+      "refresh": "Atualizar"
+    },
+    "destinations": {
+      "description": "Distribuição entre destinos de backup configurados.",
+      "externalNote": "Os backups são armazenados no armazenamento privado do aplicativo, criptografados em repouso e podem ser baixados no Histórico. Destinos externos (S3, R2, GCS, Azure, Wasabi, Backblaze) ainda não estão conectados.",
+      "local": "Armazenamento integrado (privado)",
+      "scopeDistDesc": "Quais dados estão sendo protegidos.",
+      "scopeDistTitle": "Distribuição do escopo de backup",
+      "title": "Destinos de armazenamento",
+      "scopeUsage_one": "{{count}} backup · {{size}}",
+      "scopeUsage_many": "{{count}} backups · {{size}}",
+      "scopeUsage_other": "{{count}} backups · {{size}}"
+    },
+    "engineUnavailable": {
+      "description": "A criação de backups, salvamento de agendamentos, verificação e restauração estão desativados para que esta página nunca relate um backup que não existe. Motivo: {{reason}}",
+      "title": "Nenhum motor de backup está conectado nesta implantação"
+    },
+    "fields": {
+      "actions": "Ações",
+      "active": "Ativo",
+      "created": "Criado",
+      "cron": "Cron",
+      "description": "Descrição",
+      "destination": "Destino",
+      "encrypted": "Criptografado",
+      "lastRun": "Última execução",
+      "name": "Nome",
+      "retention": "Retenção",
+      "scope": "Escopo",
+      "size": "Tamanho",
+      "status": "Status",
+      "type": "Tipo"
+    },
+    "hero": {
+      "health": "Saúde"
+    },
+    "history": {
+      "cancelledToast": "Backup cancelado",
+      "deletedToast": "Backup excluído",
+      "description": "Execuções recentes de backup com status de verificação e criptografia.",
+      "empty": "Nenhum backup ainda — execute seu primeiro backup.",
+      "emptyNoEngine": "Nenhum backup. Os backups não podem ser executados até que um mecanismo de backup seja conectado a esta implantação.",
+      "off": "Desativado",
+      "title": "Histórico de backups",
+      "verifiedToast": "Backup verificado",
+      "verify": "Verificar",
+      "download": "Baixar",
+      "contents": "{{tables}} tabelas · {{rows}} registros"
+    },
+    "scopeHelp": {
+      "full": "Tudo no Banco de dados e Configuração juntos ({{tables}} tabelas). Ainda não incluído: arquivos e mídia, logins de equipe e credenciais de canais conectados.",
+      "database": "Seus registros comerciais ({{tables}} tabelas): contatos, empresas, leads, negócios, tarefas, conversas e mensagens, produtos, orçamentos, faturas, pagamentos, campanhas, agendamentos e a base de conhecimento.",
+      "config": "Suas configurações ({{tables}} tabelas): horário de atendimento, departamentos, regras de atribuição e SLA, campos personalizados, funis, tags, modelos, caixas de entrada, páginas de agendamento, automações e chatbots."
+    },
+    "newDialog": {
+      "description": "Acione um backup manual com criptografia em repouso.",
+      "encryptAtRest": "Criptografado em repouso (AES-256)",
+      "fullBackup": "Backup completo",
+      "queuedToast": "Backup na fila",
+      "start": "Iniciar",
+      "title": "Novo backup",
+      "trigger": "Executar backup",
+      "completedToast": "Backup concluído — {{rows}} registros salvos."
+    },
+    "notifications": {
+      "description": "Alertas sobre falhas de backup, problemas de verificação e eventos de restauração.",
+      "empty": "Nenhuma notificação.",
+      "markRead": "Marcar como lido",
+      "title": "Notificações de backup"
+    },
+    "posture": {
+      "atRisk": "EM RISCO",
+      "critical": "CRÍTICO",
+      "healthy": "SAUDÁVEL"
+    },
+    "restore": {
+      "confirmExecute": "Confirmar e executar restauração",
+      "description": "Traga dados de um backup de volta para este workspace. Visualize primeiro: nada muda até que você confirme.",
+      "durationMinutes": "{{minutes}} min",
+      "empty": "Nenhuma operação de restauração ainda.",
+      "estimatedDuration": "Duração estimada",
+      "estimatedSize": "Tamanho estimado",
+      "generatePreview": "Gerar visualização",
+      "modeLabel": "Modo de restauração",
+      "modes": {
+        "inPlace": "Restauração no local (destrutiva)",
+        "newWorkspace": "Restaurar para um novo workspace",
+        "pointInTime": "Recuperação pontual (point-in-time)",
+        "preview": "Visualização de teste (dry-run)"
+      },
+      "pointInTimeLabel": "Ponto no tempo (UTC)",
+      "previewGeneratedToast": "Visualização da restauração gerada",
+      "previewMode": "Modo",
+      "previewTitle": "Visualização da restauração",
+      "recentDesc": "Histórico de tentativas de restauração.",
+      "recentTitle": "Operações de restauração recentes",
+      "selectBackupPlaceholder": "Selecione um backup",
+      "sourceBackupLabel": "Backup de origem",
+      "startedToast": "Restauração iniciada",
+      "tables": "Tabelas:",
+      "title": "Restaurar um backup",
+      "unavailableTitle": "A restauração pelo aplicativo ainda não está disponível",
+      "unavailableDescription": "Seus backups são armazenados e verificados. Para restaurar, baixe o arquivo de backup (Histórico → Baixar) e faça a restauração com seu administrador ou suporte.",
+      "strategyLabel": "O que restaurar",
+      "strategies": {
+        "missing": "Restaurar registros excluídos",
+        "merge": "Restaurar registros excluídos e desfazer alterações"
+      },
+      "strategyHelp": {
+        "missing": "Recria registros que foram excluídos após este backup. Nada que existe atualmente será alterado.",
+        "merge": "Também redefine os registros alterados após este backup para o estado em que estavam no backup. Os registros criados após o backup são mantidos."
+      },
+      "previewing": "Verificando o backup…",
+      "previewMissing": "Registros excluídos para restaurar: {{n}}.",
+      "previewChanged": "Registros alterados para reverter: {{n}}.",
+      "rowMissing": "{{n}} para trazer de volta",
+      "rowChanged": "{{n}} para reverter",
+      "nothingToRestore": "Nada para restaurar: seus dados atuais já contêm tudo o que está neste backup.",
+      "noteSafety": "Um backup de segurança dos seus dados atuais é feito primeiro, para que esta restauração possa ser desfeita.",
+      "noteKeepsNew": "Os registros criados após este backup são mantidos.",
+      "noteMerge": "As alterações feitas nesses registros após o backup serão perdidas.",
+      "confirmLabel": "Compreendo que isso altera os dados do meu workspace.",
+      "restoreNow": "Restaurar agora",
+      "restoring": "Restaurando…",
+      "doneToast": "Restauração concluída: {{inserted}} recuperados, {{updated}} revertidos.",
+      "failedRowsToast": "Registros que não puderam ser restaurados: {{n}}. Veja as operações de restauração recentes.",
+      "resultLine": "{{inserted}} recuperados · {{updated}} revertidos"
+    },
+    "schedules": {
+      "cronExpression": "Expressão Cron",
+      "description": "Backups automatizados com retenção e notificações.",
+      "dialogDesc": "Backups automatizados baseados em Cron.",
+      "editTitle": "Editar agendamento",
+      "empty": "Nenhum agendamento ainda. Crie um para automatizar os backups.",
+      "emptyNoEngine": "Nenhum agendamento. Os agendamentos não podem ser criados até que um mecanismo de backup seja conectado a esta implantação.",
+      "encrypt": "Criptografar",
+      "keepLastN": "Manter os últimos N",
+      "namePlaceholder": "Backup completo noturno",
+      "newButton": "Novo agendamento",
+      "newTitle": "Novo agendamento de backup",
+      "notifyEmails": "E-mails para notificação (separados por vírgula)",
+      "notifyFailure": "Notificar em caso de falha",
+      "notifySuccess": "Notificar em caso de sucesso",
+      "retentionDays": "Retenção (dias)",
+      "savedToast": "Agendamento salvo",
+      "timezone": "Fuso horário",
+      "title": "Agendador de backup",
+      "retentionFormat_one": "{{days}}d / N={{count}}",
+      "retentionFormat_many": "{{days}}d / N={{count}}",
+      "retentionFormat_other": "{{days}}d / N={{count}}"
+    },
+    "scopes": {
+      "config": "Configuração",
+      "database": "Banco de dados",
+      "full": "Workspace completo",
+      "media": "Mídia",
+      "storage": "Armazenamento"
+    },
+    "stats": {
+      "activeSchedules": "Agendamentos ativos",
+      "encrypted": "Criptografado",
+      "failed30d": "Falhas (30d)",
+      "restores30d": "Restaurações (30d)",
+      "success30d": "Sucessos (30d)",
+      "totalBackups": "Total de backups",
+      "totalSize": "Tamanho total",
+      "verified": "Verificado"
+    },
+    "statuses": {
+      "cancelled": "Cancelado",
+      "completed": "Concluído",
+      "failed": "Falhou",
+      "queued": "Na fila",
+      "restored": "Restaurado",
+      "restoring": "Restaurando",
+      "running": "Em execução",
+      "verified": "Verificado",
+      "verifying": "Verificando"
+    },
+    "subtitle": "Trabalhos de backup, agendamentos e operações de restauração para este workspace",
+    "tabs": {
+      "destinations": "Destinos",
+      "history": "Histórico",
+      "notifications": "Notificações",
+      "restore": "Restaurar",
+      "scheduler": "Agendador"
+    },
+    "title": "Gerenciamento de backup",
+    "types": {
+      "full": "Completo",
+      "incremental": "Incremental"
+    }
+  },
+  "billing": {
+    "checkoutReturn": {
+      "canceling": "Cancelando checkout",
+      "checkoutCanceled": "Checkout cancelado",
+      "confirmError": "Não foi possível confirmar a alteração",
+      "confirming": "Confirmando seu pagamento",
+      "dismiss": "Dispensar",
+      "finishing": "Finalizando",
+      "planUpdated": "Plano atualizado"
+    },
+    "featureGate": {
+      "requiresHigherPlan": "<code>{{feature}}</code> requer um plano superior.",
+      "title": "Não incluído no seu plano",
+      "upgradePlan": "Fazer upgrade do plano"
+    },
+    "gatewayHealth": {
+      "defaultBadge": "Padrão",
+      "description": "Estado da conexão e atividade de webhook para este workspace.",
+      "empty": "Nenhum gateway de pagamento disponível para este workspace ainda.",
+      "failures": "Falhas",
+      "justNow": "agora mesmo",
+      "lastWebhook": "Último webhook",
+      "loadError": "Não foi possível carregar a saúde do gateway para este workspace.",
+      "mode": "Modo {{mode}}",
+      "never": "Nunca",
+      "refreshAria": "Atualizar saúde do gateway",
+      "states": {
+        "degraded": "Degradado",
+        "disabled": "Desativado",
+        "failing": "Com falhas",
+        "healthy": "Conectado",
+        "idle": "Sem tráfego"
+      },
+      "title": "Saúde do gateway",
+      "windowFooter": "Janela: últimas {{hours}}h · atualizado {{when}}",
+      "windows": {
+        "d30": "Últimos 30 dias",
+        "d7": "Últimos 7 dias",
+        "h24": "Últimas 24 horas"
+      },
+      "failingCount_one": "{{count}} gateway com falha.",
+      "failingCount_many": "{{count}} gateways com falha.",
+      "failingCount_other": "{{count}} gateways com falha."
+    },
+    "planChange": {
+      "badges": {
+        "current": "Atual",
+        "popular": "Popular"
+      },
+      "billingNotes": {
+        "atRenewal": "Nada é cobrado hoje — o novo preço será aplicado na sua próxima renovação.",
+        "dueToday": "Devido hoje no checkout: {{amount}}",
+        "manualActivation": "O pagamento online não está disponível para este plano. Entre em contato com o administrador da plataforma para ativar este plano pago.",
+        "noPayment": "Nenhum pagamento necessário — a atualização do plano é imediata."
+      },
+      "billingTitle": "Faturamento",
+      "buttons": {
+        "atRenewal": "Na renovação",
+        "back": "Voltar",
+        "confirmChange": "Confirmar alteração",
+        "continueCheckout": "Continuar para o checkout",
+        "now": "Agora",
+        "scheduleChange": "Agendar alteração"
+      },
+      "calculating": "Calculando sua alteração",
+      "description": {
+        "change": "Escolha o plano para o qual deseja migrar.",
+        "review": "Confirme quais são as alterações, quando entrarão em vigor e o valor que será cobrado hoje."
+      },
+      "directions": {
+        "downgrade": "Downgrade",
+        "same": "Plano atual",
+        "upgrade": "Upgrade"
+      },
+      "effectWhen": {
+        "atRenewal": "Na sua próxima renovação",
+        "immediately": "Imediatamente"
+      },
+      "intervalAria": "Intervalo de faturamento",
+      "intervals": {
+        "month": "Mensal",
+        "year": "Anual"
+      },
+      "noPlan": "Sem plano",
+      "takesEffect": "Entra em vigor",
+      "title": {
+        "change": "Alterar plano",
+        "review": "Revisar sua alteração"
+      },
+      "toasts": {
+        "redirecting": "Redirecionando para o checkout seguro",
+        "scheduledFor": "Alteração agendada para {{date}}.",
+        "scheduledRenewal": "Alteração agendada para a data da sua renovação.",
+        "updated": "Seu plano foi atualizado."
+      },
+      "unitInterval": {
+        "month": "mês",
+        "year": "ano"
+      },
+      "unusedCredit": "Crédito não utilizado do seu período atual: {{amount}}",
+      "viaProvider": "via {{provider}}",
+      "youLose": "Você perderá {{item}}"
+    },
+    "planCheckout": {
+      "adminOnly": "Apenas proprietários e administradores do workspace podem alterar o plano.",
+      "current": "Atual",
+      "description": "Os planos são adquiridos através do gateway de pagamento vinculado a eles pela equipe da plataforma.",
+      "empty": "Nenhum plano disponível.",
+      "free": "Gratuito",
+      "loading": "Carregando planos",
+      "noCheckoutUrl": "O gateway não retornou uma URL de checkout.",
+      "noGateway": "Nenhum gateway vinculado",
+      "renew": "Renovar",
+      "startError": "Não foi possível iniciar o checkout.",
+      "title": "Alterar plano",
+      "upgrade": "Fazer upgrade",
+      "viaProviders": "· via {{providers}}"
+    },
+    "quotaAlert": {
+      "limitReached": "Limite de {{label}} atingido",
+      "progressAria": "Uso de {{label}}",
+      "upgrade": "Fazer upgrade",
+      "usageHigh": "O uso de {{label}} está alto",
+      "usedAria": "{{used}} de {{limit}} utilizados"
+    },
+    "subscriptionHealth": {
+      "details": {
+        "cancelsAtPeriodEnd": "Cancela ao final do período.",
+        "graceEnds": "O período de carência termina em {{when}}",
+        "pastDue": "Um pagamento recente falhou. Faremos uma nova tentativa automaticamente.",
+        "paused": "A assinatura está pausada.",
+        "renews": "Renova em {{when}}",
+        "suspended": "O acesso está restrito até que o pagamento seja recebido.",
+        "trialEnds": "O período de teste termina em {{when}}"
+      },
+      "manageBilling": "Gerenciar faturamento",
+      "noPlan": "Sem plano",
+      "statuses": {
+        "active": "Ativo",
+        "canceled": "Cancelado",
+        "gracePeriod": "Período de carência",
+        "none": "Nenhum",
+        "pastDue": "Pagamento pendente",
+        "paused": "Pausado",
+        "suspended": "Suspenso",
+        "trial": "Período de teste",
+        "unknown": "Desconhecido"
+      },
+      "title": "Assinatura",
+      "upgrade": "Fazer upgrade"
+    },
+    "workspaceGateways": {
+      "adminOnly": "Apenas proprietários e administradores do workspace podem alterar estas configurações.",
+      "defaultUpdatedToast": "Gateway padrão atualizado",
+      "description": "Escolha qual dos gateways da plataforma este workspace utiliza e qual deles é selecionado por padrão. Gateways desativados em toda a plataforma não podem ser ativados aqui.",
+      "empty": "Nenhum gateway de pagamento está habilitado na plataforma ainda.",
+      "enableAria": "Habilitar {{name}} para este workspace",
+      "inherit": "Herdar",
+      "inheriting": "Herdando a configuração da plataforma (ativado)",
+      "makeDefault": "Definir como padrão",
+      "platformDefault": "Padrão da plataforma",
+      "title": "Gateways de pagamento",
+      "turnedOff": "Desativado para este workspace",
+      "turnedOn": "Ativado para este workspace",
+      "updatedToast": "Gateway do workspace atualizado",
+      "updateError": "Não foi possível atualizar o gateway",
+      "workspaceDefault": "Padrão do workspace"
+    }
+  },
+  "billingDocs": {
+    "detail": {
+      "activityTitle": "Atividade",
+      "deletedToast": "Excluído",
+      "downloadPdf": "Baixar PDF",
+      "emailButton": "E-mail",
+      "emailDialogHint": "O documento será marcado como enviado e registrado na atividade.",
+      "emailDialogTitle": "Enviar documento por e-mail",
+      "emailLoggedToast": "E-mail registrado",
+      "emptyActivity": "Nenhuma atividade ainda.",
+      "issue": "Emitir",
+      "issuedToast": "Emitido",
+      "print": "Imprimir",
+      "recipientEmail": "E-mail do destinatário",
+      "send": "Enviar",
+      "table": {
+        "amount": "Valor",
+        "description": "Descrição",
+        "qty": "Qtd",
+        "unit": "Unidade"
+      },
+      "void": "Anular",
+      "voidedToast": "Anulado"
+    },
+    "docTypesPlural": {
+      "creditNote": "Notas de crédito",
+      "invoice": "Faturas",
+      "receipt": "Recibos",
+      "refundReceipt": "Recibos de reembolso"
+    },
+    "docTypesSingular": {
+      "creditNote": "Nota de crédito",
+      "invoice": "Fatura",
+      "receipt": "Recibo",
+      "refundReceipt": "Recibo de reembolso"
+    },
+    "empty": {
+      "creditNote": "Nenhuma nota de crédito ainda.",
+      "invoice": "Nenhuma fatura ainda.",
+      "receipt": "Nenhum recibo ainda.",
+      "refundReceipt": "Nenhum recibo de reembolso ainda."
+    },
+    "errors": {
+      "failed": "Falhou"
+    },
+    "newDialog": {
+      "addLine": "Adicionar linha",
+      "createIssue": "Criar e emitir",
+      "currency": "Moeda",
+      "customerEmail": "E-mail do cliente",
+      "customerName": "Nome do cliente",
+      "customerTaxId": "ID Fiscal do cliente (VAT/GST)",
+      "description": "Crie uma fatura, nota de crédito, recibo ou recibo de reembolso com impostos e localização.",
+      "documentType": "Tipo de documento",
+      "dueDate": "Data de vencimento",
+      "lineDescriptionPlaceholder": "Descrição",
+      "lineItems": "Itens",
+      "locale": "Localidade",
+      "noTax": "Sem impostos",
+      "noTemplate": "Sem modelo (numeração automática)",
+      "notes": "Observações",
+      "saveDraft": "Salvar como rascunho",
+      "taxExempt": "Isento de impostos",
+      "template": "Modelo",
+      "title": "Novo documento de cobrança",
+      "unitPricePlaceholder": "Preço unitário"
+    },
+    "newDocumentButton": "Novo documento",
+    "searchPlaceholder": "Buscar número, cliente, e-mail",
+    "statuses": {
+      "draft": "Rascunho",
+      "issued": "Emitido",
+      "paid": "Pago",
+      "refunded": "Reembolsado",
+      "sent": "Enviado",
+      "void": "Anulado"
+    },
+    "subtitle": "Faturas, notas de crédito, recibos e reembolsos",
+    "summary": {
+      "discount": "Desconto",
+      "subtotal": "Subtotal",
+      "tax": "Imposto",
+      "total": "Total"
+    },
+    "table": {
+      "customer": "Cliente",
+      "issued": "Emitido",
+      "number": "Número",
+      "status": "Status",
+      "total": "Total"
+    },
+    "templates": {
+      "accentColor": "Cor de destaque",
+      "addressJson": "Endereço (JSON)",
+      "companyEmail": "E-mail da empresa",
+      "companyName": "Nome da empresa",
+      "companyPhone": "Telefone da empresa",
+      "defaultBadge": "Padrão",
+      "defaultName": "Padrão",
+      "defaultTag": "padrão",
+      "description": "Personalize suas faturas e recibos. Defina cores, logotipo, endereços e numeração.",
+      "footerNote": "Nota de rodapé",
+      "logoUrl": "URL do logotipo",
+      "newButton": "Novo",
+      "newName": "Novo modelo",
+      "numberPadding": "Preenchimento do número",
+      "numberPrefix": "Prefixo do número",
+      "primaryColor": "Cor primária",
+      "savedToast": "Modelo salvo",
+      "saveTemplate": "Salvar modelo",
+      "setDefault": "Definir como modelo padrão",
+      "taxId": "ID fiscal",
+      "templateName": "Nome do modelo",
+      "terms": "Termos",
+      "title": "Modelos de documento",
+      "website": "Site"
+    },
+    "templatesButton": "Modelos",
+    "title": "Documentos de cobrança",
+    "toasts": {
+      "created": "Documento criado"
+    }
+  },
+  "birthdays": {
+    "deliveryChannels": "Canais de entrega",
+    "description": "Seja alertado antes dos aniversários dos seus contatos para nunca perder a chance de entrar em contato. Executado diariamente às 08:00 UTC.",
+    "emailDescription": "Envia para o proprietário do contato. Configure um domínio de e-mail primeiro para habilitar a entrega.",
+    "emailRequiresSetup": "(requer configuração de e-mail)",
+    "emailTitle": "E-mail",
+    "enableDescription": "Interruptor principal. Desligue para pausar todos os lembretes sem perder as configurações.",
+    "enableTitle": "Habilitar lembretes de aniversário",
+    "inAppDescription": "Exibe no menu do sino e no painel de alertas.",
+    "inAppTitle": "Notificação no aplicativo",
+    "inDays": "em {{days}}d",
+    "lead": {
+      "d0": "No mesmo dia",
+      "d1": "1 dia antes",
+      "d14": "2 semanas antes",
+      "d3": "3 dias antes",
+      "d30": "1 mês antes",
+      "d7": "1 semana antes"
+    },
+    "remindMe": "Lembrar-me",
+    "runScan": "Executar verificação agora",
+    "title": "Lembretes de aniversário",
+    "toasts": {
+      "pickTiming": "Escolha pelo menos um momento para o lembrete",
+      "runFailed": "Falha na execução",
+      "saved": "Lembretes de aniversário salvos",
+      "saveError": "Não foi possível salvar",
+      "scanComplete": "Verificação concluída · {{matched}} encontrados · {{sent}} alertas enviados"
+    },
+    "today": "Hoje",
+    "upcomingEmpty": "Nenhum aniversário nos próximos 30 dias.",
+    "upcomingTitle": "Próximos aniversários (próximos 30 dias)"
+  },
+  "compliance": {
+    "actions": {
+      "generateReport": "Gerar relatório",
+      "refresh": "Atualizar",
+      "reportGeneratedToast": "Relatório gerado"
+    },
+    "consent": {
+      "description": "Postura de consentimento para marketing, transacional e canais específicos.",
+      "empty": "Nenhum registro de consentimento ainda.",
+      "ratio": "{{optedIn}} aceitaram · {{revoked}} revogaram",
+      "title": "Consentimento por finalidade"
+    },
+    "cookies": {
+      "bannerEnabled": "Banner de cookies ativado",
+      "bannerMessage": "Mensagem do banner",
+      "categories": {
+        "analytics": "Analíticos",
+        "essentialRequired": "Essenciais (obrigatórios)",
+        "functional": "Funcionais",
+        "marketing": "Marketing"
+      },
+      "categoriesLabel": "Categorias",
+      "description": "Banner de cookies e categorias padrão exibidos aos visitantes.",
+      "policiesDesc": "Com links no banner de cookies, e-mails e páginas públicas.",
+      "policiesTitle": "Termos e Política de privacidade",
+      "privacyPolicyUrl": "URL da Política de privacidade",
+      "termsUrl": "URL dos Termos de serviço",
+      "title": "Gerenciamento de cookies"
+    },
+    "hero": {
+      "score": "Pontuação"
+    },
+    "posture": {
+      "actionNeeded": "AÇÃO NECESSÁRIA",
+      "compliant": "EM CONFORMIDADE",
+      "nonCompliant": "EM DESCONFORMIDADE"
+    },
+    "processing": {
+      "categoryColumn": "Categoria de dados",
+      "description": "Visualização em tempo real do ciclo de vida dos dados do workspace e atividade de exclusão.",
+      "empty": "Configure políticas de retenção para preencher este registro.",
+      "lastPurgeColumn": "Última exclusão",
+      "purgedColumn": "Registros excluídos",
+      "retentionColumn": "Retenção",
+      "title": "Registros de atividades de processamento (Art. 30 GDPR)",
+      "days_one": "{{count}} dia",
+      "days_many": "{{count}} dias",
+      "days_other": "{{count}} dias"
+    },
+    "requests": {
+      "createdToast": "Solicitação de privacidade criada",
+      "description": "Acesso, portabilidade, exclusão, retificação, restrição.",
+      "dialogDesc": "Registre uma solicitação de titular de dados. A data de vencimento padrão é de 30 dias.",
+      "dialogTitle": "Nova solicitação de privacidade",
+      "empty": "Nenhuma solicitação de privacidade ainda.",
+      "newButton": "Nova solicitação",
+      "reasonLabel": "Motivo (opcional)",
+      "requestTypeLabel": "Tipo de solicitação",
+      "statusUpdatedToast": "Status atualizado",
+      "subjectIdentifierLabel": "Identificador do titular (e-mail ou telefone)",
+      "subjectTypeLabel": "Tipo de titular",
+      "subjectTypes": {
+        "contact": "Contato",
+        "user": "Usuário"
+      },
+      "table": {
+        "due": "Vencimento",
+        "requested": "Solicitado",
+        "status": "Status",
+        "subject": "Titular",
+        "type": "Tipo"
+      },
+      "title": "Solicitações de privacidade"
+    },
+    "requestStatuses": {
+      "completed": "Concluído",
+      "failed": "Falhou",
+      "pending": "Pendente",
+      "processing": "Em processamento",
+      "rejected": "Rejeitado"
+    },
+    "requestTypes": {
+      "erasure": "Direito ao esquecimento",
+      "export": "Direito de acesso / Exportação",
+      "portability": "Portabilidade de dados",
+      "rectification": "Retificação",
+      "restriction": "Restrição de processamento"
+    },
+    "resources": {
+      "activities": "Atividades",
+      "auditLogs": "Logs de auditoria",
+      "conversations": "Conversas",
+      "errorLogs": "Logs de erro",
+      "loginHistory": "Histórico de login",
+      "media": "Mídia",
+      "messages": "Mensagens",
+      "notifications": "Notificações",
+      "webhookEvents": "Eventos de Webhook"
+    },
+    "retention": {
+      "activeColumn": "Ativo",
+      "activeTitle": "Políticas ativas",
+      "addDesc": "Dados anteriores à janela de retenção são excluídos automaticamente.",
+      "addOrUpdate": "Adicionar / Atualizar",
+      "addTitle": "Adicionar política de retenção",
+      "daysLabel": "Retenção (dias)",
+      "deleteAria": "Excluir política",
+      "empty": "Nenhuma política de retenção configurada ainda.",
+      "lastRunColumn": "Última execução",
+      "purgedColumn": "Excluído",
+      "resourceLabel": "Recurso",
+      "savedToast": "Política de retenção salva"
+    },
+    "settings": {
+      "ccpaMode": "Modo CCPA (Califórnia)",
+      "controllerAddress": "Endereço do controlador",
+      "controllerName": "Nome do controlador",
+      "dpoEmail": "E-mail de contato do DPO",
+      "dpoName": "Encarregado de Proteção de Dados (DPO)",
+      "dpoNamePlaceholder": "Jane Doe",
+      "dpoTitle": "Controlador de dados e DPO",
+      "gdprMode": "Modo GDPR (UE)",
+      "notesDesc": "Notas internas para auditores e DPAs.",
+      "notesTitle": "Notas de processamento de dados",
+      "regulationsTitle": "Regulamentações",
+      "responseWindow": "Janela de resposta (dias)",
+      "savedToast": "Configurações salvas",
+      "saveSettings": "Salvar configurações"
+    },
+    "stats": {
+      "activeRetention": "Retenção ativa",
+      "auditEvents30d": "Eventos de auditoria 30d",
+      "breachSignals30d": "Sinais de violação 30d",
+      "completed30d": "Concluído 30d",
+      "openRequests": "Solicitações abertas",
+      "optedInContacts": "Contatos com consentimento",
+      "overdue": "Atrasado",
+      "retentionNotRunning": "Retenção (não em execução)",
+      "revokedConsent": "Consentimento revogado"
+    },
+    "subtitle": "GDPR, CCPA, governança de dados e operações de privacidade",
+    "tabs": {
+      "consent": "Consentimento",
+      "cookies": "Cookies e Políticas",
+      "processing": "Registros de processamento",
+      "requests": "Solicitações de privacidade",
+      "retention": "Retenção",
+      "settings": "Configurações"
+    },
+    "title": "Central de Conformidade"
+  },
+  "consent": {
+    "audit": {
+      "emptyDesc": "Cada consentimento, GDPR e alteração de contato é registrado aqui para conformidade.",
+      "emptyTitle": "Nenhum evento de auditoria ainda",
+      "loading": "Carregando log de auditoria",
+      "systemActor": "sistema",
+      "table": {
+        "action": "Ação",
+        "actor": "Ator",
+        "resource": "Recurso",
+        "resourceId": "ID do recurso",
+        "when": "Quando"
+      }
+    },
+    "channels": {
+      "email": "E-mail",
+      "push": "Push",
+      "voice": "Voz"
+    },
+    "fields": {
+      "channel": "Canal",
+      "contact": "Contato",
+      "effective": "Efetivo",
+      "expires": "Expira",
+      "purpose": "Finalidade",
+      "source": "Origem",
+      "status": "Status"
+    },
+    "gdpr": {
+      "dialogTitle": "Nova solicitação GDPR",
+      "emptyTitle": "Nenhuma solicitação GDPR ainda",
+      "loggedToast": "Solicitação GDPR registrada",
+      "newRequest": "Nova solicitação",
+      "reasonLabel": "Motivo",
+      "requestTypeLabel": "Tipo de solicitação",
+      "subjectIdLabel": "ID do assunto (contato)",
+      "subtitle": "Acompanhe as solicitações dos titulares de dados sob GDPR / CCPA. As datas de vencimento são de 30 dias por padrão.",
+      "table": {
+        "due": "Vencimento",
+        "requested": "Solicitado",
+        "subject": "Assunto",
+        "type": "Tipo"
+      },
+      "types": {
+        "erasure": "Exclusão (direito ao esquecimento)",
+        "export": "Exportação de dados",
+        "portability": "Portabilidade",
+        "rectification": "Retificação",
+        "restriction": "Restrição"
+      }
+    },
+    "overview": {
+      "byChannel": "Consentimento por canal",
+      "byPurpose": "Consentimento por finalidade",
+      "complianceScore": "Pontuação de conformidade",
+      "expiredConsents": "Consentimentos expirados",
+      "expiringSoon": "Expirando em < 30 dias",
+      "loading": "Carregando painel de conformidade",
+      "noData": "Sem dados ainda.",
+      "optedInRatio": "Taxa de opt-in",
+      "pendingDoubleOptIn": "Pendente (double opt-in)",
+      "totalRecords": "Total de registros"
+    },
+    "preferences": {
+      "commDesc": "Quais finalidades podem ser alcançadas em quais canais por padrão.",
+      "commTitle": "Preferências de comunicação",
+      "defaultsDesc": "Comportamentos básicos aplicados a cada novo contato até que definam preferências explícitas.",
+      "defaultsTitle": "Padrões de privacidade",
+      "expireInactivity": "O consentimento expira após 24 meses de inatividade",
+      "honorUnsubscribe": "Respeitar respostas de cancelamento (STOP, UNSUBSCRIBE)",
+      "requireDoubleOptIn": "Exigir double opt-in para marketing",
+      "suppressOutsideHours": "Suprimir marketing fora do horário comercial"
+    },
+    "purposes": {
+      "authentication": "Autenticação",
+      "marketing": "Marketing",
+      "service": "Serviço",
+      "transactional": "Transacional",
+      "utility": "Utilidade"
+    },
+    "recordDialog": {
+      "contactId": "ID do contato",
+      "contactIdPlaceholder": "uuid",
+      "expiresAt": "Expira em",
+      "notesLabel": "Observações",
+      "notesPlaceholder": "Contexto opcional / referência de prova",
+      "savedToast": "Consentimento registrado",
+      "sourcePlaceholder": "web-form, whatsapp-reply, API",
+      "title": "Registrar consentimento",
+      "trigger": "Registrar consentimento"
+    },
+    "records": {
+      "allChannels": "Todos os canais",
+      "allPurposes": "Todos os propósitos",
+      "allStatuses": "Todos os status",
+      "doubleOptInConfirmed": "Double opt-in confirmado",
+      "emptyDesc": "O consentimento é registrado automaticamente a partir de formulários, respostas e chamadas de API.",
+      "emptyTitle": "Nenhum registro de consentimento corresponde aos seus filtros",
+      "exportCsv": "Exportar CSV",
+      "searchPlaceholder": "Pesquisar por contato, telefone, e-mail, origem",
+      "filters": "Filtros",
+      "clearFilters": "Limpar filtros"
+    },
+    "statuses": {
+      "optedIn": "Opted in",
+      "optedOut": "Opted out",
+      "pending": "Pendente",
+      "unsubscribed": "Cancelou a inscrição"
+    },
+    "subtitle": "Registros de opt-in/out prontos para GDPR, listas de supressão e trilha de auditoria",
+    "suppression": {
+      "description": "Contatos nesta lista estão bloqueados de receber mensagens de marketing. O disparador de campanhas filtra automaticamente esses contatos no momento do envio.",
+      "emptyDesc": "Todos os contatos são elegíveis para comunicações de marketing.",
+      "emptyTitle": "Ninguém suprimido",
+      "reasonColumn": "Motivo",
+      "reinstate": "Reintegrar",
+      "reinstatedToast": "Consentimento reintegrado",
+      "sinceColumn": "Desde",
+      "title": "Lista de supressão"
+    },
+    "tabs": {
+      "audit": "Log de auditoria",
+      "gdpr": "GDPR",
+      "overview": "Visão geral",
+      "preferences": "Preferências",
+      "records": "Registros",
+      "suppression": "Supressão"
+    },
+    "title": "Gerenciamento de consentimento"
+  },
+  "enterpriseSecurity": {
+    "events": {
+      "description": "Adicione um log de auditoria que registra cada edição de modelo, tentativa de exclusão e alteração de sincronização com carimbos de data/hora e detalhes do usuário.",
+      "empty": "Nenhum evento de segurança ainda.",
+      "title": "Fluxo de eventos de segurança"
+    },
+    "gdpr": {
+      "complete": "Concluído",
+      "contactIdLabel": "ID do contato",
+      "description": "Registre e rastreie solicitações de titulares de dados (exportação, exclusão, restrição).",
+      "dialogDescription": "Deve ser concluído dentro de 30 dias conforme o Artigo 12 do GDPR.",
+      "dialogTitle": "Nova solicitação de titular de dados",
+      "empty": "Nenhuma solicitação de GDPR registrada.",
+      "identifierLabel": "Identificador (e-mail ou telefone)",
+      "logRequest": "Registrar solicitação",
+      "newRequest": "Nova solicitação",
+      "notesLabel": "Notas",
+      "rejectAria": "Rejeitar solicitação",
+      "statuses": {
+        "completed": "Concluído",
+        "failed": "Falhou",
+        "pending": "Pendente",
+        "rejected": "Rejeitado"
+      },
+      "table": {
+        "actions": "Ações",
+        "due": "Prazo",
+        "status": "Status",
+        "subject": "Assunto",
+        "type": "Tipo"
+      },
+      "title": "Solicitações de GDPR",
+      "toasts": {
+        "createError": "Falha ao criar solicitação",
+        "logged": "Solicitação de GDPR registrada",
+        "subjectRequired": "O ID do assunto (UUID do contato) é obrigatório"
+      },
+      "typeLabel": "Tipo",
+      "types": {
+        "erasure": "Exclusão / direito ao esquecimento (Art. 17)",
+        "export": "Exportação de dados (Art. 15)",
+        "portability": "Portabilidade (Art. 20)",
+        "rectification": "Retificação (Art. 16)",
+        "restriction": "Restrição (Art. 18)"
+      },
+      "typesShort": {
+        "erasure": "Exclusão",
+        "export": "Exportação",
+        "portability": "Portabilidade",
+        "rectification": "Retificação",
+        "restriction": "Restrição"
+      }
+    },
+    "ipAllowlist": {
+      "addRange": "Adicionar intervalo",
+      "appliesToField": "Aplica-se a",
+      "cidrField": "CIDR",
+      "deleteAria": "Excluir regra",
+      "description": "Permitir acesso à API/UI apenas a partir de intervalos CIDR listados.",
+      "dialogDescription": "O tráfego fora desta lista será negado para a superfície selecionada.",
+      "dialogTitle": "Adicionar intervalo de IP",
+      "empty": "Sem restrições de IP. O acesso é permitido a partir de qualquer endereço.",
+      "labelField": "Rótulo",
+      "labelPlaceholder": "Sede do escritório",
+      "scopes": {
+        "all": "API e UI",
+        "api": "Apenas API",
+        "ui": "Apenas UI"
+      },
+      "table": {
+        "cidr": "CIDR",
+        "label": "Rótulo",
+        "scope": "Escopo"
+      },
+      "title": "Restrições de IP",
+      "toasts": {
+        "added": "Intervalo de IP adicionado",
+        "invalidCidr": "CIDR inválido",
+        "required": "Rótulo e CIDR são obrigatórios",
+        "saveError": "Falha ao salvar"
+      }
+    },
+    "justNow": "agora mesmo",
+    "posture": {
+      "description": "Controles seguros por padrão. Avisos ficam âmbar quando uma ação é necessária.",
+      "items": {
+        "dataRetention": "Retenção de dados ativa",
+        "ipAllowlist": "Lista de permissões de IP configurada",
+        "mediaSignedUrls": "Mídia servida via URLs assinadas",
+        "noCriticalEvents": "Sem eventos de segurança críticos",
+        "owaspValidation": "Validação de entrada OWASP via Zod",
+        "rlsEnforced": "RLS aplicado em todas as tabelas do workspace",
+        "tokensHashed": "Tokens de API hashados em repouso",
+        "webhookSignatures": "Assinaturas de webhook verificadas (HMAC-SHA256)"
+      },
+      "title": "Postura de Segurança Corporativa"
+    },
+    "retention": {
+      "description": "Exclua ou arquive automaticamente os dados do workspace após o número especificado de dias. Executado diariamente.",
+      "resources": {
+        "activities": "Feed de atividades",
+        "audit_logs": "Logs de auditoria",
+        "conversations": "Conversas",
+        "error_logs": "Logs de erro",
+        "login_history": "Histórico de login",
+        "media": "Mídia e anexos",
+        "messages": "Mensagens",
+        "notifications": "Notificações",
+        "webhook_events": "Eventos de webhook"
+      },
+      "saveError": "Falha ao salvar",
+      "table": {
+        "active": "Ativo",
+        "days": "Dias",
+        "lastDeleted": "Última exclusão",
+        "lastRun": "Última execução",
+        "resource": "Recurso"
+      },
+      "title": "Retenção de Dados"
+    },
+    "webhookRotation": {
+      "copyDescription": "Armazenamos apenas um hash. Esta é a única vez que podemos mostrar o valor em texto simples.",
+      "copyTitle": "Copie o novo segredo agora",
+      "description": "Rotacione os segredos de assinatura HMAC usados para verificar webhooks de entrada.",
+      "empty": "Ainda não há segredo de assinatura — gire para criar um.",
+      "iveSavedIt": "Copiar",
+      "primary": "Principal",
+      "retired": "Desativado",
+      "rotateNow": "Girar agora",
+      "table": {
+        "activated": "Ativado",
+        "prefix": "Prefixo",
+        "status": "Status"
+      },
+      "title": "Assinatura de Webhook",
+      "toasts": {
+        "rotated": "Segredo de assinatura de Webhook girado",
+        "rotateError": "Falha ao girar"
+      }
+    }
+  },
+  "identity": {
+    "connectedAccounts": {
+      "channels": {
+        "email": "E-mail",
+        "liveChat": "Chat ao vivo"
+      },
+      "dialog": {
+        "channelLabel": "Canal",
+        "handleLabel": "Identificador / ID externo",
+        "handlePlaceholder": "+1555, @identificador, usuario@exemplo.com",
+        "title": "Vincular uma identidade de canal"
+      },
+      "empty": "Nenhum canal vinculado ainda. Este cliente será vinculado automaticamente na primeira vez que enviar uma mensagem para você.",
+      "link": "Vincular",
+      "linkedToast": "Canal vinculado",
+      "linkError": "Falha ao vincular",
+      "title": "Contas conectadas",
+      "unlinkAria": "Desvincular canal",
+      "unlinkedToast": "Desvinculado",
+      "unlinkError": "Falha ao desvincular",
+      "verified": "verificado"
+    },
+    "matchingRules": {
+      "addRule": "Adicionar regra",
+      "defaultCountryCode": "Código de país padrão",
+      "defaultNewLabel": "Últimos 8 dígitos",
+      "deleteAria": "Excluir regra",
+      "description": "As regras são executadas em ordem de prioridade (número menor primeiro). A primeira regra que corresponder a um contato existente vence; caso contrário, um novo contato é criado.",
+      "digitsToMatch": "Dígitos para corresponder",
+      "labelPlaceholder": "Rótulo (opcional)",
+      "loading": "Carregando regras",
+      "preview": {
+        "button": "Visualizar",
+        "description": "Insira um número de telefone para ver como cada regra ativa o normaliza e se ele corresponde a um contato existente no CRM.",
+        "digitsOnly": "Apenas dígitos:",
+        "matchedContact": "Contato correspondente",
+        "na": "n/d",
+        "noMatch": "Nenhum contato existente corresponde. Mensagens recebidas deste número criarão um novo contato.",
+        "placeholder": "ex: +1 415 555 0123 ou 4155550123",
+        "title": "Testar correspondência",
+        "unnamed": "(sem nome)"
+      },
+      "priority": "Prioridade",
+      "strategies": {
+        "e164": {
+          "description": "Normaliza ambos os lados para +<country><number>. Requer código de país padrão.",
+          "label": "Normalização E.164"
+        },
+        "exact": {
+          "description": "Corresponde ao telefone armazenado byte a byte. Mais rápido e rigoroso.",
+          "label": "Correspondência exata de telefone"
+        },
+        "last_n_digits": {
+          "description": "Corresponde pelos últimos N dígitos do número de telefone.",
+          "label": "Últimos N dígitos (sufixo)"
+        },
+        "national": {
+          "description": "Remove o código do país e compara o número nacional significativo.",
+          "label": "Correspondência de número nacional"
+        }
+      },
+      "strategy": "Estratégia",
+      "title": "Regras de correspondência de contato",
+      "toasts": {
+        "added": "Regra adicionada",
+        "addError": "Falha ao adicionar regra",
+        "saved": "Regra salva",
+        "saveError": "Falha ao salvar regra"
+      }
+    },
+    "rematch": {
+      "description": "Execute novamente as regras de correspondência atuais em conversas passadas e atualize os contatos vinculados quando uma correspondência melhor for encontrada.",
+      "empty": "Ainda não há tarefas de re-correspondência.",
+      "jobSince": "desde {{date}}",
+      "jobUnlinkedOnly": "apenas não vinculadas",
+      "maxConversations": "Máximo de conversas",
+      "metrics": {
+        "relinked": "Revinculadas",
+        "scanned": "Escaneadas",
+        "skipped": "Ignoradas",
+        "unchanged": "Inalteradas"
+      },
+      "recentRuns": "Execuções recentes",
+      "refresh": "Atualizar",
+      "scopeLabel": "Escopo",
+      "scopeOptions": {
+        "all": "Todos os canais",
+        "whatsapp": "Apenas canais WhatsApp"
+      },
+      "sinceDaysLabel": "Apenas conversas dos últimos N dias",
+      "sinceDaysPlaceholder": "Deixe em branco para todo o período",
+      "start": "Iniciar revinculação",
+      "status": {
+        "completed": "Concluído",
+        "failed": "Falhou",
+        "queued": "Na fila",
+        "running": "Em execução"
+      },
+      "title": "Revincular conversas históricas em massa",
+      "toasts": {
+        "done": "Revinculação concluída · escaneadas {{scanned}} · revinculadas {{relinked}}",
+        "failed": "Falha na revinculação",
+        "startError": "Falha ao iniciar a revinculação"
+      },
+      "unlinkedOnly": "Apenas conversas não vinculadas"
+    }
+  },
+  "organization": {
+    "activity": {
+      "desc": "Alterações feitas nesta organização.",
+      "empty": "Nenhuma atividade ainda.",
+      "loadMore": "Carregar mais",
+      "title": "Registro de atividades"
+    },
+    "brand": {
+      "accentColor": "Cor de destaque",
+      "darkModeLogo": "Logotipo para modo escuro",
+      "desc": "Cores e ativos usados em superfícies voltadas ao cliente (modelos de WhatsApp, portal, faturas).",
+      "preview": "Visualização",
+      "primaryColor": "Cor primária",
+      "title": "Marca",
+      "updatedToast": "Marca atualizada"
+    },
+    "contact": {
+      "address": "Endereço",
+      "billingEmail": "E-mail de cobrança",
+      "contactEmail": "E-mail de contato",
+      "phone": "Telefone",
+      "title": "Informações de contato",
+      "updatedToast": "Informações de contato atualizadas",
+      "website": "Site"
+    },
+    "danger": {
+      "confirmTransferTitle": "Confirmar transferência",
+      "continue": "Continuar",
+      "deleteBullet1": "Todos os espaços de trabalho, membros e convites",
+      "deleteBullet2": "Todos os contatos, negócios, conversas e mensagens",
+      "deleteBullet3": "Todos os arquivos, mídias e integrações",
+      "deleteBullet4": "Todo o histórico de faturamento e registros de auditoria",
+      "deleteDesc": "Isso exclui permanentemente a organização, todos os espaços de trabalho, contatos, negócios, conversas e arquivos. Isso não pode ser desfeito.",
+      "deletedToast": "Organização excluída",
+      "deleteFailed": "Falha ao excluir. Tente novamente.",
+      "deleteForever": "Excluir para sempre",
+      "deleteNoUndo": "Não há como desfazer. Backups não podem ser restaurados pelo app.",
+      "deletePermanently": "Excluir organização permanentemente",
+      "deleteTitle": "Excluir organização",
+      "deleteWarnIntro": "Isso excluirá imediata e irreversivelmente:",
+      "deleteWarnTitle": "Excluir permanentemente {{name}}?",
+      "deleting": "Excluindo",
+      "finalConfirmPrompt": "Digite <code>{{name}}</code> mais uma vez para excluir esta organização para sempre.",
+      "finalConfirmTitle": "Confirmação final",
+      "keepOrganization": "Manter organização",
+      "memberFallback": "Membro {{id}}",
+      "newOwnerLabel": "Novo proprietário",
+      "ownerOnly": "Apenas o proprietário da organização pode transferir a propriedade ou excluir a organização.",
+      "pickMemberToast": "Escolha um membro para a transferência",
+      "reviewBullet1": "Eles terão controle total, incluindo direitos de faturamento e exclusão.",
+      "reviewBullet2": "Você será rebaixado para <strong>admin</strong>.",
+      "reviewBullet3": "Você não poderá reverter isso por conta própria.",
+      "reviewTransferIntro": "Você está prestes a transferir a propriedade de <strong>{{orgName}}</strong> para <strong>{{memberName}}</strong>.",
+      "reviewTransferTitle": "Revisar transferência de propriedade",
+      "selectedMember": "membro selecionado",
+      "selectMemberOption": "Selecione um membro",
+      "transferDesc": "O novo proprietário terá controle total. Você será rebaixado para admin e perderá a capacidade de excluir esta organização.",
+      "transferFailed": "A transferência falhou. Tente novamente.",
+      "transferredToast": "Propriedade transferida para {{member}}",
+      "transferring": "Transferindo",
+      "transferTitle": "Transferir propriedade",
+      "transferToMember": "Transferir para {{member}}",
+      "transferTypePhrase": "Digite <code>{{phrase}}</code> para confirmar.",
+      "typeNameConfirmToast": "Digite o nome da organização para confirmar",
+      "typeNameToEnable": "Digite \"{{name}}\" para habilitar",
+      "understandContinue": "Eu entendo, continuar"
+    },
+    "hours": {
+      "businessHoursDesc": "Horários exibidos no fuso horário da organização ({{timezone}}).",
+      "businessHoursTitle": "Horário de funcionamento",
+      "to": "até",
+      "updatedToast": "Horário de funcionamento atualizado",
+      "workingDaysDesc": "Dias em que sua equipe está disponível para responder aos clientes.",
+      "workingDaysTitle": "Dias úteis"
+    },
+    "industries": {
+      "aerospaceDefense": "Aeroespacial e Defesa",
+      "agriculture": "Agricultura",
+      "artsCrafts": "Artes e Artesanato",
+      "automotive": "Automotivo",
+      "beautyWellness": "Beleza e Bem-estar",
+      "construction": "Construção",
+      "consulting": "Consultoria",
+      "consumerGoods": "Bens de Consumo",
+      "education": "Educação",
+      "energyUtilities": "Energia e Serviços Públicos",
+      "eventsEntertainment": "Eventos e Serviços de Entretenimento",
+      "fashionApparel": "Moda e Vestuário",
+      "financeBanking": "Finanças e Bancário",
+      "fitnessSports": "Fitness e Esportes",
+      "foodBeverage": "Alimentos e Bebidas",
+      "governmentPublicSector": "Governo e Setor Público",
+      "healthcare": "Saúde",
+      "hospitalityTravel": "Hospitalidade e Viagens",
+      "hrStaffing": "Recursos Humanos e Recrutamento",
+      "insurance": "Seguros",
+      "legal": "Jurídico",
+      "logisticsSupplyChain": "Logística e Cadeia de Suprimentos",
+      "manufacturing": "Manufatura",
+      "marketingAdvertising": "Marketing e Publicidade",
+      "mediaEntertainment": "Mídia e Entretenimento",
+      "miningMetals": "Mineração e Metais",
+      "nonProfit": "Sem fins lucrativos",
+      "other": "Outro",
+      "petCareVeterinary": "Pet Care e Veterinária",
+      "pharmaceuticals": "Farmacêutica",
+      "professionalServices": "Serviços Profissionais",
+      "realEstate": "Imobiliário",
+      "retailEcommerce": "Varejo e E-commerce",
+      "technologySoftware": "Tecnologia/Software",
+      "telecommunications": "Telecomunicações",
+      "transportationLogistics": "Transporte e Logística"
+    },
+    "loadErrorTitle": "Não foi possível carregar sua organização.",
+    "loading": "Carregando organização",
+    "locale": {
+      "currencyLabel": "Moeda",
+      "currencyPlaceholder": "Selecione a moeda",
+      "currencySearch": "Buscar moedas",
+      "languageLabel": "Idioma",
+      "languagePlaceholder": "Selecione o idioma",
+      "languageSearch": "Buscar idiomas",
+      "timezoneLabel": "Fuso horário",
+      "timezonePlaceholder": "Selecione o fuso horário",
+      "timezoneSearch": "Buscar fusos horários",
+      "title": "Localidade",
+      "updatedToast": "Localidade atualizada"
+    },
+    "logoUpload": {
+      "hideUrlField": "Ocultar campo de URL",
+      "pasteUrlInstead": "Colar URL em vez disso",
+      "upload": "Upload",
+      "uploadedToast": "Logo enviado",
+      "uploadFailed": "Falha no upload",
+      "uploading": "Enviando"
+    },
+    "missingContextNone": "Sua conta não é membro de nenhuma organização. Peça a um proprietário para convidá-lo ou crie uma no seletor de organizações.",
+    "missingContextSelected": "A organização selecionada não está mais disponível para sua conta. Escolha outra no seletor de organizações.",
+    "missingContextTitle": "O contexto da organização está ausente.",
+    "profile": {
+      "businessName": "Nome da empresa",
+      "industryLabel": "Setor",
+      "industryPlaceholder": "Selecione um setor",
+      "industrySearch": "Buscar setores",
+      "logoLabel": "Logo",
+      "slugLabel": "Slug",
+      "title": "Perfil da organização",
+      "updatedToast": "Organização atualizada"
+    },
+    "roles": {
+      "admin": "Administrador",
+      "member": "Membro",
+      "owner": "Proprietário"
+    },
+    "sections": {
+      "activity": "Registro de atividades",
+      "brand": "Marca",
+      "contact": "Contato",
+      "danger": "Zona de perigo",
+      "hours": "Horário de funcionamento",
+      "locale": "Localidade",
+      "profile": "Perfil"
+    },
+    "title": "Organização",
+    "unknownError": "Erro desconhecido",
+    "updateFailed": "Falha na atualização"
+  },
+  "routes": {
+    "billing": {
+      "currentPlan": {
+        "description": "Sua assinatura ativa. Altere os planos abaixo.",
+        "fields": {
+          "cancelsAt": "Cancela em",
+          "currentPeriod": "Período atual",
+          "plan": "Plano",
+          "price": "Preço",
+          "provider": "Provedor",
+          "seats": "Assentos",
+          "status": "Status",
+          "trialEnds": "O teste termina em"
+        },
+        "loading": "Carregando assinatura",
+        "noActive": "Nenhuma assinatura ativa. O espaço de trabalho está no plano <planBadge>{{plan}}</planBadge>.",
+        "title": "Plano atual",
+        "untilDate": "Até {{date}}"
+      },
+      "history": {
+        "description": "Alterações de plano, renovações e eventos de pagamento para este workspace.",
+        "empty": "Ainda não há eventos de assinatura.",
+        "results": {
+          "failed": "Falhou",
+          "pending": "Pendente",
+          "processed": "Processado"
+        },
+        "systemSource": "sistema",
+        "table": {
+          "date": "Data",
+          "event": "Evento",
+          "result": "Resultado",
+          "source": "Origem"
+        },
+        "title": "Histórico de assinaturas"
+      },
+      "invoices": {
+        "empty": "Ainda não há faturas.",
+        "pdf": "PDF",
+        "table": {
+          "issued": "Emitida",
+          "number": "Número",
+          "status": "Status",
+          "total": "Total"
+        },
+        "title": "Faturas"
+      },
+      "invoiceStatuses": {
+        "draft": "Rascunho",
+        "open": "Em aberto",
+        "paid": "Pago",
+        "uncollectible": "Incobrável",
+        "void": "Anulado"
+      },
+      "noOrg": "Este workspace não está vinculado a uma organização.",
+      "subStatuses": {
+        "active": "Ativo",
+        "canceled": "Cancelado",
+        "past_due": "Atrasado",
+        "paused": "Pausado",
+        "suspended": "Suspenso",
+        "trialing": "Em período de teste"
+      },
+      "subtitle": "Plano e faturas",
+      "title": "Faturamento"
+    },
+    "billingAutomation": {
+      "footerNote": "A verificação de automação é executada periodicamente pelo servidor. Use \"Executar agora\" para acionar uma verificação imediata para esta organização.",
+      "graceCard": {
+        "autoReactivateHint": "Restaure o acesso automaticamente assim que todas as faturas pendentes forem pagas.",
+        "autoReactivateLabel": "Reativar automaticamente após pagamento",
+        "autoSuspendHint": "Mover contas para pausado quando o período de carência expirar e as faturas permanecerem não pagas.",
+        "autoSuspendLabel": "Suspender automaticamente após carência",
+        "description": "Controle como as contas se comportam quando os pagamentos permanecem pendentes.",
+        "graceDays": "Período de carência (dias após o vencimento)",
+        "title": "Período de carência e ciclo de vida da conta"
+      },
+      "notificationsCard": {
+        "description": "Alterne quais eventos de faturamento acionam notificações para o cliente.",
+        "title": "Notificações"
+      },
+      "notifStatuses": {
+        "failed": "Falhou",
+        "pending": "Pendente",
+        "sent": "Enviado"
+      },
+      "recentCard": {
+        "description": "Fila para esta organização — os últimos 50 eventos.",
+        "empty": "Ainda não há notificações.",
+        "title": "Notificações recentes"
+      },
+      "retriesCard": {
+        "description": "Cronograma de cobrança para pagamentos falhos.",
+        "maxRetries": "Máximo de tentativas",
+        "scheduleHint": "Horas separadas por vírgula entre tentativas sucessivas de nova cobrança.",
+        "scheduleLabel": "Cronograma de tentativas (horas)",
+        "title": "Tentativas de pagamento"
+      },
+      "rows": {
+        "notify_invoice_due": {
+          "hint": "Lembrar antes da data de vencimento de uma fatura em aberto.",
+          "label": "Fatura a vencer"
+        },
+        "notify_invoice_generated": {
+          "hint": "Notificar quando uma nova fatura for emitida.",
+          "label": "Fatura gerada"
+        },
+        "notify_payment_failed": {
+          "hint": "Alertar administradores no momento em que uma cobrança for recusada.",
+          "label": "Pagamento falhou"
+        },
+        "notify_payment_succeeded": {
+          "hint": "Enviar um e-mail de confirmação de recebimento.",
+          "label": "Pagamento bem-sucedido"
+        },
+        "notify_quota_warning": {
+          "hint": "Aviso antecipado no limite configurado.",
+          "label": "Aviso de cota"
+        },
+        "notify_subscription_expired": {
+          "hint": "Alertar quando o acesso de uma assinatura cancelada terminar.",
+          "label": "Assinatura expirada"
+        },
+        "notify_subscription_renewed": {
+          "hint": "Confirmar cada ciclo de renovação.",
+          "label": "Assinatura renovada"
+        },
+        "notify_trial_ending": {
+          "hint": "Avisar antes que um período de teste converta ou expire.",
+          "label": "Período de teste terminando"
+        },
+        "notify_upgrade_recommendation": {
+          "hint": "Sugerir planos melhores com base nos padrões de uso.",
+          "label": "Recomendação de upgrade"
+        },
+        "notify_usage_limit_reached": {
+          "hint": "Alertar ao atingir 100% de um recurso medido.",
+          "label": "Limite de uso atingido"
+        }
+      },
+      "runNow": "Executar agora",
+      "subtitle": "Notificações, cobranças, períodos de carência e ciclo de vida da conta — tudo configurável aqui.",
+      "timingCard": {
+        "description": "Com quanta antecedência avisar antes dos eventos.",
+        "invoiceDueDays": "Lembrete de vencimento da fatura (dias antes)",
+        "quotaThresholdPct": "Limite para aviso de cota (%)",
+        "title": "Cronograma",
+        "trialEndingDays": "Aviso de término do período de teste (dias antes)"
+      },
+      "title": "Regras de faturamento",
+      "toasts": {
+        "runCompleted": "Ciclo de automação concluído",
+        "runSummary": "Tentativas {{retried}} • Suspensos {{suspended}} • Reativados {{reactivated}}",
+        "saved": "Configurações de automação salvas"
+      }
+    },
+    "billingPage": {
+      "cancelDialog": {
+        "confirmButton": "Confirmar cancelamento",
+        "description": "Você manterá o acesso até o final do seu período de faturamento atual. Adoraríamos saber o que poderíamos melhorar.",
+        "immediateLabel": "Cancelar imediatamente em vez de ao final do período",
+        "keepButton": "Manter assinatura",
+        "reasonPlaceholder": "Por que você está cancelando? (opcional)",
+        "title": "Cancelar assinatura"
+      },
+      "cancelsOn": "Cancela em {{date}}",
+      "changePlan": "Alterar plano",
+      "features": {
+        "aiStudio": "AI Studio",
+        "apiAccess": "Acesso à API",
+        "automations": "Automações",
+        "messagesPerMonth": "{{countFormatted}} mensagens / mês",
+        "unlimitedAgents": "Agentes ilimitados",
+        "unlimitedMessages": "Mensagens ilimitadas",
+        "agents_one": "{{count}} agente",
+        "agents_many": "{{count}} agentes",
+        "agents_other": "{{count}} agentes"
+      },
+      "noSub": {
+        "description": "Experimente qualquer plano gratuitamente por 14 dias. Não é necessário cartão de crédito.",
+        "pricePerMonth": "{{price}} / mês",
+        "title": "Inicie seu período de teste gratuito"
+      },
+      "orgSetupDescription": "Atualize esta página para tentar a configuração automática novamente. Se ainda falhar, entre em contato com o administrador da sua plataforma.",
+      "orgSetupTitle": "A configuração da organização precisa de atenção",
+      "pause": "Pausar",
+      "paymentMethodEmpty": "Nenhum cartão registrado. Você será solicitado quando seu período de teste terminar.",
+      "paymentMethodTitle": "Forma de pagamento",
+      "recommended": "Recomendado: {{plan}}",
+      "renewsAt": "renova em {{date}}",
+      "resume": "Retomar",
+      "subtitle": "Plano, assentos e faturas",
+      "switchButton": "Trocar",
+      "title": "Faturamento",
+      "toasts": {
+        "canceled": "Assinatura cancelada",
+        "paused": "Assinatura pausada",
+        "resumed": "Assinatura retomada",
+        "trialStarted": "Período de teste iniciado"
+      },
+      "trialEndsAt": "período de teste termina em {{date}}"
+    },
+    "birthdays": {
+      "subtitle": "Saudações de aniversário automatizadas para seus contatos",
+      "title": "Lembretes de aniversário"
+    },
+    "connectedApps": {
+      "connectedAt": "Conectado em {{date}}",
+      "empty": "Nenhum aplicativo conectado.",
+      "notFound": "Aplicativos conectados não encontrados.",
+      "revoke": "Revogar",
+      "revokeConfirm": "Revogar acesso para {{name}}?",
+      "revokedToast": "Acesso revogado",
+      "subtitle": "Aplicativos de terceiros autorizados a acessar sua conta",
+      "title": "Aplicativos conectados",
+      "unknownApp": "Aplicativo desconhecido",
+      "browse": "Explorar integrações",
+      "workspaceIntegrations": "Integrações conectadas a este espaço de trabalho",
+      "workspaceIntegrationsHint": "Serviços aos quais o SwiftChat se conecta. Gerencie ou desconecte-os em Integrações → Instaladas.",
+      "manage": "Gerenciar",
+      "emptyHint": "Esta lista mostra apenas os aplicativos de terceiros que você autorizou a acessar sua conta do SwiftChat (logins via OAuth). As integrações às quais o próprio SwiftChat se conecta, como o Google Workspace, são gerenciadas em Integrações → Instaladas.",
+      "installed": "Integrações instaladas"
+    },
+    "data": {
+      "callRetention": {
+        "description": "Chamadas traduzidas armazenam o áudio real do cliente. Defina por quanto tempo ele será mantido — itens mais antigos são excluídos automaticamente todas as noites, de forma permanente.",
+        "purgeHint": "Aplica as políticas deste workspace imediatamente em vez de esperar até a noite.",
+        "purging": "Limpando...",
+        "recordings": {
+          "help": "Exclui o arquivo de áudio. O registro da chamada, o resumo e a transcrição permanecem.",
+          "label": "Gravações de chamadas"
+        },
+        "runPurgeNow": "Executar limpeza agora",
+        "table": {
+          "data": "Dados",
+          "enabled": "Ativado",
+          "keepDays": "Manter por (dias)",
+          "lastRun": "Última execução"
+        },
+        "title": "Gravações e transcrições de chamadas",
+        "toasts": {
+          "nothingDue": "Nada pendente para exclusão",
+          "purgedWithErrors": "{{purged}} limpos, mas {{failed}} falharam",
+          "purgeFailed": "Falha na limpeza",
+          "saveError": "Não foi possível salvar",
+          "updated": "Retenção de chamadas atualizada",
+          "purgedCount_one": "{{count}} item removido",
+          "purgedCount_many": "{{count}} itens removidos",
+          "purgedCount_other": "{{count}} itens removidos"
+        },
+        "transcripts": {
+          "help": "Remove as falas transcritas. O resumo de uma linha e os detalhes da chamada permanecem.",
+          "label": "Transcrições de chamadas"
+        }
+      },
+      "dangerZone": {
+        "confirmDescription": "Digite <code>{{name}}</code> para confirmar. Todos os membros, conversas e dados serão removidos.",
+        "confirmTitle": "Excluir workspace?",
+        "deleteButton": "Excluir workspace",
+        "deleteForever": "Excluir permanentemente",
+        "description": "Exclua permanentemente este workspace e todos os dados associados. Esta ação não pode ser desfeita.",
+        "ownerOnly": "Apenas o proprietário do workspace pode excluí-lo.",
+        "title": "Zona de perigo"
+      },
+      "datasets": {
+        "activities": "Atividades",
+        "audit_logs": "Logs de auditoria",
+        "contacts": "Contatos",
+        "conversations": "Conversas",
+        "deals": "Negócios",
+        "messages": "Mensagens"
+      },
+      "exports": {
+        "description": "Coloque um exportação de conjunto de dados na fila. Você será notificado quando estiver pronto.",
+        "jobName": "Exportação de {{dataset}}",
+        "queueButton": "Colocar exportação na fila",
+        "table": {
+          "created": "Criado",
+          "format": "Formato",
+          "name": "Nome",
+          "rows": "Linhas",
+          "status": "Status"
+        },
+        "title": "Exportar dados do workspace"
+      },
+      "gdpr": {
+        "description": "Envie e acompanhe solicitações de titulares de dados.",
+        "empty": "Nenhuma solicitação ainda.",
+        "reasonLabel": "Motivo / observações",
+        "subjectIdentifierLabel": "Identificador do titular (e-mail ou telefone)",
+        "subjectIdLabel": "UUID do titular (contato)",
+        "submitButton": "Enviar solicitação",
+        "table": {
+          "due": "Prazo",
+          "requested": "Solicitado",
+          "status": "Status",
+          "subject": "Titular",
+          "type": "Tipo"
+        },
+        "title": "Solicitações GDPR",
+        "typeLabel": "Tipo de solicitação"
+      },
+      "retention": {
+        "description": "Limpar automaticamente dados antigos por recurso.",
+        "table": {
+          "days": "Retenção (dias)",
+          "enabled": "Ativado",
+          "lastRun": "Última execução",
+          "resource": "Recurso"
+        },
+        "title": "Políticas de retenção"
+      },
+      "statuses": {
+        "completed": "Concluído",
+        "failed": "Falhou",
+        "pending": "Pendente",
+        "queued": "Na fila",
+        "rejected": "Rejeitado",
+        "running": "Em execução"
+      },
+      "subtitle": "Exportações, retenção, GDPR e exclusão de workspace",
+      "title": "Dados e Privacidade",
+      "toasts": {
+        "deleteFailed": "Falha ao excluir",
+        "exportFailed": "Falha na exportação",
+        "exportQueued": "Exportação na fila",
+        "gdprSubmitted": "Solicitação GDPR enviada",
+        "retentionUpdated": "Retenção atualizada para {{resource}}",
+        "subjectRequired": "ID do assunto (UUID) é obrigatório",
+        "submitFailed": "Falha no envio",
+        "updateFailed": "Falha na atualização",
+        "workspaceDeleted": "Workspace excluído"
+      }
+    },
+    "general": {
+      "about": {
+        "description": "Informações de versão para esta instalação.",
+        "downloadPdf": "Baixar notas de versão (PDF)",
+        "links": {
+          "changelog": "Registro de alterações",
+          "docs": "Documentação",
+          "status": "Status do sistema",
+          "support": "Suporte"
+        },
+        "product": "Produto",
+        "productValue": "{{brand}} — CRM Omnichannel",
+        "title": "Sobre o {{brand}}",
+        "version": "Versão"
+      },
+      "fields": {
+        "description": "Descrição",
+        "logo": "Logotipo",
+        "name": "Nome do workspace",
+        "notifications": "Notificações do workspace",
+        "notificationsHelp": "Enviar e-mails de atividade para os membros do workspace.",
+        "slug": "Slug"
+      },
+      "logo": {
+        "alt": "Logotipo do workspace",
+        "hideUrl": "Ocultar campo de URL",
+        "none": "Nenhum",
+        "noOrgTooltip": "Este workspace não possui uma organização para vincular o upload",
+        "pasteUrl": "Colar URL",
+        "upload": "Upload",
+        "uploadedToast": "Logotipo enviado",
+        "uploadFailed": "Falha no upload",
+        "uploading": "Enviando"
+      },
+      "readOnlyHint": "Apenas proprietários e administradores podem editar os detalhes do workspace.",
+      "subtitle": "Detalhes e preferências do workspace",
+      "title": "Geral",
+      "toasts": {
+        "nameRequired": "O nome do workspace é obrigatório",
+        "saved": "Workspace salvo",
+        "saveFailed": "Falha ao salvar"
+      },
+      "workspaceCard": {
+        "description": "Detalhes básicos sobre este workspace.",
+        "title": "Workspace"
+      },
+      "language": {
+        "title": "Idioma",
+        "description": "Escolha o idioma que sua equipe vê e para o qual os membros podem mudar.",
+        "onlyOne": "Sua plataforma atualmente oferece apenas um idioma de interface, portanto ainda não há nada para escolher aqui.",
+        "defaultLabel": "Idioma padrão para este workspace",
+        "platformDefault": "Padrão da plataforma ({{language}})",
+        "defaultHelp": "Os membros veem este idioma, a menos que escolham o próprio.",
+        "allowedLabel": "Idiomas que os membros podem usar",
+        "allowedHelp": "Apenas estes idiomas aparecem no menu de idiomas. Pelo menos um deve permanecer selecionado.",
+        "memberChoiceLabel": "Permitir que os membros escolham o próprio idioma",
+        "memberChoiceHelp": "Quando desativado, todos neste workspace veem o idioma padrão e o menu de idiomas fica oculto.",
+        "memberChoiceOffByPlatform": "Desativado para toda a plataforma pelo administrador.",
+        "previewChoice": "Sua equipe começa em {{language}} e pode alternar entre: {{list}}.",
+        "previewFixed": "Todos neste workspace veem {{language}}.",
+        "saved": "Configurações de idioma salvas",
+        "lockedByPlatform": "O administrador da plataforma gerencia os idiomas para todos os workspaces, portanto, essas configurações não podem ser alteradas aqui.",
+        "customerLabel": "Idioma das páginas de clientes",
+        "customerBrowser": "Idioma do navegador do visitante (recomendado)",
+        "customerHelp": "Páginas de agendamento, cotações, links de pagamento, pesquisas e vCards. Os visitantes ainda podem alternar com o botão de idioma na página."
+      }
+    },
+    "identity": {
+      "config": {
+        "aiCard": {
+          "confidenceLabel": "Limiar de confiança ·",
+          "description": "Resolução de identidade difusa entre nomes, grafias e handles.",
+          "enableDesc": "Usar modelos de linguagem para detectar duplicatas da mesma pessoa.",
+          "enableLabel": "Habilitar correspondência por IA",
+          "scanWindowLabel": "Janela de verificação de duplicatas (dias)",
+          "title": "Correspondência por IA"
+        },
+        "autoCard": {
+          "description": "Regras que o motor de identidade aplica a mensagens recebidas.",
+          "emailDesc": "Mesclar contatos que compartilham o mesmo endereço de e-mail.",
+          "emailLabel": "Mesclagem automática por e-mail",
+          "manualDesc": "Nunca mesclar automaticamente — sempre mostrar sugestões.",
+          "manualLabel": "Exigir aprovação manual",
+          "phoneDesc": "Mesclar contatos que compartilham o mesmo número de telefone ou WhatsApp.",
+          "phoneLabel": "Mesclagem automática por telefone",
+          "title": "Correspondência automática"
+        },
+        "loading": "Carregando configuração",
+        "saveFailed": "Falha ao salvar"
+      },
+      "duplicates": {
+        "autoReason": "Detectado automaticamente por correspondência de {{kind}}",
+        "empty": "Nenhum cliente duplicado detectado na janela selecionada.",
+        "kinds": {
+          "email": "Mesmo endereço de e-mail",
+          "name": "Mesmo nome",
+          "phone": "Mesmo número de telefone"
+        },
+        "matchPct": "{{pct}}% de correspondência",
+        "mergeButton": "Mesclar no principal",
+        "mergeFailed": "Falha ao mesclar",
+        "primaryBadge": "Principal",
+        "rescan": "Verificar novamente",
+        "scanning": "Verificando contatos",
+        "scanWindow": "Janela de verificação (dias)",
+        "unknownContact": "Desconhecido",
+        "groupsCount_one": "{{count}} grupo",
+        "groupsCount_many": "{{count}} grupos",
+        "groupsCount_other": "{{count}} grupos",
+        "mergedToast_one": "{{count}} cliente mesclado",
+        "mergedToast_many": "{{count}} clientes mesclados",
+        "mergedToast_other": "{{count}} clientes mesclados"
+      },
+      "merges": {
+        "empty": "Nenhuma mesclagem ainda. As mesclagens feitas na aba de duplicatas ou nos detalhes do contato aparecerão aqui.",
+        "loading": "Carregando histórico de mesclagem",
+        "manualReason": "manual",
+        "revertedBadge": "Revertido",
+        "revertedToast": "Mesclagem revertida",
+        "splitBack": "Separar novamente",
+        "splitFailed": "Falha ao separar"
+      },
+      "subtitle": "Um cliente, um perfil no CRM — em todos os canais",
+      "tabs": {
+        "config": "Configuração",
+        "duplicates": "Duplicatas",
+        "matching": "Regras de correspondência",
+        "merges": "Histórico de mesclagem"
+      },
+      "title": "Informações do cliente"
+    },
+    "invitations": {
+      "allWorkspaces": "Todos os workspaces",
+      "confirmDelete": {
+        "description": "Isso remove o registro de {{email}} completamente, incluindo do histórico. Isso não pode ser desfeito.",
+        "title": "Excluir este convite permanentemente?"
+      },
+      "confirmRevoke": {
+        "description": "O link enviado para {{email}} para de funcionar imediatamente. O convite permanece no histórico.",
+        "keep": "Manter",
+        "title": "Revogar este convite?"
+      },
+      "createDialog": {
+        "emailLabel": "E-mail",
+        "hint": "O link expira após 14 dias e é copiado para sua área de transferência ao ser criado. Você pode alterar a função posteriormente na lista de pendentes.",
+        "roleLabel": "Função",
+        "submit": "Criar convite",
+        "title": "Novo convite",
+        "workspaceLabel": "Workspace",
+        "workspacePlaceholder": "Selecionar workspace"
+      },
+      "expiresAt": "expira em {{date}}",
+      "history": {
+        "empty": "Nenhum convite aceito, revogado ou expirado ainda."
+      },
+      "loading": "Carregando convites",
+      "newButton": "Novo convite",
+      "noManagedWorkspaces": "Você precisa ser proprietário ou administrador de um workspace para gerenciar convites.",
+      "pending": {
+        "copyLink": "Copiar link",
+        "deleteAria": "Excluir convite",
+        "empty": "Nenhum convite pendente.",
+        "regenerate": "Regenerar",
+        "revoke": "Revogar"
+      },
+      "refresh": "Atualizar",
+      "searchPlaceholder": "Pesquisar por e-mail, função ou workspace",
+      "statuses": {
+        "accepted": "Aceito",
+        "expired": "expirado",
+        "pending": "pendente",
+        "revoked": "Revogado"
+      },
+      "tabs": {
+        "verify": "Verificar token",
+        "history_one": "Histórico ({{count}})",
+        "history_many": "Histórico ({{count}})",
+        "history_other": "Histórico ({{count}})",
+        "pending_one": "Pendente ({{count}})",
+        "pending_many": "Pendentes ({{count}})",
+        "pending_other": "Pendentes ({{count}})"
+      },
+      "title": "Convites",
+      "toasts": {
+        "copyError": "Não foi possível copiar o link",
+        "createdCopied": "Convite criado — link copiado",
+        "createError": "Não foi possível criar o convite",
+        "deleted": "Convite excluído",
+        "deleteError": "Não foi possível excluir",
+        "linkCopied": "Link copiado",
+        "newLinkCopied": "Novo link copiado",
+        "regenerated": "Convite regenerado",
+        "resendError": "Não foi possível reenviar",
+        "revoked": "Convite revogado",
+        "revokeError": "Não foi possível revogar",
+        "roleUpdated": "Função atualizada para {{role}}",
+        "roleUpdateError": "Não foi possível atualizar a função"
+      },
+      "verify": {
+        "button": "Verificar",
+        "description": "Cole um link ou token de convite para verificar se ainda é válido, a quem pertence e qual função ele concede.",
+        "errorToast": "Falha na verificação",
+        "fields": {
+          "email": "E-mail",
+          "expires": "Expira em",
+          "role": "Função",
+          "status": "Status",
+          "workspace": "Workspace"
+        },
+        "notFound": "Nenhum convite corresponde a esse token.",
+        "notUsable": "Não utilizável ({{status}})",
+        "placeholder": "https:///invite/abc123 ou abc123",
+        "title": "Verificar um convite",
+        "usable": "Válido e pronto para aceitar"
+      },
+      "workspaceFallback": "Workspace",
+      "filters": "Filtros",
+      "clearFilters": "Limpar filtros",
+      "workspace": "Espaço de trabalho",
+      "subtitleCount_one": "{{pending}} pendente em {{count}} workspace",
+      "subtitleCount_many": "{{pending}} pendentes em {{count}} workspaces",
+      "subtitleCount_other": "{{pending}} pendentes em {{count}} workspaces"
+    },
+    "members": {
+      "inviteCard": {
+        "description": "Eles receberão um link de convite por e-mail.",
+        "emailLabel": "E-mail",
+        "emailPlaceholder": "colega@empresa.com",
+        "send": "Enviar convite",
+        "sending": "Enviando",
+        "title": "Convidar um colega"
+      },
+      "membersCard": {
+        "empty": "Nenhum membro ainda.",
+        "loadError": "Falha ao carregar membros.",
+        "table": {
+          "role": "Função",
+          "status": "Status",
+          "user": "Usuário"
+        },
+        "title_one": "Membros ({{count}})",
+        "title_many": "Membros ({{count}})",
+        "title_other": "Membros ({{count}})"
+      },
+      "pendingCard": {
+        "empty": "Nenhum convite pendente.",
+        "resend": "Reenviar",
+        "revoke": "Revogar",
+        "table": {
+          "email": "E-mail",
+          "expires": "Expira em",
+          "role": "Função"
+        },
+        "title": "Convites pendentes"
+      },
+      "removeDialog": {
+        "description": "Eles perderão o acesso imediatamente.",
+        "title": "Remover membro?"
+      },
+      "roles": {
+        "admin": "Administrador",
+        "agent": "Agente",
+        "manager": "Gerente",
+        "owner": "Proprietário",
+        "viewer": "Visualizador"
+      },
+      "statuses": {
+        "active": "Ativo",
+        "pending": "Pendente",
+        "suspended": "Suspenso"
+      },
+      "subtitle": "Convide membros da equipe e gerencie funções",
+      "title": "Membros",
+      "toasts": {
+        "invalidEmail": "Insira um e-mail válido",
+        "inviteFailed": "Falha ao convidar",
+        "inviteSent": "Convite enviado para {{email}}",
+        "noPermission": "Você não tem permissão para convidar membros"
+      }
+    },
+    "notifications": {
+      "items": {
+        "automationErrors": "Erros de automação",
+        "inboundMessage": "Nova mensagem recebida",
+        "weeklyDigest": "Resumo semanal de desempenho"
+      },
+      "subtitle": "Escolha quais eventos devem notificá-lo",
+      "title": "Notificações"
+    },
+    "pluginMgmt": {
+      "badges": {
+        "active": "Ativo",
+        "disabled": "Desativado",
+        "error": "Erro"
+      },
+      "card": {
+        "backup": "Backup",
+        "enableAria": "Ativar",
+        "manage": "Gerenciar",
+        "rollback": "Reverter",
+        "uninstallAria": "Desinstalar",
+        "unknown": "Desconhecido",
+        "update": "Atualizar"
+      },
+      "detail": {
+        "backupsTab": {
+          "createButton": "Criar backup",
+          "empty": "Nenhum backup ainda.",
+          "hint": "A restauração reverte o plugin para a versão, configuração, permissões e armazenamento do snapshot.",
+          "reasonPlaceholder": "Motivo (opcional)",
+          "restoreButton": "Restaurar",
+          "savedSnapshots": "Snapshots salvos"
+        },
+        "healthTab": {
+          "empty": "Nenhuma verificação de integridade registrada ainda.",
+          "errorRate": "Taxa de erro",
+          "latency": "Latência",
+          "memory": "Memória",
+          "status": "Status",
+          "lastChecks_one": "Última verificação ({{count}})",
+          "lastChecks_many": "Últimas {{count}} verificações",
+          "lastChecks_other": "Últimas {{count}} verificações"
+        },
+        "logsTab": {
+          "empty": "Nenhum log corresponde aos níveis selecionados."
+        },
+        "permissionsTab": {
+          "hint": "O plugin só poderá usar as permissões que você conceder. A falta de uma permissão aciona um erro de tempo de execução e é registrada.",
+          "requestedBadge": "solicitado",
+          "saveButton": "Salvar permissões"
+        },
+        "settingsTab": {
+          "hint": "A configuração do plugin é armazenada como JSON. Apenas os campos declarados no manifesto do plugin são consumidos.",
+          "invalidJson": "JSON inválido: {{message}}",
+          "saveButton": "Salvar configurações"
+        },
+        "tabs": {
+          "backups": "Backups",
+          "health": "Integridade",
+          "logs": "Logs",
+          "permissions": "Permissões",
+          "settings": "Configurações"
+        }
+      },
+      "empty": "Nenhum plugin instalado ainda. Navegue pelo <marketplaceLink>marketplace</marketplaceLink> para adicionar alguns.",
+      "health": {
+        "degraded": "Degradado",
+        "failing": "Com falhas",
+        "healthy": "Saudável",
+        "unknown": "Desconhecido"
+      },
+      "refresh": "Atualizar",
+      "stats": {
+        "active": "Ativo",
+        "disabled": "Desativado",
+        "errored": "Com erro",
+        "healthy": "Saudável",
+        "total": "Total instalado"
+      },
+      "subtitle": "Instale, atualize, desative, desinstale, reverta, faça backup e monitore cada plugin em seu workspace com um clique.",
+      "title": "Gerenciamento de plugins",
+      "toasts": {
+        "actionFailed": "A ação falhou",
+        "backupCreated": "Backup criado",
+        "backupRestored": "Backup restaurado",
+        "disabled": "Plugin desativado",
+        "enabled": "Plugin ativado",
+        "permissionsUpdated": "Permissões atualizadas",
+        "restoreFailed": "A restauração falhou",
+        "rolledBack": "Revertido",
+        "saveFailed": "O salvamento falhou",
+        "settingsSaved": "Configurações salvas",
+        "uninstalled": "Desinstalado",
+        "upgraded": "Atualizado para a versão mais recente"
+      },
+      "allCategories_one": "Todos ({{count}})",
+      "allCategories_many": "Todos ({{count}})",
+      "allCategories_other": "Todos ({{count}})"
+    },
+    "plugins": {
+      "badges": {
+        "active": "Ativo",
+        "error": "Erro"
+      },
+      "empty": "Nenhum plugin instalado. Navegue pelo <marketplaceLink>marketplace</marketplaceLink>.",
+      "enableAria": "Ativar plugin",
+      "grantedPermissions": "Permissões concedidas",
+      "license": {
+        "expired": "Expirado",
+        "freeOpen": "Gratuito / aberto",
+        "invalid": "Inválido",
+        "unknown": "Desconhecido",
+        "valid": "Válido",
+        "validExp": "· exp {{date}}"
+      },
+      "licenseTitle": "Licença",
+      "nonePermissions": "Nenhuma",
+      "permissionGroups": {
+        "ai": {
+          "description": "Use chat com IA e embeddings em nome do workspace.",
+          "label": "IA"
+        },
+        "analytics": {
+          "description": "Ler dados de relatórios e métricas.",
+          "label": "Analytics"
+        },
+        "contacts": {
+          "description": "Acessar registros de clientes, empresas e dados de CRM.",
+          "label": "Contatos e CRM"
+        },
+        "conversations": {
+          "description": "Ler e enviar mensagens em todos os canais.",
+          "label": "Conversas e Mensagens"
+        },
+        "files": {
+          "description": "Ler e enviar arquivos do workspace.",
+          "label": "Arquivos e armazenamento"
+        },
+        "helpdesk": {
+          "description": "Gerenciar tickets de suporte e SLAs.",
+          "label": "Helpdesk e Tickets"
+        },
+        "integrations": {
+          "description": "Enviar webhooks de saída e receber chamadas de entrada.",
+          "label": "Integrações"
+        },
+        "marketing": {
+          "description": "Visualizar e lançar campanhas.",
+          "label": "Marketing"
+        },
+        "sales": {
+          "description": "Acessar funil de vendas, negócios e dados de receita.",
+          "label": "Negócios e Funil"
+        },
+        "schedule": {
+          "description": "Executar tarefas agendadas/cron.",
+          "label": "Tarefas em segundo plano"
+        },
+        "ui": {
+          "description": "Adicionar itens de navegação, painéis e páginas de configurações.",
+          "label": "Interface do usuário"
+        }
+      },
+      "permissionReference": "Referência de permissão",
+      "reloadHost": "Recarregar host",
+      "removeAria": "Remover plugin",
+      "subtitle": "Instale, atualize, desative e remova plugins do workspace sem precisar de uma nova implantação.",
+      "title": "Plugins instalados",
+      "toasts": {
+        "actionFailed": "A ação falhou",
+        "done": "Concluído"
+      },
+      "updateAria": "Atualizar plugin"
+    },
+    "roles": {
+      "createDialog": {
+        "description": "Comece do zero e atribua permissões a partir da matriz.",
+        "descriptionLabel": "Descrição",
+        "nameLabel": "Nome",
+        "namePlaceholder": "ex: Gerente Regional",
+        "newButton": "Nova função",
+        "title": "Criar função personalizada"
+      },
+      "deleteConfirm": "Excluir função \"{{name}}\"?",
+      "filterPlaceholder": "Filtrar permissões",
+      "groups": {
+        "ai": "AI Studio",
+        "analytics": "Análise",
+        "api_keys": "API",
+        "audit_logs": "Log de auditoria",
+        "automations": "Automações",
+        "billing": "Faturamento",
+        "campaigns": "Campanhas",
+        "chatbots": "Chatbots de IA",
+        "commerce": "Comércio",
+        "companies": "Empresas",
+        "contacts": "Contatos",
+        "deals": "Negócios",
+        "helpdesk": "Central de ajuda",
+        "inbox": "Inbox",
+        "livechat": "Chat ao vivo",
+        "members": "Membros",
+        "organizations": "Organização",
+        "pages": "Páginas e Menu",
+        "reports": "Relatórios",
+        "roles": "Funções e Permissões",
+        "satisfaction": "CSAT e feedback",
+        "social": "Estúdio social",
+        "workspaces": "Workspace"
+      },
+      "listTitle": "Funções",
+      "noneSelected": "Nenhuma função selecionada.",
+      "selectPrompt": "Escolha uma função para visualizar ou editar sua matriz de permissões.",
+      "subtitle": "Configure quem pode fazer o quê em toda a organização",
+      "superAdminDescription": "Você tem privilégios totais na plataforma — as verificações de permissão sempre são aprovadas para sua conta.",
+      "superAdminTitle": "Super Administrador",
+      "systemReadOnlyHint": "As permissões das funções do sistema são somente leitura. Duplique como uma função personalizada para personalizar.",
+      "title": "Funções e Permissões",
+      "toasts": {
+        "created": "Função criada",
+        "deleted": "Função excluída",
+        "permissionsUpdated": "Permissões atualizadas"
+      },
+      "systemSuperAdminHint": "Função do sistema: as alterações se aplicam a todas as organizações que a usam.",
+      "availableCount_one": "{{count}} disponível",
+      "availableCount_many": "{{count}} disponíveis",
+      "availableCount_other": "{{count}} disponíveis",
+      "permissionsCount_one": "{{count}} permissão",
+      "permissionsCount_many": "{{count}} permissões",
+      "permissionsCount_other": "{{count}} permissões"
+    },
+    "security": {
+      "activeSessionsCard": {
+        "empty": "Nenhuma sessão rastreada.",
+        "lastSeen": "Visto pela última vez em {{date}}",
+        "revoke": "Revogar",
+        "revoked": "Revogado",
+        "sessionsLabel": "sessões",
+        "title": "Sessões ativas",
+        "unknownDevice": "Dispositivo desconhecido"
+      },
+      "passwordCard": {
+        "confirmLabel": "Confirmar senha",
+        "description": "Use pelo menos 8 caracteres.",
+        "descriptionWithCount": "Use pelo menos {{count}} caracteres.",
+        "errors": {
+          "common": "Escolha uma senha menos comum",
+          "lowercase": "Inclua pelo menos uma letra minúscula",
+          "minLength": "Use pelo menos {{count}} caracteres",
+          "mismatch": "As senhas não coincidem",
+          "number": "Inclua pelo menos um número",
+          "symbol": "Inclua pelo menos um símbolo",
+          "uppercase": "Inclua pelo menos uma letra maiúscula",
+          "currentRequired": "Digite sua senha atual.",
+          "currentWrong": "Sua senha atual está incorreta.",
+          "sameAsCurrent": "A nova senha deve ser diferente da senha atual."
+        },
+        "newLabel": "Nova senha",
+        "reqLowercase": "uma letra minúscula",
+        "reqNumber": "um número",
+        "reqSymbol": "um símbolo",
+        "reqUppercase": "uma letra maiúscula",
+        "requirementsHint": "Requer {{requirements}}.",
+        "submit": "Atualizar senha",
+        "title": "Alterar senha",
+        "updating": "Atualizando",
+        "currentLabel": "Senha atual"
+      },
+      "sessionCard": {
+        "description": "Desconectar automaticamente após inatividade.",
+        "idleLabel": "Tempo limite de inatividade (minutos)",
+        "signingOut": "Desconectando",
+        "signOutAll": "Desconectar de todos os dispositivos",
+        "title": "Sessão",
+        "trustDescription": "Nunca desconectar automaticamente neste navegador, não importa quanto tempo fique ocioso. Ative isso apenas para seu dispositivo pessoal.",
+        "trustLabel": "Confiar neste dispositivo"
+      },
+      "subtitle": "Senha, 2FA e sessões ativas",
+      "title": "Segurança",
+      "toasts": {
+        "couldNotUpdate": "Não foi possível atualizar",
+        "deviceTrusted": "Este dispositivo é confiável",
+        "deviceUntrusted": "Este dispositivo não é mais confiável",
+        "passwordUpdated": "Senha atualizada",
+        "revokeFailed": "Falha ao revogar",
+        "sessionRevoked": "Sessão revogada",
+        "signedOutAll": "Desconectado de todos os dispositivos",
+        "signOutFailed": "Falha ao desconectar",
+        "twoFactorDisabled": "Autenticação de dois fatores desativada",
+        "twoFactorEnabled": "Autenticação de dois fatores ativada",
+        "updateFailed": "Falha na atualização"
+      },
+      "twoFactorCard": {
+        "channelDisabledToast": "Método de verificação desativado",
+        "completeSetup": "Concluir configuração",
+        "configureEmailLink": "Configurar Contas de E-mail",
+        "configureSmsLink": "Configurar Números SMS",
+        "description": "Exigir um segundo fator ao iniciar sessão.",
+        "disableAll": "Desativar tudo 2FA",
+        "disableChannelDesc": "Você pode reativar este método depois. Se outro método continuar ativo, a 2FA permanecerá ativada.",
+        "disableChannelTitle": "Desativar este método de verificação?",
+        "disabledHint": "Proteja seus acessos com um aplicativo autenticador por QR code e códigos de recuperação.",
+        "emailAddressDesc": "Envie códigos OTP principais ou de reserva de 6 dígitos para {{email}}.",
+        "emailEnabledToast": "OTP por e-mail ativado",
+        "emailFallbackDesc": "Receba códigos de verificação de 6 dígitos por e-mail se seu autenticador estiver indisponível.",
+        "emailOtpLabel": "OTP por e-mail",
+        "emailSetupHint": "O envio por e-mail requer uma conta ativa da Resend ou Gmail.",
+        "enterRecoveryCodeToast": "Digite um código de recuperação",
+        "exploreSecurityCenter": "Gerencie códigos de recuperação, histórico de logins e políticas na Central de segurança.",
+        "issuerHint": "Escaneie este QR code com Google Authenticator, 1Password ou Authy, ou copie a chave manualmente.",
+        "openSecurityCenter": "Central de segurança",
+        "otpSentToast": "Código de verificação enviado para {{destination}}",
+        "phoneRequiredToast": "Digite um número de telefone no formato internacional",
+        "phoneSavedToast": "Número de telefone SMS salvo",
+        "primaryBadge": "Principal",
+        "primaryUpdatedToast": "Método principal de 2FA atualizado",
+        "providerNotConfigured": "Provedor não configurado",
+        "providerReady": "Pronto ({{provider}})",
+        "qrCodeAlt": "QR code do autenticador",
+        "reconfigure": "Reconfigurar",
+        "recoveryCodeInputLabel": "Código de recuperação",
+        "recoveryCodeUsedToast": "Código de recuperação verificado e usado ({{count}} restantes)",
+        "recoveryCodesDesc": "Códigos reserva de uso único permitem verificar acessos se seu autenticador, e-mail ou telefone falharem.",
+        "recoveryCodesSaved": "{{count}} códigos de recuperação ativos",
+        "recoveryCodesTitle": "Códigos de recuperação",
+        "sendTestCode": "Enviar OTP",
+        "setPrimary": "Definir como principal",
+        "setupAuthenticator": "Configurar autenticador",
+        "setupIncomplete": "Configuração incompleta",
+        "setupIncompleteDesc": "A opção TOTP está ativada, mas nenhuma chave ou código de recuperação foi configurado ainda.",
+        "smsEnabledToast": "OTP por SMS ativado",
+        "smsFallbackDesc": "Receba códigos de verificação de 6 dígitos por SMS quando seu autenticador estiver indisponível.",
+        "smsOtpLabel": "OTP por SMS",
+        "smsPhoneLabel": "Número de telefone para códigos SMS",
+        "smsSetupHint": "O envio por SMS requer um número Twilio conectado.",
+        "title": "Autenticação de dois fatores",
+        "totpHint": "Códigos de 6 dígitos baseados em tempo via Google Authenticator, 1Password ou Authy.",
+        "totpLabel": "Aplicativo autenticador TOTP",
+        "useRecoveryCodeAction": "Usar código de recuperação",
+        "useRecoveryModalDesc": "Digite um dos seus códigos de recuperação salvos de 10 caracteres. Cada código só pode ser usado uma vez.",
+        "useRecoveryModalTitle": "Verificar com código de recuperação",
+        "verifiedAt": "Verificado em {{date}}",
+        "verifyChannelModalDesc": "Digite o código de verificação de 6 dígitos enviado para {{destination}}.",
+        "verifyEmailModalTitle": "Verificar OTP por e-mail",
+        "verifyEmailOtp": "Verificar e ativar",
+        "verifyRecoveryAction": "Verificar código",
+        "verifySmsModalTitle": "Verificar OTP por SMS",
+        "verifySmsOtp": "Verificar e ativar"
+      },
+      "validation": {
+        "minLength": "Pelo menos 8 caracteres",
+        "mismatch": "As senhas não coincidem"
+      }
+    },
+    "securityCenter": {
+      "access": {
+        "accountProtectionTitle": "Proteção da conta",
+        "active": "Ativo",
+        "failedLogins7d": "Falhas de login (7d)",
+        "ipAllowlistRules": "Regras de lista de permissões de IP",
+        "lockoutThreshold": "Limite de bloqueio",
+        "maxAgeDays": "Idade máxima (dias)",
+        "minLength": "Comprimento mínimo",
+        "notConfigured": "Não configurado",
+        "passwordPolicyTitle": "Política de senha",
+        "requireNumber": "Exigir número",
+        "requireSymbol": "Exigir símbolo",
+        "requireUppercase": "Exigir maiúscula",
+        "successfulLogins24h": "Logins bem-sucedidos (24h)"
+      },
+      "alerts": {
+        "description": "Sinais de ameaça em tempo real em toda a plataforma.",
+        "empty": "Nenhum alerta ativo. Sistemas nominais.",
+        "title": "Alertas de segurança"
+      },
+      "api": {
+        "apiErrorRate": "Taxa de erro da API",
+        "apiErrors24h": "Erros de API 4xx/5xx (24h)",
+        "rateLimitHits24h": "Acessos ao limite de taxa (24h)",
+        "rateLimitPressure": "Pressão do limite de taxa",
+        "surfaceHealthDesc": "Snapshots contínuos de 24 horas em superfícies de API e webhook.",
+        "surfaceHealthTitle": "Saúde da superfície",
+        "webhookFailureRate": "Taxa de falha de webhook",
+        "webhookFailures24h": "Falhas de webhook (24h)"
+      },
+      "kpis": {
+        "activeSessions": "Sessões ativas",
+        "auditEvents24h": "Eventos de auditoria (24h)",
+        "countries7d": "Países (7d)",
+        "devices7d": "Dispositivos (7d)",
+        "failedLogins24h": "Falhas de login (24h)",
+        "lockedAccounts": "Contas bloqueadas",
+        "loginIps7d": "IPs de login (7d)",
+        "suspiciousEvents24h": "Eventos suspeitos (24h)"
+      },
+      "loadError": "Não foi possível carregar a visão geral de segurança: {{message}}",
+      "no": "Não",
+      "posture": {
+        "fair": "REGULAR",
+        "strong": "FORTE",
+        "weak": "FRACA"
+      },
+      "priority": {
+        "high": "Alta",
+        "low": "Baixa",
+        "medium": "Média"
+      },
+      "recommendations": {
+        "description": "Melhorias alinhadas ao OWASP Top 10.",
+        "empty": "Todas as verificações de melhores práticas foram aprovadas.",
+        "title": "Recomendações de segurança"
+      },
+      "refresh": "Atualizar",
+      "scoreLabel": "Pontuação",
+      "subtitle": "Postura alinhada ao OWASP, detecção de ameaças em tempo real e trilha de auditoria",
+      "tabs": {
+        "access": "Acesso",
+        "alerts": "Alertas",
+        "api": "API & Webhooks",
+        "recommendations": "Recomendações",
+        "threats": "Ameaças",
+        "timeline": "Linha do tempo de auditoria"
+      },
+      "threats": {
+        "attempts": "tentativas",
+        "bruteForceDesc": "IPs com ≥5 logins falhos.",
+        "bruteForceEmpty": "Nenhuma atividade de força bruta detectada.",
+        "bruteForceTitle": "IPs de força bruta (24h)",
+        "deviceEmpty": "Ainda não há dados de dispositivos.",
+        "deviceTitle": "Rastreamento de dispositivos",
+        "events": "eventos",
+        "geoEmpty": "Ainda não há dados geográficos.",
+        "geoTitle": "Distribuição geográfica de login",
+        "suspiciousDesc": "IPs vistos em eventos de segurança.",
+        "suspiciousEmpty": "Nenhum IP suspeito.",
+        "suspiciousTitle": "IPs suspeitos (7d)"
+      },
+      "timeline": {
+        "actorPrefix": "ator {{id}}",
+        "description": "Eventos recentes de segurança e auditoria.",
+        "empty": "Nenhum evento recente.",
+        "title": "Linha do tempo de auditoria"
+      },
+      "title": "Centro de Segurança Enterprise",
+      "unknownError": "erro desconhecido",
+      "yes": "Sim"
+    },
+    "securityIssues": {
+      "applying": "Aplicando",
+      "applySelected": "Aplicar correções selecionadas",
+      "autoRescanLabel": "Executar nova verificação após aplicar correções",
+      "autoRescanOffHint": "A reexecução automática está desativada.",
+      "autoRescanOnHint": "A verificação será reexecutada automaticamente após a aplicação.",
+      "card": {
+        "evidenceLabel": "Evidência:",
+        "fixAppliedBadge": "Correção aplicada — aguardando verificação",
+        "fixNotDetectedBadge": "Marcado como corrigido — ainda falhando",
+        "fixLabel": "Correção:",
+        "selectAria": "Selecionar {{title}}"
+      },
+      "clear": "Limpar",
+      "emptyFiltered": "Nenhum resultado corresponde aos filtros atuais.",
+      "filterAll": "Todos",
+      "filterAriaLabel": "Filtrar resultados por status",
+      "findingsLabel": "resultados",
+      "lastScanned": "Última verificação {{when}}",
+      "surfacesLabel": "superfícies",
+      "loadError": "Não foi possível carregar os resultados da verificação. Tente executar a verificação novamente.",
+      "rerunScan": "Executar nova verificação",
+      "runningScan": "Executando verificação",
+      "scanning": "Verificando",
+      "searchPlaceholder": "Pesquisar resultados",
+      "severities": {
+        "critical": "Crítico",
+        "high": "Alto",
+        "info": "Informação",
+        "low": "Baixo",
+        "medium": "Médio"
+      },
+      "statuses": {
+        "action_required": "Ação necessária",
+        "monitor": "Monitorar",
+        "passing": "Aprovado"
+      },
+      "subtitle": "Resultados acionáveis da última verificação, com status em tempo real para cada superfície protegida",
+      "summary": {
+        "atRiskSurfaces": "Superfícies em risco",
+        "protectedSurfaces": "Superfícies protegidas"
+      },
+      "surfacesCard": {
+        "description": "Status de aplicação atual de cada política, cron hook e endpoint público afetado por esta verificação.",
+        "title": "Superfícies protegidas"
+      },
+      "surfacesStatus": {
+        "degraded": "Degradado",
+        "protected": "Protegido",
+        "unprotected": "Desprotegido"
+      },
+      "tabs": {
+        "findings": "Resultados",
+        "surfaces": "Políticas e hooks"
+      },
+      "title": "Problemas de segurança",
+      "toasts": {
+        "allClear": "Todos os resultados estão limpos.",
+        "noneNeedAttention": "Nenhuma descoberta requer atenção.",
+        "rescanComplete": "Nova verificação concluída",
+        "scanComplete": "Verificação concluída",
+        "scanFailed": "Falha na verificação",
+        "findingsNeedAttention_one": "{{count}} descoberta precisa de atenção.",
+        "findingsNeedAttention_many": "{{count}} descobertas precisam de atenção.",
+        "findingsNeedAttention_other": "{{count}} descobertas precisam de atenção.",
+        "markedApplied_one": "Marcada {{count}} correção como aplicada",
+        "markedApplied_many": "{{count}} correções marcadas como aplicadas",
+        "markedApplied_other": "{{count}} correções marcadas como aplicadas",
+        "stillNeedAttention_one": "{{count}} descoberta ainda precisa de atenção.",
+        "stillNeedAttention_many": "{{count}} descobertas ainda precisam de atenção.",
+        "stillNeedAttention_other": "{{count}} descobertas ainda precisam de atenção."
+      },
+      "selectedCount_one": "{{count}} descoberta selecionada",
+      "selectedCount_many": "{{count}} descobertas selecionadas",
+      "selectedCount_other": "{{count}} descobertas selecionadas"
+    },
+    "sounds": {
+      "accountSoundAria": "Som de {{name}}",
+      "channelSoundAria": "Som de {{channel}}",
+      "inbox": {
+        "channelDefaults": "Padrões do canal",
+        "chooseWorkspace": "Escolha um workspace para definir os sons dos canais.",
+        "connectedAccounts": "Contas conectadas",
+        "connectedDescription": "Substitua uma conta ou herde o som do seu canal.",
+        "description": "Toca para novas mensagens recebidas. Conversas silenciadas permanecem em silêncio.",
+        "emptyAccounts": "Nenhuma conta conectada neste workspace.",
+        "loadError": "Alguns canais conectados não puderam ser carregados. Os padrões do canal ainda funcionam.",
+        "loadingChannels": "Carregando canais…",
+        "title": "Mensagens da caixa de entrada",
+        "toggleAria": "Reproduzir sons de mensagens da caixa de entrada"
+      },
+      "library": {
+        "description": "{{count}} tons originais. Ouça um som antes de escolhê-lo. Suas seleções ficam salvas neste navegador para o espaço de trabalho atual.",
+        "title": "Biblioteca de sons",
+        "volumeAria": "Volume do som de notificação",
+        "volumeHint": "Aplica-se a pré-visualizações, mensagens da caixa de entrada e lembretes de tarefas neste navegador. 0% é silencioso.",
+        "volumeLabel": "Volume do som",
+        "toneLabel": "Tom"
+      },
+      "previewAria": "Pré-visualizar {{label}}",
+      "reminderLinkHint": "Horários de lembrete e envio de e-mail: <settingsLink>Configurações de lembrete de tarefa</settingsLink>",
+      "reminders": {
+        "description": "Toca enquanto este app estiver aberto quando um lembrete de tarefa do CRM ou de Projetos chegar.",
+        "soundAria": "Som de lembrete de tarefa",
+        "soundLabel": "Som de lembrete",
+        "title": "Lembretes de tarefas",
+        "toggleAria": "Reproduzir som de lembrete de tarefa"
+      },
+      "subtitle": "Escolha um som para cada canal da caixa de entrada e para lembretes de tarefas",
+      "title": "Sons de notificação",
+      "useChannelDefault": "Usar padrão de {{channel}}"
+    },
+    "taskReminders": {
+      "subtitle": "Fique por dentro das tarefas pendentes e atrasadas",
+      "title": "Lembretes de tarefas"
+    },
+    "workspace": {
+      "activity": {
+        "description": "Eventos neste workspace.",
+        "empty": "Nenhuma atividade ainda.",
+        "loadMore": "Carregar mais",
+        "title": "Registro de atividades"
+      },
+      "danger": {
+        "archiveDescription": "Workspaces arquivados ficam ocultos no seletor e são somente leitura para os membros. Você pode restaurar mais tarde.",
+        "archivedToast": "Workspace arquivado",
+        "archiveTitle": "Arquivar workspace",
+        "confirmDescription": "Todos os dados neste workspace serão removidos permanentemente. Isso não pode ser desfeito.",
+        "confirmTitle": "Excluir “{{name}}”?",
+        "deleteDescription": "Exclui permanentemente este workspace e todos os seus contatos, negócios, conversas, mensagens e arquivos. Isso não pode ser desfeito.",
+        "deleteDialogAction": "Excluir permanentemente",
+        "deleteForever": "Excluir workspace permanentemente",
+        "deleteTitle": "Excluir workspace",
+        "failedToast": "Falha",
+        "newOwnerLabel": "Novo proprietário",
+        "ownerOnly": "Apenas o proprietário do workspace pode arquivar, transferir ou excluir o workspace.",
+        "restoreDescription": "Este workspace está arquivado. Restaure-o para trazê-lo de volta ao estado normal.",
+        "restoredToast": "Workspace restaurado",
+        "restoreTitle": "Restaurar workspace",
+        "selectMember": "Selecione um membro",
+        "transferDescription": "O novo proprietário obtém controle total. Você será rebaixado para administrador.",
+        "transferFailed": "Falha na transferência",
+        "transferredToast": "Propriedade transferida",
+        "transferTitle": "Transferir propriedade",
+        "typeConfirmLabel": "Digite <code>{{name}}</code> para confirmar"
+      },
+      "general": {
+        "avatarUrl": "URL do avatar",
+        "description": "Informações básicas sobre este workspace.",
+        "descriptionPlaceholder": "Para que serve este workspace?",
+        "toasts": {
+          "updated": "Workspace atualizado",
+          "updateError": "Falha ao atualizar"
+        }
+      },
+      "invitations": {
+        "description": "Convide membros da equipe com um link compartilhável. Os links expiram após 14 dias.",
+        "empty": "Nenhum convite ainda.",
+        "linkCopiedToast": "Link copiado"
+      },
+      "loading": "Carregando workspace",
+      "memberFallback": "membro",
+      "members": {
+        "description": "Pessoas com acesso a este workspace.",
+        "removeAria": "Remover membro",
+        "removeDescription": "Eles perderão imediatamente o acesso a este workspace.",
+        "removedToast": "Membro removido",
+        "removeFailed": "Falha ao remover",
+        "roleUpdatedToast": "Função atualizada",
+        "unnamed": "Sem nome",
+        "updateFailed": "Falha ao atualizar"
+      },
+      "notifications": {
+        "description": "Controle sobre o que este workspace notifica os membros.",
+        "items": {
+          "assignmentsDesc": "Notificar-me quando tarefas forem atribuídas a mim.",
+          "assignmentsTitle": "Atribuições",
+          "digestDesc": "Resumo da atividade do workspace toda segunda-feira.",
+          "digestTitle": "Resumo semanal",
+          "mentionsDesc": "Notificar-me quando eu for @mencionado.",
+          "mentionsTitle": "Menções",
+          "workspaceEnabledDesc": "Interruptor principal para este workspace."
+        },
+        "savedToast": "Configurações de notificação salvas",
+        "saveFailed": "Falha ao salvar"
+      },
+      "preferences": {
+        "defaultLandingLabel": "Página inicial padrão",
+        "density": {
+          "comfortable": "Confortável",
+          "compact": "Compacta"
+        },
+        "densityLabel": "Densidade da interface",
+        "description": "Padrões aplicados a este workspace.",
+        "landing": {
+          "contacts": "Contatos",
+          "dashboard": "Dashboard",
+          "deals": "Negócios",
+          "inbox": "Inbox"
+        },
+        "saveButton": "Salvar preferências",
+        "savedToast": "Preferências salvas",
+        "saveFailed": "Falha ao salvar",
+        "weekStart": {
+          "monday": "Segunda-feira",
+          "sunday": "Domingo"
+        },
+        "weekStartLabel": "A semana começa na"
+      },
+      "rolesLegend": {
+        "admin": "Gerencie configurações, membros e convites do workspace.",
+        "agent": "Trabalhe com dados (contatos, negócios, conversas).",
+        "owner": "Controle total, incluindo exclusão e transferência.",
+        "title": "Permissões",
+        "viewer": "Acesso somente leitura.",
+        "you": "você"
+      },
+      "tabs": {
+        "activity": "Atividade",
+        "danger": "Zona de perigo",
+        "general": "Geral",
+        "invitations": "Convites",
+        "members": "Membros",
+        "notifications": "Notificações",
+        "preferences": "Preferências"
+      },
+      "title": "Workspace"
+    }
+  },
+  "security": {
+    "unavailableSignals": {
+      "description": "Os números que dependem disso mostram 0 porque os dados estavam ilegíveis, não porque nada aconteceu.",
+      "title_one": "{{count}} sinal não pôde ser lido",
+      "title_many": "{{count}} sinais não puderam ser lidos",
+      "title_other": "{{count}} sinais não puderam ser lidos"
+    }
+  },
+  "securityCenter": {
+    "activity": {
+      "columns": {
+        "event": "Evento",
+        "events": "Eventos",
+        "lastSeen": "Visto por último",
+        "notes": "Notas",
+        "when": "Quando"
+      },
+      "emptyHistory": "Nenhum evento de login ainda.",
+      "emptyIp": "Nenhum dado de IP ainda.",
+      "historyDesc": "Tentativas recentes de login bem-sucedidas e malsucedidas.",
+      "historyTitle": "Histórico de login",
+      "ipDesc": "IPs únicos vistos na sua conta.",
+      "ipTitle": "Histórico de endereços IP"
+    },
+    "emailVerification": {
+      "description": "Notificações de login e redefinições de senha são enviadas para este endereço.",
+      "noEmail": "Nenhum e-mail registrado",
+      "resend": "Reenviar confirmação",
+      "sentToast": "E-mail de verificação enviado",
+      "title": "Verificação de e-mail",
+      "verified": "Verificado"
+    },
+    "events": {
+      "failed": "Falha",
+      "locked": "Bloqueado",
+      "logout": "Sair",
+      "mfaChallenge": "Solicitação de MFA",
+      "mfaFailed": "Falha no MFA",
+      "mfaSuccess": "Sucesso no MFA",
+      "passwordReset": "Redefinição de senha",
+      "success": "Sucesso"
+    },
+    "lockout": {
+      "failedAttemptsLabel": "Tentativas malsucedidas:",
+      "goodStanding": "A conta está em situação regular.",
+      "lockedUntil": "Bloqueado até {{time}}",
+      "title": "Bloqueio de conta"
+    },
+    "notifications": {
+      "description": "Você receberá e-mails sobre novos logins, alterações na 2FA, novos tokens e atividades suspeitas.",
+      "items": {
+        "failedSignin": "Tentativas repetidas de login malsucedidas",
+        "newSignin": "Login a partir de um novo dispositivo ou local",
+        "passwordChanged": "Senha ou e-mail alterado",
+        "recoveryUsed": "Código de recuperação usado",
+        "tokenCreated": "Novo token de acesso pessoal criado",
+        "twoFaChanged": "2FA ativada ou desativada"
+      },
+      "manageChannels": "Gerencie os canais de entrega nas suas <link>preferências de perfil</link>.",
+      "title": "Notificações de segurança"
+    },
+    "overview": {
+      "activeSessions": "Sessões ativas",
+      "failedLogins30d": "Logins malsucedidos (30d)",
+      "off": "Desativado",
+      "on": "Ativado",
+      "securityScore": "Pontuação de segurança",
+      "twoFactorAuth": "Autenticação de dois fatores"
+    },
+    "password": {
+      "confirmPassword": "Confirmar senha",
+      "description": "Use uma senha forte e única (12+ caracteres, letras maiúsculas/minúsculas, símbolos).",
+      "minLengthToast": "A senha deve ter pelo menos 12 caracteres",
+      "mismatchToast": "As senhas não coincidem",
+      "newPassword": "Nova senha",
+      "title": "Senha",
+      "updateAction": "Atualizar senha",
+      "updatedToast": "Senha atualizada"
+    },
+    "policy": {
+      "absoluteSession": "Sessão absoluta (horas)",
+      "accountLockout": "Bloqueio de conta",
+      "description": "Regras corporativas de senha, sessão e bloqueio aplicadas a todos os membros.",
+      "disallowCommon": "Não permitir senhas comuns",
+      "historyCount": "Histórico de senhas lembradas",
+      "idleTimeout": "Tempo limite de inatividade (min)",
+      "lockoutDuration": "Duração do bloqueio (min)",
+      "maxFailedAttempts": "Máximo de tentativas malsucedidas",
+      "passwordRequirements": "Requisitos de senha",
+      "require2fa": "Exigir 2FA para todos os membros",
+      "requireLowercase": "Exigir letra minúscula",
+      "requireNumber": "Exigir número",
+      "requireSymbol": "Exigir símbolo",
+      "requireUppercase": "Exigir maiúscula",
+      "rotationDays": "Rotação (dias)",
+      "saveAction": "Salvar política",
+      "savedToast": "Política de senha salva",
+      "selectOrg": "Selecione uma organização para configurar a política.",
+      "sessionLimits": "Limites de sessão",
+      "title": "Política de Segurança da Organização",
+      "minLength_one": "Comprimento mínimo: {{count}}",
+      "minLength_many": "Comprimento mínimo: {{count}}",
+      "minLength_other": "Comprimento mínimo: {{count}}"
+    },
+    "sessions": {
+      "columns": {
+        "device": "Dispositivo",
+        "ip": "IP",
+        "lastActive": "Última atividade",
+        "status": "Status"
+      },
+      "description": "Logins ativos em dispositivos. Revogue qualquer um que você não reconheça.",
+      "empty": "Nenhuma sessão registrada ainda.",
+      "itemLabel": "sessões",
+      "signOutOthers": "Sair de outros dispositivos",
+      "title": "Sessões e Dispositivos",
+      "unknownDevice": "Desconhecido",
+      "revokedToast_one": "{{count}} sessão revogada",
+      "revokedToast_many": "{{count}} sessões revogadas",
+      "revokedToast_other": "{{count}} sessões revogadas"
+    },
+    "statuses": {
+      "active": "Ativo",
+      "expired": "Expirado",
+      "revoked": "Revogado"
+    },
+    "subtitle": "Gerencie a segurança da conta, sessões, tokens e políticas corporativas",
+    "tabs": {
+      "account": "Conta",
+      "activity": "Atividade",
+      "alerts": "Alertas",
+      "enterprise": "Corporativo",
+      "policy": "Política",
+      "sessions": "Sessões",
+      "tokens": "Tokens"
+    },
+    "title": "Central de Segurança",
+    "tokens": {
+      "columns": {
+        "expires": "Expira",
+        "lastUsed": "Último uso",
+        "name": "Nome",
+        "prefix": "Prefixo",
+        "scopes": "Escopos"
+      },
+      "copyNowDesc": "Esta é a única vez que você verá o token completo. Armazene-o em um gerenciador de segredos.",
+      "copyNowTitle": "Copie seu token agora",
+      "createAction": "Criar token",
+      "createTitle": "Criar token de acesso pessoal",
+      "description": "Tokens de API vinculados ao seu usuário. Trate-os como senhas.",
+      "done": "Concluído",
+      "empty": "Nenhum token ainda.",
+      "expiresInLabel": "Expira em (dias, vazio = nunca)",
+      "namePlaceholder": "Pipeline de CI",
+      "nameRequiredToast": "Dê um nome ao token",
+      "never": "Nunca",
+      "newButton": "Novo token",
+      "revoke": "Revogar",
+      "scopes": {
+        "admin": "admin",
+        "delete": "excluir",
+        "read": "leitura",
+        "write": "escrita"
+      },
+      "scopesLabel": "Escopos",
+      "title": "Tokens de Acesso Pessoal",
+      "tokenNameLabel": "Nome do token"
+    },
+    "twoFa": {
+      "codesRegeneratedToast": "Novos códigos de recuperação gerados",
+      "copiedAllToast": "Todos os códigos copiados",
+      "copyAll": "Copiar tudo",
+      "description": "Exigir uma senha única baseada em tempo de um aplicativo autenticador no login.",
+      "disable": "Desativar",
+      "disableAction": "Desativar 2FA",
+      "disableConfirmDesc": "Isso removerá a necessidade de inserir um código único ao iniciar sessão.",
+      "disableConfirmTitle": "Desativar autenticação de dois fatores?",
+      "enableAction": "Ativar 2FA",
+      "enabledToast": "Autenticação de dois fatores ativada",
+      "enter6DigitToast": "Insira o código de 6 dígitos",
+      "newRecoveryCodes": "Novos códigos de recuperação",
+      "otpLabel": "Insira o código de 6 dígitos",
+      "recoveryAlertDesc": "Cada código pode ser usado uma vez caso você perca o acesso ao seu aplicativo autenticador. Guarde-os em um local seguro.",
+      "recoveryAlertTitle": "Salve seus códigos de recuperação",
+      "savedThem": "Eu os salvei",
+      "secretKeyLabel": "Chave secreta",
+      "setupDesc": "Escaneie o QR code no seu aplicativo autenticador ou insira a chave secreta manualmente.",
+      "setupTitle": "Configurar autenticador",
+      "title": "Autenticação de dois fatores",
+      "verifiedAt": "Verificado em {{time}}",
+      "verifyAndEnable": "Verificar e ativar"
+    }
+  },
+  "securitySection": {
+    "activeSessions": {
+      "description": "Saia do <brand /> em todos os dispositivos onde você está conectado atualmente.",
+      "signingOut": "Saindo",
+      "submit": "Sair de todos os dispositivos",
+      "title": "Sessões ativas"
+    },
+    "autoSignOut": {
+      "ariaLabel": "Atraso para saída automática",
+      "description": "Encerre sua sessão automaticamente após um período de inatividade neste dispositivo.",
+      "options": {
+        "15m": "15 min",
+        "1h": "1 hora",
+        "30m": "30 min",
+        "4h": "4 horas",
+        "off": "Desativado"
+      },
+      "title": "Saída automática",
+      "trustCheckbox": "Confiar neste dispositivo — nunca sair automaticamente aqui (apenas dispositivos privados)",
+      "trustedToast": "Este dispositivo é confiável",
+      "untrustedToast": "Este dispositivo não é mais confiável"
+    },
+    "changePassword": {
+      "confirmLabel": "Confirmar senha",
+      "description": "Use pelo menos 8 caracteres. As senhas são criptografadas em nossos servidores — nunca vemos o valor original.",
+      "newLabel": "Nova senha",
+      "submit": "Atualizar senha",
+      "title": "Alterar senha",
+      "updating": "Atualizando"
+    },
+    "toasts": {
+      "passwordError": "Não foi possível atualizar a senha",
+      "passwordUpdated": "Senha atualizada",
+      "signedOutAll": "Sessão encerrada em todos os dispositivos",
+      "signOutError": "Não foi possível sair de todos os dispositivos"
+    },
+    "validation": {
+      "minLength": "Pelo menos 8 caracteres",
+      "mismatch": "As senhas não coincidem"
+    }
+  },
+  "taskReminders": {
+    "deliveryChannels": "Canais de entrega",
+    "description": "Receba notificações antes que as tarefas do CRM e de projetos atribuídas a você (ou criadas por você) vençam, e quando elas ultrapassarem a data de vencimento. Os prazos de projetos alertam às 09:00 no fuso horário da organização. Executado a cada 5 minutos.",
+    "emailAria": "Lembretes de tarefa por e-mail",
+    "emailDescription": "Envia antes e no momento do vencimento para o e-mail do seu perfil através da conta Resend conectada ao espaço de trabalho da tarefa.",
+    "emailTitle": "Lembrete por e-mail",
+    "emailUnavailableNotice": "Lembretes por e-mail precisam de uma atualização de banco de dados. Outras configurações de lembrete ainda podem ser salvas.",
+    "enableDescription": "Interruptor principal. Desative para pausar todos os alertas de tarefa sem perder as configurações.",
+    "enableTitle": "Ativar lembretes de tarefa",
+    "inAppDescription": "Exibe no menu de sino e na página de notificações.",
+    "inAppTitle": "Notificação no aplicativo",
+    "lead": {
+      "m0": "No momento do vencimento",
+      "m10080": "1 semana antes",
+      "m1440": "1 dia antes",
+      "m15": "15 minutos antes",
+      "m240": "4 horas antes",
+      "m2880": "2 dias antes",
+      "m30": "30 minutos antes",
+      "m60": "1 hora antes"
+    },
+    "notifyOverdueDescription": "Alertas aos 15 min, 1 h, 4 h e 1 dia após o vencimento (a menos que você defina um intervalo de repetição abaixo).",
+    "notifyOverdueTitle": "Notificar quando uma tarefa estiver atrasada",
+    "overdueTitle": "Alertas de atraso",
+    "preview": "Visualizar",
+    "remindHint": "Escolha qualquer combinação. Deixe vazio para pular lembretes antes do vencimento.",
+    "remindMeBeforeDue": "Lembrar-me antes do vencimento",
+    "repeatEveryDescription": "Opcional. Minutos entre alertas de atraso repetidos (0 = usar padrões acima).",
+    "repeatEveryTitle": "Repetir a cada",
+    "runScan": "Executar verificação agora",
+    "soundAria": "Tocar som de lembrete de tarefa",
+    "soundDescription": "Toca quando um lembrete de tarefa chega enquanto o aplicativo está aberto.",
+    "soundsLinkHint": "Escolha e visualize um toque em <soundsLink>Sons de notificação</soundsLink>.",
+    "soundTitle": "Tocar um som de lembrete neste navegador",
+    "title": "Lembretes de tarefas",
+    "toasts": {
+      "runFailed": "Falha na execução",
+      "saved": "Lembretes de tarefas salvos",
+      "saveError": "Não foi possível salvar",
+      "scanComplete": "Verificadas {{crm}} tarefas do CRM e {{project}} do projeto · {{alerts}} alertas do app · {{emails}} e-mails enviados",
+      "scanCompleteSkipped": "Verificadas {{crm}} tarefas do CRM e {{project}} do projeto · {{alerts}} alertas do app · {{emails}} e-mails enviados · {{skipped}} e-mails ignorados",
+      "deliveryErrors_one": "{{count}} erro de entrega de lembrete",
+      "deliveryErrors_many": "{{count}} erros de entrega de lembretes",
+      "deliveryErrors_other": "{{count}} erros de entrega de lembretes"
+    }
+  },
+  "team": {
+    "actions": {
+      "bulkImport": "Importação em massa",
+      "invite": "Convidar"
+    },
+    "activity": {
+      "desc": "Eventos da equipe, atualizados ao vivo.",
+      "empty": "Nenhuma atividade ainda.",
+      "fullAuditLog": "Log de auditoria completo →",
+      "loadMore": "Carregar mais",
+      "title": "Linha do tempo da atividade"
+    },
+    "auditLog": {
+      "actions": {
+        "accepted": "Aceito",
+        "deleted": "Excluído",
+        "expired": "Expirado",
+        "invite": "Convidar",
+        "resent": "Reenviado",
+        "revoked": "Revogado",
+        "sent": "Enviado"
+      },
+      "allEvents": "Todos os eventos",
+      "byActor": "por {{actor}}",
+      "desc": "Cada convite enviado, reenviado, aceito, revogado ou expirado — com registros de data/hora e quem realizou a ação.",
+      "empty": "Nenhum evento de convite ainda.",
+      "filterPlaceholder": "Filtrar por e-mail ou autor",
+      "systemActor": "Sistema",
+      "title": "Log de auditoria de convites"
+    },
+    "autoInvite": {
+      "activateAria": "Ativar regra",
+      "addedAt": "Adicionado em {{date}}",
+      "addRule": "Adicionar regra",
+      "banner": "Quando alguém se cadastra ou entra com um e-mail <b>verificado</b> em um domínio aprovado, ele é adicionado automaticamente a este espaço de trabalho com a função que você definir. E-mails não verificados são ignorados.",
+      "confirmDelete": {
+        "description": "Novos usuários com um e-mail @{{domain}} não serão mais adicionados automaticamente. Membros existentes não são afetados.",
+        "title": "Remover regra de convite automático?"
+      },
+      "deleteAria": "Excluir regra",
+      "domainLabel": "Domínio",
+      "domainPlaceholder": "empresa.com",
+      "empty": "Nenhuma regra de convite automático ainda.",
+      "loading": "Carregando regras",
+      "pauseAria": "Pausar regra",
+      "pausedBadge": "Pausado",
+      "roleLabel": "Função",
+      "toasts": {
+        "added": "Qualquer pessoa com @{{domain}} entrará automaticamente como {{role}}",
+        "duplicateDomain": "Esse domínio já possui uma regra",
+        "invalidDomain": "Insira um domínio válido, ex: empresa.com",
+        "noRole": "Nenhuma função atribuível está disponível",
+        "removed": "Regra removida"
+      }
+    },
+    "bulkInvite": {
+      "chooseCsv": "Escolher CSV",
+      "clear": "Limpar",
+      "csvFileLabel": "Arquivo CSV",
+      "defaultRoleLabel": "Função padrão",
+      "downloadTemplate": "Baixar modelo",
+      "formatHint": "Formato: <code>email,função</code> — um por linha. A função é opcional; será usada a padrão. A função pode ser qualquer chave/nome de função do sistema ou personalizada.",
+      "pill": {
+        "failed": "Falhou",
+        "invalid": "Inválido",
+        "pending": "Pendente",
+        "sending": "Enviando",
+        "sent": "Enviado",
+        "skipped": "Ignorado"
+      },
+      "removeRowAria": "Remover linha",
+      "retryFailed": "Tentar novamente os falhados",
+      "rowMessages": {
+        "alreadyMember": "Já convidado ou é um membro",
+        "duplicateInFile": "Duplicado no arquivo",
+        "failed": "Falha ao enviar",
+        "invalidEmail": "E-mail inválido",
+        "sent": "Convite enviado"
+      },
+      "sendZero": "Enviar convites",
+      "table": {
+        "detail": "Detalhe",
+        "email": "E-mail",
+        "role": "Função",
+        "status": "Status"
+      },
+      "title": "Convite em massa via CSV",
+      "toasts": {
+        "emptyCsv": "Nenhuma linha encontrada no CSV",
+        "fileTooLarge": "Arquivo muito grande — máximo de 1MB",
+        "finished": "Convite em massa concluído",
+        "noPermission": "Você não tem permissão para convidar membros",
+        "noRole": "Nenhuma função atribuível disponível"
+      },
+      "sendCount_one": "Enviar {{count}} convite",
+      "sendCount_many": "Enviar {{count}} convites",
+      "sendCount_other": "Enviar {{count}} convites",
+      "stats": {
+        "failed_one": "{{count}} falhou",
+        "failed_many": "{{count}} falharam",
+        "failed_other": "{{count}} falharam",
+        "invalid_one": "{{count}} inválido",
+        "invalid_many": "{{count}} inválidos",
+        "invalid_other": "{{count}} inválidos",
+        "pending_one": "{{count}} pendente",
+        "pending_many": "{{count}} pendentes",
+        "pending_other": "{{count}} pendentes",
+        "sent_one": "{{count}} enviado",
+        "sent_many": "{{count}} enviados",
+        "sent_other": "{{count}} enviados",
+        "skipped_one": "{{count}} ignorado",
+        "skipped_many": "{{count}} ignorados",
+        "skipped_other": "{{count}} ignorados",
+        "total_one": "{{count}} total",
+        "total_many": "{{count}} total",
+        "total_other": "{{count}} total"
+      }
+    },
+    "directory": {
+      "columns": {
+        "email": "E-mail",
+        "lastActive": "Última atividade",
+        "member": "Membro",
+        "role": "Função",
+        "status": "Status"
+      },
+      "filterActive": "Ativo",
+      "filterAll": "Todos os membros",
+      "filterSuspended": "Suspenso",
+      "noMatches": "Nenhum resultado encontrado.",
+      "searchPlaceholder": "Pesquisar por nome, e-mail ou função",
+      "filters": "Filtros",
+      "clearFilters": "Limpar filtros",
+      "filterOnline_one": "Online agora ({{count}})",
+      "filterOnline_many": "Online agora ({{count}})",
+      "filterOnline_other": "Online agora ({{count}})"
+    },
+    "invitations": {
+      "cancelFailed": "Falha ao cancelar",
+      "cancelledToast": "Convite cancelado",
+      "copiedToast": "Link de convite copiado",
+      "copyFailedToast": "Não foi possível copiar o link",
+      "copyLink": "Copiar link",
+      "emptyHistory": "Nada por aqui ainda.",
+      "emptyPending": "Nenhum convite pendente.",
+      "historyDesc": "Convites aceitos, revogados e expirados.",
+      "historyTitle": "Histórico",
+      "pendingDesc": "Convites aguardando aceitação.",
+      "regenerateFailed": "Não foi possível regenerar o link de convite",
+      "regenerateLink": "Regenerar link",
+      "roleExpires": "{{role}} · expira em {{date}}",
+      "status": {
+        "accepted": "aceito",
+        "expired": "expirado",
+        "pending": "pendente",
+        "revoked": "revogado"
+      },
+      "statusWithTime": "{{status}} {{time}}",
+      "pendingTitle_one": "Pendente ({{count}})",
+      "pendingTitle_many": "Pendentes ({{count}})",
+      "pendingTitle_other": "Pendentes ({{count}})"
+    },
+    "inviteDialog": {
+      "createdToast": "Convite criado — link copiado para a área de transferência",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "teammate@company.com",
+      "expiryHint": "Links de convite expiram após 14 dias. Compartilhe o link copiado por e-mail ou chat.",
+      "noPermission": "Você não tem permissão para convidar membros",
+      "noRole": "Nenhuma função atribuível disponível",
+      "roleLabel": "Função",
+      "sendFailed": "Não foi possível enviar o convite",
+      "submit": "Enviar convite",
+      "title": "Convidar um colega de equipe"
+    },
+    "loading": "Carregando equipe",
+    "member": {
+      "actionFailed": "A ação falhou",
+      "actionsAria": "Ações do membro",
+      "confirmReactivateDesc": "Eles recuperarão o acesso com a função existente.",
+      "confirmReactivateTitle": "Reativar membro?",
+      "confirmRemoveDesc": "Eles perderão o acesso a este espaço de trabalho imediatamente.",
+      "confirmRemoveTitle": "Remover {{name}}?",
+      "confirmSuspendDesc": "Eles perderão o acesso aos dados do espaço de trabalho até serem reativados. A função e o histórico deles serão preservados.",
+      "confirmSuspendTitle": "Suspender membro?",
+      "confirmTransferDesc": "Você será rebaixado para administrador. Isso não poderá ser desfeito por você posteriormente.",
+      "confirmTransferTitle": "Transferir propriedade do espaço de trabalho?",
+      "reactivate": "Reativar",
+      "reactivatedToast": "Membro reativado",
+      "removedToast": "Membro removido",
+      "removeFromWorkspace": "Remover do espaço de trabalho",
+      "roleUpdatedToast": "Função atualizada",
+      "suspendAccess": "Suspender acesso",
+      "suspendedToast": "Membro suspenso",
+      "thisMember": "este membro",
+      "transferOwnership": "Transferir propriedade",
+      "transferredToast": "Propriedade transferida",
+      "unnamed": "Sem nome",
+      "updateFailed": "A atualização falhou"
+    },
+    "never": "Nunca",
+    "roleSelect": {
+      "custom": "Personalizado",
+      "loading": "Carregando funções…",
+      "placeholder": "Selecionar função",
+      "system": "Sistema"
+    },
+    "status": {
+      "offline": "offline",
+      "online": "online",
+      "suspended": "suspenso"
+    },
+    "tabs": {
+      "activity": "Atividade",
+      "autoInvite": "Convite automático",
+      "directory": "Diretório",
+      "invitations": "Convites",
+      "inviteLog": "Registro de convites"
+    },
+    "title": "Equipe",
+    "subtitle_one": "{{count}} membro · {{workspace}}",
+    "subtitle_many": "{{count}} membros · {{workspace}}",
+    "subtitle_other": "{{count}} membros · {{workspace}}"
+  },
+  "themes": {
+    "actions": {
+      "activate": "Ativar",
+      "browseThemes": "Explorar temas",
+      "deactivateTitle": "Desativar — voltar ao visual padrão",
+      "deleteTitle": "Excluir tema",
+      "newTheme": "Novo tema",
+      "reactivate": "Reativar",
+      "saveTheme": "Salvar tema",
+      "useDefaultLook": "Usar visual padrão"
+    },
+    "badges": {
+      "editing": "Editando",
+      "live": "Ativo",
+      "unsaved": "Alterações não salvas"
+    },
+    "brandColors": {
+      "accentAria": "Cor de destaque {{label}}",
+      "accessibleAlternatives": "Alternativas acessíveis no seu tom",
+      "accessiblePresets": "Predefinições acessíveis",
+      "brandAccentDesc": "Uma cor de destaque aplicada a realces, comércio, Social Studio e cartões digitais.",
+      "brandAccentTitle": "Acento da marca",
+      "brandColorDesc": "A cor primária para botões, navegação e gradientes do tema.",
+      "brandColorTitle": "Cor da marca",
+      "contrastPass": "O contraste atende ao WCAG AA",
+      "contrastTight": "Utilizável, mas o contraste é limitado",
+      "contrastUnsafe": "Variantes acessíveis serão aplicadas",
+      "preview": "Visualização",
+      "primaryColorLabel": "Cor primária",
+      "wcagVerified": "Verificado pelo WCAG AA"
+    },
+    "deleteConfirm": {
+      "confirm": "Excluir tema",
+      "description": "\"{{name}}\" será excluído permanentemente. Isso não pode ser desfeito.",
+      "title": "Excluir este tema?"
+    },
+    "discardConfirm": {
+      "confirm": "Descartar alterações",
+      "newThemeDesc": "\"{{name}}\" tem edições que não foram salvas. Iniciar um novo tema irá descartá-las.",
+      "switchDesc": "\"{{name}}\" tem edições que não foram salvas. Alternar agora irá descartá-las.",
+      "title": "Descartar alterações não salvas?"
+    },
+    "editor": {
+      "descriptionPlaceholder": "Descrição (opcional)",
+      "editingExisting": "Editando tema",
+      "editingNew": "Editando novo tema (ainda não salvo)",
+      "namePlaceholder": "Nome do tema",
+      "livePreview": "Pré-visualização ao vivo",
+      "back": "Todos os temas",
+      "saveAndActivate": "Salvar e ativar",
+      "notFound": "Este tema não existe ou foi excluído.",
+      "previewTitle": "Pré-visualização",
+      "leaveConfirm": "Há alterações não salvas. Sair sem salvar?",
+      "preview": {
+        "dashboard": "Painel",
+        "inbox": "Caixa de entrada",
+        "contacts": "Contatos",
+        "cardTitle": "Receita deste mês",
+        "cardBody": "12 novos leads hoje",
+        "badge": "Novo",
+        "primary": "Botão principal",
+        "secondary": "Secundário",
+        "search": "Buscar…"
+      }
+    },
+    "email": {
+      "description": "Aplicado aos e-mails automáticos enviados pela sua conta de e-mail conectada: avisos de agendamento, lembretes de tarefas e e-mails de fluxos de trabalho e faturas.",
+      "emailLogo": "Logotipo do e-mail",
+      "footerLabel": "Rodapé do e-mail",
+      "fromName": "Nome do remetente",
+      "fromNamePlaceholder": "Equipe Acme",
+      "headerColor": "Cor do cabeçalho do e-mail",
+      "primaryColor": "Cor primária do e-mail",
+      "title": "Identidade visual do e-mail"
+    },
+    "groups": {
+      "brandTouchpoints": "Pontos de contato da marca",
+      "visualDesign": "Design visual"
+    },
+    "identity": {
+      "brandName": "Nome da marca",
+      "brandNamePlaceholder": "Acme Inc",
+      "description": "Logotipo, favicon e nome da marca deste workspace.",
+      "favicon": "Favicon",
+      "faviconHint": "PNG quadrado, SVG ou ICO",
+      "logoDark": "Logotipo (escuro)",
+      "logoLight": "Logotipo (claro)",
+      "metaDescription": "Meta descrição",
+      "metaTitle": "Meta título",
+      "metaTitlePlaceholder": "Acme — Plataforma de Clientes",
+      "supportEmail": "E-mail de suporte",
+      "supportUrl": "URL de suporte",
+      "title": "Identidade da marca"
+    },
+    "layout": {
+      "borderRadius": "Raio da borda",
+      "dashboardAccent": "Acento do painel",
+      "dashboardBackground": "Fundo do painel",
+      "dashboardTitle": "Tema do painel",
+      "iconsRadiusTitle": "Ícones e raio",
+      "iconStrokeWidth": "Espessura do traço do ícone",
+      "iconStyleLabel": "Estilo do ícone",
+      "iconStyles": {
+        "duotone": "Duotone",
+        "outline": "Contorno",
+        "solid": "Sólido"
+      },
+      "sidebarAccent": "Acento da barra lateral",
+      "sidebarBackground": "Fundo da barra lateral",
+      "sidebarBorder": "Borda da barra lateral",
+      "sidebarForeground": "Primeiro plano da barra lateral",
+      "sidebarTitle": "Tema da barra lateral"
+    },
+    "liveRightNow": "Ao vivo agora: <name>{{name}}</name>. Você está editando um tema diferente — nada muda para os visitantes até que você clique em Ativar.",
+    "loader": {
+      "imageUrl": "URL da imagem de carregamento (para personalizado / logotipo)",
+      "styleLabel": "Estilo do carregador",
+      "styles": {
+        "bar": "Barra de progresso",
+        "custom": "Imagem personalizada",
+        "dots": "Pontos",
+        "logo": "Logotipo animado",
+        "spinner": "Spinner"
+      },
+      "title": "Carregador"
+    },
+    "login": {
+      "backgroundUrl": "URL da imagem de fundo",
+      "headline": "Título",
+      "headlinePlaceholder": "Bem-vindo de volta à Acme",
+      "layoutLabel": "Layout",
+      "layouts": {
+        "centered": "Cartão centralizado",
+        "minimal": "Minimalista",
+        "split": "Tela dividida"
+      },
+      "subheadline": "Subtítulo",
+      "title": "Página de login"
+    },
+    "marketplace": {
+      "description": "Temas compartilhados e prontos para uso que qualquer pessoa pode ativar. Para personalizar um, crie seu próprio tema — não é possível editar aqui, pois eles são compartilhados com todos os espaços de trabalho que os instalam.",
+      "empty": "Nenhum tema disponível ainda.",
+      "title": "Marketplace de temas"
+    },
+    "modes": {
+      "darkAccent": "Destaque escuro",
+      "darkBackground": "Fundo escuro",
+      "darkPrimary": "Primário escuro",
+      "defaultColorMode": "Modo de cor padrão",
+      "description": "Substituições de cores para o modo padrão e modo escuro para este tema.",
+      "followSystem": "Seguir o sistema",
+      "title": "Escuro e claro"
+    },
+    "myThemes": {
+      "description": "Crie quantos quiser — apenas um fica ativo por vez.",
+      "empty": "Nenhum tema ainda — editando um novo abaixo.",
+      "title": "Meus temas"
+    },
+    "newThemeDefaultName": "Novo tema",
+    "otherColors": {
+      "appBorder": "Borda do aplicativo",
+      "background": "Fundo",
+      "description": "Substituições opcionais. Deixe em branco para usar o visual padrão.",
+      "secondary": "Secundário",
+      "text": "Texto",
+      "title": "Outras cores"
+    },
+    "sections": {
+      "brandColors": "Cores da marca",
+      "email": "E-mail",
+      "identity": "Identidade e logotipos",
+      "layout": "Layout",
+      "login": "Página de login",
+      "modes": "Modo padrão",
+      "otherColors": "Outras cores",
+      "typography": "Tipografia",
+      "colors": "Cores e modo",
+      "areas": "Áreas do app"
+    },
+    "socialHandles": {
+      "description": "Links do rodapé público e contas padrão do Social Studio.",
+      "facebookPage": "Página do Facebook",
+      "title": "Identificadores sociais",
+      "website": "Site"
+    },
+    "themeFallback": "Tema",
+    "thisTheme": "Este tema",
+    "toasts": {
+      "activatedLive": "\"{{name}}\" está ativo agora",
+      "activateFailed": "Não foi possível ativar este tema",
+      "deactivateBeforeDelete": "Desative este tema antes de excluí-lo",
+      "deleted": "Tema excluído",
+      "deleteFailed": "Não foi possível excluir este tema",
+      "marketplaceActivated": "Tema ativado",
+      "marketplaceActivateFailed": "Falha na ativação",
+      "resetFailed": "Não foi possível redefinir o tema",
+      "resetSuccess": "De volta ao visual padrão simples",
+      "saved": "\"{{name}}\" salvo",
+      "saveFailed": "Não foi possível salvar este tema"
+    },
+    "typography": {
+      "baseFontSize": "Tamanho da fonte base",
+      "description": "Escolha na biblioteca do Google Fonts para cada função.",
+      "headingHint": "Títulos de página e cabeçalhos de seção.",
+      "headingLabel": "Fonte de cabeçalho",
+      "monoHint": "Blocos de código e campos técnicos.",
+      "monoLabel": "Fonte mono",
+      "sansHint": "Texto do corpo em todo o app.",
+      "sansLabel": "Fonte sans",
+      "title": "Fontes"
+    },
+    "untitled": "Tema sem título",
+    "brandPage": {
+      "title": "Marca",
+      "subtitle": "Nome do workspace, logotipos, dados de suporte, página de login e e-mails.",
+      "appliesTo": "Sua marca vale para todo o workspace e não muda com o tema ativo.",
+      "publish": "Salvar e publicar",
+      "published": "Marca publicada"
+    },
+    "themesPage": {
+      "title": "Temas",
+      "subtitle": "Cores, tipografia, layout e modo claro ou escuro."
+    },
+    "gallery": {
+      "myThemes": "Meus temas",
+      "myThemesHint": "Apenas um tema fica ativo por vez. Sem tema personalizado ativo, vale o tema padrão.",
+      "defaultName": "Padrão",
+      "defaultDescription": "A aparência integrada. Sempre disponível. Duplique para personalizar.",
+      "locked": "Tema integrado: não pode ser editado nem excluído",
+      "newTheme": "Novo tema",
+      "newThemeHint": "Começa pela aparência padrão",
+      "browse": "Explorar temas",
+      "browseHint": "Instalar um tema adiciona uma cópia editável em Meus temas.",
+      "install": "Instalar",
+      "installed": "{{name}} adicionado a Meus temas",
+      "installFailed": "Não foi possível instalar o tema",
+      "edit": "Editar",
+      "duplicate": "Duplicar",
+      "copyName": "Cópia de {{name}}",
+      "deleteLiveDescription": "\"{{name}}\" está ativo. Ao excluí-lo, o workspace volta ao tema padrão. Isso não pode ser desfeito.",
+      "alreadyInstalled": "Instalado",
+      "allTags": "Todos",
+      "filterByTag": "Filtrar temas por tag"
+    },
+    "colors": {
+      "modeTitle": "Modo",
+      "modeDescription": "O modo em que novos usuários começam. Qualquer pessoa ainda pode alternar entre claro e escuro na barra superior.",
+      "editing": "Editar cores para",
+      "light": "Claro",
+      "dark": "Escuro",
+      "darkHint": "Campos vazios usam a paleta escura integrada. Principal e destaque usam os do modo claro.",
+      "brandTitle": "Cores da marca (escuro)",
+      "primary": "Principal",
+      "primaryHint": "Botões, links e estados ativos.",
+      "accent": "Destaque",
+      "accentHint": "Destaques, selos, comércio e cartões digitais.",
+      "surfacesTitle": "Superfícies",
+      "surfacesDescription": "A página em si: fundo, texto, linhas e áreas secundárias. Vazio usa o padrão.",
+      "backgroundHint": "Atrás de tudo na página.",
+      "textHint": "Texto principal. Vazio: escolhido automaticamente para ler sobre o fundo.",
+      "borderHint": "Linhas, campos e divisores.",
+      "secondaryHint": "Botões secundários, etiquetas e áreas suaves."
+    },
+    "areas": {
+      "lightHint": "Campos vazios mantêm a aparência padrão dessa área.",
+      "darkHint": "Vazio: a cor clara só é mantida se já for escura; caso contrário, vale a paleta escura integrada.",
+      "headerTitle": "Cabeçalho",
+      "headerDescription": "A barra superior com busca, notificações e sua conta.",
+      "background": "Fundo",
+      "textIcons": "Texto e ícones",
+      "bottomBorder": "Borda inferior",
+      "contentTitle": "Área de conteúdo",
+      "contentDescription": "Os cartões de todas as páginas e o painel.",
+      "cardBackground": "Fundo dos cartões",
+      "shapeTitle": "Forma",
+      "shapeDescription": "Arredondamento dos cantos e espessura dos ícones, nos dois modos."
+    },
+    "design": {
+      "menuLabel": "Seções de design visual",
+      "default": "Padrão",
+      "auto": "Auto",
+      "reset": "Redefinir",
+      "groups": {
+        "mode": "Modo",
+        "colors": "Cores",
+        "typography": "Tipografia",
+        "components": "Componentes",
+        "surfaces": "Superfícies",
+        "utilities": "Utilitários"
+      },
+      "sections": {
+        "palette": {
+          "title": "Paleta da marca",
+          "summary": "Principal · secundária · destaque · predefinições"
+        },
+        "text": {
+          "title": "Texto",
+          "summary": "Texto principal e secundário",
+          "description": "Cores de texto usadas em todo o app."
+        },
+        "borders": {
+          "title": "Bordas",
+          "summary": "Bordas principais e secundárias",
+          "description": "Linhas de campos, cartões e divisores."
+        },
+        "background": {
+          "title": "Fundo",
+          "summary": "Cor de fundo da página",
+          "description": "A cor atrás de cada página. Para gradientes, padrões ou imagens, use Superfícies → Conteúdo principal."
+        },
+        "body": {
+          "title": "Corpo",
+          "summary": "Família · peso · tamanhos · espaçamento",
+          "description": "Texto em parágrafos, tabelas, formulários e menus."
+        },
+        "heading": {
+          "title": "Títulos",
+          "summary": "Família · peso · tamanhos · espaçamento",
+          "description": "Títulos de página, seção e cartão. Grande = página, base = seção e cartão, pequeno = títulos menores."
+        },
+        "mono": {
+          "title": "Monoespaçada",
+          "summary": "Código, IDs e números",
+          "description": "Trechos de código, chaves e IDs."
+        },
+        "links": {
+          "title": "Links",
+          "summary": "Cor · hover · peso · sublinhado",
+          "description": "Links de texto dentro do conteúdo."
+        },
+        "sidebar": {
+          "title": "Barra lateral",
+          "summary": "Fundo · texto · estados · borda"
+        },
+        "header": {
+          "title": "Cabeçalho",
+          "summary": "Fundo · texto · estados · borda"
+        },
+        "content": {
+          "title": "Conteúdo",
+          "summary": "Sólido · gradiente · padrão · imagem",
+          "description": "A área onde cada página é desenhada."
+        },
+        "footer": {
+          "title": "Rodapé principal",
+          "summary": "Fundo · texto · links · borda"
+        },
+        "announcement": {
+          "title": "Banner de anúncios",
+          "summary": "Fundo · ícone · texto · CTA · fechar",
+          "description": "Avisos e banners no topo do espaço de trabalho."
+        },
+        "cards": {
+          "title": "Cartões",
+          "summary": "Fundo e borda",
+          "description": "Cartões de todas as páginas. Mantenha-os legíveis sobre fundos ricos."
+        },
+        "buttons": {
+          "title": "Botões",
+          "summary": "Principal · secundário · tamanho · forma",
+          "description": "Cores, espaçamento, tipografia e forma dos botões principais e secundários."
+        },
+        "dropdowns": {
+          "title": "Menus suspensos",
+          "summary": "Painel · hover dos itens · raio",
+          "description": "Menus flutuantes, popovers e linhas de menu."
+        },
+        "selects": {
+          "title": "Seletores",
+          "summary": "Gatilho · borda · estados · tamanho",
+          "description": "Seletores e comboboxes em formulários e barras."
+        },
+        "inbox": {
+          "title": "Chat e confirmações",
+          "summary": "Balões enviados · ticks visto/não visto",
+          "description": "Personalize as cores dos balões de envio e das marcas de visto e não visto."
+        },
+        "radius": {
+          "title": "Raio",
+          "summary": "Raio base e controles compartilhados",
+          "description": "Vazio usa o raio base. Cartões, botões, abas, menus e seletores configuram o raio em Componentes."
+        },
+        "shadows": {
+          "title": "Sombras",
+          "summary": "Profundidade para campos, áreas de texto e emblemas",
+          "description": "Cartões, botões, abas, menus e seletores configuram a sombra em Componentes."
+        },
+        "overlays": {
+          "title": "Sobreposições",
+          "summary": "Diálogo · gaveta · aviso"
+        },
+        "tabs": {
+          "title": "Abas",
+          "summary": "Estilo da lista e das abas",
+          "description": "Listas de abas em todas as páginas."
+        },
+        "behaviour": {
+          "title": "Foco e movimento",
+          "summary": "Foco · movimento · densidade · rolagem"
+        },
+        "extras": {
+          "title": "Dicas e tabelas",
+          "summary": "Dica e linhas da tabela"
+        },
+        "contrast": {
+          "title": "Verificação de contraste",
+          "summary": "Verificação WCAG de cada cor de texto"
+        },
+        "general": {
+          "title": "Geral",
+          "summary": "Nome, descrição, status, importar e exportar"
+        },
+        "preview": {
+          "title": "Pré-visualização",
+          "summary": "O tema final em claro e escuro"
+        }
+      },
+      "modeBar": {
+        "editing": "Editando",
+        "light": "Claro",
+        "dark": "Escuro",
+        "system": "Sistema",
+        "lightHint": "Valores do modo claro. Campos vazios mantêm a aparência padrão.",
+        "darkHint": "Valores do modo escuro. Vazio: tamanhos, fontes e cores da marca seguem o claro; as demais cores usam a paleta escura integrada.",
+        "systemHint": "Sistema segue o dispositivo de cada pessoa. Este dispositivo está no modo {{mode}}, então você edita esses valores."
+      },
+      "colors": {
+        "presetsTitle": "Paletas predefinidas",
+        "presetsHint": "Um clique define principal, secundária, destaque, suave e realce para este modo.",
+        "paletteTitle": "Paleta",
+        "paletteHint": "Usada por todos os componentes do app.",
+        "primary": "Principal",
+        "primaryHint": "Botões, links e estados ativos.",
+        "accent": "Destaque",
+        "accentHint": "Destaques, selos e foco.",
+        "secondary": "Secundária",
+        "secondaryHint": "Botões secundários e etiquetas.",
+        "muted": "Suave",
+        "mutedHint": "Preenchimentos suaves: linhas em hover, estados vazios.",
+        "highlight": "Realce",
+        "highlightHint": "Texto selecionado e resultados marcados.",
+        "accessible": "Texto acessível",
+        "accessibleHint": "Se o texto não atender ao WCAG AA no fundo, uma cor legível é usada.",
+        "text": "Texto principal",
+        "textHint": "Parágrafos, rótulos e tabelas.",
+        "textMuted": "Texto secundário",
+        "textMutedHint": "Descrições, dicas e datas.",
+        "contrastPass": "O texto sobre o fundo atende ao WCAG AA.",
+        "contrastFail": "O texto sobre o fundo não atende ao WCAG AA (4.5 : 1). Escolha uma cor mais forte ou ative Texto acessível.",
+        "border": "Borda do app",
+        "borderHint": "Campos, cartões e controles.",
+        "borderSecondary": "Borda secundária",
+        "borderSecondaryHint": "Divisores finos dentro de painéis.",
+        "background": "Fundo",
+        "backgroundHint": "Vazio usa o padrão."
+      },
+      "palettes": {
+        "ocean": "Oceano",
+        "forest": "Floresta",
+        "sunset": "Pôr do sol",
+        "grape": "Uva",
+        "graphite": "Grafite",
+        "teal": "Verde-azulado"
+      },
+      "font": {
+        "family": "Família e peso da fonte",
+        "sizeSm": "Tamanho pequeno",
+        "sizeBase": "Tamanho base",
+        "sizeLg": "Tamanho grande",
+        "sizeUpper": "Tamanho dos rótulos em maiúsculas",
+        "letterSpacing": "Espaçamento entre letras",
+        "lineHeight": "Altura da linha"
+      },
+      "link": {
+        "color": "Cor",
+        "hoverColor": "Cor no hover",
+        "size": "Tamanho",
+        "transform": "Transformação",
+        "letterSpacing": "Espaçamento entre letras",
+        "underline": "Sublinhado",
+        "family": "Família e peso da fonte",
+        "transforms": {
+          "none": "Nenhuma",
+          "uppercase": "MAIÚSCULAS",
+          "lowercase": "minúsculas",
+          "capitalize": "Capitalizar"
+        },
+        "underlines": {
+          "always": "Sempre",
+          "hover": "No hover",
+          "none": "Nunca"
+        }
+      },
+      "area": {
+        "backgroundTitle": "Fundo",
+        "backgroundHint": "Cor sólida, gradiente, gradiente animado, padrão ou imagem. O texto fica legível automaticamente, a menos que você o defina.",
+        "textTitle": "Texto e ícones",
+        "text": "Texto",
+        "textHint": "Vazio: escolhido para ler sobre o fundo.",
+        "icon": "Ícones",
+        "accent": "Destaque",
+        "accentHint": "Cor do item ativo quando não há cores de ativo.",
+        "statesTitle": "Hover e ativo",
+        "statesHint_sidebar": "Itens de navegação ao passar o cursor e quando selecionados.",
+        "statesHint_header": "Botões do cabeçalho ao passar o cursor e quando abertos.",
+        "hoverBg": "Fundo no hover",
+        "hoverText": "Texto no hover",
+        "activeBg": "Fundo ativo",
+        "activeText": "Texto ativo",
+        "borderTitle": "Borda",
+        "borderSide": "Cor da borda lateral",
+        "borderBottom": "Cor da borda inferior",
+        "borderTop": "Cor da borda superior",
+        "borderWidth": "Espessura da borda",
+        "sizeTitle": "Largura",
+        "sidebarWidth": "Largura da barra lateral",
+        "sidebarWidthHint": "Largura expandida padrão no desktop (200px–480px). Também é possível arrastar a borda.",
+        "buttonsTitle": "Botões",
+        "buttonsHint": "Botões e botões de ícone nesta área.",
+        "buttonBg": "Fundo do botão",
+        "buttonText": "Texto do botão",
+        "buttonHoverBg": "Fundo do botão no hover",
+        "buttonHoverText": "Texto do botão no hover"
+      },
+      "announcement": {
+        "textIconTitle": "Texto e ícone",
+        "textIconHint": "Título, texto da mensagem, cor do ícone e fundo opcional.",
+        "titleText": "Cor do título",
+        "bodyText": "Texto da mensagem",
+        "iconBg": "Fundo do ícone",
+        "ctaTitle": "Link e botão de ação",
+        "ctaHint": "Estilize a ação como link, botão ou pílula e personalize as cores.",
+        "ctaStyle": "Estilo da ação",
+        "ctaStyles": {
+          "auto": "Seguir configuração do anúncio",
+          "link": "Link de texto",
+          "button": "Botão",
+          "pill": "Botão pílula"
+        },
+        "linkColor": "Cor do link",
+        "linkHoverColor": "Cor do link no hover",
+        "dismissTitle": "Botão fechar",
+        "dismissColor": "Cor do ícone fechar",
+        "dismissHoverBg": "Fundo no hover",
+        "dismissHoverColor": "Ícone no hover",
+        "shapeTitle": "Borda e espaçamento",
+        "paddingX": "Espaçamento horizontal",
+        "paddingY": "Espaçamento vertical"
+      },
+      "bg": {
+        "types": {
+          "flat": "Sólido",
+          "gradient": "Gradiente",
+          "animated": "Animado",
+          "pattern": "Padrão",
+          "image": "Imagem"
+        },
+        "color": "Cor",
+        "stop": "Cor {{n}}",
+        "kind": "Forma",
+        "linear": "Linear",
+        "radial": "Radial",
+        "angle": "Ângulo",
+        "speed": "Duração do ciclo",
+        "reducedMotion": "A animação para quem ativa movimento reduzido.",
+        "patterns": {
+          "dots": "Pontos",
+          "grid": "Grade",
+          "diagonal": "Diagonal",
+          "cross": "Cruz",
+          "waves": "Ondas",
+          "checker": "Xadrez",
+          "zigzag": "Zigue-zague",
+          "triangles": "Triângulos",
+          "circles": "Círculos",
+          "plus": "Mais",
+          "lines": "Linhas",
+          "hexagons": "Hexágonos"
+        },
+        "baseColor": "Cor base",
+        "patternColor": "Cor do padrão",
+        "scale": "Tamanho do bloco",
+        "opacity": "Intensidade do padrão",
+        "uploadPattern": "Ou envie um bloco de padrão",
+        "uploadHint": "PNG, JPG, WEBP ou SVG, até 5 MB.",
+        "images": {
+          "aurora": "Aurora",
+          "sunset": "Pôr do sol",
+          "ocean": "Oceano",
+          "peaks": "Picos",
+          "mesh": "Malha",
+          "midnight": "Meia-noite"
+        },
+        "uploadImage": "Ou envie uma imagem",
+        "fit": "Ajuste",
+        "fits": {
+          "cover": "Cobrir",
+          "contain": "Conter",
+          "repeat": "Repetir"
+        },
+        "blendTitle": "Mistura de cor (opcional)",
+        "blendHint": "Uma camada de cor sobre o padrão ou a imagem para manter o texto legível.",
+        "blendColor": "Cor da mistura",
+        "blendOpacity": "Intensidade da mistura",
+        "blendMode": "Modo de mistura"
+      },
+      "shadows": {
+        "none": "Nenhuma",
+        "xs": "Muito pequena",
+        "sm": "Pequena",
+        "md": "Média",
+        "lg": "Grande",
+        "xl": "Muito grande"
+      },
+      "overlay": {
+        "background": "Fundo",
+        "text": "Texto",
+        "borderColor": "Cor da borda",
+        "borderWidth": "Espessura da borda",
+        "radius": "Raio dos cantos",
+        "shadow": "Sombra",
+        "backdropColor": "Cor do fundo atrás",
+        "backdropOpacity": "Escurecer fundo",
+        "backdropBlur": "Desfoque do fundo"
+      },
+      "utilities": {
+        "cardBackground": "Fundo dos cartões",
+        "cardBorder": "Borda dos cartões",
+        "cardBorderWidth": "Espessura da borda",
+        "shapeDepthTitle": "Forma e profundidade",
+        "cornerRadius": "Raio dos cantos",
+        "shadow": "Sombra",
+        "radiusBase": "Raio base",
+        "components": {
+          "button": "Botões",
+          "input": "Campos",
+          "select": "Seletores",
+          "textarea": "Áreas de texto",
+          "card": "Cartões",
+          "dropdown": "Menus e popovers",
+          "tabs": "Listas de abas",
+          "badge": "Selos"
+        },
+        "dialogTitle": "Modal e diálogo",
+        "dialogHint": "Janelas pop-up e confirmações.",
+        "drawerTitle": "Gaveta e painel lateral",
+        "drawerHint": "Painéis que deslizam da lateral ou de baixo.",
+        "toastTitle": "Notificações",
+        "toastHint": "Mensagens curtas no canto.",
+        "toastSuccess": "Cor de sucesso",
+        "toastError": "Cor de erro",
+        "toastWarning": "Cor de alerta",
+        "toastInfo": "Cor de informação",
+        "focusTitle": "Anel de foco",
+        "focusHint": "O contorno que quem usa teclado vê no controle focado.",
+        "focusColor": "Cor",
+        "focusWidth": "Espessura",
+        "focusOffset": "Afastamento",
+        "motionTitle": "Movimento e densidade",
+        "motionSpeed": "Velocidade da animação",
+        "speeds": {
+          "fast": "Rápida",
+          "normal": "Normal",
+          "slow": "Lenta",
+          "none": "Desativada"
+        },
+        "density": "Densidade",
+        "densities": {
+          "compact": "Compacta",
+          "comfortable": "Confortável",
+          "spacious": "Espaçosa"
+        },
+        "disabledOpacity": "Opacidade desativado",
+        "scrollbarTitle": "Barra de rolagem e ícones",
+        "scrollbarWidth": "Barra de rolagem",
+        "scrollbars": {
+          "auto": "Padrão",
+          "thin": "Fina",
+          "none": "Oculta"
+        },
+        "scrollbarColor": "Cor da barra",
+        "iconStroke": "Espessura dos ícones",
+        "tooltipTitle": "Dicas",
+        "tooltipBg": "Fundo",
+        "tooltipText": "Texto",
+        "tooltipRadius": "Raio dos cantos",
+        "tableTitle": "Linhas da tabela",
+        "tableHover": "Linha no hover",
+        "tableStripe": "Linhas alternadas"
+      },
+      "buttons": {
+        "primaryTitle": "Botão principal",
+        "primaryBg": "Fundo",
+        "primaryText": "Texto",
+        "primaryHoverBg": "Fundo no hover",
+        "secondaryTitle": "Botão secundário",
+        "secondaryBg": "Fundo",
+        "secondaryText": "Texto",
+        "secondaryBorder": "Cor da borda",
+        "secondaryHoverBg": "Fundo no hover",
+        "lightTitle": "Botão claro e contorno",
+        "lightBg": "Fundo",
+        "lightText": "Texto",
+        "lightBorder": "Cor da borda",
+        "lightHoverBg": "Fundo no hover",
+        "ghostTitle": "Botão fantasma",
+        "ghostText": "Texto",
+        "ghostHoverBg": "Fundo no hover",
+        "ghostHoverText": "Texto no hover",
+        "dangerTitle": "Botão de perigo",
+        "dangerBg": "Fundo",
+        "dangerText": "Texto",
+        "dangerHoverBg": "Fundo no hover",
+        "sizingTitle": "Forma e padrões compartilhados",
+        "sizingHint": "Peso da fonte, borda, raio padrão e sombra compartilhados em botões de texto.",
+        "height": "Altura",
+        "paddingX": "Preenchimento horizontal",
+        "fontSize": "Tamanho da fonte",
+        "fontWeight": "Peso da fonte",
+        "borderWidth": "Espessura da borda",
+        "radius": "Raio dos cantos",
+        "iconRadius": "Raio em botões de ícone",
+        "shadow": "Sombra",
+        "textSizesTitle": "Tamanhos de botão de texto",
+        "textSizesHint": "Ajuste cada tamanho Pro UI individualmente. Vazio mantém a escala padrão.",
+        "iconSizesTitle": "Tamanhos de botão de ícone",
+        "iconSizesHint": "Dimensão quadrada, tamanho do ícone e raio para cada tamanho.",
+        "boxSize": "Tamanho do botão (L × A)",
+        "iconSize": "Tamanho do ícone",
+        "sizeLabels": {
+          "xs": "XS (Muito pequeno)",
+          "sm": "SM (Pequeno)",
+          "md": "MD (Médio)",
+          "default": "Padrão",
+          "lg": "LG (Grande)",
+          "xl": "XL (Extra grande)",
+          "iconXS": "Ícone XS",
+          "iconSM": "Ícone SM",
+          "icon": "Ícone Padrão",
+          "iconMD": "Ícone MD",
+          "iconLG": "Ícone LG"
+        }
+      },
+      "dropdowns": {
+        "panelTitle": "Painel do menu",
+        "background": "Fundo",
+        "text": "Texto",
+        "borderColor": "Cor da borda",
+        "borderWidth": "Espessura da borda",
+        "padding": "Preenchimento do painel",
+        "radius": "Raio dos cantos",
+        "shadow": "Sombra",
+        "itemsTitle": "Itens do menu",
+        "itemHoverBg": "Fundo no hover",
+        "itemHoverText": "Texto no hover",
+        "itemRadius": "Raio do item",
+        "itemFontSize": "Tamanho da fonte"
+      },
+      "selects": {
+        "triggerTitle": "Gatilho",
+        "background": "Fundo",
+        "text": "Texto",
+        "placeholderColor": "Cor do marcador",
+        "borderStatesTitle": "Borda e estados",
+        "borderColor": "Cor da borda",
+        "borderWidth": "Espessura da borda",
+        "hoverBg": "Fundo no hover",
+        "hoverBorderColor": "Borda no hover",
+        "iconColor": "Cor da seta",
+        "sizingTitle": "Tamanho e forma",
+        "height": "Altura",
+        "paddingX": "Preenchimento horizontal",
+        "fontSize": "Tamanho da fonte",
+        "radius": "Raio dos cantos",
+        "shadow": "Sombra"
+      },
+      "inbox": {
+        "bubblesTitle": "Balões de chat enviados",
+        "bubblesHint": "Deixe em branco para seguir a cor primária do tema.",
+        "outgoingBg": "Fundo do balão",
+        "outgoingText": "Texto do balão",
+        "incomingBubblesTitle": "Balões de chat recebidos",
+        "incomingBubblesHint": "Deixe em branco para usar a cor de superfície padrão.",
+        "incomingBg": "Fundo do balão",
+        "incomingText": "Texto do balão",
+        "ticksTitle": "Marcas de visto e não visto",
+        "ticksHint": "Ajustado automaticamente quando vazio para manter o visto visível no balão.",
+        "tickSeenColor": "Visto no balão (lido)",
+        "tickUnseenColor": "Não visto no balão (enviado / entregue)",
+        "listTickSeenColor": "Visto na lista de conversas",
+        "listTickUnseenColor": "Não visto na lista de conversas",
+        "previewLabel": "Verificação de contraste",
+        "contrastLabel": "Contraste do visto",
+        "optimizeContrast": "Otimizar contraste",
+        "bubblePreviewTitle": "Balões de chat",
+        "listPreviewTitle": "Lista de conversas",
+        "sampleMessageIncoming": "Olá! Pode compartilhar os detalhes?",
+        "sampleMessageUnseen": "Entregue, aguardando leitura",
+        "sampleMessageSeen": "Lido pelo contato",
+        "sampleContactSeen": "Conversa vista",
+        "sampleContactUnseen": "Conversa não vista"
+      },
+      "tabs": {
+        "listTitle": "Lista de abas",
+        "style": "Estilo",
+        "styles": {
+          "pill": "Pílula",
+          "underline": "Sublinhado",
+          "boxed": "Com borda"
+        },
+        "listBg": "Fundo da lista",
+        "listPadding": "Preenchimento da lista",
+        "listRadius": "Raio da lista",
+        "gap": "Espaço entre abas",
+        "itemTitle": "Abas",
+        "itemHeight": "Altura",
+        "itemMinWidth": "Largura mínima",
+        "itemPadding": "Preenchimento lateral",
+        "itemFontSize": "Tamanho da fonte",
+        "itemRadius": "Raio",
+        "colorsTitle": "Cores das abas",
+        "activeBg": "Fundo ativo",
+        "activeText": "Texto ativo",
+        "hoverBg": "Fundo no hover",
+        "inactiveText": "Texto inativo"
+      },
+      "preview": {
+        "title": "Pré-visualização",
+        "dashboard": "Painel",
+        "inbox": "Caixa de entrada",
+        "contacts": "Contatos",
+        "search": "Buscar…",
+        "themeToggle": "Tema",
+        "announcementTitle": "Black-Friday 2026 [80% OFF]",
+        "announcementBody": "Divulgue novidades da plataforma, manutenções e atualizações.",
+        "announcementCta": "APROVEITAR AGORA",
+        "overline": "Visão geral",
+        "heading": "Relatório mensal",
+        "body": "Sua equipe respondeu 128 conversas nesta semana. Veja o",
+        "link": "relatório completo",
+        "code": "npm run dev",
+        "primary": "Principal",
+        "secondary": "Secundário",
+        "lightBtn": "Claro",
+        "ghostBtn": "Fantasma",
+        "dangerBtn": "Perigo",
+        "badge": "Novo",
+        "highlight": "Realce",
+        "input": "Campo de texto",
+        "tabA": "Visão geral",
+        "tabB": "Atividade",
+        "tabC": "Ajustes",
+        "dialogTitle": "Diálogo",
+        "dialogBody": "Modais e confirmações.",
+        "toast": "Salvo com sucesso",
+        "selectPlaceholder": "Escolha uma opção",
+        "selectOptionA": "Plano padrão",
+        "selectOptionB": "Plano empresarial",
+        "footerLeft": "Espaço Acme",
+        "footerRight": "v7.4 · Todos os sistemas operacionais",
+        "workspaceName": "SwiftChat",
+        "settings": "Configurações",
+        "newChat": "Nova conversa",
+        "docs": "Docs",
+        "subtitle": "Visualização ao vivo de superfícies, componentes e tipografia.",
+        "mutedBox": "Painel suave",
+        "badgeLive": "Ativo",
+        "disabledBtn": "Desativado",
+        "textareaPlaceholder": "Escreva uma nota interna rápida…",
+        "menuTitle": "Ações rápidas",
+        "menuProfile": "Ver perfil",
+        "menuLanguage": "Idioma",
+        "menuSignOut": "Sair",
+        "tableTitle": "Conversas recentes",
+        "colContact": "Contato",
+        "colStatus": "Status",
+        "colChannel": "Canal",
+        "rowActive": "Ativo",
+        "rowPending": "Pendente",
+        "rowResolved": "Resolvido",
+        "drawerTitle": "Gaveta",
+        "drawerBody": "Detalhes deslizantes.",
+        "tooltipText": "Dica rápida (⌘K)",
+        "toastError": "O webhook precisa de atenção",
+        "footerStatusLink": "Status",
+        "footerSupportLink": "Suporte"
+      },
+      "resetSection": "Redefinir {{section}} ({{mode}})",
+      "contrast": {
+        "title": "Verificação de contraste",
+        "summaryPass": "Todas as cores de texto deste modo são legíveis (WCAG AA, 4.5 : 1).",
+        "sample": "Aa",
+        "fix": "Corrigir",
+        "note": "Só cores hex podem ser medidas. Valores vazios são comparados com a aparência padrão.",
+        "levels": {
+          "aaa": "AAA",
+          "aa": "AA",
+          "large": "Só texto grande",
+          "fail": "Reprovado",
+          "unknown": "Não mensurável"
+        },
+        "pairs": {
+          "bodyText": "Texto sobre a página",
+          "mutedText": "Texto secundário sobre a página",
+          "cardText": "Texto sobre cartões",
+          "primaryButton": "Texto do botão principal",
+          "links": "Links sobre a página",
+          "sidebar": "Texto da barra lateral",
+          "header": "Texto do cabeçalho",
+          "footer": "Texto do rodapé",
+          "announcement": "Texto do banner de anúncios",
+          "sidebarActive": "Item ativo da barra lateral",
+          "headerActive": "Botão ativo do cabeçalho",
+          "footerActive": "Item ativo do rodapé",
+          "tabs": "Aba ativa",
+          "dialog": "Texto do diálogo",
+          "drawer": "Texto da gaveta",
+          "toast": "Texto do aviso",
+          "tooltip": "Texto da dica"
+        },
+        "summaryFail_one": "{{count}} par está abaixo do WCAG AA (4.5 : 1). Use Corrigir ou escolha uma cor mais forte.",
+        "summaryFail_many": "{{count}} pares estão abaixo do WCAG AA (4.5 : 1). Use Corrigir ou escolha cores mais fortes.",
+        "summaryFail_other": "{{count}} pares estão abaixo do WCAG AA (4.5 : 1). Use Corrigir ou escolha cores mais fortes."
+      },
+      "io": {
+        "export": "Exportar",
+        "import": "Importar",
+        "imported": "Arquivo de tema importado. Salve para mantê-lo.",
+        "importFailed": "Esse arquivo não é um tema válido."
+      },
+      "general": {
+        "title": "Detalhes do tema",
+        "description": "Dê nome e descrição ao tema aqui. Depois ajuste Cores, Tipografia, Componentes, Superfícies e Utilitários, e confira o resultado em Pré-visualização.",
+        "name": "Nome",
+        "descriptionLabel": "Descrição",
+        "statusTitle": "Status",
+        "statusLive": "Ativo neste espaço de trabalho.",
+        "statusDraft": "Não está ativo. Use Salvar e ativar para publicá-lo.",
+        "statusNew": "Ainda não salvo.",
+        "livePreviewHint": "Mostra as alterações não salvas em todo o app enquanto você edita.",
+        "fileTitle": "Arquivo de tema",
+        "fileDescription": "Exporte este tema como arquivo JSON ou importe um para substituir o design atual.",
+        "duplicate": "Duplicar",
+        "dangerTitle": "Excluir tema",
+        "dangerDescription": "Remove este tema permanentemente. Se estiver ativo, o espaço volta à aparência padrão.",
+        "tags": "Tags",
+        "tagsHint": "Rótulos para encontrar este tema depois. Pressione Enter para adicionar; até 12.",
+        "tagsPlaceholder": "Adicionar tag…",
+        "removeTag": "Remover tag {{tag}}",
+        "versionTitle": "Versão e changelog",
+        "versionDescription": "Publique uma nova versão ao salvar e veja o que mudou ao longo do tempo.",
+        "versionNew": "Começa em v1.0.0 quando você salvar o tema.",
+        "currentVersion": "Versão atual",
+        "releaseTitle": "Nova versão",
+        "bumpLabel": "Tipo de versão",
+        "bumpPatch": "Patch (pequena correção)",
+        "bumpMinor": "Minor (novo estilo)",
+        "bumpMajor": "Major (grande redesenho)",
+        "releaseNotes": "O que mudou",
+        "releaseNotesPlaceholder": "ex.: Barra lateral mais escura e cards mais arredondados",
+        "releaseHint": "Deixe vazio para salvar sem uma nova versão.",
+        "releaseNext": "Ao salvar, a v{{version}} será publicada.",
+        "historyTitle": "Histórico de alterações",
+        "historyCreated": "Tema criado.",
+        "bumpCustom": "Versão personalizada…",
+        "customVersion": "Número da versão",
+        "customVersionHint": "Use o formato x.y.z, ex.: 2.1.0.",
+        "currentBadge": "Atual",
+        "releaseButton": "Publicar v{{version}}"
+      },
+      "modeMenu": {
+        "label": "{{card}}: editando {{mode}}. Trocar modo ou redefinir",
+        "editingFor": "Editar valores para",
+        "systemNow": "Sistema (agora {{mode}})",
+        "custom": "Tem valores personalizados",
+        "reset": "Redefinir {{card}} ({{mode}})"
+      }
+    }
+  },
+  "vcards": {
+    "history": {
+      "actions": {
+        "created": "Criado",
+        "restored": "Restaurado",
+        "revoked": "Revogado",
+        "updated": "Atualizado"
+      },
+      "changed": "Alterado: {{fields}}",
+      "confirmDescription": "O conteúdo do cartão será revertido para este snapshot. Isso é registrado como uma nova versão, então nada é perdido.",
+      "confirmLabel": "Restaurar",
+      "confirmTitle": "Restaurar versão {{version}}?",
+      "currentBadge": "· atual",
+      "description": "Cada alteração no cartão de {{name}} — atualmente na versão {{version}}.",
+      "empty": "Nenhum histórico registrado ainda.",
+      "loading": "Carregando histórico",
+      "reason": "Motivo: {{reason}}",
+      "restoreButton": "Restaurar esta versão",
+      "restoredToast": "Versão {{version}} restaurada",
+      "restoreError": "Falha ao restaurar versão",
+      "title": "Histórico de auditoria"
+    },
+    "workspaceContext": {
+      "fallbackBadge": "fallback",
+      "fallbackTip": "“{{name}}” não está vinculado à sua organização ativa, portanto, é usado como um fallback. Todos os cartões e versões que você cria aqui são armazenados neste workspace.",
+      "linkedTip": "Cartões e versões são armazenados em “{{name}}”, o workspace vinculado à sua organização ativa.",
+      "noWorkspace": "Nenhum workspace disponível",
+      "resolving": "Resolvendo workspace",
+      "savingTo": "Salvando em {{name}}"
+    }
+  },
+  "whiteLabel": {
+    "adminOnly": "Apenas proprietários e administradores de workspace podem gerenciar a personalização.",
+    "domain": {
+      "description": "Sirva este workspace em seu próprio domínio. Permanece o mesmo, não importa qual tema esteja ativo.",
+      "dnsPoint": "Aponte <code>{{domain}}</code> para o host do seu app e configure esse hostname com seu provedor de hospedagem.",
+      "dnsSetupTitle": "Configuração de DNS",
+      "dnsTxt": "Adicione um registro TXT para <prefix>_swiftchat.{{domain}}</prefix> com o valor <token>swiftchat-verify={{workspaceId}}</token>.",
+      "fieldLabel": "Domínio personalizado",
+      "pendingBadge": "Pendente",
+      "saveBeforeVerify": "Salve as alterações antes de verificar este domínio.",
+      "saveButton": "Salvar domínio",
+      "savedToast": "Domínio salvo",
+      "saveError": "Falha ao salvar",
+      "title": "Domínio personalizado",
+      "verifiedBadge": "Verificado",
+      "verifiedToast": "Domínio verificado",
+      "verifyButton": "Verificar domínio",
+      "verifyError": "Falha na verificação",
+      "verifying": "Verificando"
+    },
+    "fields": {
+      "colorPickerAria": "Seletor de cor {{label}}",
+      "colorPlaceholder": "#111827 ou 220 90% 56%",
+      "customWeight": "Personalizado",
+      "fontPreviewSample": "O rápido raposa marrom pula sobre o cão preguiçoso",
+      "searchFontsCountPlaceholder": "Pesquisar 50+ fontes…",
+      "searchFontsPlaceholder": "Pesquisar Google Fonts…",
+      "weightLabel": "Peso"
+    },
+    "loadingSubtitle": "Temas, cores, identidade da marca e aparência do workspace.",
+    "noWorkspace": "Selecione um workspace antes de editar sua marca.",
+    "subtitle": "Gerencie temas, cores, identidade e aparência do workspace.",
+    "title": "Personalização"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "actions": {
+    "save": "Salvar",
+    "saveChanges": "Salvar alterações",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "create": "Criar",
+    "add": "Adicionar",
+    "remove": "Remover",
+    "confirm": "Confirmar",
+    "back": "Voltar",
+    "next": "Avançar",
+    "retry": "Tentar novamente",
+    "search": "Buscar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "loading": "Carregando…",
+    "saving": "Salvando…",
+    "clear": "Limpar"
+  },
+  "status": {
+    "somethingWrong": "Algo deu errado",
+    "saved": "Salvo",
+    "noResults": "Nenhum resultado",
+    "enabled": "Ativado",
+    "disabled": "Desativado"
+  },
+  "language": {
+    "label": "Idioma",
+    "interface": "Idioma da interface",
+    "platformDefault": "Padrão da plataforma ({{language}})",
+    "noTranslationHint": "A interface está traduzida para: {{languages}}. Nos demais idiomas, a interface aparece em inglês.",
+    "lockedHint": "O administrador definiu o idioma da interface para todos.",
+    "search": "Buscar idiomas",
+    "select": "Selecionar idioma"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema",
+    "current": "Aplicado agora: {{theme}}"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "Não encontramos <code>{{path}}</code>.",
+    "didYouMean": "Você quis dizer",
+    "underscoreHint": "Caminhos que começam com sublinhado (como <code>_authenticated</code>) são segmentos internos de layout — não fazem parte da URL real.",
+    "goTo": "Ir para {{path}}",
+    "home": "Voltar ao início"
+  },
+  "routeError": {
+    "title": "Esta página não carregou",
+    "body": "Algo deu errado ao carregar <code>{{path}}</code>. Tente novamente ou volte ao início.",
+    "reference": "Referência: <ref>{{id}}</ref>",
+    "retry": "Tentar novamente",
+    "home": "Ir para o início"
+  },
+  "platformLocaleHint": "Estas listas mostram o que o administrador da plataforma ativou. Superadministradores podem ativar mais de 100 idiomas, 160 moedas e 400 fusos horários em Admin → Configurações da plataforma → Localização.",
+  "colorPicker": {
+    "openAria": "Abrir seletor de cor",
+    "valueAria": "Valor da cor",
+    "placeholder": "#111827",
+    "saturationAria": "Saturação e brilho da cor",
+    "hueAria": "Matiz",
+    "opacityLabel": "Opacidade",
+    "opacityAria": "Opacidade da cor",
+    "presetsLabel": "Predefinidos",
+    "selectPresetAria": "Selecionar cor {{color}}",
+    "eyedropperAria": "Capturar cor da tela",
+    "clearAria": "Limpar cor",
+    "clear": "Limpar"
+  },
+  "announcementBanner": {
+    "region": "Avisos",
+    "maintenance": "Manutenção programada",
+    "learnMore": "Saiba mais",
+    "dismiss": "Dispensar aviso",
+    "gotIt": "Entendi"
+  }
+}

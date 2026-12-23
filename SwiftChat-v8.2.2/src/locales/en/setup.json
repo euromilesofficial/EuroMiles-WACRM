@@ -1,0 +1,133 @@
+{
+  "steps": {
+    "environment": "Environment",
+    "admin": "Administrator",
+    "branding": "Branding",
+    "system": "System",
+    "saas": "SaaS",
+    "confirm": "Launch"
+  },
+  "header": {
+    "title": "Setup Wizard",
+    "stepCounter": "Step {{current}} of {{total}} · {{label}}"
+  },
+  "probes": {
+    "status": {
+      "pass": "pass",
+      "warn": "warn",
+      "fail": "fail",
+      "info": "info"
+    }
+  },
+  "passwordStrength": {
+    "tooShort": "Too short",
+    "weak": "Weak",
+    "fair": "Fair",
+    "good": "Good",
+    "strong": "Strong",
+    "excellent": "Excellent"
+  },
+  "environment": {
+    "title": "Environment Validation",
+    "description": "Verifying database, storage, and required environment variables.",
+    "scanning": "Scanning environment",
+    "criticalFailed": "One or more critical checks failed. Fix the items above before continuing."
+  },
+  "admin": {
+    "title": "Create Super Administrator",
+    "description": "This account has full control over your installation. Use a strong, unique password.",
+    "existingNotice": "You are signed in as the existing super administrator. Continue to configure this installation.",
+    "fullName": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "confirmPassword": "Confirm password",
+    "passwordsMismatch": "Passwords do not match.",
+    "setupToken": "Setup token",
+    "optional": "(optional)",
+    "setupTokenHelp": "Only needed if the server sets SETUP_BOOTSTRAP_TOKEN. Leave it empty otherwise — this step is open only while the installation has no super administrator at all.",
+    "ready": "Administrator ready",
+    "creating": "Creating",
+    "createButton": "Create administrator",
+    "signInFailed": "Admin created but sign-in failed: {{message}}",
+    "existingAuthHelp": "Already created a Supabase Auth user? Assign that user the superadmin role in the database, then sign in and reopen /setup. Creating a user alone does not grant platform access."
+  },
+  "branding": {
+    "title": "App Identity & Branding",
+    "description": "These settings appear across the app, emails, and PWA install prompts.",
+    "defaultTagline": "The AI-powered WhatsApp CRM",
+    "appName": "App name *",
+    "primaryColor": "Primary color",
+    "pickColor": "Pick color",
+    "tagline": "Tagline (optional)",
+    "logoUrl": "Logo URL (optional)",
+    "faviconUrl": "Favicon URL (optional)",
+    "saved": "Branding saved ✓",
+    "saveButton": "Save branding"
+  },
+  "system": {
+    "title": "System Configuration",
+    "description": "Localization and messaging defaults for your workspace.",
+    "timezone": "Timezone",
+    "selectTimezone": "Select a timezone…",
+    "searchTimezone": "Search city or region…",
+    "timezoneCount_one": "{{count}} IANA timezone",
+    "timezoneCount_other": "{{count}} IANA timezones",
+    "currency": "Currency",
+    "selectCurrency": "Select a currency…",
+    "searchCurrency": "Search code or name…",
+    "currencyCount_one": "{{count}} ISO 4217 currency",
+    "currencyCount_other": "{{count}} ISO 4217 currencies",
+    "dateFormat": "Date format",
+    "dateFormatIso": "2026-07-27 (ISO)",
+    "dateFormatUs": "07/27/2026 (US)",
+    "dateFormatEu": "27/07/2026 (EU)",
+    "defaultLanguage": "Default language",
+    "selectLanguage": "Select a language…",
+    "searchLanguage": "Search language…",
+    "languageCount_one": "{{count}} language",
+    "languageCount_other": "{{count}} languages",
+    "smtpHeading": "Email (SMTP) — optional",
+    "smtpHost": "Host",
+    "smtpPort": "Port",
+    "smtpUsername": "Username",
+    "smtpFromEmail": "From email",
+    "smtpInvalidEmail": "Invalid email address.",
+    "smtpFromName": "From name",
+    "smtpTls": "Use TLS/SSL",
+    "smtpSecretNote": "Passwords are stored via encrypted secrets, not this wizard. Add the SMTP password later in Super Admin → Settings.",
+    "notificationsHeading": "Notifications",
+    "emailNotifications": "Email notifications",
+    "inAppNotifications": "In-app notifications",
+    "saved": "System settings saved ✓",
+    "saveButton": "Save system configuration"
+  },
+  "saas": {
+    "title": "SaaS Settings",
+    "description": "Enable multi-tenant SaaS features. You can change these later in Super Admin.",
+    "enableMode": "Enable SaaS mode",
+    "enableModeDesc": "Public sign-ups, plans, billing surfaces.",
+    "subscriptions": "Subscriptions",
+    "subscriptionsDesc": "Enable Stripe subscription billing.",
+    "multiTenant": "Multi-tenant workspaces",
+    "multiTenantDesc": "Isolate data per organization / workspace.",
+    "defaultPlan": "Default plan",
+    "saved": "SaaS settings saved ✓",
+    "saveButton": "Save SaaS settings"
+  },
+  "confirm": {
+    "title": "Confirm & Launch",
+    "description": "Review your settings, then launch your installation.",
+    "existingAdmin": "Existing super administrator",
+    "appName": "App name",
+    "language": "Language",
+    "smtpHost": "SMTP host",
+    "saasMode": "SaaS mode",
+    "multiTenant": "Multi-tenant",
+    "lockTitle": "Setup will be locked after launch.",
+    "lockBody": "The /setup route becomes inaccessible. Manage these settings from Super Admin.",
+    "launching": "Launching",
+    "finalizing": "Finalizing",
+    "launchButton": "Launch application"
+  }
+}

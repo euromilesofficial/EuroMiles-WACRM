@@ -1,0 +1,2366 @@
+{
+  "page": {
+    "clear": "Clear",
+    "clearAccountFilter": "Clear account filter",
+    "unknownContact": "Unknown contact",
+    "toasts": {
+      "starred": "Starred",
+      "unstarred": "Unstarred",
+      "pinned": "Pinned to top",
+      "unpinned": "Unpinned",
+      "notificationsMuted": "Notifications muted",
+      "notificationsOn": "Notifications on",
+      "markedUnread": "Marked unread",
+      "markUnreadError": "Could not mark unread",
+      "markedResolved": "Marked as resolved",
+      "markedUnsolved": "Marked as unsolved",
+      "reopened": "Reopened",
+      "archived": "Archived",
+      "unarchived": "Unarchived",
+      "markedSpam": "Marked as spam",
+      "notSpam": "Not spam",
+      "movedToTrash": "Moved to trash",
+      "updateError": "Could not update conversation",
+      "openCallError": "Could not open the call's conversation"
+    },
+    "panels": {
+      "team": "Collaboration",
+      "intel": "AI Intelligence",
+      "work": "Work & reminders",
+      "sla": "Assignment & SLA"
+    },
+    "headerActions": {
+      "ariaLabel": "Inbox status and options",
+      "tooltip": "Inbox status & options",
+      "status": "Status",
+      "muteSounds": "Mute inbox sounds",
+      "unmuteSounds": "Turn on inbox sounds",
+      "keyboardShortcuts": "Keyboard shortcuts"
+    },
+    "empty": {
+      "aiAssistantReady": "AI Assistant Ready",
+      "realtimeOnline": "Realtime Online",
+      "title": "Select a conversation",
+      "description": "Choose an active thread from the list on the left to read messages, collaborate with teammates, or send AI-assisted replies.",
+      "greeting": "Good to see you.",
+      "greetingNamed": "Good to see you, {{name}}.",
+      "subtitle": "Your omnichannel inbox for active threads, team handoffs, and AI-assisted replies.",
+      "workflowCards": {
+        "unread": {
+          "title": "Unread",
+          "description": "Jump straight to threads waiting on a reply."
+        },
+        "mine": {
+          "title": "Assigned to me",
+          "description": "Review conversations currently in your queue."
+        },
+        "starred": {
+          "title": "Starred",
+          "description": "Follow up on pinned VIP and flagged chats."
+        },
+        "queue": {
+          "title": "Handoff Queue",
+          "description": "Pick up conversations handed off for review."
+        }
+      },
+      "commandBar": {
+        "placeholder": "Filter conversations by name, phone, or message...",
+        "openNext": "Next thread"
+      },
+      "chips": {
+        "openLatest": "Open next active thread",
+        "triageUnread": "Triage unread messages",
+        "reviewStarred": "Check starred & priority threads",
+        "viewShortcuts": "Show J / K keyboard shortcuts"
+      },
+      "cards": {
+        "ai": {
+          "badge": "AI Powered",
+          "title": "Smart Assistant",
+          "description": "Generate CRM-aware responses in multiple tones and languages with one click."
+        },
+        "omnichannel": {
+          "badge": "Live Sync",
+          "title": "Omnichannel Inbox",
+          "description": "Instant sync with WhatsApp, Live Chat, voice notes, and live audio translation."
+        },
+        "keyboard": {
+          "badge": "Speed",
+          "title": "Keyboard Driven",
+          "description": "Use J & K to jump threads, / to search, and shortcuts to triage at top speed."
+        }
+      },
+      "shortcuts": {
+        "navigate": "Navigate",
+        "allShortcuts": "All shortcuts"
+      }
+    }
+  },
+  "list": {
+    "ariaLabel": "Conversations",
+    "loading": "Loading conversations",
+    "updating": "Updating conversations",
+    "errorTitle": "Could not load conversations",
+    "unknownError": "Unknown error",
+    "retrySync": "Retry sync",
+    "clear": "Clear",
+    "clearSearch": "Clear search",
+    "confirmDelete": "Delete this conversation? This cannot be undone.",
+    "collapseSidebar": "Collapse chat list",
+    "expandSidebar": "Expand chat list",
+    "resizeSidebar": "Resize chat list",
+    "resizeSidebarHint": "Drag to resize · Double-click to reset width",
+    "toasts": {
+      "assigned": "Assigned",
+      "unassigned": "Unassigned",
+      "labelsUpdated": "Labels updated",
+      "exportDownloaded": "Export downloaded",
+      "deleted": "Deleted"
+    },
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "mine": "Mine",
+      "unassigned": "Unassigned",
+      "open": "Open",
+      "pending": "Pending",
+      "resolved": "Resolved",
+      "starred": "Starred",
+      "archived": "Archived",
+      "snoozed": "Snoozed"
+    },
+    "accountStatus": {
+      "connected": "Connected",
+      "syncing": "Syncing",
+      "error": "Error"
+    },
+    "channels": {
+      "all": "All channels"
+    },
+    "accounts": {
+      "selectAriaLabel": "Select channel or account",
+      "searchPlaceholder": "Search channels or accounts",
+      "searchAriaLabel": "Search channels and connected accounts",
+      "loadErrorShort": "Couldn't load accounts — tap to retry",
+      "loadErrorTitle": "Couldn't load connected accounts",
+      "loadErrorHint": "Check your connection and try again.",
+      "loadingShort": "Loading accounts",
+      "loading": "Loading connected accounts",
+      "retrying": "Retrying",
+      "manageChannels": "Manage channels",
+      "connect": "Connect",
+      "connectAnother": "Connect another account",
+      "allForChannel": "All {{channel}} accounts",
+      "count_one": "{{count}} account",
+      "count_other": "{{count}} accounts",
+      "connectedCount_one": "{{count}} connected",
+      "connectedCount_other": "{{count}} connected",
+      "noneConnected": "No accounts connected",
+      "unsupportedChannel_one": "{{count}} account uses an unsupported channel type",
+      "unsupportedChannel_other": "{{count}} accounts use an unsupported channel type",
+      "noMatch": "No channels or accounts match \"{{query}}\"",
+      "emptyTitle": "No channel accounts connected yet.",
+      "emptyAction": "Connect a channel"
+    },
+    "search": {
+      "placeholderMobile": "Search conversations",
+      "placeholderDesktop": "Search name, phone or message",
+      "ariaLabel": "Search conversations by contact name, phone or message text"
+    },
+    "options": {
+      "ariaLabel": "Conversation list options",
+      "heading": "Conversation list",
+      "sortLabel": "Sort: {{sort}}",
+      "bulkSelect": "Bulk select",
+      "manageLabels": "Manage labels",
+      "advancedSearch": "Advanced search",
+      "syncConversations": "Sync conversations",
+      "syncSettings": "Sync settings",
+      "syncDetails": "Sync details"
+    },
+    "sort": {
+      "mostRecent": "Most recent",
+      "oldestFirst": "Oldest first",
+      "priority": "Priority",
+      "unreadFirst": "Unread first",
+      "shortRecent": "Recent",
+      "shortOldest": "Oldest",
+      "shortPriority": "Priority",
+      "shortUnread": "Unread"
+    },
+    "syncSettings": {
+      "liveUpdates": "Live updates",
+      "backgroundRefresh": "Background refresh",
+      "manualSyncButton": "Manual sync button",
+      "intervals": {
+        "off": "Off (realtime only)",
+        "tenSeconds": "Every 10 seconds",
+        "thirtySeconds": "Every 30 seconds",
+        "oneMinute": "Every minute",
+        "fiveMinutes": "Every 5 minutes"
+      },
+      "buttonModes": {
+        "always": "Always show",
+        "autoOff": "Only when auto-refresh is off",
+        "never": "Never show"
+      }
+    },
+    "sync": {
+      "never": "never",
+      "unknownError": "Unknown sync error",
+      "retryingNow": "retrying now",
+      "anyMoment": "any moment",
+      "statusLabel": "Status: {{status}}",
+      "statusSyncing": "Syncing",
+      "statusFailed": "Failed",
+      "statusHealthy": "Healthy",
+      "lastSynced": "Last synced: {{time}}",
+      "duration": "Duration: {{duration}}",
+      "conversationsCount": "Conversations: {{total}}",
+      "lastError": "Last error: {{error}}",
+      "nextRetry": "Next retry: {{time}}",
+      "recentSyncs": "Recent syncs",
+      "runItemCount_one": "{{count}} item",
+      "runItemCount_other": "{{count}} items",
+      "syncNow": "Sync now"
+    },
+    "bulk": {
+      "selectAll": "Select all visible",
+      "selectedCount_one": "{{count}} selected",
+      "selectedCount_other": "{{count}} selected",
+      "mode": "Bulk mode",
+      "exitAriaLabel": "Exit bulk selection",
+      "done": "Done",
+      "selectConversation": "Select conversation"
+    },
+    "pinned": {
+      "showLess": "Show less",
+      "more_one": "{{count}} more pinned",
+      "more_other": "{{count}} more pinned"
+    },
+    "empty": {
+      "noMatches": "No matches",
+      "noForAccount": "No conversations for {{accountName}}",
+      "allRead": "Everything's read",
+      "noneMine": "No conversations assigned to you",
+      "noneOnChannels": "No conversations on the selected channels",
+      "noneYet": "No conversations yet",
+      "searchDetail": "Nothing found for \"{{query}}\".",
+      "accountFilterDetail": "Nothing under the “{{filter}}” filter for this account. Conversations on other channels may still exist — use “Show all conversations”.",
+      "filterDetail": "Nothing matches the “{{filter}}” filter right now.",
+      "defaultDetail": "New messages appear here in realtime.",
+      "showAll": "Show all conversations",
+      "refresh": "Refresh"
+    }
+  },
+  "listItem": {
+    "unknownContact": "Unknown contact",
+    "typing": "typing",
+    "noMessagesYet": "No messages yet",
+    "online": "Online",
+    "pinned": "Pinned",
+    "seen": "Seen",
+    "sent": "Sent",
+    "failed": "Failed to send",
+    "starred": "Starred",
+    "unsolved": "Unsolved",
+    "urgent": "Urgent",
+    "openTasks_one": "{{count}} open task",
+    "openTasks_other": "{{count}} open tasks",
+    "statusGroupAriaLabel": "Pin, read, and priority status",
+    "quickFlagsAriaLabel": "Quick status actions for {{name}}",
+    "controlsAriaLabel": "Conversation controls for {{name}}",
+    "detailsAriaLabel": "Details for {{name}}",
+    "actionsAriaLabel": "Actions for {{name}}",
+    "actions": {
+      "open": "Open conversation",
+      "call": "Translated call",
+      "markUnread": "Mark as unread",
+      "star": "Star",
+      "removeStar": "Remove star",
+      "pin": "Pin to top",
+      "unpin": "Unpin",
+      "markSolved": "Mark as solved",
+      "markUnsolved": "Mark as unsolved",
+      "archive": "Archive",
+      "unarchive": "Unarchive",
+      "linkContact": "Link contact",
+      "export": "Export"
+    },
+    "info": {
+      "channel": "Channel",
+      "receivedOn": "Received on",
+      "mobile": "Mobile",
+      "country": "Country",
+      "lastActivity": "Last activity",
+      "lastMessage": "Last message",
+      "assignedTo": "Assigned to"
+    },
+    "assign": {
+      "label": "Assign",
+      "unassigned": "Unassigned",
+      "unassign": "Unassign",
+      "unnamed": "Unnamed",
+      "noMembers": "No members"
+    },
+    "statusValues": {
+      "open": "Open",
+      "pending": "Pending",
+      "resolved": "Resolved",
+      "snoozed": "Snoozed"
+    },
+    "tooltips": {
+      "seenBy": "Seen by {{name}}",
+      "deliveredTo": "Delivered to {{name}}",
+      "sentTo": "Sent to {{name}}",
+      "sentDefault": "Message sent",
+      "queuedSend": "Queued to send",
+      "failedSend": "Failed to send",
+      "seenAtLabel": "Seen",
+      "sentAtLabel": "Sent",
+      "deliveredAtLabel": "Delivered",
+      "queuedAtLabel": "Queued",
+      "failedAtLabel": "Attempted",
+      "senderLabel": "Sender",
+      "senderBot": "AI / automated reply",
+      "senderAgent": "Team agent",
+      "waitingReadHint": "Waiting for {{name}} to read",
+      "queuedHint": "Waiting for channel delivery",
+      "failedHint": "Open conversation to inspect error or retry",
+      "pinnedTitle": "Pinned conversation",
+      "pinnedSub": "Kept at top of your inbox list",
+      "pinnedAtLabel": "Pinned",
+      "statusLabel": "Status",
+      "lastActivityLabel": "Last activity",
+      "urgentTitle": "Urgent priority",
+      "unreadLabel": "Unread",
+      "unreadCount_one": "{{count}} unread",
+      "unreadCount_other": "{{count}} unread",
+      "allRead": "All read",
+      "assigneeLabel": "Assignee",
+      "starredTitle": "Starred conversation",
+      "notStarredTitle": "Not starred",
+      "clickUnstarHint": "Click to remove star",
+      "clickStarHint": "Click to star this conversation",
+      "unsolvedTitle": "Marked unsolved",
+      "resolvedTitle": "Resolved conversation",
+      "openTitle": "Open conversation",
+      "resolvedAtLabel": "Resolved",
+      "clickMarkSolvedHint": "Click to mark as solved",
+      "clickMarkUnsolvedHint": "Click to mark as unsolved",
+      "openTasksHint": "Click to open thread & view linked tasks"
+    },
+    "labels": {
+      "label": "Label",
+      "select": "Select labels",
+      "selectedCount_one": "{{count}} selected",
+      "selectedCount_other": "{{count}} selected",
+      "empty": "No labels yet.",
+      "newLabel": "New label",
+      "save": "Save labels",
+      "noChanges": "No changes"
+    }
+  },
+  "header": {
+    "unknownContact": "Unknown contact",
+    "viewContactDetails": "View contact details",
+    "controls": "Conversation controls",
+    "showCustomerProfile": "Show customer profile",
+    "hideCustomerProfile": "Hide customer profile",
+    "translatedCallTooltip": "Translated call — talk with live translation",
+    "moreActions": "More actions",
+    "backToConversations": "Back to conversations",
+    "loadingActions": "Loading actions",
+    "noActionsTitle": "No actions available",
+    "noActionsDescription": "You don't have permission to act on this conversation.",
+    "panels": {
+      "customer": "Contact details",
+      "hideCustomer": "Hide contact details",
+      "intel": "Conversation intel",
+      "hideIntel": "Hide conversation intel",
+      "work": "Work & reminders",
+      "hideWork": "Hide work & reminders",
+      "sla": "SLA & priority",
+      "hideSla": "Hide SLA & priority",
+      "team": "Team collaboration",
+      "hideTeam": "Hide team collaboration"
+    },
+    "menuGroups": {
+      "engage": "Call & payment",
+      "task": "Assignment & handoff",
+      "contact": "Contact",
+      "conversation": "Conversation",
+      "tools": "Tools & notifications",
+      "panels": "Panels",
+      "danger": "Danger zone"
+    },
+    "actions": {
+      "assign": "Assign",
+      "createTask": "Create task",
+      "aiExtract": "AI: find tasks & notes",
+      "aiExtracting": "Finding tasks & notes…",
+      "takeOver": "Take over from AI",
+      "resumeAi": "Resume AI",
+      "transfer": "Transfer",
+      "linkContact": "Link contact",
+      "diagnoseLinking": "Diagnose linking",
+      "star": "Star",
+      "unstar": "Unstar",
+      "pin": "Pin to top",
+      "unpin": "Unpin",
+      "markUnread": "Mark unread",
+      "resolve": "Resolve",
+      "reopen": "Reopen",
+      "mute": "Mute notifications",
+      "unmute": "Unmute",
+      "translatedCall": "Translated call",
+      "requestPayment": "Request payment",
+      "exportTranscript": "Export transcript",
+      "archive": "Archive",
+      "unarchive": "Unarchive",
+      "markSpam": "Mark as spam",
+      "moveToTrash": "Move to trash"
+    },
+    "info": {
+      "phone": "Phone",
+      "email": "Email",
+      "location": "Location",
+      "locationApprox": "{{flag}} {{country}} (approx.)",
+      "channel": "Channel",
+      "subject": "Subject",
+      "status": "Status",
+      "priority": "Priority",
+      "lastSeen": "Last seen"
+    },
+    "statusValues": {
+      "open": "open",
+      "pending": "pending",
+      "resolved": "resolved",
+      "snoozed": "snoozed"
+    },
+    "priorityValues": {
+      "low": "low",
+      "normal": "normal",
+      "high": "high",
+      "urgent": "urgent"
+    }
+  },
+  "window": {
+    "loadingEarlier": "Loading earlier messages",
+    "empty": "No messages yet. Say hello 👋"
+  },
+  "advancedSearch": {
+    "placeholder": "Search messages, customers, phone, attachments",
+    "minChars": "Type at least 2 characters to search.",
+    "searching": "Searching",
+    "noMatches": "No matches for “{{query}}”.",
+    "phoneTip": "Tip: phone numbers are matched loosely; try more digits.",
+    "untitled": "Untitled",
+    "phoneLookupActive": "Phone lookup active",
+    "kinds": {
+      "conversation": "Conversation",
+      "message": "Message",
+      "contact": "Contact",
+      "attachment": "Attachment"
+    },
+    "groups": {
+      "conversations": "Conversations",
+      "messages": "Messages",
+      "customers": "Customers",
+      "attachments": "Attachments",
+      "other": "Other"
+    }
+  },
+  "bulkActions": {
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "actionsButton": "Actions",
+    "linkContact": "Link contact",
+    "archive": "Archive",
+    "export": "Export",
+    "clearSelection": "Clear selection",
+    "assign": {
+      "label": "Assign",
+      "assigned": "Assigned",
+      "unassigned": "Unassigned",
+      "mixed": "Mixed",
+      "unassign": "Unassign",
+      "unnamed": "Unnamed",
+      "noMembers": "No members"
+    },
+    "labels": {
+      "label": "Label",
+      "select": "Select labels",
+      "empty": "No labels yet.",
+      "apply": "Apply labels",
+      "applyCount_one": "Apply labels ({{count}})",
+      "applyCount_other": "Apply labels ({{count}})"
+    },
+    "toasts": {
+      "assigned_one": "Assigned {{count}} conversation",
+      "assigned_other": "Assigned {{count}} conversations",
+      "archived_one": "Archived {{count}} conversation",
+      "archived_other": "Archived {{count}} conversations",
+      "deleted_one": "Deleted {{count}} conversation",
+      "deleted_other": "Deleted {{count}} conversations",
+      "labeled_one": "Labeled {{count}} conversation",
+      "labeled_other": "Labeled {{count}} conversations",
+      "exportDownloaded": "Export downloaded"
+    }
+  },
+  "viewMenu": {
+    "ariaLabel": "Inbox view: {{view}}",
+    "caption": "Inbox view",
+    "groups": {
+      "inbox": "Inbox",
+      "status": "Status",
+      "saved": "Saved",
+      "more": "More"
+    },
+    "items": {
+      "all": "All conversations",
+      "unread": "Unread",
+      "mine": "Assigned to me",
+      "unassigned": "Unassigned",
+      "open": "Open",
+      "pending": "Pending",
+      "resolved": "Resolved",
+      "queue": "Handoff queue",
+      "pinned": "Pinned",
+      "starred": "Starred",
+      "favorites": "Favorites",
+      "archived": "Archive",
+      "spam": "Spam",
+      "trash": "Trash"
+    }
+  },
+  "workPanel": {
+    "ariaLabel": "Inbox work and reminders",
+    "title": "Work & reminders",
+    "closeAriaLabel": "Close work panel",
+    "deadlines": {
+      "ariaLabel": "Task deadlines",
+      "title": "Task deadlines",
+      "loading": "Loading work",
+      "projectLoadError": "Project deadlines could not load. Check that the project management migration is applied.",
+      "conversationLoadError": "Conversation tasks could not load.",
+      "empty": "No open tasks with deadlines in this workspace or conversation.",
+      "overdue": "Overdue",
+      "upcoming": "Upcoming",
+      "crmFollowUp": "CRM follow-up"
+    },
+    "reminders": {
+      "ariaLabel": "Reminder settings",
+      "title": "Reminders",
+      "description": "Set when you receive in-app alerts before and after task deadlines.",
+      "configure": "Configure reminders"
+    },
+    "clientUpdates": {
+      "ariaLabel": "Client project updates",
+      "title": "Client project updates",
+      "description": "Send a project summary to this email conversation each week.",
+      "loading": "Loading schedule…",
+      "loadError": "Schedule unavailable. Check the client update migration.",
+      "paused": "Paused",
+      "projectFallback": "Project",
+      "scheduleSummary": "{{status}} · {{project}} · {{weekday}} {{time}}",
+      "manage": "Manage weekly update",
+      "setup": "Set up weekly update",
+      "nonEmailHint": "Automatic updates currently support email conversations. Use Project Update in the composer for this channel."
+    },
+    "tools": {
+      "ariaLabel": "Connected tools",
+      "title": "Continue work",
+      "projects": "Projects",
+      "projectTasks": "Project tasks",
+      "crmTasks": "CRM tasks",
+      "marketingCampaigns": "Marketing campaigns",
+      "automations": "Automations"
+    }
+  },
+  "newConversation": {
+    "title": "New conversation",
+    "description": "Choose a contact to open or start a WhatsApp conversation.",
+    "descriptionFrom": "Choose a contact to open or start a WhatsApp conversation from {{account}}.",
+    "searchPlaceholder": "Search a contact or enter +country code number",
+    "phoneHint": "To add a new WhatsApp contact, enter the full number with country code (for example, +8801712345678).",
+    "loadingContacts": "Loading contacts",
+    "connectAccount": "Connect a WhatsApp account before starting a conversation.",
+    "noMatches": "No matching contacts found.",
+    "noContacts": "No contacts are available.",
+    "contactsAriaLabel": "Contacts",
+    "addPhoneTitle": "Add {{phone}} and start conversation",
+    "addPhoneDescription": "Creates a new WhatsApp contact in this workspace",
+    "unnamedContact": "Unnamed contact",
+    "noWhatsappNumber": "No WhatsApp number",
+    "toasts": {
+      "noWhatsapp": "This contact has no WhatsApp number",
+      "startError": "Could not start conversation",
+      "tryAgain": "Please try again.",
+      "contactAdded": "Contact added",
+      "contactReady": "{{phone}} is ready in the inbox.",
+      "addContactError": "Could not add contact"
+    }
+  },
+  "composer": {
+    "optional": "(optional)",
+    "sending": "Sending",
+    "readOnlyNotice": "You have read-only access to this inbox. Ask an admin for the “Reply to conversations” permission to send messages.",
+    "dropToUpload": "Drop to upload",
+    "replyingToSelf": "Replying to yourself",
+    "replyingToContact": "Replying to contact",
+    "draftAutoSaved": "Draft auto-saved",
+    "scheduledCount_one": "{{count}} scheduled",
+    "scheduledCount_other": "{{count}} scheduled",
+    "manageTemplates": "Manage",
+    "emojiAria": "Emoji",
+    "attachmentTypes": {
+      "image": "image",
+      "video": "video",
+      "audio": "audio",
+      "document": "document",
+      "sticker": "sticker"
+    },
+    "messageTypes": {
+      "text": "text",
+      "image": "image",
+      "video": "video",
+      "audio": "audio",
+      "document": "document",
+      "location": "location",
+      "contact": "contact",
+      "template": "template",
+      "sticker": "sticker",
+      "system": "system",
+      "interactive": "interactive",
+      "poll": "poll"
+    },
+    "units": {
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    },
+    "attachment": {
+      "previewAlt": "Attachment preview",
+      "reviewHint": "Review the attachment, then press Send.",
+      "removeAria": "Remove attachment"
+    },
+    "slash": {
+      "badgeTemplate": "Template",
+      "badgeQuickReply": "Quick reply",
+      "listboxAria": "Shortcut suggestions",
+      "footerHint": "<navKey>↑↓</navKey> to navigate · <pickKey>Enter</pickKey> to pick · <escKey>Esc</escKey> to dismiss",
+      "hint": "Type a shortcut name, or press <kbd>{{shortcut}}</kbd> to browse"
+    },
+    "placeholder": {
+      "recording": "Recording",
+      "caption": "Add a caption (optional)",
+      "default": "Type a message. Type / for shortcuts, {{shortcut}} for templates."
+    },
+    "linkPreview": {
+      "openAria": "Open link preview for {{host}}",
+      "label": "Link preview"
+    },
+    "attach": {
+      "aria": "Attach",
+      "photoVideo": "Photo / Video",
+      "photo": "Photo",
+      "video": "Video",
+      "audio": "Audio",
+      "document": "Document",
+      "location": "Location",
+      "contact": "Contact",
+      "catalogProduct": "Catalog product",
+      "product": "Product",
+      "sticker": "Sticker",
+      "poll": "Poll",
+      "event": "Event",
+      "textOnly": "{{channel}} supports text only"
+    },
+    "dictation": {
+      "noSpeech": "No speech was recognised",
+      "stopAria": "Stop dictation",
+      "startAria": "Dictate message",
+      "connectingTitle": "Connecting microphone…",
+      "stopTitle": "Click to stop dictation",
+      "idleTitle": "Voice dictation — speak in Bengali, English, or Hindi",
+      "connectingLabel": "Connecting…",
+      "listeningLabel": "Listening…"
+    },
+    "moreActions": {
+      "aria": "More actions",
+      "templates": "Templates",
+      "whatsappForm": "WhatsApp Form",
+      "quickReplies": "Quick replies",
+      "projectUpdate": "Project Update",
+      "saveQuickReply": "Save as quick reply",
+      "aiAssistant": "AI reply assistant"
+    },
+    "send": {
+      "label": "Send",
+      "titleMac": "Send (↵ or ⌘↵)",
+      "titlePc": "Send (↵ or Ctrl+↵)",
+      "optionsAria": "Send options",
+      "sendNow": "Send now",
+      "schedule": "Schedule",
+      "shortcuts": "Keyboard shortcuts"
+    },
+    "recording": {
+      "unsupportedTitle": "This browser cannot record audio",
+      "unsupportedDescription": "Use the paperclip to attach an audio file instead.",
+      "noMicTitle": "No microphone found",
+      "micDeniedTitle": "Microphone access denied",
+      "noMicDescription": "Connect a microphone, then try again.",
+      "micDeniedDescription": "Allow microphone access for this site in your browser's address bar, then try again.",
+      "failedTitle": "Recording failed",
+      "failedDescription": "The microphone stopped unexpectedly.",
+      "emptyTitle": "Nothing was recorded",
+      "emptyDescription": "Hold the button a little longer.",
+      "tooShortTitle": "That recording was too short",
+      "tooShortDescription": "Hold the microphone for at least a second.",
+      "notSupportedTitle": "Voice note not supported here",
+      "notSupportedFormat": "{{channel}} can't play {{mime}} voice notes from this browser.",
+      "maxLengthStopped": "Recording stopped at 5 minutes",
+      "startFailed": "Could not start recording",
+      "discardAria": "Discard recording",
+      "discardTitle": "Discard",
+      "stopAria": "Stop recording",
+      "stopTitle": "Stop and attach",
+      "startAria": "Record voice note",
+      "startTitle": "Record a voice note"
+    },
+    "sticker": {
+      "unreadable": "The sticker image could not be read.",
+      "browserUnsupported": "This browser cannot prepare the sticker image.",
+      "conversionFailed": "WebP sticker conversion failed.",
+      "sizeLimitExceeded": "The sticker could not be reduced below WhatsApp's 100 KB limit.",
+      "cantAttach": "Can't attach this sticker",
+      "mustBeWebp": "WhatsApp stickers must be WebP files.",
+      "animatedDimensions": "Animated WhatsApp stickers must be exactly 512x512 pixels.",
+      "preparedTitle": "Sticker prepared for WhatsApp",
+      "preparedDescription": "Resized to 512x512 WebP and kept within the 100 KB limit.",
+      "cantPrepare": "Can't prepare this sticker",
+      "invalid": "The sticker is invalid."
+    },
+    "upload": {
+      "downgraded": {
+        "image": "{{channel}} doesn't support this image format; sending it as a file.",
+        "video": "{{channel}} doesn't support this video format; sending it as a file.",
+        "audio": "{{channel}} doesn't support this audio format; sending it as a file.",
+        "document": "{{channel}} doesn't support this document format; sending it as a file.",
+        "sticker": "{{channel}} doesn't support this sticker format; sending it as a file."
+      }
+    },
+    "errors": {
+      "sendTemplate": "Could not send template",
+      "sendAttachment": "Could not send attachment",
+      "sendPart": "Could not send part {{current}} of {{total}}",
+      "send": "Could not send",
+      "cantAttachFile": "Can't attach this file"
+    },
+    "splitSent": {
+      "title_one": "Sent as {{count}} message",
+      "title_other": "Sent as {{count}} messages",
+      "description_one": "{{channel}} allows up to {{limit}} character per message.",
+      "description_other": "{{channel}} allows up to {{limit}} characters per message."
+    },
+    "location": {
+      "unsupported": "Geolocation not supported",
+      "currentLabel": "Current location",
+      "failed": "Could not get location"
+    },
+    "poll": {
+      "cantSend": "Can't send this poll",
+      "sendFailed": "Could not send poll"
+    },
+    "event": {
+      "titleRequired": "Event title is required",
+      "startRequired": "Event start date/time is required",
+      "invalidDateTime": "Invalid date/time",
+      "endBeforeStart": "Event end must be after the start",
+      "cantAttach": "Can't attach this event",
+      "sendFailed": "Could not send event"
+    },
+    "contact": {
+      "nameRequired": "Name is required",
+      "shareFailed": "Failed to share contact"
+    },
+    "contactDialog": {
+      "title": "Share a contact",
+      "description": "Send a contact card in this conversation.",
+      "prefilledFrom": "Prefilled from",
+      "sourceSharedAttachment": "Shared attachment",
+      "sourceCurrentRecipient": "Current recipient",
+      "prefillPlaceholder": "Choose a shared contact",
+      "numberedFallback": "Contact {{number}}",
+      "sourceRecipient": "Recipient",
+      "sourceAttachment": "Attachment",
+      "nameLabel": "Name",
+      "namePlaceholder": "Jane Doe",
+      "phoneLabel": "Phone",
+      "emailLabel": "Email",
+      "emailPlaceholder": "jane@example.com",
+      "linkedTitle": "Linked to existing contact",
+      "unnamed": "Unnamed contact",
+      "linkedId": "ID: {{id}}",
+      "unlink": "Unlink",
+      "duplicateMatch_one": "A matching contact already exists",
+      "duplicateMatch_other": "{{count}} matching contacts already exist",
+      "fallbackContact": "Contact",
+      "link": "Link",
+      "createNewInstead": "Create new instead",
+      "submit": "Share contact"
+    },
+    "pollDialog": {
+      "title": "Create a poll",
+      "description": "Send a Telegram poll in this conversation.",
+      "questionLabel": "Question",
+      "questionPlaceholder": "What should we ask?",
+      "optionsLabel": "Options",
+      "optionPlaceholder": "Option {{number}}",
+      "removeOptionAria": "Remove option",
+      "addOption": "Add option",
+      "submit": "Send poll"
+    },
+    "eventDialog": {
+      "title": "Share an event",
+      "description": "Sends a calendar invite (.ics file) the recipient can add to their calendar.",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Product demo",
+      "startsLabel": "Starts",
+      "endsLabel": "Ends",
+      "clearEnd": "Clear",
+      "locationLabel": "Location",
+      "locationPlaceholder": "123 Main St, or a video call link",
+      "descriptionLabel": "Description",
+      "submit": "Send event"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "send": "Send message",
+      "newLine": "New line",
+      "templates": "Open template picker",
+      "shortcutToken": "shortcut",
+      "spaceKey": "Space",
+      "slashCommand": "Expand slash command",
+      "schedule": "Schedule / send later",
+      "cancelReply": "Cancel reply",
+      "help": "Show this help",
+      "footer": "You can also drag & drop or paste files directly into the composer."
+    },
+    "formatting": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "monospace": "Monospace",
+      "codeBlock": "Code block",
+      "quote": "Quote",
+      "bulletedList": "Bulleted list",
+      "titleWithHint": "{{label}}  ·  {{hint}}",
+      "previewTitle": "Preview formatting",
+      "preview": "Preview"
+    }
+  },
+  "bubble": {
+    "messageTypes": {
+      "text": "text",
+      "image": "image",
+      "video": "video",
+      "audio": "audio",
+      "document": "document",
+      "location": "location",
+      "contact": "contact",
+      "template": "template",
+      "sticker": "sticker",
+      "system": "system",
+      "interactive": "interactive",
+      "poll": "poll"
+    },
+    "editSuccess": "Message updated",
+    "editPermissionError": "You don't have permission to edit this message.",
+    "editFailed": "Failed to update message",
+    "forwarded": "Forwarded",
+    "internalNoteAria": "Internal note (not visible to customer)",
+    "internalNote": "Internal note",
+    "replyYou": "You",
+    "replyContact": "Contact",
+    "replyPlaceholder": "Reply to a message",
+    "originalUnavailable": "Original message unavailable",
+    "deleted": "This message was deleted",
+    "edited": "edited",
+    "fromPhoneTitle": "Sent from the WhatsApp app on the linked phone",
+    "fromPhone": "from phone",
+    "retryFailed": "Retry failed",
+    "failedSummary": "Failed — {{summary}}",
+    "addReaction": "Add reaction",
+    "reactWith": "React with {{emoji}}",
+    "actionsAria": "Message actions",
+    "fallbackCustomer": "Customer",
+    "fallbackAgent": "Agent",
+    "actions": {
+      "reply": "Reply",
+      "forward": "Forward",
+      "assignToTask": "Assign to task",
+      "addNote": "Add note",
+      "download": "Download"
+    },
+    "editDialog": {
+      "title": "Edit message",
+      "description": "Update the text of your message. Recipients may see an \"edited\" indicator."
+    },
+    "deleteDialog": {
+      "title": "Delete this message?",
+      "description": "This message will be deleted for everyone in the conversation. This action cannot be undone."
+    },
+    "media": {
+      "openImage": "Open image",
+      "imageAlt": "Image",
+      "expand": "Expand",
+      "fileUnavailable": "File unavailable",
+      "unavailable": "Unavailable",
+      "openSticker": "Open sticker",
+      "stickerAlt": "Sticker"
+    },
+    "units": {
+      "bytes": "{{value}} B",
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    },
+    "location": {
+      "shared": "Location shared"
+    },
+    "contact": {
+      "fallbackLabel": "Contact",
+      "count_one": "{{count}} contact",
+      "count_other": "{{count}} contacts",
+      "unavailable": "Contact unavailable",
+      "noDetailsBadge": "Contact (no details)",
+      "backAria": "Back to contacts",
+      "loadingTitle": "Loading contact",
+      "sharedListTitle_one": "Shared contact ({{count}})",
+      "sharedListTitle_other": "Shared contacts ({{count}})",
+      "loadingDescription": "Fetching shared contact details",
+      "parseErrorDescription": "We couldn't read this contact card",
+      "listDescription": "Select a contact to view details",
+      "singleDescription": "Shared contact details",
+      "metadataFailedTitle": "Contact metadata failed to load",
+      "metadataFailedBody": "The shared contact card is malformed or missing. Ask the sender to share it again.",
+      "emptyTitle": "No contact details",
+      "emptyBody": "This contact card doesn't include a name, phone, or email.",
+      "searchPlaceholder": "Search name, phone or email",
+      "searchAria": "Search shared contacts",
+      "noMatch": "No contacts match \"{{query}}\".",
+      "numberedFallback": "Contact {{number}}",
+      "phone": "Phone",
+      "email": "Email",
+      "noDetailsAvailable": "No details available."
+    },
+    "interactive": {
+      "openForm": "Open form",
+      "catalogProductList": "Catalog product list",
+      "catalogProduct": "Catalog product",
+      "catalogLabel": "WhatsApp catalog",
+      "catalogItems_one": "WhatsApp catalog · {{count}} item",
+      "catalogItems_other": "WhatsApp catalog · {{count}} items",
+      "catalogProductFooter": "WhatsApp catalog product",
+      "formLabel": "Form: {{name}}",
+      "formResponse": "Form response received",
+      "formResponseNamed": "Form response received · {{name}}"
+    },
+    "poll": {
+      "label": "Poll"
+    },
+    "email": {
+      "hideDetails": "Hide details",
+      "showFull": "Show full email"
+    },
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "dayDivider": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    }
+  },
+  "dictation": {
+    "idleTitle": "Dictate — speak in any language and it is typed for you",
+    "noSpeech": "No speech was recognised",
+    "startAria": "Dictate",
+    "stop": "Stop dictation",
+    "connecting": "Connecting microphone…"
+  },
+  "emojiPicker": {
+    "searchPlaceholder": "Search emoji",
+    "empty": "No emoji found.",
+    "categories": {
+      "smileys": "Smileys",
+      "gestures": "Gestures",
+      "symbols": "Symbols",
+      "objects": "Objects"
+    }
+  },
+  "forwardDialog": {
+    "title": "Forward message",
+    "description": "Choose a conversation to forward this message to.",
+    "searchPlaceholder": "Search conversations",
+    "searchAria": "Search conversations to forward to",
+    "empty": "No conversations match.",
+    "fallbackConversation": "Conversation",
+    "noMessages": "No messages yet",
+    "success": "Message forwarded",
+    "failed": "Forward failed"
+  },
+  "offlineBanner": {
+    "offline": "You're offline. New messages will be sent automatically when the connection returns.",
+    "queued_one": "{{count}} message queued — retrying",
+    "queued_other": "{{count}} messages queued — retrying"
+  },
+  "aiAssistant": {
+    "title": "AI Reply Assistant",
+    "triggerLabel": "AI reply assistant",
+    "aiBadge": "AI",
+    "generating": "Generating…",
+    "stopGenerating": "Stop",
+    "cancelGeneration": "Stop generating",
+    "contextInfoAriaLabel": "Context information",
+    "contextInfoTooltip": "Uses conversation history, CRM, and business context",
+    "appliedToast": "Applied to composer",
+    "useReply": "Use this reply",
+    "regenerate": "Regenerate",
+    "dismiss": "Dismiss",
+    "generateReply": "Generate reply",
+    "generateCta": "Generate",
+    "generatingReply": "Generating reply…",
+    "generateHintWithDraft": "Uses your composer notes + conversation context",
+    "generateHintNoDraft": "Reads the chat, CRM and your business context",
+    "toneAndStyle": "Tone & style",
+    "toneSection": "Tone",
+    "styleShort": "Style",
+    "presetDefault": "Default",
+    "moreEdits": "More edits to your draft",
+    "toneStyleHintDraft": "Pick one to rewrite your draft now. It is also remembered for Generate reply.",
+    "toneStyleHintNoDraft": "Sets the tone and style used by Generate reply.",
+    "editStyleSection": "Edit style",
+    "reset": "Reset",
+    "rewriteDisclaimer": "Everything below rewrites the composer text as it stands.",
+    "toneExamples": "(Professional, Friendly, Formal, Casual)",
+    "editExamples": "(Shorten, Improve, Grammar…)",
+    "typeDraftToEnable": "(Type a draft to enable)",
+    "translateTo": "Translate to…",
+    "translateTip": "Translate your draft to another language",
+    "translateTipNoDraft": "Type a draft to translate it",
+    "searchLanguage": "Search language…",
+    "noLanguageFound": "No language found",
+    "tones": {
+      "professional": "Professional",
+      "friendly": "Friendly",
+      "formal": "Formal",
+      "casual": "Casual"
+    },
+    "edits": {
+      "shorten": "Shorten",
+      "detailed": "Detailed",
+      "improve": "Improve",
+      "improveWriting": "Improve writing",
+      "fixGrammar": "Fix grammar",
+      "rewrite": "Rewrite",
+      "continueWriting": "Continue writing"
+    },
+    "custom": {
+      "label": "Custom instruction",
+      "helpAriaLabel": "Custom instruction help",
+      "helpTooltip": "Speak with the microphone or click Type to write a custom instruction, then press Enter or click the send arrow.",
+      "hideBoxTitle": "Hide instruction box",
+      "typeTitle": "Type custom instruction",
+      "typeButton": "Type",
+      "speakTitle": "Speak your instruction",
+      "runAriaLabel": "Run custom prompt",
+      "sendTitle": "Send custom instruction",
+      "connectingMic": "Connecting microphone…",
+      "listening": "Listening… speak your instruction",
+      "clear": "Clear",
+      "hideAriaLabel": "Hide custom instruction",
+      "placeholder": "Speak or type your custom instruction…",
+      "keyboardHint": "Press Enter to run · Shift+Enter for new line",
+      "insertToGenerate": "Insert to generate"
+    },
+    "suggested": {
+      "label": "Suggested instructions",
+      "forConversation": "Suggested for this conversation",
+      "groups": {
+        "answer": "Answer",
+        "moveItForward": "Move it forward",
+        "difficultMoments": "Difficult moments",
+        "followUp": "Follow up",
+        "style": "Style"
+      },
+      "items": {
+        "openConversation": "Open the conversation",
+        "followUpPolitely": "Follow up politely",
+        "acknowledgeProblem": "Acknowledge the problem",
+        "askForDetails": "Ask for details",
+        "giveStatusUpdate": "Give a status update",
+        "answerOnPrice": "Answer on price",
+        "carryOutAgreed": "Carry out what they agreed",
+        "answerTheirQuestion": "Answer their question",
+        "closeWarmly": "Close warmly",
+        "greetAndAsk": "Greet and ask",
+        "nudgeForReply": "Nudge for a reply",
+        "askAvailability": "Ask when they're available",
+        "confirmAndSummarise": "Confirm and summarise",
+        "answerDirectly": "Answer directly",
+        "answerInDetail": "Answer in detail",
+        "sayWhatWeCantDo": "Say what we can't do",
+        "admitDontKnow": "Admit we don't know yet",
+        "giveNextStep": "Give the next step",
+        "askForWhatWeNeed": "Ask for what we need",
+        "sendCredentialsSafely": "Send credentials safely",
+        "apologiseAndFix": "Apologise and fix",
+        "pushBackPolitely": "Push back politely",
+        "explainDelay": "Explain a delay",
+        "declineDiscount": "Decline a discount",
+        "deEscalate": "De-escalate",
+        "checkInAfterDelivery": "Check in after delivery",
+        "closeConversation": "Close the conversation",
+        "offerNextStep": "Offer the next step",
+        "keepItVeryShort": "Keep it very short",
+        "replyInTheirLanguage": "Reply in their language",
+        "makeItWarmer": "Make it warmer",
+        "makeItMoreFormal": "Make it more formal"
+      }
+    }
+  },
+  "aiActions": {
+    "title": "AI suggestions",
+    "taskBadge": "Task",
+    "noteBadge": "Note",
+    "add": "Add",
+    "addAll": "Add all",
+    "dismiss": "Dismiss",
+    "dismissAll": "Dismiss all",
+    "due": "Due {{date}}",
+    "toasts": {
+      "taskLabel_one": "{{count}} task",
+      "taskLabel_other": "{{count}} tasks",
+      "noteLabel_one": "{{count}} note",
+      "noteLabel_other": "{{count}} notes",
+      "addedSummary": "AI added {{items}} from this conversation",
+      "approvedSummary": "Added {{items}} to this conversation",
+      "nothingNewToAdd": "Everything selected was already added",
+      "suggestionsReady_one": "Found {{count}} suggestion to review",
+      "suggestionsReady_other": "Found {{count}} suggestions to review",
+      "noneFound": "No new tasks or notes found in this conversation",
+      "analyzeFailed": "AI could not analyze this conversation",
+      "applyFailed": "Could not add suggestion",
+      "dismissFailed": "Could not dismiss suggestion"
+    }
+  },
+  "intelligence": {
+    "title": "AI Intelligence",
+    "analyze": "Analyze",
+    "closePanelAriaLabel": "Close intelligence panel",
+    "pick": "Pick",
+    "pickTooltip": "Pick into composer & copy",
+    "staleNotice": "New messages since last analysis",
+    "spamFlagged": "Flagged as spam",
+    "analyzedMeta": "Analyzed {{time}} · {{messages}}",
+    "analyzedMetaWithModel": "Analyzed {{time}} · {{messages}} · {{model}}",
+    "messagesCount_one": "{{count}} message",
+    "messagesCount_other": "{{count}} messages",
+    "detectedLanguage": "Detected language: <value>{{language}}</value>",
+    "empty": {
+      "title": "No analysis yet",
+      "description": "Generate AI insights: summary, sentiment, intent, urgency, priority, risk, spam detection, and topics — incorporating latest CRM tasks and notes.",
+      "action": "Analyze conversation"
+    },
+    "toasts": {
+      "pickedTask": "Picked task into composer & copied to clipboard",
+      "pickedNote": "Picked note into composer & copied to clipboard",
+      "copiedTaskTitle": "Copied task title",
+      "copyTaskTitleFailed": "Failed to copy task title",
+      "copiedNote": "Copied note",
+      "copyNoteFailed": "Failed to copy note",
+      "noteAdded": "Note added",
+      "noteAddFailed": "Failed to add note"
+    },
+    "tasks": {
+      "title": "Tasks & Deliverables",
+      "createTooltip": "Create a new CRM or Project task",
+      "empty": "No tasks linked to this conversation",
+      "createLink": "+ Create task",
+      "moveToProjectTooltip": "Move to Project Board (pm_tasks)",
+      "toProject": "To Project",
+      "copyTitle": "Copy task title",
+      "projectBadge": "Project: {{name}}",
+      "crmTask": "CRM Task"
+    },
+    "notes": {
+      "title": "Latest Team Notes",
+      "addTooltip": "Add an internal note",
+      "placeholder": "Write an internal note...",
+      "save": "Save Note",
+      "empty": "No internal notes yet",
+      "addLink": "+ Add note",
+      "copyTooltip": "Copy note",
+      "teamMemberFallback": "Team member"
+    },
+    "sections": {
+      "summary": "Summary",
+      "keyPoints": "Key points",
+      "signals": "Signals",
+      "predictions": "Predictions",
+      "riskFactors": "Risk factors",
+      "topics": "Topics"
+    },
+    "signals": {
+      "sentiment": "Sentiment",
+      "urgency": "Urgency",
+      "priority": "Priority",
+      "intent": "Intent",
+      "emotion": "Emotion",
+      "category": "Category"
+    },
+    "predictions": {
+      "satisfaction": "Customer satisfaction",
+      "risk": "Risk"
+    },
+    "values": {
+      "sentiment": {
+        "positive": "Positive",
+        "neutral": "Neutral",
+        "negative": "Negative",
+        "mixed": "Mixed"
+      },
+      "urgency": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "priority": {
+        "low": "Low",
+        "normal": "Normal",
+        "medium": "Medium",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "status": {
+        "open": "Open",
+        "pending": "Pending",
+        "todo": "To do",
+        "backlog": "Backlog",
+        "in_progress": "In progress",
+        "review": "Review",
+        "blocked": "Blocked",
+        "completed": "Completed",
+        "done": "Done",
+        "cancelled": "Cancelled"
+      }
+    }
+  },
+  "callCanvas": {
+    "you": "You",
+    "them": "Them",
+    "languages": {
+      "bnIN": "বাংলা (Bengali)",
+      "hiIN": "हिन्दी (Hindi)",
+      "enUS": "English",
+      "arSA": "العربية (Arabic)",
+      "heIL": "עברית (Hebrew)",
+      "esES": "Español (Spanish)",
+      "deDE": "Deutsch (German)",
+      "frFR": "Français (French)",
+      "ptBR": "Português (Portuguese)",
+      "idID": "Bahasa Indonesia"
+    },
+    "inviteMessage": {
+      "voice": "I'd like to talk with you on a quick voice call. Tap this link to join — it opens right in your browser, no app or account needed, and we can each speak our own language with live translation:\n{{link}}",
+      "video": "I'd like to talk with you on a quick video call. Tap this link to join — it opens right in your browser, no app or account needed, and we can each speak our own language with live translation:\n{{link}}"
+    },
+    "toasts": {
+      "languagesSwitched": "Languages switched",
+      "languagesSwitchedDesc": "Live translation now uses the new language pair.",
+      "ringMuted": "Incoming-call ringtone muted — you'll still get the Answer toast.",
+      "ringUnmuted": "Incoming-call ringtone on.",
+      "recordingNeedsActiveCall": "Recording needs an active call",
+      "recordingStarted": "Recording started",
+      "recordingStartedDesc": "Both voices are being recorded; the file is saved to the chat after the call.",
+      "recordingStartFailed": "Could not start recording",
+      "recordingStopped": "Recording stopped — it will still be saved with the call.",
+      "recordingUploadFailed": "Could not upload the call recording",
+      "callSaved": "Call saved to the conversation",
+      "callSavedDesc": "Transcript added to the chat history.",
+      "callSaveFailed": "Could not save the call to the chat",
+      "linkSent": "Call link sent to {{name}} in the chat",
+      "linkSendFailed": "Could not send the call link",
+      "templateSent": "Call invite sent to {{name}} as \"{{template}}\"",
+      "templateSendFailed": "Could not send the template",
+      "copyFailed": "Could not copy — select the link text and copy it manually."
+    },
+    "controls": {
+      "backToChat": "Back to chat (ends the call)",
+      "ringMuted": "Incoming-call ringtone muted — tap to unmute",
+      "ringUnmuted": "Incoming-call ringtone on — tap to mute",
+      "callHistory": "Call history with this contact",
+      "pushOn": "Call alerts on this device — tap to turn off",
+      "pushOff": "Get call alerts even when this tab is closed",
+      "resendLink": "Call link sent — send again",
+      "sendLink": "Send the call link in chat",
+      "unmute": "Unmute",
+      "mute": "Mute",
+      "cameraOn": "Turn camera on",
+      "cameraOff": "Turn camera off",
+      "voiceOn": "Voice translation on — tap to mute it",
+      "voiceOff": "Voice translation off",
+      "noiseReducerOn": "Noise reducer on — tap to turn off",
+      "noiseReducerOff": "Noise reducer off — tap to reduce background noise",
+      "muteOriginalOn": "Original foreign voice muted while translating — tap to allow whisper",
+      "muteOriginalOff": "Subtle original voice audible during translation — tap to mute it",
+      "stopRecording": "Stop recording",
+      "startRecording": "Record the call (both voices)",
+      "hideTranscript": "Hide transcript",
+      "showTranscript": "Show transcript",
+      "downloadTranscript": "Download transcript (.txt)",
+      "createTask": "Create a follow-up task from this call",
+      "endCall": "End call",
+      "callAgain": "Call again",
+      "startVideoCall": "Start video call",
+      "startVoiceCall": "Start voice call"
+    },
+    "templateDialog": {
+      "title": "Send the call link as a template",
+      "descriptionWithDate": "{{name}} last replied on {{date}}, so WhatsApp's 24-hour window is closed. Only an approved template can reach them now.",
+      "descriptionNever": "{{name}} hasn't replied in this conversation yet, so WhatsApp's 24-hour window is closed. Only an approved template can reach them now.",
+      "loading": "Loading approved templates…",
+      "emptyTitle": "No usable template yet",
+      "emptyBody": "A call invite needs an approved template with either a dynamic URL button or a placeholder in the message body to hold the link. Create one under Templates and submit it to Meta for approval — then this call link can be sent any time.",
+      "emptyHint": "In the meantime you can copy the link and send it another way.",
+      "copyLink": "Copy call link",
+      "linkCopied": "Call link copied",
+      "copyFailed": "Could not copy the link",
+      "createTemplate": "Create a template",
+      "choosePlaceholder": "Choose a template",
+      "templateOption": "{{name}} ({{language}})",
+      "templateOptionWithButton": "{{name}} ({{language}}) · button",
+      "emptyPreview": "(empty body)",
+      "joinButtonPreview": "Join the call",
+      "sending": "Sending…",
+      "send": "Send template"
+    },
+    "history": {
+      "loadFailed": "Could not load the call history",
+      "title": "Call history with {{name}}",
+      "description": "Every saved translated call in this conversation, newest first.",
+      "empty": "No calls with {{name}} yet.",
+      "videoCallDuration": "Video call · {{duration}}",
+      "voiceCallDuration": "Voice call · {{duration}}",
+      "transcriptLines_one": "{{count}} transcript line",
+      "transcriptLines_other": "{{count}} transcript lines"
+    },
+    "setup": {
+      "subtitle": "Translated call — you each speak your own language",
+      "voice": "Voice",
+      "video": "Video",
+      "youSpeak": "You speak",
+      "contactSpeaks": "{{name}} speaks",
+      "inviteHint": "{{name}} joins from this link — no app or account needed on their side",
+      "linkSent": "Link sent to {{name}} — send again?",
+      "sendLink": "Send call link in chat"
+    },
+    "live": {
+      "waiting": "Waiting for them to open the call link…",
+      "connecting": "Connecting…",
+      "ended": "Call ended",
+      "waitingLong": "Still nothing after a while? They may have an older link from a previous attempt — tap \"Send the call link\" below to send a fresh one.",
+      "cameraOff": "Camera off"
+    },
+    "transcript": {
+      "title": "Live transcript",
+      "empty": "Captions appear here as you both talk."
+    }
+  },
+  "callLog": {
+    "agent": "Agent",
+    "languages": {
+      "bnIN": "বাংলা (Bengali)",
+      "hiIN": "हिन्दी (Hindi)",
+      "enUS": "English",
+      "arSA": "العربية (Arabic)",
+      "heIL": "עברית (Hebrew)",
+      "esES": "Español (Spanish)",
+      "deDE": "Deutsch (German)",
+      "frFR": "Français (French)",
+      "ptBR": "Português (Portuguese)",
+      "idID": "Bahasa Indonesia"
+    },
+    "invite": {
+      "videoLabel": "Video call invitation",
+      "voiceLabel": "Voice call invitation",
+      "expiredTitle": "Call link expired",
+      "joinVideo": "Join the video call",
+      "joinVoice": "Join the voice call",
+      "expiredSubtitle": "Send a fresh link to call again",
+      "openSubtitle": "Opens in the browser — no app or account needed"
+    },
+    "card": {
+      "videoTitle": "Translated video call",
+      "voiceTitle": "Translated voice call",
+      "videoTitleWithContact": "Translated video call with {{name}}",
+      "voiceTitleWithContact": "Translated voice call with {{name}}",
+      "recordingAriaLabel": "Call recording",
+      "viewTranscript_one": "View transcript ({{count}} line)",
+      "viewTranscript_other": "View transcript ({{count}} lines)",
+      "purgedBoth": "Recording and transcript removed by the retention policy.",
+      "purgedRecording": "Recording removed by the retention policy.",
+      "purgedTranscript": "Transcript removed by the retention policy."
+    },
+    "dialog": {
+      "meta": "{{duration}} · Agent: {{agentLanguage}} · {{name}}: {{guestLanguage}}",
+      "summary": "<label>Summary:</label> {{summary}}",
+      "downloadTxt": "Download .txt"
+    },
+    "txt": {
+      "meta": "Duration {{duration}} · Agent: {{agentLanguage}} · {{name}}: {{guestLanguage}}",
+      "summary": "Summary: {{summary}}",
+      "transcriptHeading": "Transcript:",
+      "noSpeech": "(no speech was recognized)"
+    }
+  },
+  "incomingCall": {
+    "customerFallback": "Customer",
+    "title": "Incoming call",
+    "description": "The customer opened your call link and is waiting.",
+    "ringing": "Ringing {{elapsed}}",
+    "ringingWithPhone": "{{phone}} · Ringing {{elapsed}}",
+    "unmuteRingtone": "Unmute ringtone",
+    "muteRingtone": "Mute ringtone",
+    "answer": "Answer",
+    "decline": "Decline",
+    "openConversation": "Open conversation"
+  },
+  "callRoom": {
+    "recordingBadge": "REC",
+    "recordingBadgeTitle": "This call is being recorded",
+    "you": "You",
+    "them": "Them",
+    "noCamera": "No camera",
+    "status": {
+      "expiredTitle": "This call link has expired",
+      "expiredBody": "Ask them to send you a fresh call link in the chat and open that one instead.",
+      "idleTitle": "You're invited to a translated call",
+      "idleBody": "Speak your own language — you'll hear and read theirs in yours.",
+      "connectingTitle": "Connecting…",
+      "connectingBody": "Waiting for the other side…",
+      "liveTitle": "On call",
+      "endedTitle": "Call ended",
+      "endedBody": "You can close this page.",
+      "waitingLong": "Taking long? This link may be from an earlier call — ask them to send you a fresh one and open that instead."
+    },
+    "actions": {
+      "join": "Join call"
+    },
+    "controls": {
+      "unmute": "Unmute",
+      "mute": "Mute",
+      "voiceOn": "Voice translation on — tap to mute it",
+      "voiceOff": "Voice translation off",
+      "noiseReducerOn": "Noise reducer on — tap to turn off",
+      "noiseReducerOff": "Noise reducer off — tap to reduce background noise",
+      "muteOriginalOn": "Original foreign voice muted while translating — tap to allow whisper",
+      "muteOriginalOff": "Subtle original voice audible during translation — tap to mute it",
+      "toggleVoiceAriaLabel": "Toggle voice translation",
+      "leave": "Leave call"
+    },
+    "errors": {
+      "micDenied": "Microphone access was denied. Allow it for this site and try again.",
+      "connectionFailed": "The connection failed. Ask for a fresh call link and try again.",
+      "channelFailed": "Could not reach the call service. Check your connection and reload."
+    }
+  },
+  "customerSidebar": {
+    "title": "Customer profile",
+    "noContactTitle": "No contact linked",
+    "noContactDescription": "This conversation isn't linked to a CRM contact yet. Link one from the conversation header to see full customer details.",
+    "loadFailed": "Failed to load customer profile.",
+    "notFound": "Customer not found",
+    "justNow": "Just now",
+    "statTitle": "{{label}}: {{value}}",
+    "leadStatus": "Lead: {{status}}",
+    "quickActions": "Quick actions",
+    "openLiveChat": "Open live chat",
+    "openWhatsAppChat": "Open WhatsApp chat",
+    "noChatYet": "No chat yet",
+    "translatedCall": "Translated call",
+    "dialPhone": "Dial phone number",
+    "email": "Email",
+    "openFullProfile": "Open full profile",
+    "attachmentsErrorContext": "GET attachments (contact files)",
+    "createdAt": "Created {{date}}",
+    "personUnassigned": "{{label}}: <italic>Unassigned</italic>",
+    "teamMember": "Team member",
+    "stats": {
+      "conversations": "Conversations",
+      "conversationsCount_one": "{{count}} conversation",
+      "conversationsCount_other": "{{count}} conversations",
+      "ltv": "LTV",
+      "ltvTitle": "LTV: {{value}}",
+      "lastContact": "Last contact",
+      "lastContactTitle": "Last contact: {{date}}"
+    },
+    "sections": {
+      "contact": "Contact",
+      "tags": "Tags",
+      "ownership": "Ownership",
+      "openTasks": "Open Tasks",
+      "notes": "Notes",
+      "attachments": "Attachments",
+      "relatedDeals": "Related Deals",
+      "campaignHistory": "Campaign History",
+      "recentActivity": "Recent Activity"
+    },
+    "fields": {
+      "phone": "Phone",
+      "email": "Email",
+      "company": "Company",
+      "jobTitle": "Job title",
+      "location": "Location",
+      "timezone": "Timezone",
+      "owner": "Owner",
+      "assignedAgent": "Assigned agent"
+    },
+    "empty": {
+      "openTasks": "No open tasks",
+      "notes": "No notes yet",
+      "attachments": "No attachments",
+      "deals": "No deals yet",
+      "campaigns": "No campaigns",
+      "activity": "No recent activity"
+    },
+    "tasks": {
+      "crmBadge": "CRM",
+      "projectBadge": "Project",
+      "due": "Due {{date}}"
+    },
+    "deals": {
+      "closeDate": "Close {{date}}"
+    },
+    "pagination": {
+      "items_one": "{{from}}–{{to}} of {{total}} item",
+      "items_other": "{{from}}–{{to}} of {{total}} items",
+      "tasks_one": "{{from}}–{{to}} of {{total}} task",
+      "tasks_other": "{{from}}–{{to}} of {{total}} tasks",
+      "notes_one": "{{from}}–{{to}} of {{total}} note",
+      "notes_other": "{{from}}–{{to}} of {{total}} notes",
+      "attachments_one": "{{from}}–{{to}} of {{total}} attachment",
+      "attachments_other": "{{from}}–{{to}} of {{total}} attachments",
+      "deals_one": "{{from}}–{{to}} of {{total}} deal",
+      "deals_other": "{{from}}–{{to}} of {{total}} deals",
+      "campaigns_one": "{{from}}–{{to}} of {{total}} campaign",
+      "campaigns_other": "{{from}}–{{to}} of {{total}} campaigns",
+      "activities_one": "{{from}}–{{to}} of {{total}} activity",
+      "activities_other": "{{from}}–{{to}} of {{total}} activities",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
+    "notes": {
+      "updated": "Note updated",
+      "updateFailed": "Failed to update note",
+      "deleted": "Note deleted",
+      "deleteFailed": "Failed to delete note",
+      "fromChat": "from chat",
+      "confirmDelete": "Delete?",
+      "confirmYes": "Yes",
+      "confirmNo": "No",
+      "editAria": "Edit note",
+      "deleteAria": "Delete note",
+      "notSignedIn": "Not signed in",
+      "added": "Note added",
+      "addFailed": "Failed to add note",
+      "placeholder": "Add a note about this customer",
+      "addButton": "Add note"
+    }
+  },
+  "collaboration": {
+    "title": "Team collaboration",
+    "subtitle": "Internal — hidden from the customer",
+    "internalOnly": "Internal — only visible to your team",
+    "notePlaceholder": "Write an internal note use @name to mention a teammate",
+    "pin": "Pin",
+    "pinned": "Pinned",
+    "pinNote": "Pin note",
+    "unpin": "Unpin",
+    "mentionsCount_one": "{{count}} mention",
+    "mentionsCount_other": "{{count}} mentions",
+    "postNote": "Post note",
+    "noteAdded": "Internal note added",
+    "teammate": "Teammate",
+    "edited": "edited",
+    "assignedAgent": "Assigned agent",
+    "assign": "Assign",
+    "reassign": "Reassign",
+    "unassign": "Unassign",
+    "searchTeammates": "Search teammates",
+    "noTeammatesFound": "No teammates found.",
+    "assignedToast": "Conversation assigned",
+    "unassignedToast": "Assignment cleared",
+    "unassignedEmpty": "Add, Manage or view Tasks set for the agent",
+    "followersAndWatchers": "Followers & watchers",
+    "nobodyLeftToAdd": "Nobody left to add.",
+    "addAsFollower": "Add as follower",
+    "noFollowers": "No followers yet. Add teammates to keep them in the loop.",
+    "noActivity": "No activity yet.",
+    "systemActor": "System",
+    "teamNotes": "Team notes",
+    "noNotes": "No internal notes yet. Add one to loop in your team.",
+    "tabs": {
+      "notes": "Notes",
+      "people": "People",
+      "activity": "Activity"
+    },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member",
+      "agent": "Agent",
+      "follower": "Follower",
+      "watcher": "Watcher",
+      "viewer": "Viewer"
+    },
+    "activity": {
+      "unassigned": "unassigned the conversation",
+      "reassigned": "reassigned the conversation",
+      "tookOwnership": "took ownership",
+      "statusChanged": "changed status to {{status}}",
+      "reassignmentNote": "left reassignment note: {{reason}}",
+      "noteCreated": "added an internal note",
+      "participantAdded": "added a follower",
+      "participantRemoved": "removed a follower"
+    }
+  },
+  "sla": {
+    "title": "Assignment & SLA",
+    "subtitle": "Add, Manage or view Tasks set for the agent",
+    "closeAria": "Close Assignment & SLA panel",
+    "closeTitle": "Close panel",
+    "assignedAgent": "Assigned agent",
+    "unassigned": "Unassigned",
+    "unnamed": "Unnamed",
+    "autoAssign": "Auto-assign",
+    "queue": "Queue",
+    "priorityLabel": "Priority",
+    "priorityAria": "Conversation priority",
+    "currentPriority": "Current: {{priority}}",
+    "noSlaTitle": "No SLA active",
+    "noSlaDescription": "Apply the matching workspace policy to start timers.",
+    "applySla": "Apply SLA policy",
+    "started": "Started",
+    "breachedTitle": "SLA breached",
+    "breachedDescription": "Escalation rules have been notified.",
+    "agentLoad": "Agent load",
+    "agentStats": "{{open}} open · {{resolved}} resolved today",
+    "assign": "Assign",
+    "noMembers": "No workspace members yet.",
+    "tabs": {
+      "ownership": "Ownership",
+      "sla": "SLA",
+      "team": "Team"
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "high": "High",
+      "normal": "Normal",
+      "low": "Low"
+    },
+    "status": {
+      "met": "Met",
+      "noTarget": "No target"
+    },
+    "countdown": {
+      "overdue": "{{duration}} overdue",
+      "left": "{{duration}} left"
+    },
+    "metrics": {
+      "firstResponse": "First response",
+      "nextResponse": "Next response",
+      "resolution": "Resolution"
+    }
+  },
+  "noteDialog": {
+    "title": "Add note",
+    "description": "Post an internal note about this message. Only your team can see it.",
+    "placeholder": "Write an internal note use @name to mention a teammate",
+    "submit": "Post note",
+    "quotePrefix": "Re: \"{{body}}\"\n\n",
+    "addedToast": "Internal note added",
+    "addFailed": "Failed to add note",
+    "addFailedWithMessage": "Failed to add note: {{message}}"
+  },
+  "assignTask": {
+    "title": "Assign to task",
+    "description": "Create a task linked to this message.",
+    "assignTo": "Assign to",
+    "crmTask": "CRM task",
+    "projectTask": "Project task",
+    "project": "Project",
+    "chooseProject": "Choose a project",
+    "noProjects": "No projects yet in this workspace.",
+    "messageKindText": "message",
+    "followUpTitle": "Follow up on {{kind}}",
+    "quotePrefix": "Re: \"{{body}}\"",
+    "notSignedIn": "Not signed in",
+    "noMessageSelected": "No message selected",
+    "crmCreatedToast": "Task created",
+    "projectCreatedToast": "Project task created",
+    "createFailed": "Failed to create task",
+    "createFailedWithMessage": "Failed to create task: {{message}}",
+    "pickDate": "Pick a date",
+    "clearDate": "Clear date",
+    "submit": "Create task",
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "priority": "Priority",
+      "status": "Status",
+      "dueDate": "Due date (optional)"
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "status": {
+      "open": "Open",
+      "inProgress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "bulkLink": {
+    "title_one": "Link {{count}} conversation to a contact",
+    "title_other": "Link {{count}} conversations to a contact",
+    "description": "All selected conversations will be re-linked to the contact you pick. This is useful for merging \"Unknown contact\" threads into a single CRM record.",
+    "searchPlaceholder": "Search by name, phone or email",
+    "searching": "Searching",
+    "noMatchingContacts": "No matching contacts",
+    "startTyping": "Start typing to search",
+    "tip": "Tip: use the \"Unknown\" filter to select all unlinked conversations first, then apply a single contact here.",
+    "linkedToast_one": "Linked {{count}} conversation",
+    "linkedToast_other": "Linked {{count}} conversations",
+    "linkFailed": "Failed to link conversations",
+    "unknownError": "Unknown error"
+  },
+  "contactDrawer": {
+    "title": "Contact details",
+    "closeAria": "Close contact details",
+    "description": "Phone number, display name, and resolved email for this conversation.",
+    "notAvailable": "Not available",
+    "copiedToast": "{{field}} copied",
+    "copyFailed": "Copy failed",
+    "copyAria": "Copy {{field}}",
+    "fields": {
+      "phone": "Phone",
+      "displayName": "Display name",
+      "email": "Email"
+    }
+  },
+  "diagnostics": {
+    "title": "Conversation diagnostics",
+    "description": "Why this thread is or isn't linked to a channel account, session and contact.",
+    "error": "Could not run diagnostics: {{message}}",
+    "linked": "Linked",
+    "notLinked": "Not linked",
+    "nextStep": "Next step:",
+    "conversationId": "Conversation id: <mono>{{id}}</mono>",
+    "rerunChecks": "Re-run checks",
+    "status": {
+      "ok": "OK",
+      "warn": "Check",
+      "fail": "Blocking"
+    }
+  },
+  "convertProject": {
+    "title": "Move to Project Board",
+    "description": "Convert this conversation task into a Project Deliverable so your development & design team can track it.",
+    "selectProjectLabel": "Select Target Project",
+    "chooseProject": "Choose a project",
+    "noActiveProjects": "No active projects found. Create a project under /projects first.",
+    "taskTitleLabel": "Task Title",
+    "taskTitlePlaceholder": "e.g. Deploy coupon trial system",
+    "statusLabel": "Project Column / Status",
+    "priorityLabel": "Priority",
+    "descriptionLabel": "Description / Notes (Optional)",
+    "descriptionPlaceholder": "Any technical requirements or details from the client...",
+    "submit": "Send to Project",
+    "defaultProjectName": "Project",
+    "movedToast": "Task moved to Project \"{{project}}\" board!",
+    "moveFailed": "Failed to move task to project",
+    "status": {
+      "todo": "To Do",
+      "inProgress": "In Progress",
+      "backlog": "Backlog"
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium / Normal",
+      "low": "Low"
+    }
+  },
+  "createTask": {
+    "title": "Create task",
+    "description": "Link a task to this conversation.",
+    "assignTo": "Assign to",
+    "crmTask": "CRM task",
+    "projectTask": "Project task",
+    "project": "Project",
+    "chooseProject": "Choose a project",
+    "noProjects": "No projects yet in this workspace.",
+    "notSignedIn": "Not signed in",
+    "crmCreatedToast": "Task created",
+    "projectCreatedToast": "Project task created",
+    "createFailed": "Failed to create task",
+    "createFailedWithMessage": "Failed to create task: {{message}}",
+    "pickDate": "Pick a date",
+    "clearDate": "Clear date",
+    "submit": "Create task",
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "priority": "Priority",
+      "status": "Status",
+      "dueDate": "Due date (optional)"
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "status": {
+      "open": "Open",
+      "inProgress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "exportTranscript": {
+    "title": "Export transcript",
+    "description": "Download the full message history for {{name}}.",
+    "pdfDescription": "Formatted, printable transcript with contact and channel details.",
+    "csvDescription": "Spreadsheet-friendly rows including status, type and media links.",
+    "preparing": "Preparing",
+    "download": "Download",
+    "emptyToastTitle": "Nothing to export",
+    "emptyToastDescription": "This conversation has no messages yet.",
+    "exportedToast_one": "Transcript exported ({{count}} message)",
+    "exportedToast_other": "Transcript exported ({{count}} messages)",
+    "exportFailedTitle": "Export failed",
+    "exportFailedFallback": "Could not build the transcript."
+  },
+  "linkContact": {
+    "title": "Link conversation to a contact",
+    "description": "Search the CRM directory or create a new contact. The current conversation will be re-linked immediately.",
+    "searchPlaceholder": "Search by name, phone or email",
+    "searching": "Searching",
+    "noMatchingContacts": "No matching contacts",
+    "startTyping": "Start typing to search",
+    "createNamed": "Create \"{{query}}\"",
+    "current": "Current",
+    "createAndLink": "Create and link",
+    "linkedToast": "Conversation linked",
+    "linkFailed": "Failed to link contact",
+    "createdToast": "Contact created and linked",
+    "createFailed": "Failed to create contact",
+    "unknownError": "Unknown error",
+    "validationRequired": "Enter at least a name, phone, or email",
+    "tabs": {
+      "findExisting": "Find existing",
+      "createNew": "Create new"
+    },
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phoneWhatsApp": "Phone / WhatsApp",
+      "email": "Email"
+    }
+  },
+  "autoUpdate": {
+    "title": "Automatic client update",
+    "description": "Send a project summary to this email conversation once a week. Nothing is sent until you enable the schedule.",
+    "recipientConversation": "Recipient conversation",
+    "loadingSchedule": "Loading schedule…",
+    "loadScheduleError": "Could not load this conversation’s schedule. Apply the client update migration or try again.",
+    "loadProjectsError": "Could not load workspace projects.",
+    "projectToShare": "Project to share",
+    "loadingProjects": "Loading projects…",
+    "chooseProject": "Choose a project",
+    "noActiveProjects": "Create an active project in this workspace first.",
+    "dayUtc": "Day (UTC)",
+    "timeUtc": "Time (UTC)",
+    "hourUtc": "{{hour}}:00 UTC",
+    "includeTasksAria": "Include open task details",
+    "includeTasksLabel": "Include open tasks",
+    "includeTasksHint": "Includes up to 20 open tasks and their deadlines. Leave off if task details are private.",
+    "messagePreview": "Message preview",
+    "loadingTaskDetails": "Loading task details…",
+    "loadTasksError": "Could not load tasks. Turn off task details or try again before enabling.",
+    "previewPlaceholder": "Choose a project to preview the client update.",
+    "lastSent": "Last sent: {{date}}",
+    "lastDeliveryFailed": "Last delivery failed: {{error}}",
+    "savePaused": "Save paused",
+    "saveEnabled": "Save enabled",
+    "enableWeeklySend": "Enable weekly send",
+    "chooseActiveProjectError": "Choose an active project in this workspace.",
+    "notSavedError": "Update was not saved. Check your project access and try again.",
+    "enabledToast": "Weekly client update enabled",
+    "pausedToast": "Client update saved and paused",
+    "saveFailed": "Could not save client update"
+  },
+  "projectPicker": {
+    "title": "Share a project update",
+    "description": "Choose a project and optional tasks. Review the draft in the composer before sending it to the client.",
+    "searchProjectsAria": "Search projects",
+    "searchProjectsPlaceholder": "Search projects",
+    "loadingProjects": "Loading projects",
+    "loadProjectsError": "Could not load projects. Check that Project Management is available in this workspace.",
+    "noProjects": "No projects found in this workspace.",
+    "tasksHint": "Pick only tasks you want the client to see. The message remains editable before sending.",
+    "searchTasksAria": "Search project tasks",
+    "searchTasksPlaceholder": "Search tasks",
+    "loadingTasks": "Loading tasks",
+    "loadTasksError": "Could not load tasks. Try again later.",
+    "noMatchingTasks": "No matching tasks. You can still share the project status.",
+    "includeTaskAria": "Include {{title}}",
+    "dueSuffix": " · Due {{date}}",
+    "messagePreview": "Message preview",
+    "addToMessage": "Add to message",
+    "taskStatus": {
+      "backlog": "Backlog",
+      "todo": "To do",
+      "inProgress": "In progress",
+      "review": "In review",
+      "done": "Done"
+    }
+  },
+  "channels": {
+    "email": "Email",
+    "liveChat": "Live Chat",
+    "voice": "Voice",
+    "web": "Web",
+    "unknown": "Unknown"
+  },
+  "channelSwitcher": {
+    "switchChannel": "Switch channel",
+    "channel": "Channel",
+    "replyVia": "Reply via",
+    "available_one": "{{count}} available",
+    "available_other": "{{count}} available",
+    "empty": "No linked channels yet.",
+    "tryFallback": "Try {{channel}}",
+    "fallbackTooltip": "Current channel is failing. Retry the message on {{channel}}.",
+    "badges": {
+      "active": "Active",
+      "preferred": "Preferred",
+      "primary": "Primary",
+      "fallback": "Fallback",
+      "lastUsed": "Last used"
+    },
+    "verifiedIdentity": "Verified identity",
+    "lastReply": "Last reply {{time}}",
+    "noConnectedAccount": "No connected account",
+    "moreOptions": "More options",
+    "actions": {
+      "removePreferred": "Remove preferred",
+      "markPreferred": "Mark as preferred",
+      "unsetPrimary": "Unset primary",
+      "setPrimary": "Set as primary",
+      "unsetFallback": "Unset fallback",
+      "setFallback": "Set as fallback"
+    }
+  },
+  "handoff": {
+    "presence": {
+      "online": "Online",
+      "away": "Away",
+      "busy": "Busy",
+      "offline": "Offline"
+    },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "manager": "Manager",
+      "agent": "Agent",
+      "viewer": "Viewer"
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "dialog": {
+      "title": "Transfer conversation",
+      "description": "Hand off to another agent or department. AI replies will pause.",
+      "tabs": {
+        "agent": "Agent",
+        "department": "Department"
+      },
+      "searchAgents": "Search agents",
+      "activeLoad": "{{load}}/{{max}} active",
+      "noAgentsFound": "No agents found.",
+      "departmentLabel": "Department",
+      "chooseDepartment": "Choose a department",
+      "priorityLabel": "Priority",
+      "requiredSkillsLabel": "Required skills",
+      "requiredSkillsPlaceholder": "billing, spanish, tier-2",
+      "departmentHint": "We'll try the best available agent, then fallback, then queue.",
+      "reasonLabel": "Reason (optional)",
+      "reasonPlaceholder": "Needs billing expertise",
+      "noteLabel": "Private note (optional)",
+      "notePlaceholder": "Context for whoever picks this up",
+      "submit": "Transfer"
+    },
+    "queue": {
+      "title": "Handoff queue",
+      "waitingCount_one": "{{count}} waiting",
+      "waitingCount_other": "{{count}} waiting",
+      "empty": "🎉 No one is waiting.",
+      "claim": "Claim",
+      "open": "Open"
+    },
+    "timeline": {
+      "title": "Handoff timeline",
+      "empty": "No handoff activity yet.",
+      "fallbackSomeone": "someone",
+      "fallbackDepartment": "department",
+      "fromActor": "(from {{from}})",
+      "kinds": {
+        "transferAgent": "Transferred to agent",
+        "transferDepartment": "Transferred to department",
+        "takeover": "Human took over",
+        "resumeAi": "AI resumed",
+        "queueEnter": "Added to queue",
+        "queueLeave": "Left queue",
+        "queueAssigned": "Claimed from queue",
+        "fallbackAssigned": "Assigned to fallback",
+        "offlineBounced": "Outside business hours"
+      }
+    },
+    "toolbar": {
+      "optionsAriaLabel": "Handoff options",
+      "states": {
+        "ai": "AI",
+        "queued": "Queued",
+        "human": "Human"
+      },
+      "hints": {
+        "ai": "AI is replying to this chat",
+        "queued": "Waiting for a human agent",
+        "human": "A human agent is handling this chat"
+      },
+      "takeOver": "Take over",
+      "resumeAi": "Resume AI",
+      "transfer": "Transfer",
+      "assign": "Assign",
+      "reopen": "Reopen",
+      "resolve": "Resolve"
+    }
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "sections": {
+      "navigation": "Navigation",
+      "conversation": "Conversation",
+      "searchAi": "Search & AI",
+      "interface": "Interface"
+    },
+    "items": {
+      "nextConversation": "Next conversation",
+      "previousConversation": "Previous conversation",
+      "goToInbox": "Go to Inbox",
+      "goToUnread": "Go to Unread",
+      "goToMine": "Go to Mine",
+      "goToArchive": "Go to Archive",
+      "replyFocusComposer": "Reply / focus composer",
+      "newInternalNote": "New internal note",
+      "archive": "Archive",
+      "starUnstar": "Star / unstar",
+      "pinUnpin": "Pin / unpin",
+      "moveToTrash": "Move to trash",
+      "markAsSpam": "Mark as spam",
+      "resolveReopen": "Resolve / reopen",
+      "assign": "Assign",
+      "searchEverything": "Search everything",
+      "aiReplyAssistant": "AI reply assistant",
+      "sendMessage": "Send message",
+      "slashCommands": "Slash commands",
+      "toggleList": "Toggle list",
+      "toggleSidePanel": "Toggle side panel",
+      "toggleTheme": "Toggle theme",
+      "showShortcuts": "Show shortcuts",
+      "closeDismiss": "Close / dismiss"
+    }
+  },
+  "labels": {
+    "title": "Manage labels",
+    "description": "Create color-coded labels to organize conversations.",
+    "namePlaceholder": "Label name",
+    "pickColor": "Pick color {{color}}",
+    "customColorAriaLabel": "Choose a custom colour",
+    "hexValueAriaLabel": "Colour hex value",
+    "invalidHex": "Enter a hex colour like #3b82f6.",
+    "chatCount_one": "{{count}} chat",
+    "chatCount_other": "{{count}} chats",
+    "systemBadge": "System",
+    "deleteAriaLabel": "Delete label",
+    "empty": "No labels yet. Create your first one above."
+  },
+  "productPicker": {
+    "title": "Send products",
+    "descriptionNative": "Sent as a WhatsApp catalog message. Customers can view and add items to their cart.",
+    "descriptionCards": "Sent as product cards (photo, name, price and link) on {{channel}}.",
+    "descriptionText": "Sent as text (name, price and link) on {{channel}}.",
+    "searchPlaceholder": "Search by name, SKU, category",
+    "loading": "Loading products",
+    "loadError": "Could not load products.",
+    "empty": "No active products yet. Add products in Commerce first.",
+    "suggestedFromChat": "Suggested from this chat",
+    "featured": "Featured",
+    "allProducts": "All products",
+    "noMatches": "No matches.",
+    "messageLabel": "Message <muted>(optional)</muted>",
+    "messagePlaceholderNative": "Here are some products for you",
+    "messagePlaceholderOther": "Add a note before the products",
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "selectedWithMax_one": "{{count}} selected (max {{max}})",
+    "selectedWithMax_other": "{{count}} selected (max {{max}})",
+    "sending": "Sending",
+    "send": "Send",
+    "syncFirst": "Sync to WhatsApp catalog first",
+    "synced": "Synced",
+    "service": "Service",
+    "maxSelectedError_one": "Pick up to {{count}} product",
+    "maxSelectedError_other": "Pick up to {{count}} products",
+    "sentToast_one": "Product sent",
+    "sentToast_other": "{{count}} products sent",
+    "sendError": "Could not send products"
+  },
+  "quickReply": {
+    "validationRequired": "Name and message are required",
+    "savedToast": "Quick reply saved",
+    "saveError": "Could not save quick reply",
+    "saveTitle": "Save quick reply",
+    "saveDescription": "Save this text so it can be inserted into any conversation later.",
+    "nameLabel": "Name",
+    "namePlaceholder": "Thanks for reaching out",
+    "shortcutLabel": "Shortcut <muted>(optional)</muted>",
+    "shortcutPlaceholder": "thanks",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Thanks for reaching out! How can I help?",
+    "backToList": "Back to list",
+    "listTitle": "Quick replies",
+    "listDescription": "Insert a saved canned response into the composer.",
+    "searchPlaceholder": "Search quick replies",
+    "loadError": "Could not load quick replies.",
+    "noMatches": "No matches.",
+    "empty": "No quick replies yet.",
+    "newQuickReply": "New quick reply"
+  },
+  "realtimeStatus": {
+    "states": {
+      "connected": "Live",
+      "reconnecting": "Reconnecting",
+      "offline": "Offline",
+      "paused": "Realtime off",
+      "connecting": "Connecting"
+    },
+    "teammatesOnline_one": "{{count}} teammate online",
+    "teammatesOnline_other": "{{count}} teammates online",
+    "messagesQueuedForRetry_one": "{{count}} message queued for retry",
+    "messagesQueuedForRetry_other": "{{count}} messages queued for retry",
+    "queuedForRetry_one": "{{count}} queued for retry",
+    "queuedForRetry_other": "{{count}} queued for retry",
+    "notificationsBlocked": "Notifications blocked in browser",
+    "enableNotifications": "Enable desktop notifications"
+  },
+  "schedule": {
+    "title": "Schedule message",
+    "description": "Send this message later automatically.",
+    "nothingToSchedule": "Nothing to schedule yet. Type your message in the composer, then open Schedule again.",
+    "attachmentRetentionHint": "Attachments are uploaded now and linked for 7 days — schedule more than a week out and the file may no longer be reachable when it's time to send.",
+    "attachmentMissingPhone": "This conversation has no WhatsApp number on file, so it can't be scheduled yet.",
+    "quickTimesLabel": "Quick times",
+    "quick": {
+      "inOneHour": "In 1 hour",
+      "tomorrowAt": "Tomorrow, {{time}}",
+      "weekdayAt": "{{day}}, {{time}}"
+    },
+    "customTimeLabel": "Or pick a custom time",
+    "submit": "Schedule",
+    "alreadyScheduled": "Already scheduled ({{count}})",
+    "scheduledToast": "Scheduled for {{date}}",
+    "errors": {
+      "futureTime": "Pick a time in the future",
+      "noWhatsAppNumber": "This conversation has no WhatsApp number to send the attachment to."
+    },
+    "mediaKinds": {
+      "image": "Image",
+      "video": "Video",
+      "audio": "Audio",
+      "document": "Document",
+      "sticker": "Sticker"
+    }
+  },
+  "templateManager": {
+    "title": "Saved replies & templates",
+    "description": "Create, edit, and organize responses your team can reuse. Use <code/> for variables.",
+    "newTemplateAriaLabel": "New template",
+    "empty": "No templates yet.",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. Order confirmation",
+    "shortcutLabel": "Shortcut <muted>(optional)</muted>",
+    "shortcutPlaceholder": "hello",
+    "categoryLabel": "Category",
+    "categoryPlaceholder": "e.g. Onboarding, Support",
+    "bodyLabel": "Body",
+    "bodyPlaceholder": "Hi {{variable}}, thanks for reaching out",
+    "variablesHint": "Variables: <customer/> <agent/> <company/>",
+    "shareWithTeam": "Share with team",
+    "unfavorite": "Unfavorite",
+    "addToFavorites": "Add to favorites",
+    "createTemplate": "Create template",
+    "emptySelectionTitle": "Pick a template to edit",
+    "emptySelectionSubtitle": "or create a new saved reply for your team.",
+    "newTemplate": "New template",
+    "validationRequired": "Name and body are required",
+    "updatedToast": "Template updated",
+    "createdToast": "Template created",
+    "deletedToast": "Template deleted"
+  },
+  "templatePicker": {
+    "sync": {
+      "pending": "Syncing templates from WhatsApp",
+      "error": "Sync failed — check your WhatsApp connection.",
+      "success_one": "Synced {{count}} template.",
+      "success_other": "Synced {{count}} templates.",
+      "noAccount": "Connect a WhatsApp account to sync templates.",
+      "idle": "Approved WhatsApp Cloud templates appear below.",
+      "button": "Sync templates"
+    },
+    "categories": {
+      "marketing": "marketing",
+      "utility": "utility",
+      "authentication": "authentication"
+    },
+    "validationRequired": "Name and message are required",
+    "createdToast": "Saved reply created",
+    "saveError": "Could not save template",
+    "newReplyTitle": "New saved reply",
+    "nameLabel": "Name",
+    "namePlaceholder": "Order status update",
+    "shortcutLabel": "Shortcut (optional)",
+    "shortcutPlaceholder": "order",
+    "messageLabel": "Message",
+    "bodyPlaceholder": "Hi {{variable}}, your order is on its way!",
+    "variableHint": "Use {{variable}} placeholders — they are filled in automatically when inserted.",
+    "saveReply": "Save reply",
+    "searchPlaceholder": "Search saved replies, templates, /shortcuts",
+    "empty": "No templates yet. Create your first saved reply.",
+    "newSavedReply": "New saved reply",
+    "groups": {
+      "whatsappApproved": "WhatsApp templates (approved)",
+      "favorites": "Favorites",
+      "recentlyUsed": "Recently used",
+      "all": "All templates"
+    },
+    "previewAriaLabel": "Preview {{name}}",
+    "previewTitle": "Preview with variables",
+    "sendNowAriaLabel": "Send {{name}} now",
+    "sendNowTitle": "Send now",
+    "noMatches": "No matching templates.",
+    "hints": {
+      "navigate": "<kbd>↑↓</kbd> to navigate",
+      "insert": "<kbd>↵</kbd> to insert",
+      "sendNow": "<icon/> to send now",
+      "close": "<kbd>esc</kbd> to close"
+    },
+    "newButton": "New"
+  },
+  "templatePreview": {
+    "title": "Preview · {{name}}",
+    "description": "Fill the parameters to see the exact message.",
+    "categories": {
+      "marketing": "marketing",
+      "utility": "utility",
+      "authentication": "authentication"
+    },
+    "parametersHeading": "Parameters ({{count}})",
+    "autoFillTitle": "Fill from contact, CRM fields or last used values",
+    "autoFill": "Auto-fill {{count}}",
+    "presets": {
+      "heading": "Presets",
+      "saveCurrent": "Save current",
+      "namePlaceholder": "Preset name (e.g. VIP onboarding)",
+      "empty": "No presets yet — fill the values and save them to reuse next time.",
+      "deleteAriaLabel": "Delete preset {{name}}"
+    },
+    "sources": {
+      "context": "Conversation",
+      "contact": "Contact",
+      "lastUsed": "Last used",
+      "sample": "Sample"
+    },
+    "noVariables": "This template has no variables — it sends exactly as shown.",
+    "samplePlaceholder": "e.g. {{sample}}",
+    "valuePlaceholder": "Value for {{token}}",
+    "useSuggestion": "Use “{{value}}” ({{source}})",
+    "unsupportedFormatHeading": "Unsupported variable format in this template",
+    "parametersNeedAttention_one": "{{count}} parameter needs attention — sending is blocked until every value is valid.",
+    "parametersNeedAttention_other": "{{count}} parameters need attention — sending is blocked until every value is valid.",
+    "previewLabel": "Preview",
+    "mediaHeader": "{{format}} header",
+    "unsupportedFormatBlocked": "This template uses an unsupported variable format.",
+    "insert": "Insert",
+    "fixErrorsBeforeSend": "Fix the highlighted parameter errors before sending.",
+    "sendNow": "Send now"
+  },
+  "unsupportedProvider": {
+    "emptyProvider": "(empty)",
+    "untitledAccount": "Untitled account",
+    "remapSuccess_one": "{{count}} account mapped to a supported channel",
+    "remapSuccess_other": "{{count}} accounts mapped to a supported channel",
+    "disableSuccess_one": "{{count}} account disabled",
+    "disableSuccess_other": "{{count}} accounts disabled",
+    "bannerHeading_one": "{{count}} connected account uses an unsupported channel type",
+    "bannerHeading_other": "{{count}} connected accounts use an unsupported channel type",
+    "bannerDetail_one": "({{providers}}) — messages from it can't be routed to your inbox.",
+    "bannerDetail_other": "({{providers}}) — messages from them can't be routed to your inbox.",
+    "resolveNow": "Resolve now",
+    "askAdmin": "Ask a workspace admin — manage channels",
+    "dialogTitle": "Resolve unsupported channels",
+    "dialogDescription": "Map each account onto a supported provider, or disable it so it stops counting as connected.",
+    "accountCount_one": "{{count}} account",
+    "accountCount_other": "{{count}} accounts",
+    "mapToAriaLabel": "Map {{provider}} to",
+    "mapToPlaceholder": "Map to supported provider",
+    "apply": "Apply",
+    "disable": "Disable",
+    "manageChannels": "Manage channels"
+  },
+  "whatsappFormPicker": {
+    "defaultBody": "Please fill in this short form.",
+    "defaultCta": "Open form",
+    "notPublishedTitle": "This form is not published yet",
+    "notPublishedDescription": "Publish the form in WhatsApp → Forms, then send it to the customer.",
+    "bodyRequiredTitle": "A message is required",
+    "bodyRequiredDescription": "Add a short message that will appear above the form button.",
+    "sentToast": "\"{{name}}\" sent",
+    "title": "Send a WhatsApp form",
+    "description": "Pick a published form. Replies land in the form's submissions.",
+    "loading": "Loading forms",
+    "empty": "No published forms yet. Publish one in API Config → WhatsApp Forms.",
+    "messageLabel": "Message",
+    "ctaLabel": "Button label",
+    "sendForm": "Send form"
+  }
+}

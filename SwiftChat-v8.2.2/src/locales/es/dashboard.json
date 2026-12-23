@@ -1,0 +1,1339 @@
+{
+  "actions": {
+    "add": "Agregar",
+    "remove": "Eliminar"
+  },
+  "aiAutomationAnalytics": {
+    "ai": {
+      "costByFeatureTitle": "Costo y latencia por función",
+      "noFeatures": "No se registró uso de funciones de IA.",
+      "noPrompts": "No se registraron métricas de prompts.",
+      "noRequests": "No se registraron solicitudes de IA.",
+      "providerMixTitle": "Combinación de proveedores",
+      "providersModelsTitle": "Proveedores y modelos",
+      "requestsCostTitle": "Solicitudes y costo a lo largo del tiempo",
+      "tokenUsageTitle": "Uso de tokens",
+      "topPromptsTitle": "Prompts principales"
+    },
+    "columns": {
+      "accept": "Aceptar",
+      "avgDuration": "Duración promedio",
+      "cost": "Costo",
+      "failed": "Fallido",
+      "lastError": "Último error",
+      "prompt": "Prompt",
+      "providerModel": "Proveedor / modelo",
+      "requests": "Solicitudes",
+      "runs": "Ejecuciones",
+      "saved": "Guardado",
+      "share": "Compartir",
+      "succeeded": "Exitoso",
+      "successPct": "% de éxito",
+      "tokens": "Tokens",
+      "workflow": "Flujo de trabajo"
+    },
+    "compareVsPrevious": "Comparar con período anterior",
+    "comparedPrevious": "Comparado con el período anterior",
+    "kpis": {
+      "acceptance": "Tasa de aceptación",
+      "avgDuration": "Duración promedio",
+      "avgLatency": "Latencia promedio",
+      "cost": "Costo total",
+      "executions": "Ejecuciones",
+      "failures": "Fallos",
+      "inOutTokens": "{{in}} de entrada · {{out}} de salida",
+      "requests": "Solicitudes de IA",
+      "running": "En ejecución",
+      "successRate": "Tasa de éxito",
+      "timeSaved": "Tiempo ahorrado",
+      "totalTokens": "Tokens totales",
+      "acceptedCount_one": "{{count}} aceptada",
+      "acceptedCount_many": "{{count}} aceptadas",
+      "acceptedCount_other": "{{count}} aceptado"
+    },
+    "ppUnit": "pp",
+    "savings": {
+      "aiTimeSaved": "Tiempo de IA ahorrado",
+      "breakdownTitle": "Desglose de tiempo y valor",
+      "estimatedValue": "Valor estimado",
+      "hourlyAssumption": "Estimado a una tarifa mixta de {{amount}}/h",
+      "methodology": "Calculado a partir de ejecuciones de flujos de trabajo completadas y sugerencias de IA aceptadas en relación con las líneas base manuales.",
+      "totalSaved": "Total ahorrado",
+      "workflowTimeSaved": "Tiempo de flujos de trabajo ahorrado",
+      "runsCount_one": "{{count}} ejecución",
+      "runsCount_many": "{{count}} ejecuciones",
+      "runsCount_other": "{{count}} ejecuciones"
+    },
+    "series": {
+      "cost": "Costo",
+      "costUsd": "Costo (USD)",
+      "failed": "Fallido",
+      "requests": "Solicitudes",
+      "succeeded": "Exitoso",
+      "timeSaved": "Tiempo ahorrado",
+      "totalTokens": "Tokens totales"
+    },
+    "subtitle": "Automatización de flujos de trabajo, uso de IA y ahorro de tiempo estimado",
+    "tabs": {
+      "ai": "Uso de IA",
+      "savings": "Tiempo ahorrado",
+      "workflow": "Flujos de trabajo"
+    },
+    "title": "Analíticas de IA y automatización",
+    "workflow": {
+      "executionsTitle": "Ejecuciones de flujos de trabajo",
+      "failureHotspotsTitle": "Puntos críticos de fallos",
+      "noFailures": "No se registraron fallos en los flujos de trabajo.",
+      "noRuns": "No se registraron ejecuciones de flujos de trabajo.",
+      "noWorkflowRuns": "No hay ejecuciones de flujos de trabajo en este período.",
+      "statusMixTitle": "Desglose de estados",
+      "topWorkflowsTitle": "Flujos de trabajo principales"
+    }
+  },
+  "analyticsPage": {
+    "csatValue": "{{score}} / 5",
+    "deliverySubtitle": "Tendencias de enviados, entregados y leídos",
+    "deliveryTitle": "Embudo de entrega",
+    "empty": "Sin actividad analítica en los últimos {{days}} días.",
+    "kpis": {
+      "avgFirstResponse": "Primera respuesta promedio",
+      "csat": "CSAT",
+      "deliveryRate": "Tasa de entrega",
+      "readRate": "Tasa de lectura"
+    },
+    "loadError": "No se pudieron cargar las estadísticas: {{message}}",
+    "series": {
+      "delivered": "Entregados",
+      "read": "Leídos",
+      "sent": "Enviados"
+    },
+    "subtitle": "Volumen de mensajes, velocidad de respuesta y satisfacción",
+    "title": "Estadísticas",
+    "volumeSubtitle": "Mensajes diarios en los últimos {{days}} días",
+    "volumeTitle": "Volumen de mensajes"
+  },
+  "biHub": {
+    "forecasts": {
+      "aiCost": "Costo de IA",
+      "conversations": "Conversaciones",
+      "newLeads": "Nuevos prospectos",
+      "revenue": "Ingresos"
+    },
+    "sectionsAria": "Secciones de BI",
+    "subtitle": "KPIs ejecutivos, tableros, reportes, programaciones y pronósticos",
+    "tabs": {
+      "aiAutomation": {
+        "hint": "Uso de IA y flujos de trabajo",
+        "label": "IA y automatización"
+      },
+      "crmSales": {
+        "hint": "Embudo e ingresos",
+        "label": "CRM y ventas"
+      },
+      "dashboards": {
+        "hint": "Tableros de KPI personalizados",
+        "label": "Tableros"
+      },
+      "downloads": {
+        "hint": "Reportes exportados",
+        "label": "Descargas"
+      },
+      "executive": {
+        "hint": "Resumen del espacio de trabajo",
+        "label": "Ejecutivo"
+      },
+      "forecasts": {
+        "hint": "Tendencias predictivas",
+        "label": "Pronósticos"
+      },
+      "marketing": {
+        "hint": "Campañas y ROI",
+        "label": "Marketing"
+      },
+      "reports": {
+        "hint": "Consultas personalizadas",
+        "label": "Reportes"
+      },
+      "schedules": {
+        "hint": "Exportaciones automatizadas",
+        "label": "Programaciones"
+      },
+      "whatsapp": {
+        "hint": "Mensajería y CSAT",
+        "label": "WhatsApp"
+      }
+    },
+    "title": "Business Intelligence",
+    "workspaceRequired": "Selecciona un espacio de trabajo para abrir Business Intelligence."
+  },
+  "common": {
+    "daysShortValue": "{{value}}d",
+    "durationShort": {
+      "days": "{{value}}d",
+      "hours": "{{value}}h",
+      "milliseconds": "{{value}}ms",
+      "minutes": "{{value}}m",
+      "seconds": "{{value}}s"
+    },
+    "minutesShortValue": "{{value}}m",
+    "unknownError": "Error desconocido",
+    "weekdaysShort": {
+      "fri": "Vie",
+      "mon": "Lun",
+      "sat": "Sáb",
+      "sun": "Dom",
+      "thu": "Jue",
+      "tue": "Mar",
+      "wed": "Mié"
+    }
+  },
+  "crmDashboard": {
+    "aiInsights": {
+      "allCaughtUpBody": "No hay señales urgentes por ahora. Es un gran momento para prospectar nuevas cuentas.",
+      "allCaughtUpTitle": "Todo al día",
+      "atRiskBody": "Programa una llamada de seguimiento antes de que las puntuaciones de salud bajen aún más.",
+      "freshLeadsBody": "Comunícate en menos de 24h para aumentar la conversión hasta 7 veces.",
+      "overdueBody": "Resolver primero el trabajo atrasado mantiene los tratos en movimiento.",
+      "subtitle": "Señales automáticas de tu espacio de trabajo",
+      "title": "Perspectivas de IA",
+      "weightedPipelineBody": "De {{amount}} abiertos, ajustados por probabilidad.",
+      "weightedPipelineTitle": "Embudo ponderado: {{amount}}",
+      "atRiskTitle_one": "{{count}} cliente en riesgo",
+      "atRiskTitle_many": "{{count}} clientes en riesgo",
+      "atRiskTitle_other": "{{count}} clientes en riesgo",
+      "freshLeadsTitle_one": "{{count}} cliente potencial nuevo esta semana",
+      "freshLeadsTitle_many": "{{count}} clientes potenciales nuevos esta semana",
+      "freshLeadsTitle_other": "{{count}} clientes potenciales nuevos esta semana",
+      "overdueTitle_one": "{{count}} tarea vencida",
+      "overdueTitle_many": "{{count}} tareas vencidas",
+      "overdueTitle_other": "{{count}} tareas vencidas"
+    },
+    "cards": {
+      "activeCustomers": {
+        "label": "Clientes activos",
+        "timeframe": "{{total}} en total · {{atRisk}} en riesgo"
+      },
+      "newLeads": {
+        "assignedUnavailable": "Prospectos asignados no disponibles",
+        "label": "Nuevos prospectos · 7d",
+        "assignedToYou_one": "{{count}} asignado a ti",
+        "assignedToYou_many": "{{count}} asignados a ti",
+        "assignedToYou_other": "{{count}} asignados a ti"
+      },
+      "openPipeline": {
+        "label": "Embudo abierto",
+        "noOpenDeals": "Sin tratos abiertos",
+        "noPipeline": "Sin embudo configurado",
+        "noStages": "Sin etapas configuradas",
+        "weighted": "Ponderado {{amount}}"
+      },
+      "upcomingTasks": {
+        "label": "Próximas tareas",
+        "crmCount_one": "CRM {{count}}",
+        "crmCount_many": "CRM {{count}}",
+        "crmCount_other": "CRM {{count}}",
+        "overdueSuffix_one": "· {{count}} vencida",
+        "overdueSuffix_many": "· {{count}} vencidas",
+        "overdueSuffix_other": "· {{count}} vencidas",
+        "projectCount_one": "Proyecto {{count}}",
+        "projectCount_many": "Proyectos {{count}}",
+        "projectCount_other": "Proyectos {{count}}"
+      }
+    },
+    "couldNotLoad": "No se pudo cargar",
+    "couldNotLoadData": "No se pudieron cargar estos datos.",
+    "leadStatuses": {
+      "contacted": "Contactado",
+      "converted": "Convertido",
+      "disqualified": "Descalificado",
+      "new": "Nuevo",
+      "nurturing": "En cultivo",
+      "qualified": "Calificado",
+      "unqualified": "No calificado",
+      "working": "En proceso"
+    },
+    "quickActions": {
+      "aiStudio": "Studio de IA",
+      "newCompany": "Nueva empresa",
+      "newContact": "Nuevo contacto",
+      "newDeal": "Nuevo trato",
+      "newLead": "Nuevo prospecto",
+      "newTask": "Nueva tarea",
+      "openInbox": "Abrir bandeja"
+    },
+    "subtitle": "Tu CRM de un vistazo — en vivo",
+    "title": "Tablero",
+    "unknownContact": "Desconocido",
+    "unnamedLead": "Prospecto sin nombre",
+    "viewAll": "Ver todo",
+    "widgets": {
+      "assignedToMe": {
+        "empty": "No tienes nada asignado.",
+        "subtitle": "Tus prospectos abiertos",
+        "title": "Asignados a mí"
+      },
+      "newLeads": {
+        "empty": "No hay nuevos prospectos esta semana.",
+        "subtitle": "Capturados en los últimos 7 días",
+        "title": "Nuevos prospectos"
+      },
+      "pipelineSummary": {
+        "noData": "No hay datos de embudo disponibles.",
+        "noOpenDeals": "No hay tratos abiertos todavía.",
+        "noPipeline": "No hay embudo configurado. Crea uno para empezar.",
+        "noStages": "No hay etapas configuradas en tu embudo.",
+        "subtitle": "Tratos abiertos por etapa",
+        "title": "Resumen del embudo",
+        "unassignedDeals_one": "{{count}} trato abierto no tiene etapa.",
+        "unassignedDeals_many": "{{count}} tratos abiertos no tienen etapa.",
+        "unassignedDeals_other": "{{count}} tratos abiertos no tienen etapa."
+      },
+      "recentCompanies": {
+        "empty": "No hay empresas recientes.",
+        "subtitle": "Cuentas más recientes",
+        "title": "Empresas recientes"
+      },
+      "recentContacts": {
+        "empty": "No hay contactos recientes.",
+        "subtitle": "Personas nuevas en tu CRM",
+        "title": "Contactos añadidos recientemente"
+      },
+      "recentConversations": {
+        "empty": "No hay conversaciones todavía.",
+        "statusPrefix": "Estado: {{status}}",
+        "subtitle": "Última actividad entrante",
+        "title": "Conversaciones recientes"
+      },
+      "todaysActivities": {
+        "empty": "No hay actividad hoy todavía.",
+        "subtitle": "Todo lo que pasó hoy",
+        "title": "Actividades de hoy"
+      },
+      "upcomingTasks": {
+        "empty": "No hay tareas próximas.",
+        "noDate": "Sin fecha",
+        "reminderSettings": "Configuración de recordatorios",
+        "sourceCrm": "CRM",
+        "sourceProject": "Proyecto",
+        "subtitle": "Trabajo de CRM y proyectos, ordenados por fecha de entrega",
+        "title": "Próximas tareas",
+        "overdueSummary_one": "{{count}} vencida · CRM {{crm}} · Proyecto {{project}}",
+        "overdueSummary_many": "{{count}} vencidas · CRM {{crm}} · Proyecto {{project}}",
+        "overdueSummary_other": "{{count}} vencidas · CRM {{crm}} · Proyecto {{project}}",
+        "viewCrmTasks_one": "Ver tareas de CRM ({{count}})",
+        "viewCrmTasks_many": "Ver tareas de CRM ({{count}})",
+        "viewCrmTasks_other": "Ver tareas de CRM ({{count}})",
+        "viewProjectTasks_one": "Ver tareas de proyecto ({{count}})",
+        "viewProjectTasks_many": "Ver tareas de proyecto ({{count}})",
+        "viewProjectTasks_other": "Ver tareas de proyecto ({{count}})"
+      }
+    }
+  },
+  "crmSalesAnalytics": {
+    "columns": {
+      "agent": "Agente",
+      "confidence": "Confianza",
+      "convRate": "Conv. %",
+      "leads": "Prospectos",
+      "lost": "Perdidos",
+      "month": "Mes",
+      "open": "Abierto",
+      "projected": "Proyectado",
+      "revenue": "Ingresos",
+      "source": "Fuente",
+      "weightedProbability": "Ponderado (prob.)",
+      "winPct": "Ganados %",
+      "won": "Ganados"
+    },
+    "forecast": {
+      "detailsTitle": "Desglose de pronóstico",
+      "title": "Pronóstico de ingresos"
+    },
+    "kpis": {
+      "avgDealSize": "Tamaño promedio de trato",
+      "avgStageVelocity": "Velocidad promedio de etapa",
+      "customerLtv": "LTV de cliente",
+      "idleOver30d": "Inactivos >30d",
+      "openDeals": "Tratos abiertos",
+      "pipelineValue": "Valor del embudo",
+      "revenueWon": "Ingresos ganados",
+      "salesCycle": "Ciclo de ventas",
+      "stagnantDeals": "Tratos estancados",
+      "velocityPerStage": "{{duration}} por etapa",
+      "weightedAmount": "{{amount}} ponderado",
+      "weightedPipeline": "Embudo ponderado",
+      "winRate": "Tasa de ganancia",
+      "wonLostSummary": "{{won}} ganados · {{lost}} perdidos",
+      "customersCount_one": "{{count}} cliente",
+      "customersCount_many": "{{count}} clientes",
+      "customersCount_other": "{{count}} clientes",
+      "dealsCount_one": "{{count}} trato",
+      "dealsCount_many": "{{count}} tratos",
+      "dealsCount_other": "{{count}} tratos"
+    },
+    "leads": {
+      "avgTimeToConvert": "Tiempo promedio de conversión",
+      "conversionRate": "Tasa de conversión",
+      "leadSources": "Fuentes de prospectos",
+      "noLeads": "No hay datos de prospectos disponibles.",
+      "qualificationRate": "Tasa de calificación",
+      "sourcePerformance": "Rendimiento por fuente",
+      "totalLeads": "Total de prospectos",
+      "convertedCount_one": "{{count}} convertido",
+      "convertedCount_many": "{{count}} convertidos",
+      "convertedCount_other": "{{count}} convertidos",
+      "qualifiedCount_one": "{{count}} calificado",
+      "qualifiedCount_many": "{{count}} calificados",
+      "qualifiedCount_other": "{{count}} calificados"
+    },
+    "loadError": "No se pudieron cargar las analíticas de CRM y ventas.",
+    "performance": {
+      "lossReasons": "Motivos de pérdida",
+      "noAgentActivity": "No hay actividad de representantes registrada.",
+      "noLostDeals": "No hay tratos perdidos registrados.",
+      "topSalesAgents": "Mejores representantes de ventas"
+    },
+    "pipeline": {
+      "empty": "No hay actividad de embudo registrada.",
+      "salesFunnel": "Embudo de ventas",
+      "valueByStage": "Valor por etapa"
+    },
+    "revenue": {
+      "avgDealSizeTrend": "Tendencia de tamaño promedio de trato",
+      "estCac": "CAC est.",
+      "payingCustomers": "Clientes de pago",
+      "revenueTrend": "Tendencia de ingresos",
+      "spendAmount": "Gasto: {{amount}}",
+      "totalRevenue": "Ingresos totales"
+    },
+    "series": {
+      "avgDealSize": "Tamaño promedio de trato",
+      "converted": "Convertidos",
+      "leads": "Prospectos",
+      "projectedPipeline": "Embudo proyectado",
+      "revenue": "Ingresos",
+      "value": "Valor",
+      "weightedProbability": "Probabilidad ponderada"
+    },
+    "subtitle": "Salud del embudo, velocidad de conversión e ingresos ({{days}}d)",
+    "tabs": {
+      "forecast": "Pronóstico",
+      "leads": "Prospectos",
+      "performance": "Rendimiento",
+      "pipeline": "Embudo",
+      "revenue": "Ingresos"
+    },
+    "title": "Analíticas de CRM y Ventas"
+  },
+  "customReportBuilder": {
+    "actions": {
+      "clone": "Clonar",
+      "exportCsv": "Exportar CSV",
+      "favorite": "Favorito",
+      "preview": "Vista previa",
+      "run": "Ejecutar",
+      "running": "Ejecutando…"
+    },
+    "charts": {
+      "area": "Área",
+      "bar": "Barra",
+      "line": "Línea",
+      "number": "KPI",
+      "pie": "Circular",
+      "pivot": "Dinámica",
+      "table": "Tabla"
+    },
+    "datePresets": {
+      "last90dAlt": "Último trimestre",
+      "mtd": "Mes en curso",
+      "ytd": "Año en curso"
+    },
+    "descriptionPlaceholder": "Agrega una descripción…",
+    "emptyList": "Aún no hay reportes.",
+    "fieldTypes": {
+      "date": "Fecha",
+      "number": "Número",
+      "text": "Texto"
+    },
+    "fields": {
+      "channel": "Canal",
+      "date": "Fecha",
+      "owner": "Propietario",
+      "source": "Fuente",
+      "stage": "Etapa",
+      "status": "Estado",
+      "value": "Valor"
+    },
+    "filterAria": "Filtrar reportes",
+    "namePlaceholder": "Nombre del reporte",
+    "newBtn": "Nuevo",
+    "newReportBtn": "Nuevo reporte",
+    "operators": {
+      "contains": "Contiene",
+      "eq": "Es igual a",
+      "neq": "No es igual a",
+      "startsWith": "Empieza con"
+    },
+    "palette": {
+      "dataSources": "Fuentes de datos",
+      "fields": "Campos"
+    },
+    "pivot": {
+      "colsOption": "Columnas: {{label}}",
+      "rowsOption": "Filas: {{label}}",
+      "title": "Configuración de tabla dinámica",
+      "valuesOption": "Valores: {{label}}"
+    },
+    "preview": {
+      "empty": "Ejecuta el reporte para previsualizar los resultados.",
+      "title": "Vista previa"
+    },
+    "searchPlaceholder": "Buscar reportes…",
+    "sections": {
+      "calculatedFields": "Campos calculados",
+      "calculatedHint": "Escribe expresiones aritméticas simples que hagan referencia a claves de métricas.",
+      "dateRange": "Rango de fechas",
+      "expressionPlaceholder": "Expresión (ej. won / total * 100)",
+      "fieldNamePlaceholder": "Nombre del campo",
+      "filters": "Filtros",
+      "noFilters": "No hay filtros aplicados.",
+      "sort": "Ordenar",
+      "unsorted": "Sin ordenar"
+    },
+    "selectOrCreate": "Selecciona un reporte o crea uno nuevo.",
+    "sortDirections": {
+      "asc": "Ascendente",
+      "desc": "Descendente"
+    },
+    "tabs": {
+      "all": "Todos",
+      "favorites": "Favoritos",
+      "shared": "Compartidos"
+    },
+    "title": "Creador de reportes personalizados",
+    "untitled": "Reporte sin título",
+    "visibility": {
+      "private": "Privado",
+      "public": "Público",
+      "workspace": "Espacio de trabajo"
+    },
+    "visualization": "Visualización",
+    "zones": {
+      "dropDimensions": "Suelta las dimensiones aquí",
+      "dropFields": "Suelta los campos aquí",
+      "dropMetrics": "Suelta las métricas aquí",
+      "groupBy": "Agrupar por",
+      "metrics": "Métricas",
+      "selectedFields": "Campos seleccionados"
+    }
+  },
+  "dashboardManager": {
+    "actionsAria": "Acciones del tablero",
+    "addFirstWidget": "Agregar primer widget",
+    "addWidgetBtn": "Agregar widget",
+    "adminOnlyOrgTip": "Solo los administradores del espacio de trabajo pueden compartir tableros con la organización.",
+    "clone": "Duplicar",
+    "confirmDelete": "¿Eliminar el tablero \"{{name}}\"?",
+    "createBtn": "Crear tablero",
+    "doneEditing": "Terminar edición",
+    "emptyDashboardDesc": "Agrega widgets de KPI y gráficos de la biblioteca para armar tu tablero.",
+    "emptyDashboardTitle": "Este tablero no tiene widgets",
+    "emptyList": "Aún no hay tableros personalizados.",
+    "makePersonal": "Hacer personal",
+    "namePlaceholder": "Nombre del tablero",
+    "newTitle": "Nuevo tablero",
+    "removeWidgetTitle": "Quitar widget",
+    "resizeTitle": "Cambiar tamaño del widget",
+    "restoreConfirm": "¿Restaurar el diseño de tablero predeterminado? Se reemplazarán los cambios personalizados en este tablero.",
+    "restoreDefault": "Restaurar predeterminado",
+    "saveLayout": "Guardar diseño",
+    "selectDashboardEmpty": "Selecciona un tablero o crea uno para comenzar.",
+    "setDefault": "Establecer como predeterminado",
+    "shareWithOrg": "Compartir con la org.",
+    "sizes": {
+      "lg": "Grande",
+      "md": "Mediano",
+      "sm": "Pequeño",
+      "xl": "Ancho completo"
+    },
+    "title": "Tableros",
+    "unsavedChanges": "Cambios de diseño sin guardar",
+    "visibility": {
+      "private": "Privado",
+      "public": "Público",
+      "workspace": "Espacio de trabajo"
+    }
+  },
+  "downloadCenter": {
+    "columns": {
+      "action": "Acción",
+      "duration": "Duración",
+      "format": "Formato",
+      "report": "Reporte",
+      "size": "Tamaño",
+      "started": "Iniciado",
+      "status": "Estado"
+    },
+    "download": "Descargar",
+    "durationSeconds": "{{value}}s",
+    "empty": "No se encontraron reportes exportados.",
+    "failed": "Error",
+    "filters": {
+      "all": "Todos",
+      "failed": "Con error",
+      "pending": "Pendiente",
+      "running": "En ejecución",
+      "success": "Completado"
+    },
+    "loading": "Cargando exportaciones…",
+    "refresh": "Actualizar",
+    "statusFilterAria": "Filtrar por estado",
+    "status": {
+      "failed": "Error",
+      "pending": "Pendiente",
+      "running": "En ejecución",
+      "success": "Completado"
+    },
+    "subtitle": "Archivos de reporte listos para descargar",
+    "title": "Centro de descargas",
+    "untitled": "Reporte sin título"
+  },
+  "executiveDashboard": {
+    "activityFeed": {
+      "empty": "No hay eventos recientes en el espacio de trabajo.",
+      "live": "En vivo",
+      "title": "Actividad del espacio de trabajo"
+    },
+    "allHidden": "Todos los widgets están ocultos. Usa Personalizar para mostrarlos de nuevo.",
+    "customizeBtn": "Personalizar",
+    "kpis": {
+      "apiRequests24h": "Solicitudes de API (24h)",
+      "avgResponseTime": "Tiempo de respuesta promedio",
+      "avgTimeToResolve": "Tiempo de resolución promedio",
+      "errorsPct": "{{pct}}% de errores",
+      "firstResponse": "Primera respuesta",
+      "lostDeals30d": "Tratos perdidos (30d)",
+      "medianSlas": "Mediana dentro del SLA",
+      "revenueWon": "Ingresos ganados",
+      "storage": "Almacenamiento usado",
+      "winRatePct": "{{pct}}% de tasa de éxito",
+      "wonDeals30d": "Tratos ganados (30d)",
+      "filesCount_one": "{{count}} archivo",
+      "filesCount_many": "{{count}} archivos",
+      "filesCount_other": "{{count}} archivos",
+      "new30d_one": "{{count}} nuevo (30d)",
+      "new30d_many": "{{count}} nuevos (30d)",
+      "new30d_other": "{{count}} nuevos (30d)",
+      "slaBreaches_one": "{{count}} incumplimiento de SLA",
+      "slaBreaches_many": "{{count}} incumplimientos de SLA",
+      "slaBreaches_other": "{{count}} incumplimientos de SLA"
+    },
+    "sheet": {
+      "done": "Listo",
+      "hideWidgetAria": "Ocultar widget",
+      "moveDownAria": "Mover widget hacia abajo",
+      "moveUpAria": "Mover widget hacia arriba",
+      "reset": "Restablecer diseño",
+      "showWidgetAria": "Mostrar widget",
+      "subtitle": "Elige qué KPIs aparecen y reordenalos para tu vista ejecutiva.",
+      "title": "Personalizar vista ejecutiva"
+    },
+    "subscription": {
+      "renews": "Se renueva el {{date}}",
+      "status": {
+        "active": "Activa",
+        "canceled": "Cancelada",
+        "pastDue": "Vencida",
+        "trialing": "En periodo de prueba",
+        "unknown": "Desconocida"
+      },
+      "title": "Suscripción",
+      "trialEnds": "La prueba termina el {{date}}",
+      "seats_one": "{{count}} puesto",
+      "seats_many": "{{count}} puestos",
+      "seats_other": "{{count}} puestos"
+    },
+    "subtitle": "Rendimiento del espacio de trabajo, salud de los SLA, embudo y estado del sistema",
+    "systemHealth": {
+      "aiIssues": "Problemas de IA",
+      "checked": "Verificado a las {{time}}",
+      "down": "Inactivo",
+      "failedMessages": "Mensajes fallidos",
+      "failedWorkflows": "Flujos de trabajo fallidos",
+      "queueBacklog": "Cola acumulada"
+    },
+    "title": "Resumen ejecutivo",
+    "widgets": {
+      "activeConversations": "Conversaciones activas",
+      "aiUsage": "Uso de IA",
+      "apiRequests": "Solicitudes de API",
+      "campaignPerformance": "Rendimiento de campañas",
+      "firstResponseTime": "Tiempo de primera respuesta",
+      "lostDeals": "Tratos perdidos",
+      "newLeads": "Nuevos leads",
+      "realtimeActivity": "Actividad en tiempo real",
+      "resolutionTime": "Tiempo de resolución",
+      "resolvedConversations": "Conversaciones resueltas",
+      "responseTime": "Tiempo de respuesta",
+      "revenue": "Ingresos",
+      "storageUsage": "Uso de almacenamiento",
+      "subscriptionStatus": "Estado de la suscripción",
+      "systemHealth": "Salud del sistema",
+      "totalConversations": "Total de conversaciones",
+      "totalCustomers": "Total de clientes",
+      "wonDeals": "Tratos ganados",
+      "workflowExecutions": "Ejecuciones de flujos de trabajo"
+    }
+  },
+  "forecast": {
+    "computing": "Calculando pronóstico…",
+    "mape": "MAPE {{value}}%",
+    "methods": {
+      "ema": "Media móvil exponencial",
+      "linear": "Tendencia lineal"
+    },
+    "projection": "Proyección",
+    "series": {
+      "actual": "Real",
+      "forecast": "Pronóstico"
+    },
+    "horizonDays_one": "horizonte de {{count}} día",
+    "horizonDays_many": "horizonte de {{count}} días",
+    "horizonDays_other": "horizonte de {{count}} días"
+  },
+  "forecastingPage": {
+    "accuracyTab": {
+      "subtitle": "Ingresos históricos previstos frente a los resultados reales cerrados y ganados",
+      "title": "Precisión del pronóstico"
+    },
+    "exportReport": "Exportar CSV",
+    "forecastTab": {
+      "byProbability": "Embudo por probabilidad de cierre",
+      "revenueTrend": "Tendencia de ingresos proyectados",
+      "scenariosTitle": "Proyecciones de escenarios"
+    },
+    "goalMetrics": {
+      "dealsWon": "Tratos ganados",
+      "pipeline": "Embudo creado",
+      "revenue": "Ingresos"
+    },
+    "goalPeriods": {
+      "month": "Mensual",
+      "quarter": "Trimestral",
+      "year": "Anual"
+    },
+    "goalsTab": {
+      "empty": "Aún no hay metas de ventas configuradas.",
+      "targetValue": "Valor objetivo",
+      "title": "Metas de ingresos y tratos",
+      "dealsValue_one": "{{count}} trato",
+      "dealsValue_many": "{{count}} tratos",
+      "dealsValue_other": "{{count}} tratos"
+    },
+    "kpis": {
+      "avgCycle": "Ciclo de ventas promedio",
+      "avgDealSize": "Tamaño prom. del trato",
+      "closedPeriod": "Cerrado en este periodo",
+      "conversionRate": "Tasa de conversión de prospecto a ganado",
+      "perDay": "Por día",
+      "pipelineValue": "Pipeline abierto",
+      "salesVelocity": "Velocidad de ventas",
+      "weightedForecast": "Pronóstico ponderado",
+      "winRate": "Tasa de éxito",
+      "wonLost": "{{won}} ganado · {{lost}} perdido",
+      "openDeals_one": "{{count}} trato abierto",
+      "openDeals_many": "{{count}} tratos abiertos",
+      "openDeals_other": "{{count}} tratos abiertos"
+    },
+    "live": "Pipeline en vivo",
+    "periods": {
+      "month": "Este mes",
+      "quarter": "Este trimestre",
+      "year": "Este año"
+    },
+    "scenarios": {
+      "bestCase": "Mejor caso",
+      "commit": "Compromiso",
+      "weighted": "Ponderado",
+      "worstCase": "Conservador"
+    },
+    "series": {
+      "accuracy": "Precisión",
+      "actual": "Real",
+      "bestCasePipeline": "Pipeline en el mejor caso",
+      "closedWon": "Ganado",
+      "pipeline": "Pipeline",
+      "predicted": "Predicho",
+      "weightedForecast": "Pronóstico ponderado"
+    },
+    "snapshots": {
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "yearly": "Anual"
+    },
+    "subtitle": "Pipeline ponderado, proyecciones de escenarios, metas y precisión",
+    "tabs": {
+      "accuracy": "Precisión",
+      "forecast": "Pronóstico",
+      "goals": "Metas",
+      "team": "Equipo"
+    },
+    "teamTab": {
+      "empty": "No hay datos de pronóstico del equipo disponibles.",
+      "export": "Exportar CSV",
+      "leaderboard": "Tabla de clasificación del equipo ({{range}})",
+      "revenueSplit": "Ingresos proyectados por representante",
+      "rowStats": "{{won}} ganado · {{open}} abierto · {{weighted}} ponderado"
+    },
+    "title": "Pronóstico de ventas"
+  },
+  "healthStrip": {
+    "allClear": "Saludable",
+    "ariaLabel": "Salud del pipeline de BI",
+    "awaitingTick": "Esperando la próxima ejecución",
+    "checkDownloads": "Ver exportaciones",
+    "failures24h": "Fallidos en 24h",
+    "lastSnapshot": "Última instantánea",
+    "noSnapshots": "Aún no hay instantáneas",
+    "pipeline": "Pipeline de informes",
+    "recentSuccessRate": "Tasa de éxito",
+    "schedulesDue": "Programaciones pendientes",
+    "status": {
+      "degraded": "Degradado",
+      "healthy": "Saludable",
+      "watching": "Monitoreando"
+    },
+    "jobsInFlight_one": "{{count}} trabajo en ejecución",
+    "jobsInFlight_many": "{{count}} trabajos en ejecución",
+    "jobsInFlight_other": "{{count}} trabajos en ejecución",
+    "overRuns_one": "más de {{count}} ejecución",
+    "overRuns_many": "más de {{count}} ejecuciones",
+    "overRuns_other": "más de {{count}} ejecuciones"
+  },
+  "marketingAnalytics": {
+    "ab": {
+      "empty": "No hay pruebas A/B registradas.",
+      "running": "En ejecución",
+      "winner": "Ganador",
+      "winnerSelected": "Ganador (+{{lift}}%)"
+    },
+    "audience": {
+      "activeSubscribers": "Suscriptores activos",
+      "netGrowth": "Crecimiento neto de audiencia",
+      "optedIn": "Suscritos",
+      "optedOut": "Dados de baja",
+      "title": "Crecimiento de audiencia"
+    },
+    "campaignStatus": {
+      "cancelled": "Cancelada",
+      "completed": "Completada",
+      "draft": "Borrador",
+      "failed": "Fallida",
+      "paused": "Pausada",
+      "scheduled": "Programada",
+      "sending": "Enviando",
+      "sent": "Enviada"
+    },
+    "columns": {
+      "campaign": "Campaña",
+      "campaigns": "Campañas",
+      "clickPct": "% de clics",
+      "conversionPct": "% de conv.",
+      "conversions": "Conversiones",
+      "delivered": "Entregadas",
+      "optOutPct": "% de bajas",
+      "readPct": "% de lectura",
+      "responsePct": "% de respuestas",
+      "result": "Resultado",
+      "revenue": "Ingresos",
+      "roi": "ROI",
+      "segmentList": "Segmento / Lista",
+      "sent": "Enviadas",
+      "spend": "Gasto",
+      "status": "Estado",
+      "template": "Plantilla",
+      "variant": "Variante",
+      "weight": "Peso"
+    },
+    "kpis": {
+      "clickRate": "Tasa de clics",
+      "conversion": "Tasa de conversión",
+      "delivered": "Entregadas",
+      "optOutRate": "Tasa de bajas",
+      "readRate": "Tasa de lectura",
+      "responseRate": "Tasa de respuesta",
+      "sent": "Enviadas",
+      "campaignsCount_one": "{{count}} campaña",
+      "campaignsCount_many": "{{count}} campañas",
+      "campaignsCount_other": "{{count}} campañas"
+    },
+    "performance": {
+      "deliveryTrendTitle": "Volumen de entrega",
+      "noCampaigns": "No hay campañas registradas en este periodo.",
+      "ratesTrendTitle": "Tasas de interacción",
+      "topCampaignsTitle": "Campañas principales"
+    },
+    "revenue": {
+      "byCampaignTitle": "Ingresos vs. gasto por campaña",
+      "conversions": "Conversiones",
+      "noAttribution": "No se han registrado datos de atribución de ingresos.",
+      "noCampaigns": "No hay filas de atribución de campañas.",
+      "revenue": "Ingresos atribuidos",
+      "roi": "ROI",
+      "roiLeaderboardTitle": "Tabla de clasificación de ROI",
+      "spend": "Gasto en campañas"
+    },
+    "segments": {
+      "empty": "No se han registrado métricas de segmentos.",
+      "title": "Rendimiento de segmentos y listas"
+    },
+    "series": {
+      "click": "% de clics",
+      "clickRate": "Tasa de clics",
+      "conversionRate": "Tasa de conversión",
+      "cumulativeNet": "Neto acumulado",
+      "delivered": "Entregados",
+      "delivery": "% de entrega",
+      "optIn": "Suscripciones",
+      "optOut": "Bajas",
+      "read": "Leídos",
+      "readRate": "Tasa de lectura",
+      "replied": "Respondidos",
+      "response": "% de respuesta",
+      "responseRate": "Tasa de respuesta",
+      "revenue": "Ingresos",
+      "sent": "Enviados",
+      "spend": "Gasto"
+    },
+    "subtitle": "Rendimiento de campañas, crecimiento de audiencia y ROI ({{days}}d)",
+    "tabs": {
+      "ab": "Pruebas A/B",
+      "audience": "Audiencia",
+      "performance": "Rendimiento",
+      "revenue": "Ingresos y ROI",
+      "segments": "Segmentos",
+      "templates": "Plantillas"
+    },
+    "templates": {
+      "empty": "No hay datos de rendimiento de plantillas.",
+      "title": "Tabla de clasificación de plantillas"
+    },
+    "title": "Analítica de marketing"
+  },
+  "metricWidget": {
+    "cached": "En caché",
+    "vsPrevious": "vs {{value}} anterior"
+  },
+  "metricsCatalog": {
+    "aiCost": "Costo de IA",
+    "aiRequests": "Solicitudes de IA",
+    "aiTokens": "Tokens de IA",
+    "campaignsCtr": "CTR de campañas",
+    "campaignsDelivered": "Campañas entregadas",
+    "campaignsSent": "Campañas enviadas",
+    "categories": {
+      "ai": "Uso de IA",
+      "conversations": "Conversaciones",
+      "crm": "CRM",
+      "marketing": "Marketing",
+      "sales": "Ventas",
+      "workflow": "Flujos de trabajo"
+    },
+    "contactsNew": "Nuevos contactos",
+    "conversationsOpen": "Conversaciones abiertas",
+    "conversationsResolved": "Conversaciones resueltas",
+    "conversationsTotal": "Total de conversaciones",
+    "dealsCount": "Tratos creados",
+    "dealsPipelineValue": "Valor del pipeline",
+    "dealsRevenue": "Ingresos ganados",
+    "dealsWon": "Tratos ganados",
+    "leadsNew": "Nuevos leads",
+    "leadsQualified": "Leads cualificados",
+    "messagesDelivered": "Mensajes entregados",
+    "messagesFailed": "Mensajes fallidos",
+    "messagesRead": "Mensajes leídos",
+    "messagesSent": "Mensajes enviados",
+    "workflowErrors": "Errores de flujo de trabajo",
+    "workflowRuns": "Ejecuciones de flujo de trabajo"
+  },
+  "omnichannelAnalytics": {
+    "channels": {
+      "email": "Correo electrónico",
+      "liveChat": "Chat en vivo",
+      "other": "Otro"
+    },
+    "channelsPanel": {
+      "mostUsed": "Más usado: {{name}}",
+      "tableSubtitle": "Volumen y porcentaje de conversaciones por canal",
+      "tableTitle": "Desglose por canal",
+      "usageTitle": "Uso de canales"
+    },
+    "columns": {
+      "agent": "Agente",
+      "avgResponse": "Respuesta promedio",
+      "channel": "Canal",
+      "handled": "Gestionadas",
+      "messages": "Mensajes",
+      "resolved": "Resueltas",
+      "share": "Porcentaje"
+    },
+    "csatPanel": {
+      "subtitle": "Puntuaciones de satisfacción del cliente en los canales",
+      "title": "Satisfacción del cliente"
+    },
+    "empty": "No se ha registrado actividad omnicanal en los últimos {{days}} días.",
+    "kpis": {
+      "avgResolution": "Resolución promedio",
+      "conversations": "Conversaciones",
+      "conversionShort": "{{pct}}% de conversión",
+      "messages": "Mensajes",
+      "revenueSample": "Ingresos atribuidos (muestra)",
+      "responsesCount_one": "{{count}} respuesta",
+      "responsesCount_many": "{{count}} respuestas",
+      "responsesCount_other": "{{count}} respuestas"
+    },
+    "liveBadge": "En vivo · {{time}}",
+    "messages": {
+      "subtitle": "Tráfico diario de mensajes en los canales conectados",
+      "title": "Tendencias de mensajes"
+    },
+    "refresh": "Actualizar",
+    "responsePanel": {
+      "resolutionSubtitle": "Tiempo promedio para resolver conversaciones",
+      "resolutionTitle": "Velocidad de resolución",
+      "responseSubtitle": "Tiempo promedio hasta la primera respuesta del agente",
+      "responseTitle": "Velocidad de primera respuesta"
+    },
+    "sample": {
+      "agents": {
+        "subtitle": "Datos de referencia de muestra por representante",
+        "title": "Rendimiento del agente (muestra)"
+      },
+      "ai": {
+        "subtitle": "{{total}} tokens de muestra en los canales",
+        "title": "Uso de IA (muestra)"
+      },
+      "conversion": {
+        "mostUsedChannel": "Canal principal",
+        "subtitle": "Tasas del embudo de muestra en los puntos de contacto",
+        "title": "Resumen de conversión",
+        "visitorToCustomer": "De visitante a cliente"
+      },
+      "funnel": {
+        "customer": "Cliente",
+        "engaged": "Captado",
+        "opportunity": "Oportunidad",
+        "qualified": "Calificado",
+        "visitors": "Visitantes"
+      },
+      "funnelPanel": {
+        "subtitle": "Etapas de conversión de muestra",
+        "title": "Embudo de conversión (muestra)"
+      },
+      "journey": {
+        "emailNurture": "Nutrición por correo",
+        "firstTouch": "Primer contacto",
+        "liveChatSession": "Sesión de chat en vivo",
+        "purchase": "Compra",
+        "repeatPurchase": "Compra repetida",
+        "whatsappReply": "Respuesta de WhatsApp"
+      },
+      "journeyPanel": {
+        "subtitle": "Ruta del cliente multitáctil de muestra",
+        "title": "Ruta del cliente (muestra)"
+      },
+      "retentionPanel": {
+        "subtitle": "Retención de cohorte de muestra a lo largo del tiempo",
+        "title": "Cohortes de retención (muestra)"
+      },
+      "revenue": {
+        "subtitle": "Ingresos atribuidos por canal de muestra",
+        "title": "Atribución de ingresos (muestra)"
+      }
+    },
+    "series": {
+      "aiTokens": "Tokens de IA",
+      "conversations": "Conversaciones",
+      "customers": "Clientes",
+      "resolutionMinutes": "Resolución (m)",
+      "responseSeconds": "Respuesta (s)",
+      "retained": "Retenidos",
+      "revenue": "Ingresos"
+    },
+    "subtitle": "Métricas unificadas en WhatsApp, correo, chat en vivo y voz",
+    "tabs": {
+      "agentsSample": "Agentes",
+      "aiSample": "IA",
+      "channels": "Canales",
+      "csat": "CSAT",
+      "funnelSample": "Embudo",
+      "journeySample": "Ruta",
+      "messages": "Mensajes",
+      "response": "Velocidad",
+      "retentionSample": "Retención",
+      "revenueSample": "Ingresos",
+      "volume": "Volumen"
+    },
+    "title": "Analítica omnicanal",
+    "volume": {
+      "subtitle": "Conversaciones activas diarias en todos los canales",
+      "title": "Volumen de conversaciones"
+    }
+  },
+  "ranges": {
+    "last12m": "Últimos 12 meses",
+    "last14d": "Últimos 14 días",
+    "last24h": "Últimas 24 horas",
+    "last30d": "Últimos 30 días",
+    "last60d": "Últimos 60 días",
+    "last6m": "Últimos 6 meses",
+    "last7d": "Últimos 7 días",
+    "last90d": "Últimos 90 días"
+  },
+  "reportBuilder": {
+    "chartTypes": {
+      "area": "Área",
+      "bar": "Barra",
+      "line": "Línea",
+      "number": "Número",
+      "table": "Tabla"
+    },
+    "empty": "Aún no hay reportes guardados.",
+    "exportCsv": "Exportar CSV",
+    "namePlaceholder": "Nombre del reporte",
+    "newReport": "Nuevo reporte",
+    "run": "Ejecutar reporte",
+    "title": "Generador rápido de reportes"
+  },
+  "reportsPage": {
+    "empty": "No hay datos de reportes disponibles para este intervalo.",
+    "loadError": "No se pudieron cargar los reportes: {{message}}",
+    "series": {
+      "delivered": "Entregados",
+      "read": "Leídos",
+      "sent": "Enviados"
+    },
+    "subtitle": "Resúmenes de entrega de mensajes y exportaciones CSV",
+    "title": "Reportes",
+    "volumeHeading": "Volumen diario ({{days}}d)"
+  },
+  "scheduledReports": {
+    "confirmDelete": "¿Eliminar el reporte programado \"{{name}}\"?",
+    "customCronPlaceholder": "0 9 * * 1",
+    "delivery": {
+      "download": "Guardar en Descargas",
+      "email": "Correo",
+      "whatsapp": "WhatsApp"
+    },
+    "downloadNotice": "Los reportes completados aparecen en el Centro de descargas.",
+    "empty": "Aún no hay reportes programados configurados.",
+    "frequencies": {
+      "custom": "Cron personalizado",
+      "daily": "Diario",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "weekly": "Semanal",
+      "yearly": "Anual"
+    },
+    "namePlaceholder": "Nombre de la programación",
+    "nameLabel": "Nombre del reporte",
+    "reportLabel": "Reporte",
+    "frequencyLabel": "Frecuencia",
+    "cronLabel": "Expresión cron",
+    "deliveryLabel": "Canal de entrega",
+    "formatLabel": "Formato de exportación",
+    "recipientsLabel": "Destinatarios",
+    "noReportsOption": "No hay reportes guardados disponibles",
+    "pause": "Pausar",
+    "paused": "Pausado",
+    "recipientsPlaceholder": "team@company.com, ops@company.com",
+    "restrictedDescription": "Solo los propietarios y administradores del espacio de trabajo pueden administrar las exportaciones de reportes programados.",
+    "restrictedTitle": "Los reportes programados requieren acceso de administrador",
+    "resume": "Reanudar",
+    "saveSchedule": "Guardar programación",
+    "scheduleBtn": "Programar reporte",
+    "title": "Reportes programados",
+    "whatsappPlaceholder": "+15551234567",
+    "recipientsCount_one": "{{count}} destinatario",
+    "recipientsCount_many": "{{count}} destinatarios",
+    "recipientsCount_other": "{{count}} destinatarios"
+  },
+  "units": {
+    "count": "recuento",
+    "currency": "moneda",
+    "percent": "porcentaje"
+  },
+  "whatsappAnalytics": {
+    "agents": {
+      "empty": "No se registraron métricas de WhatsApp de agentes.",
+      "title": "Rendimiento de agentes"
+    },
+    "columns": {
+      "agent": "Agente",
+      "avgResponse": "Promedio de respuesta",
+      "category": "Categoría",
+      "conversations": "Conversaciones",
+      "count": "Recuento",
+      "messages": "Mensajes",
+      "resolved": "Resueltas",
+      "sentiment": "Sentimiento",
+      "utilization": "Participación"
+    },
+    "insights": {
+      "avgCsat": "CSAT promedio",
+      "categoriesTitle": "Temas de conversación",
+      "csatOutOf5": "{{score}} / 5",
+      "noCategories": "Aún no hay conversaciones categorizadas.",
+      "noIssues": "No se detectaron problemas recurrentes.",
+      "noSentiment": "Aún no hay puntuaciones de sentimiento.",
+      "sentimentDistribution": "Distribución de sentimientos",
+      "topIssues": "Principales problemas de clientes",
+      "analyzedCount_one": "{{count}} analizado",
+      "analyzedCount_many": "{{count}} analizados",
+      "analyzedCount_other": "{{count}} analizados"
+    },
+    "kpis": {
+      "avgFirstResponse": "Primera respuesta promedio",
+      "avgResolution": "Resolución promedio",
+      "deliveryRate": "Tasa de entrega",
+      "failed": "Fallidos",
+      "messagesSent": "Mensajes enviados",
+      "readRate": "Tasa de lectura",
+      "resolvedPct": "{{pct}}% resueltas",
+      "deliveredCount_one": "{{count}} entregado",
+      "deliveredCount_many": "{{count}} entregados",
+      "deliveredCount_other": "{{count}} entregados",
+      "outboundTotal_one": "{{count}} saliente",
+      "outboundTotal_many": "{{count}} salientes",
+      "outboundTotal_other": "{{count}} salientes",
+      "readCount_one": "{{count}} leído",
+      "readCount_many": "{{count}} leídos",
+      "readCount_other": "{{count}} leídos"
+    },
+    "live": "En vivo",
+    "loadError": "No se pudieron cargar las analíticas de WhatsApp.",
+    "paused": "Pausado",
+    "peak": {
+      "heatmapTitle": "Actividad de mensajes por hora",
+      "title": "Horas pico de actividad"
+    },
+    "response": {
+      "avgConversation": "Tiempo de resolución promedio",
+      "resolutionRate": "Tasa de resolución",
+      "trendsTitle": "Velocidad de respuesta y resolución"
+    },
+    "sentiment": {
+      "negative": "Negativo",
+      "neutral": "Neutral",
+      "positive": "Positivo"
+    },
+    "series": {
+      "conversations": "Conversaciones",
+      "delivered": "Entregados",
+      "failed": "Fallidos",
+      "firstResponse": "Primera respuesta",
+      "inbound": "Entrantes",
+      "messages": "Mensajes",
+      "queued": "En cola",
+      "read": "Leídos",
+      "resolution": "Resolución",
+      "sent": "Enviados"
+    },
+    "subtitle": "Tasas de entrega, velocidad de respuesta, horas pico e insights de IA ({{days}}d)",
+    "tabs": {
+      "agents": "Agentes",
+      "insights": "Insights",
+      "peak": "Horas pico",
+      "response": "Velocidad",
+      "volume": "Volumen"
+    },
+    "title": "Analíticas de WhatsApp",
+    "updatedAt": "Actualizado {{time}}",
+    "volume": {
+      "conversationVolume": "Volumen de conversaciones",
+      "deliveryBreakdown": "Entrega de mensajes a lo largo del tiempo",
+      "messageStatusSummary": "Resumen de estado de mensajes"
+    },
+    "messagesCount_one": "{{count}} mensaje",
+    "messagesCount_many": "{{count}} mensajes",
+    "messagesCount_other": "{{count}} mensajes"
+  },
+  "widgetLibrary": {
+    "chartTypes": {
+      "area": "Gráfico de área",
+      "bar": "Gráfico de barras",
+      "kpi": "Tarjeta de KPI",
+      "line": "Gráfico de líneas"
+    },
+    "emptyMatch": "No hay métricas que coincidan con \"{{query}}\".",
+    "itemMeta": "{{key}} · {{unit}}",
+    "searchPlaceholder": "Buscar métricas…",
+    "subtitle": "Agrega una tarjeta de KPI o gráfico en vivo a tu tablero",
+    "title": "Biblioteca de widgets"
+  },
+  "widgets": {
+    "activityFeed": {
+      "empty": "No hay actividad reciente."
+    },
+    "growthCard": {
+      "vsLastPeriod": "vs. período anterior"
+    },
+    "notificationWidget": {
+      "empty": "Estás al día.",
+      "unreadAria": "Notificación no leída"
+    },
+    "realtimeActivity": {
+      "idle": "Inactivo",
+      "live": "En vivo",
+      "onlineNow": "En línea ahora"
+    },
+    "recentList": {
+      "customerStatus": {
+        "active": "Activo",
+        "churned": "Dado de baja",
+        "invited": "Invitado",
+        "trial": "Prueba"
+      },
+      "joined": "Se unió {{time}}",
+      "probabilityLikely": "{{probability}}% de probabilidad"
+    },
+    "revenueCard": {
+      "defaultLabel": "Ingresos",
+      "last30d": "Últimos 30 días"
+    },
+    "subscriptionCard": {
+      "intervals": {
+        "month": "mes",
+        "year": "año"
+      },
+      "managePlan": "Administrar plan",
+      "renews": "Se renueva el {{date}}",
+      "seatsUsed": "Licencias usadas",
+      "status": {
+        "active": "Activo",
+        "canceled": "Cancelado",
+        "past_due": "Vencido",
+        "trialing": "En período de prueba"
+      },
+      "upgrade": "Actualizar"
+    },
+    "taskList": {
+      "empty": "Aún no hay tareas.",
+      "priority": {
+        "high": "Alta",
+        "low": "Baja",
+        "med": "Media"
+      }
+    },
+    "upcomingEvents": {
+      "empty": "No hay próximos eventos."
+    },
+    "usageCard": {
+      "defaultLabel": "Uso",
+      "storageLabel": "Almacenamiento"
+    },
+    "widgetCard": {
+      "optionsAria": "Opciones de widget"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "preferences": {
+    "title": "Regional & display preferences",
+    "description": "How dates, times and copy appear across <brand />.",
+    "timezone": "Timezone",
+    "timezonePlaceholder": "Select timezone",
+    "timezoneSearch": "Search timezones",
+    "dateFormat": "Date format",
+    "timeFormat": "Time format",
+    "time24": "24-hour (14:30)",
+    "time12": "12-hour (2:30 PM)",
+    "save": "Save preferences",
+    "saved": "Preferences saved"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Choose what you want to be notified about.",
+    "saved": "Notification preferences saved",
+    "save": "Save",
+    "comingSoon": "Coming soon",
+    "groups": {
+      "email": "Email",
+      "push": "Push",
+      "device": "This device"
+    },
+    "rows": {
+      "email_marketing": {
+        "label": "Product news & tips",
+        "desc": "Occasional updates about new features."
+      },
+      "email_product": {
+        "label": "Product updates",
+        "desc": "Release notes and changes affecting your work."
+      },
+      "email_security": {
+        "label": "Security alerts",
+        "desc": "Sign-ins from new devices or unusual activity."
+      },
+      "push_new_message": {
+        "label": "New messages",
+        "desc": "When a customer sends you a new message."
+      },
+      "push_mentions": {
+        "label": "Mentions",
+        "desc": "When a teammate @mentions you."
+      },
+      "push_assignments": {
+        "label": "Assignments",
+        "desc": "When a conversation or deal is assigned to you."
+      }
+    },
+    "digest": {
+      "label": "Digest frequency",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "never": "Never"
+    },
+    "device": {
+      "desktopTitle": "Desktop alerts",
+      "allowed": "Allowed",
+      "blocked": "Blocked",
+      "unsupported": "Not supported",
+      "notAsked": "Not asked yet",
+      "blockedHint": "Your browser blocks alerts for this site. Allow them in the browser's site settings.",
+      "hint": "Browser pop-ups for new messages while this tab is in the background.",
+      "allow": "Allow",
+      "callTitle": "Call alerts",
+      "callDesc": "Ring this device for incoming calls, even when the app is closed.",
+      "sendTest": "Send test",
+      "sounds": "Notification sounds"
+    }
+  }
+}

@@ -1,0 +1,134 @@
+/* Scoped Pro UI styling for ReactFlow inside the Workflow Builder */
+
+.wf-builder-flow.react-flow {
+  background-color: var(--bg-layer-1);
+}
+
+.wf-builder-flow .react-flow__controls {
+  display: flex;
+  flex-direction: column;
+  margin: 16px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-float);
+  border: var(--rim-width) solid var(--rim-color);
+  box-shadow:
+    0 14px 32px -8px rgba(15, 23, 42, 0.16),
+    0 4px 12px -3px rgba(15, 23, 42, 0.06);
+}
+
+.wf-builder-flow .react-flow__controls-button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text-secondary);
+  transition:
+    background-color var(--dur-hover) var(--ease-smooth),
+    color var(--dur-hover) var(--ease-smooth);
+}
+
+.wf-builder-flow .react-flow__controls-button:last-child {
+  border-bottom: 0;
+}
+
+.wf-builder-flow .react-flow__controls-button:hover {
+  background: var(--bg-row-hover);
+  color: var(--text-main);
+}
+
+.wf-builder-flow .react-flow__controls-button svg {
+  fill: currentColor;
+  max-width: 14px;
+  max-height: 14px;
+}
+
+.wf-builder-flow .react-flow__minimap {
+  margin: 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bg-float);
+  border: var(--rim-width) solid var(--rim-color);
+  box-shadow:
+    0 16px 36px -10px rgba(15, 23, 42, 0.18),
+    0 4px 14px -4px rgba(15, 23, 42, 0.07);
+}
+
+.wf-builder-flow .react-flow__handle {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2.5px solid var(--bg-layer-2);
+  background: var(--brand-primary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+  transition:
+    transform 0.18s var(--ease-smooth),
+    box-shadow 0.18s var(--ease-smooth);
+}
+
+.wf-builder-flow .react-flow__handle:hover {
+  transform: scale(1.25);
+  box-shadow: 0 0 0 4px var(--brand-soft-strong);
+}
+
+.wf-builder-flow .react-flow__handle.wf-handle-true {
+  background: #10b981;
+}
+
+.wf-builder-flow .react-flow__handle.wf-handle-false {
+  background: #ef4444;
+}
+
+.wf-builder-flow .react-flow__handle.wf-handle-amber {
+  background: #f59e0b;
+}
+
+.wf-builder-flow .react-flow__handle.wf-handle-sky {
+  background: #0ea5e9;
+}
+
+.wf-builder-flow .react-flow__handle.wf-handle-neutral {
+  background: var(--text-muted);
+}
+
+@keyframes wf-edge-dash {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+.wf-builder-flow .react-flow__edge-path {
+  stroke-dasharray: 5 5;
+  transition:
+    stroke 0.18s var(--ease-smooth),
+    stroke-width 0.18s var(--ease-smooth);
+}
+
+.wf-builder-flow .react-flow__edge:hover .react-flow__edge-path {
+  stroke-width: 2.5px;
+}
+
+.wf-builder-flow .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--brand-primary) !important;
+  stroke-width: 2.5px !important;
+  animation: wf-edge-dash 0.65s linear infinite;
+}
+
+.wf-builder-flow .react-flow__edge-textbg {
+  fill: var(--bg-float);
+  stroke: var(--control-border);
+  stroke-width: 1px;
+}
+
+.wf-builder-flow .react-flow__edge-text {
+  fill: var(--text-main);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.wf-builder-flow .react-flow__selection {
+  background: color-mix(in srgb, var(--brand-primary) 10%, transparent);
+  border: 1.5px solid var(--brand-primary);
+  border-radius: 12px;
+}

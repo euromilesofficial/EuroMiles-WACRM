@@ -1,0 +1,133 @@
+{
+  "expo": {
+    "name": "SwiftChat",
+    "slug": "swiftchat",
+    "scheme": "swiftchat",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yourcompany.swiftchat",
+      "associatedDomains": [
+        "applinks:your-domain.com"
+      ],
+      "infoPlist": {
+        "NSCameraUsageDescription": "Take photos, scan documents, and read QR/barcodes.",
+        "NSPhotoLibraryUsageDescription": "Attach media from your photo library.",
+        "NSPhotoLibraryAddUsageDescription": "Save captured photos and scanned documents.",
+        "NSMicrophoneUsageDescription": "Record voice notes for conversations.",
+        "NSFaceIDUsageDescription": "Use Face ID to unlock SwiftChat and protect workspace data.",
+        "NSLocationWhenInUseUsageDescription": "Attach your location to conversations and check-ins.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Track field visits and location-based automations.",
+        "NSContactsUsageDescription": "Import contacts into your CRM.",
+        "UIBackgroundModes": [
+          "remote-notification",
+          "fetch",
+          "processing"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.yourcompany.swiftchat",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#19CB2E"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "your-domain.com",
+              "pathPrefix": "/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F6F6F6",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#111114"
+          }
+        }
+      ],
+      "expo-secure-store",
+      "expo-notifications",
+      "expo-localization",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use Face ID to unlock SwiftChat."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow access to attach media."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Take photos, scan documents, and read QR/barcodes.",
+          "microphonePermission": "Record voice notes and video."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Attach your location to conversations and check-ins."
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Import contacts into your CRM."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "SUPABASE_URL": "https://YOUR-PROJECT-REF.supabase.co",
+      "SUPABASE_ANON_KEY": "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY",
+      "API_BASE_URL": "https://your-domain.com"
+    },
+    "icon": "./assets/icon.png",
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

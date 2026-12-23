@@ -1,0 +1,1723 @@
+/*
+ * ============================================================================
+ * Pro UI design system — SwiftChat v8.0.0 theme layer
+ * Source of truth: .claude/skills/pro-ui-design-system/SKILL.md
+ *
+ * This file is imported at the top of src/styles.css. Its selectors carry a
+ * higher specificity (`html:root`, `html.dark:root`) than the legacy `:root`
+ * / `.dark` blocks, so the Pro UI values win without deleting the legacy
+ * tokens. Runtime tenant / white-label tokens are written as inline styles on
+ * <html> by src/lib/themes/apply.ts and therefore still override this layer.
+ *
+ * Brand engine: `--brand-primary` is bound to the tenant accent, so a single
+ * workspace accent change re-themes every Pro UI surface.
+ * ============================================================================
+ */
+
+html:root {
+  /* Dynamic brand engine — bound to the live tenant accent. */
+  --brand-primary: var(--accent);
+  /* THE brand-soft fill — follows the live brand colour (light + dark). */
+  --brand-soft: color-mix(in oklab, var(--brand-primary) 10%, transparent);
+  --brand-soft-strong: color-mix(in oklab, var(--brand-primary) 16%, transparent);
+  --brand-border: color-mix(in srgb, var(--brand-primary) 28%, transparent);
+  --brand-shadow: color-mix(in srgb, var(--brand-primary) 30%, transparent);
+  --brand-halo: color-mix(in srgb, var(--brand-primary) 13%, transparent);
+  --brand-focus-border: color-mix(in srgb, var(--brand-primary) 52%, transparent);
+
+  /* Rim bevel & motion */
+  --rim-width: 1.25px;
+  --rim-color: #ffffff;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-hover: 0.22s;
+
+  /* 3-step neutral surfaces anchored to #F6F6F6 */
+  --bg-canvas: #e5e5e5;
+  --bg-layer-0: #eaeaea;
+  --bg-layer-1: #f0f0f0;
+  --bg-layer-2: #f6f6f6;
+  --bg-float: #f6f6f6;
+  --bg-recessed: #eaeaea;
+  --bg-row-hover: #eaeaea;
+  --bg-row-active: #e4e4e4;
+  --bg-input: #fdfdfd;
+  --bg-input-hover: #ffffff;
+  --bg-select: #f0f0f0;
+  --bg-select-hover: #f8f8f8;
+  --bg-light-btn: #f6f6f6;
+  --bg-group-header: #ffffff;
+
+  /* Typography & hairlines */
+  --text-main: #141417;
+  --text-secondary: #141417;
+  --text-muted: #71717a;
+  --text-icon: #636773;
+  --hairline: rgba(0, 0, 0, 0.055);
+  --control-border: rgba(0, 0, 0, 0.0875);
+  --control-border-hover: rgba(0, 0, 0, 0.115);
+  --input-border: #ffffff;
+
+  /* Solid / inverse */
+  --solid-dark: #141417;
+  --solid-dark-foreground: #ffffff;
+  --pro-danger: #ef4444;
+  --pro-danger-hover: #dc2626;
+
+  /* Pro UI shadows */
+  --shadow-layer-0:
+    0 30px 80px -24px rgba(15, 23, 42, 0.18), 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+  --shadow-layer-2: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px -8px rgba(15, 23, 42, 0.1);
+  --shadow-float:
+    0 18px 42px -10px rgba(15, 23, 42, 0.16), 0 4px 14px -3px rgba(15, 23, 42, 0.06),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.92);
+  --shadow-btn-dark: 0 4px 12px -2px rgba(15, 23, 42, 0.24);
+  --shadow-btn-brand: 0 6px 16px -3px var(--brand-shadow);
+  --shadow-btn-danger: 0 6px 18px -3px rgba(239, 68, 68, 0.38);
+  --shadow-btn-icon: 0 2px 6px rgba(15, 23, 42, 0.045);
+  --shadow-select: 0 1px 2px rgba(15, 23, 42, 0.03);
+  --layer-0-border: rgba(255, 255, 255, 0.6);
+  --float-rim: rgba(255, 255, 255, 0.92);
+
+  /* ── Map legacy semantic tokens onto Pro UI surfaces ───────────────── */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-body: var(--font-sans);
+
+  --background: rgb(255, 255, 255);
+  --foreground: var(--text-main);
+  --surface: var(--bg-layer-2);
+  --surface-elevated: var(--bg-float);
+  --surface-sunken: var(--bg-recessed);
+  --card: #ffffff;
+  --card-foreground: var(--text-main);
+  --popover: #ffffff;
+  --popover-foreground: var(--text-main);
+
+  --primary: var(--brand-primary);
+  --primary-foreground: #ffffff;
+  --secondary: var(--bg-light-btn);
+  --secondary-foreground: var(--text-main);
+  --muted: var(--bg-row-hover);
+  --muted-foreground: var(--text-muted);
+
+  --border: var(--control-border);
+  --border-strong: var(--control-border-hover);
+  --input: var(--control-border);
+  --ring: var(--brand-primary);
+  --danger: var(--pro-danger);
+
+  --sidebar: var(--bg-layer-2);
+  --sidebar-foreground: var(--text-secondary);
+  --sidebar-primary: var(--brand-primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--bg-layer-0);
+  --sidebar-accent-foreground: var(--text-main);
+  --sidebar-border: var(--hairline);
+  --sidebar-ring: var(--brand-primary);
+
+  /* Re-enable soft elevation (Pro UI uses shadow for depth, never with a dark outline). */
+  --elevation-1-border: var(--hairline);
+  --elevation-2-bg: var(--bg-layer-2);
+  --elevation-2-border: transparent;
+  --elevation-3-bg: var(--bg-float);
+  --elevation-3-border: transparent;
+  --elevation-4-bg: var(--bg-float);
+  --elevation-4-border: transparent;
+  --elevation-inset-tint: transparent;
+  --elevation-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --elevation-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -6px rgba(15, 23, 42, 0.08);
+  --elevation-md: 0 6px 18px -8px rgba(15, 23, 42, 0.12);
+  --elevation-lg: var(--shadow-float);
+  --elevation-xl: var(--shadow-float);
+  --elevation-2xl: var(--shadow-layer-0);
+
+  /* Radius scale */
+  --radius-default: 8px;
+  --radius-control: 12px;
+  --radius-surface: 16px;
+  --radius-shell: 20px;
+
+  /* Control heights: SM 36 · MD 44 · LG 52 */
+  --size-button-sm: 2.25rem;
+  --size-button-md: 2.75rem;
+  --size-button-lg: 3.25rem;
+}
+
+html.dark:root {
+  color-scheme: dark;
+  --brand-primary: var(--accent);
+  --brand-soft: color-mix(in oklab, var(--brand-primary) 16%, transparent);
+  --brand-soft-strong: color-mix(in oklab, var(--brand-primary) 24%, transparent);
+  --brand-border: color-mix(in srgb, var(--brand-primary) 28%, var(--bg-layer-1));
+  --brand-shadow: color-mix(in srgb, var(--brand-primary) 36%, transparent);
+
+  --rim-color: rgba(255, 255, 255, 0.06);
+  --bg-canvas: #0a0a0c;
+  --bg-layer-0: #111114;
+  --bg-layer-1: #161618;
+  --bg-layer-2: #1d1d20;
+  --bg-float: #242427;
+  --bg-recessed: #0c0c0e;
+  --bg-row-hover: rgba(255, 255, 255, 0.055);
+  --bg-row-active: rgba(255, 255, 255, 0.095);
+  --bg-input: #17171a;
+  --bg-input-hover: #1c1c1f;
+  --bg-select: #18181b;
+  --bg-select-hover: #202024;
+  --bg-light-btn: #222225;
+  --bg-group-header: #19191c;
+
+  --text-main: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --text-icon: #a1a1aa;
+  --hairline: rgba(255, 255, 255, 0.055);
+  --control-border: rgba(255, 255, 255, 0.08);
+  --control-border-hover: rgba(255, 255, 255, 0.14);
+  --input-border: rgba(255, 255, 255, 0.08);
+
+  --solid-dark: #f4f4f5;
+  --solid-dark-foreground: #111114;
+
+  --shadow-layer-0: 0 30px 80px -24px rgba(0, 0, 0, 0.6);
+  --shadow-layer-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px -8px rgba(0, 0, 0, 0.45);
+  --shadow-float:
+    0 18px 42px -10px rgba(0, 0, 0, 0.55), 0 4px 14px -3px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.06);
+  --shadow-btn-dark: 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+  --shadow-btn-icon: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-select: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --layer-0-border: rgba(255, 255, 255, 0.055);
+  --float-rim: rgba(255, 255, 255, 0.07);
+
+  --background: var(--bg-layer-0);
+  --foreground: var(--text-main);
+  --surface: var(--bg-layer-2);
+  --surface-elevated: var(--bg-float);
+  --surface-sunken: var(--bg-recessed);
+  --card: var(--bg-layer-2);
+  --card-foreground: var(--text-main);
+  --popover: var(--bg-float);
+  --popover-foreground: var(--text-main);
+  --primary: var(--brand-primary);
+  --primary-foreground: #ffffff;
+  --secondary: var(--bg-light-btn);
+  --secondary-foreground: var(--text-main);
+  --muted: var(--bg-row-hover);
+  --muted-foreground: var(--text-muted);
+  --border: var(--control-border);
+  --border-strong: var(--control-border-hover);
+  --input: var(--control-border);
+
+  --sidebar: var(--bg-layer-1);
+  --sidebar-foreground: var(--text-secondary);
+  --sidebar-accent: #232327;
+  --sidebar-accent-foreground: var(--text-main);
+  --sidebar-border: var(--hairline);
+
+  --elevation-1-border: var(--hairline);
+  --elevation-2-bg: var(--bg-layer-2);
+  --elevation-3-bg: var(--bg-float);
+  --elevation-4-bg: var(--bg-float);
+  --elevation-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --elevation-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px -6px rgba(0, 0, 0, 0.4);
+  --elevation-md: 0 6px 18px -8px rgba(0, 0, 0, 0.5);
+  --elevation-lg: var(--shadow-float);
+  --elevation-xl: var(--shadow-float);
+  --elevation-2xl: var(--shadow-layer-0);
+}
+
+@layer base {
+  html body {
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+/* ============================================================================
+ * Reusable Pro UI component classes. React primitives in src/components/ui
+ * compose these; feature code should use the primitives, not raw classes.
+ * ============================================================================ */
+/* ============================================================================
+ * Reusable Pro UI component classes — mirrors the reference showcase
+ * (pro_design_system_showcase.html). React primitives in src/components/ui
+ * compose these; feature code should use the primitives, not raw classes.
+ * Dark mode = `.dark` on <html> (the showcase's html[data-theme="dark"]).
+ * ============================================================================ */
+@layer components {
+  /* ── Brand utilities ─────────────────────────────────────────────────── */
+  .bg-brand {
+    background-color: var(--brand-primary);
+  }
+  .text-brand {
+    color: var(--brand-primary);
+  }
+  .border-brand {
+    border-color: var(--brand-primary);
+  }
+  .brand-orb {
+    background: radial-gradient(
+      circle at 32% 28%,
+      color-mix(in srgb, var(--brand-primary) 72%, #ffffff),
+      var(--brand-primary) 70%
+    );
+    box-shadow: 0 6px 18px -4px var(--brand-shadow);
+    color: #ffffff;
+  }
+
+  /* ── Surfaces ────────────────────────────────────────────────────────── */
+  .layer-0 {
+    background-color: var(--bg-layer-0);
+    border-radius: 240px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.12);
+  }
+  .dark .layer-0 {
+    border-color: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.65);
+  }
+  .layer-1 {
+    background-color: var(--bg-layer-1);
+    border: var(--rim-width) solid var(--rim-color);
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+  .dark .layer-1 {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  }
+  .layer-2 {
+    /* Cards are pure white (light mode) with a hairline only — no box-shadow,
+       no inset rim. */
+    background-color: var(--color-white);
+    border: 1px solid var(--control-border);
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  .dark .layer-2 {
+    background-color: var(--bg-layer-2);
+    box-shadow: none;
+  }
+  .elevated-float {
+    background-color: var(--color-white);
+    color: var(--text-main);
+    /* The inset white rim alone is invisible when this surface floats over
+       another already-light surface (a modal/drawer, --bg-layer-2, is the
+       exact same #f6f6f6 as --bg-float) — add a real outer hairline so the
+       edge reads regardless of what's behind it, on top of the inset highlight. */
+    /* border: 1px solid var(--control-border-hover); */
+    border-radius: 12px;
+    box-shadow:
+      0 20px 48px -10px rgba(200, 200, 200, 0.25),
+      0 5px 16px -3px rgba(15, 23, 42, 0.09),
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.92);
+  }
+  .dark .elevated-float {
+    background-color: var(--bg-float);
+    border: 0;
+    box-shadow:
+      0 20px 46px -8px rgba(0, 0, 0, 0.65),
+      0 4px 14px -2px rgba(0, 0, 0, 0.4),
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.065);
+  }
+  .bg-card {
+    background-color: var(--card);
+    color: var(--card-foreground);
+  }
+
+  /* ── Motion helper ───────────────────────────────────────────────────── */
+  .pro-control {
+    transition-property:
+      color, background-color, border-color, box-shadow, filter, transform, opacity;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease-smooth);
+  }
+
+  /* ── Buttons: strict Border XOR Shadow ───────────────────────────────── */
+  .btn-light {
+    background-color: var(--color-white);
+    border: 1px solid var(--control-border);
+    box-shadow: none !important;
+    color: #18181b;
+  }
+  .btn-light-alt {
+    background-color: var(--color-white);
+  }
+  .btn-light:hover:not(:disabled) {
+    background-color: var(--bg-row-hover);
+    border-color: var(--control-border-hover);
+  }
+  .btn-light:active:not(:disabled) {
+    background-color: var(--bg-row-active);
+  }
+  /* Light-mode only: white fill for a light button sitting on a grey surface.
+     Hover/active still come from .btn-light (higher specificity); dark mode
+     keeps its own .dark .btn-light fill. Use via Button variant="lightAlt". */
+  .btn-light-alt {
+    background-color: #ffffff;
+  }
+  .dark .btn-light {
+    background-color: var(--bg-light-btn);
+    border-color: var(--control-border);
+    color: var(--text-main);
+  }
+  .dark .btn-light:hover:not(:disabled) {
+    background-color: #2a2a2e;
+    border-color: var(--control-border-hover);
+  }
+  .dark .btn-light:active:not(:disabled) {
+    background-color: #313136;
+  }
+
+  .btn-dark {
+    background-color: #141417;
+    border: 0 !important;
+    color: #ffffff;
+    box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.24);
+  }
+  .btn-dark:hover:not(:disabled) {
+    background-color: #26262c;
+    box-shadow: 0 6px 16px -3px rgba(15, 23, 42, 0.3);
+  }
+  .btn-dark:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .dark .btn-dark {
+    background-color: #f4f4f5;
+    color: #141417;
+    box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.45);
+  }
+  .dark .btn-dark:hover:not(:disabled) {
+    background-color: #e4e4e7;
+  }
+
+  .btn-brand {
+    background-color: var(--brand-primary);
+    border: 0 !important;
+    color: #ffffff;
+    /* box-shadow: 0 1px 3px var(--brand-shadow); */
+  }
+  .btn-brand:hover:not(:disabled) {
+    filter: brightness(0.93);
+  }
+  .btn-brand:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn-brand-divider {
+    width: 1px;
+    height: 100%;
+    align-self: stretch;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.4) 20%,
+      rgba(255, 255, 255, 0.3) 80%,
+      rgba(255, 255, 255, 0.6) 100%
+    );
+    /* box-shadow: -1px 0 0 rgba(0, 0, 0, 0.0875); */
+  }
+
+  .btn-danger {
+    background-color: #ef4444;
+    border: 0 !important;
+    color: #ffffff;
+    /* box-shadow: 0 6px 18px -3px rgba(239, 68, 68, 0.38); */
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: #dc2626;
+  }
+  .btn-danger:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: var(--text-secondary);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--bg-row-hover);
+    color: var(--text-main);
+  }
+  .btn-ghost:active:not(:disabled) {
+    background-color: var(--bg-row-active);
+  }
+  .btn-ghost[data-state="open"],
+  .btn-ghost[data-active="true"] {
+    background-color: var(--bg-row-hover);
+    color: var(--text-main);
+  }
+
+  .btn-icon {
+    /* Fill is identical to --bg-layer-2, the same token .atlas-modal-panel/
+       .atlas-drawer use — the white border+shadow needs real weight or it
+       goes invisible on an icon button rendered inside a dialog/drawer
+       (toolbar icon buttons are common there). Same fix shape as
+       .elevated-float/.atlas-select-trigger/.layer-2/.chip-idle earlier. */
+    background-color: #f6f6f6;
+    border: 1.25px solid #ffffff;
+    color: #636773;
+    border-radius: var(--radius-control);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.08),
+      0 1px 1px rgba(15, 23, 42, 0.05);
+  }
+  .btn-icon:hover:not(:disabled) {
+    background-color: var(--bg-row-hover);
+    color: #18181b;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.065);
+  }
+  .btn-icon:active:not(:disabled) {
+    background-color: var(--bg-row-active);
+    transform: scale(0.96);
+  }
+  .btn-icon.is-active,
+  .btn-icon[data-active="true"],
+  .btn-icon[data-state="on"] {
+    background-color: #f6f6f6;
+    border-color: #ffffff;
+    color: var(--brand-primary);
+    box-shadow:
+      0 4px 12px -2px var(--brand-shadow),
+      0 0 0 1px var(--brand-border);
+  }
+  .dark .btn-icon {
+    background-color: var(--bg-layer-2);
+    border: 1.25px solid var(--rim-color);
+    color: var(--text-muted);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.34);
+  }
+  .dark .btn-icon:hover:not(:disabled) {
+    background-color: #27272b;
+    border-color: var(--control-border-hover);
+    color: #fafafa;
+  }
+  .dark .btn-icon:active:not(:disabled) {
+    background-color: var(--bg-input);
+  }
+  .dark .btn-icon.is-active,
+  .dark .btn-icon[data-active="true"],
+  .dark .btn-icon[data-state="on"] {
+    background-color: var(--bg-float);
+    border-color: var(--brand-border);
+    color: var(--brand-primary);
+    box-shadow: 0 4px 14px -2px var(--brand-shadow);
+  }
+
+  /* ── Close button (dialog / sheet / lightbox / toast) ─────────────────
+     Ghost chrome with a resting fill: white in light mode, a lifted
+     surface in dark mode. Hover only deepens it — the button never
+     appears "from nothing". No border, no shadow. */
+  .btn-close {
+    background-color: #ffffff;
+    color: #636773;
+    border: 0;
+    box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-close:hover:not(:disabled) {
+    background-color: var(--bg-row-hover);
+    color: #18181b;
+  }
+  .btn-close:active:not(:disabled) {
+    background-color: var(--bg-row-active);
+  }
+  .dark .btn-close {
+    background-color: var(--bg-float);
+    color: var(--text-muted);
+  }
+  .dark .btn-close:hover:not(:disabled) {
+    background-color: #2e2e32;
+    color: #fafafa;
+  }
+  .dark .btn-close:active:not(:disabled) {
+    background-color: #1a1a1d;
+  }
+
+  /* ── Inputs, textarea, search pill, composer ─────────────────────────── */
+  .pro-input,
+  .atlas-input,
+  .atlas-textarea,
+  .atlas-search-pill,
+  .atlas-composer {
+    /* Unified with .atlas-select-trigger / .atlas-track so a toolbar row
+       (search input + select filters + segmented tabs) reads as one
+       consistent control family instead of three different grays. */
+    /* No fill, no shadow — a plain 1px border (consistent field look). */
+    background-color: var(--bg-input);
+    border: 1px solid var(--control-border);
+    color: var(--text-main);
+    box-shadow: none;
+    transition-property: border-color, box-shadow, background-color, color;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease-smooth);
+  }
+  .pro-input:hover:not(:disabled),
+  .atlas-input:hover,
+  .atlas-search-pill:hover,
+  .atlas-composer:hover {
+    background-color: var(--bg-input-hover);
+    border-color: var(--control-border-hover);
+  }
+  .pro-input:focus,
+  .pro-input:focus-visible,
+  .pro-input:focus-within,
+  .atlas-input:focus,
+  .atlas-search-pill:focus-within,
+  .atlas-composer:focus-within {
+    outline: none;
+    background-color: var(--bg-input-hover);
+    border-color: color-mix(in srgb, var(--brand-primary) 52%, transparent);
+    box-shadow: none;
+  }
+  .dark .pro-input,
+  .dark .atlas-input,
+  .dark .atlas-search-pill,
+  .dark .atlas-composer {
+    background-color: var(--bg-input);
+    border-color: var(--control-border);
+    color: var(--text-main);
+    box-shadow: none;
+  }
+  .dark .pro-input:hover:not(:disabled),
+  .dark .atlas-input:hover,
+  .dark .atlas-search-pill:hover,
+  .dark .atlas-composer:hover {
+    background-color: var(--bg-input-hover);
+    border-color: var(--control-border-hover);
+  }
+  .dark .pro-input:focus,
+  .dark .pro-input:focus-visible,
+  .dark .pro-input:focus-within,
+  .dark .atlas-input:focus,
+  .dark .atlas-search-pill:focus-within,
+  .dark .atlas-composer:focus-within {
+    background-color: var(--bg-input-hover);
+    border-color: color-mix(in srgb, var(--brand-primary) 52%, transparent);
+  }
+  /* Chat composer: 60px pill. */
+  .pro-composer {
+    min-height: 60px;
+    border-radius: 30px;
+    padding-left: 16px;
+    padding-right: 10px;
+  }
+  /* Active composer (focused OR has text): 2px animated multi-colour gradient
+     ring, drawn by a masked ::before over the 1px border so nothing shifts. */
+  .pro-composer {
+    position: relative;
+  }
+  .pro-composer:focus-within,
+  .pro-composer.is-active,
+  .dark .pro-composer:focus-within,
+  .dark .pro-composer.is-active {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .pro-composer:focus-within::before,
+  .pro-composer.is-active::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      var(--brand-primary),
+      #06b6d4,
+      #8b5cf6,
+      #ec4899,
+      #f59e0b,
+      var(--brand-primary)
+    );
+    background-size: 300% 100%;
+    animation: pro-composer-ring 6s linear infinite;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  /* ── AI surfaces: animated aurora header + animated gradient ring ───── */
+  @property --ai-border-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  @keyframes ai-rotate-border {
+    to {
+      --ai-border-angle: 360deg;
+    }
+  }
+
+  .ai-animated-border {
+    position: relative;
+    border: none !important;
+  }
+  .ai-animated-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--ai-border-angle, 0deg),
+      #8b5cf6,
+      #ec4899,
+      #06b6d4,
+      #10b981,
+      #f59e0b,
+      #8b5cf6
+    );
+    animation: ai-rotate-border 4s linear infinite;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    z-index: 2;
+  }
+  .ai-animated-border.is-busy::before {
+    animation-duration: 1.8s;
+  }
+  /* Soft tinted fill that drifts around with the ring (same angle + speed),
+     so the surface under the content is animated, not a static gradient. */
+  .ai-animated-border::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--ai-border-angle, 0deg),
+      rgb(139 92 246 / 0.08),
+      rgb(236 72 153 / 0.055),
+      rgb(6 182 212 / 0.065),
+      rgb(16 185 129 / 0.055),
+      rgb(245 158 11 / 0.055),
+      rgb(139 92 246 / 0.08)
+    );
+    animation: ai-rotate-border 4s linear infinite;
+  }
+  .ai-animated-border.is-busy::after {
+    animation-duration: 1.8s;
+  }
+  .ai-aurora {
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .ai-aurora::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      rgb(139 92 246 / 0.16),
+      rgb(236 72 153 / 0.12),
+      rgb(6 182 212 / 0.14),
+      rgb(139 92 246 / 0.16)
+    );
+    background-size: 300% 100%;
+    animation: pro-composer-ring 8s linear infinite;
+  }
+  .ai-aurora::after {
+    /* a soft light sweep across the header */
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.35) 50%,
+      transparent 70%
+    );
+    background-size: 250% 100%;
+    animation: ai-sweep 3.2s ease-in-out infinite;
+  }
+  .dark .ai-aurora::after {
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.08) 50%,
+      transparent 70%
+    );
+  }
+  .ai-twinkle {
+    animation: ai-twinkle 2.4s ease-in-out infinite;
+  }
+  .ai-ring {
+    position: relative;
+    border: none !important;
+  }
+  .ai-ring::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    padding: 1.5px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899, #06b6d4, #10b981, #f59e0b, #8b5cf6);
+    background-size: 300% 100%;
+    animation: pro-composer-ring 4s linear infinite;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    z-index: 2;
+  }
+
+  @keyframes ai-sweep {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+  @keyframes ai-twinkle {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.15) rotate(12deg);
+      opacity: 0.85;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ai-aurora::before,
+    .ai-aurora::after,
+    .ai-animated-border::before,
+    .ai-animated-border::after,
+    .ai-twinkle,
+    .ai-ring::before {
+      animation: none;
+    }
+  }
+  @keyframes pro-composer-ring {
+    to {
+      background-position: 300% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pro-composer:focus-within::before,
+    .pro-composer.is-active::before {
+      animation: none;
+    }
+  }
+
+  /* ── Custom select trigger + options ─────────────────────────────────── */
+  .atlas-select-trigger {
+    background-color: var(--bg-input);
+    border: 1px solid var(--control-border);
+    color: var(--text-main);
+    /* Tuned to lift off the page canvas (--bg-canvas/--bg-layer-0, a few %
+       darker than this chip's own #f0f0f0 fill) — but this trigger also
+       opens inside modals/drawers whose own bg (--bg-layer-1) is the same
+       #f0f0f0, so the white border and shadow both need more weight to
+       still read there. */
+    box-shadow: none;
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease-smooth);
+  }
+  .atlas-select-trigger:hover:not(:disabled) {
+    background-color: var(--bg-input-hover);
+    border-color: var(--control-border-hover);
+  }
+  .atlas-select-trigger:active:not(:disabled) {
+    background-color: var(--bg-input-hover);
+  }
+  .atlas-select-trigger.is-open,
+  .atlas-select-trigger[data-state="open"],
+  .atlas-select-trigger:focus-visible {
+    outline: none;
+    background-color: var(--bg-input-hover);
+    border-color: var(--control-border-hover);
+    box-shadow: none;
+  }
+  .atlas-select-trigger .atlas-chevron,
+  .atlas-select-trigger .select-chevron {
+    transition:
+      transform 0.24s var(--ease-smooth),
+      color var(--dur-hover) var(--ease-smooth);
+  }
+  .atlas-select-trigger.is-open .atlas-chevron,
+  .atlas-select-trigger[data-state="open"] .atlas-chevron,
+  .atlas-select-trigger.is-open .select-chevron,
+  .atlas-select-trigger[data-state="open"] .select-chevron {
+    transform: rotate(180deg);
+  }
+  .dark .atlas-select-trigger {
+    background-color: var(--bg-select);
+    border-color: var(--control-border);
+    color: var(--text-main);
+    box-shadow: none;
+  }
+  .dark .atlas-select-trigger:hover:not(:disabled) {
+    background-color: var(--bg-select-hover);
+    border-color: var(--control-border-hover);
+  }
+  .dark .atlas-select-trigger:active:not(:disabled) {
+    background-color: var(--bg-select-hover);
+  }
+  .dark .atlas-select-trigger.is-open,
+  .dark .atlas-select-trigger[data-state="open"],
+  .dark .atlas-select-trigger:focus-visible {
+    background-color: var(--bg-select-hover);
+    border-color: var(--control-border-hover);
+  }
+
+  .atlas-select-group-label,
+  .menu-group-label {
+    padding: 8px 12px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .atlas-select-option {
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.375;
+    color: var(--foreground);
+  }
+  .atlas-select-option[data-highlighted],
+  .atlas-select-option:hover:not([data-disabled]) {
+    background-color: var(--bg-row-hover);
+  }
+  .atlas-select-option:active:not([data-disabled]) {
+    background-color: var(--bg-row-active);
+  }
+  .atlas-select-option[data-state="checked"],
+  .atlas-select-option.is-selected {
+    /* Neutral ghost tone, not brand-green — matches the org/workspace
+       switcher's active row and the shared menu-item-state utility. */
+    background-color: var(--bg-row-hover);
+    color: var(--foreground);
+  }
+  .atlas-select-option[data-disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .atlas-select-option .opt-check {
+    color: var(--brand-primary);
+  }
+
+  /* ── Menus, flyouts, search box ──────────────────────────────────────── */
+  .menu-row {
+    min-height: 36px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.375;
+    color: var(--foreground);
+  }
+  .menu-row:hover,
+  .menu-row.is-active,
+  .menu-row[data-highlighted],
+  .menu-row[data-state="open"] {
+    background-color: var(--bg-row-hover);
+  }
+  .menu-row:active {
+    background-color: var(--bg-row-active);
+  }
+  .menu-row-danger {
+    color: #e11d48;
+  }
+  .menu-row-danger:hover,
+  .menu-row-danger[data-highlighted] {
+    background-color: rgba(239, 68, 68, 0.1) !important;
+    color: #e11d48;
+  }
+  .dark .menu-row-danger {
+    color: #fb7185;
+  }
+  .menu-divider {
+    height: 1px;
+    margin: 6px 8px;
+    background-color: var(--hairline);
+  }
+  .menu-search-box {
+    background-color: #eaeaea;
+    border: 1px solid #e2e2e2;
+    border-radius: 12px;
+    transition-property: border-color, background-color, box-shadow;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease-smooth);
+  }
+  .menu-search-box:focus-within {
+    background-color: #ffffff;
+    border-color: color-mix(in srgb, var(--brand-primary) 50%, transparent);
+    box-shadow: none;
+  }
+  .dark .menu-search-box {
+    background-color: var(--bg-input);
+    border-color: var(--control-border);
+  }
+  .dark .menu-search-box:focus-within {
+    background-color: #121215;
+  }
+
+  /* ── Segmented track + sliding indicator ─────────────────────────────── */
+  .atlas-track {
+    position: relative;
+    /* Adapts to any theme surface via --tabs-list-bg or a recessed tint of the
+       active foreground/background so the raised card pill always reads clearly. */
+    background-color: var(
+      --tabs-list-bg,
+      color-mix(in srgb, var(--foreground) 5.5%, var(--background))
+    );
+    border: 1px solid var(--control-border, var(--border));
+    /* Concentric with the triggers inside: control radius + the 4px padding. */
+    border-radius: 9999px;
+    padding: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .dark .atlas-track {
+    background-color: var(
+      --tabs-list-bg,
+      color-mix(in srgb, var(--foreground) 6%, var(--bg-recessed, #0c0c0e))
+    );
+    border: 1px solid var(--hairline, var(--border));
+    box-shadow: none;
+  }
+  .atlas-track-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 9999px;
+    pointer-events: none;
+    background-color: var(--tabs-active-bg, var(--card, #ffffff));
+    border: 1px solid var(--control-border, rgba(0, 0, 0, 0.08));
+    opacity: 0;
+    will-change: transform, width, height;
+  }
+  .atlas-track-indicator.is-ready {
+    opacity: 1;
+  }
+  .atlas-track-indicator.is-animated {
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease;
+  }
+  .dark .atlas-track-indicator {
+    background-color: var(--tabs-active-bg, var(--bg-float, #242428));
+    border-color: var(--control-border);
+  }
+
+  .atlas-seg-btn,
+  .atlas-track-btn {
+    position: relative;
+    z-index: 1;
+    border-radius: 9999px;
+    font-weight: 500;
+    color: var(--tabs-inactive-text, var(--muted-foreground, #71717a));
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition-property: background-color, color, border-color;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease-smooth);
+  }
+  .atlas-seg-btn:hover:not(.active):not([data-state="active"]):not(.is-active),
+  .atlas-track-btn:hover:not(.active):not([data-state="active"]):not(.is-active) {
+    background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+    color: var(--foreground, #18181b);
+  }
+  .atlas-seg-btn.active,
+  .atlas-track-btn.is-active,
+  .atlas-track-btn[data-state="active"],
+  .atlas-track-btn[aria-pressed="true"] {
+    color: var(--tabs-active-text, var(--foreground, #141417));
+  }
+  /* Fallback when no sliding indicator is mounted. */
+  .atlas-track:not(.has-indicator) .atlas-seg-btn.active,
+  .atlas-track:not(.has-indicator) .atlas-track-btn.is-active,
+  .atlas-track:not(.has-indicator) .atlas-track-btn[data-state="active"] {
+    background-color: var(--tabs-active-bg, var(--card, #ffffff));
+    border: 1px solid var(--control-border, rgba(0, 0, 0, 0.08));
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  .dark .atlas-seg-btn,
+  .dark .atlas-track-btn {
+    color: var(--tabs-inactive-text, var(--muted-foreground, #a1a1aa));
+  }
+  .dark .atlas-seg-btn:hover:not(.active):not([data-state="active"]):not(.is-active),
+  .dark .atlas-track-btn:hover:not(.active):not([data-state="active"]):not(.is-active) {
+    background-color: color-mix(in srgb, var(--foreground) 6%, transparent);
+    color: var(--foreground, #f4f4f5);
+  }
+  .dark .atlas-seg-btn.active,
+  .dark .atlas-track-btn.is-active,
+  .dark .atlas-track-btn[data-state="active"],
+  .dark .atlas-track-btn[aria-pressed="true"] {
+    color: var(--tabs-active-text, var(--foreground, #ffffff));
+  }
+  .dark .atlas-track:not(.has-indicator) .atlas-seg-btn.active,
+  .dark .atlas-track:not(.has-indicator) .atlas-track-btn.is-active,
+  .dark .atlas-track:not(.has-indicator) .atlas-track-btn[data-state="active"] {
+    background-color: var(--tabs-active-bg, var(--bg-float, #242428));
+    border-color: var(--control-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    color: var(--tabs-active-text, var(--foreground, #ffffff));
+  }
+
+  /* ── Underline tabs + sliding brand bar ──────────────────────────────── */
+  .underline-tab {
+    position: relative;
+    height: 48px;
+    padding: 0 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tabs-inactive-text, var(--text-muted, var(--muted-foreground)));
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition: color var(--dur-hover) var(--ease-smooth);
+  }
+  .underline-tab:hover {
+    color: var(--tabs-active-text, var(--text-main, var(--foreground)));
+  }
+  .underline-tab.active,
+  .underline-tab[data-state="active"] {
+    color: var(--tabs-active-text, var(--text-main, var(--foreground)));
+    font-weight: 600;
+  }
+  .underline-indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: 9999px;
+    background-color: var(--tabs-active-text, var(--brand-primary, var(--primary)));
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, width;
+  }
+  .underline-indicator.is-ready {
+    opacity: 1;
+  }
+  .underline-indicator.is-animated {
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease;
+  }
+  .tab-panel-animate {
+    animation: pro-tab-panel-fade 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ── Sidebar vertical nav ────────────────────────────────────────────── */
+  .side-nav-shell {
+    background-color: var(--sidebar);
+    border: 1.5px solid var(--color-border);
+  }
+  .dark .side-nav-shell {
+    background-color: var(--sidebar);
+    border-color: var(--rim-color);
+  }
+  .side-nav-btn {
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: var(--radius-default);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition-property: background-color, color, box-shadow;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease-smooth);
+  }
+  .side-nav-btn:hover:not(.active) {
+    background-color: var(--bg-row-active);
+    color: var(--text-main);
+  }
+  .side-nav-btn.active,
+  .side-nav-btn[data-active="true"] {
+    background-color: var(--bg-layer-1);
+    color: var(--text-main);
+    font-weight: 600;
+    /* box-shadow:
+      0 1px 3px rgba(15, 23, 42, 0.05),
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.9); */
+  }
+  .dark .side-nav-btn.active,
+  .dark .side-nav-btn[data-active="true"] {
+    background-color: var(--sidebar-accent);
+    /* box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.3),
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.06); */
+  }
+
+  /* ── Question card ───────────────────────────────────────────────────── */
+  .question-card {
+    background-color: var(--brand-soft);
+    border: 1px solid var(--brand-border);
+    border-radius: 12px;
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .question-card.resolved {
+    background-color: #ecfdf5;
+    border-color: #a7f3d0;
+  }
+  .dark .question-card.resolved {
+    background-color: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.26);
+  }
+
+  /* ── Badges ──────────────────────────────────────────────────────────── */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding-inline: 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .status-badge-xs {
+    height: 20px;
+    padding-inline: 7px;
+    gap: 4px;
+    font-size: 10.5px;
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  .status-badge-xs .status-dot {
+    width: 5px;
+    height: 5px;
+  }
+  .badge-soft-rose {
+    background-color: #fef2f2;
+    color: #dc2626;
+  }
+  .badge-soft-purple {
+    background-color: #f5f3ff;
+    color: #7c3aed;
+  }
+  .badge-soft-blue {
+    background-color: #eff6ff;
+    color: #2563eb;
+  }
+  .badge-soft-emerald {
+    background-color: #ecfdf5;
+    color: #059669;
+  }
+  .badge-soft-amber {
+    background-color: #fffbeb;
+    color: #d97706;
+  }
+  .badge-soft-brand {
+    background-color: var(--brand-soft);
+    color: var(--brand-primary);
+  }
+  .badge-soft-neutral {
+    background-color: #e8e8e8;
+    color: #3f3f46;
+  }
+  .dark .badge-soft-rose {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+  }
+  .dark .badge-soft-purple {
+    background-color: rgba(139, 92, 246, 0.18);
+    color: #c4b5fd;
+  }
+  .dark .badge-soft-blue {
+    background-color: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+  }
+  .dark .badge-soft-emerald {
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+  }
+  .dark .badge-soft-amber {
+    background-color: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+  }
+  .dark .badge-soft-neutral {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #d4d4d8;
+  }
+
+  /* ── Filter chips (30px) ─────────────────────────────────────────────── */
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding-inline: 12px;
+    border-radius: 9999px; /* pill */
+    line-height: 1; /* label optically centred between top and bottom edge */
+    font-size: 12.5px;
+    font-weight: 500;
+    transition-property: color, background-color, border-color, filter, transform;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease-smooth);
+  }
+  .chip-idle {
+    /* Default chip: white fill, border only — no shadow, no tint. */
+    background-color: #ffffff;
+    border: 1px solid var(--control-border);
+    color: #3f3f46;
+  }
+  .chip-idle:hover {
+    background-color: var(--bg-row-hover);
+    border-color: var(--control-border-hover);
+    color: #141417;
+  }
+  .chip-idle:active {
+    background-color: var(--bg-row-active);
+  }
+  .dark .chip-idle {
+    background-color: transparent;
+    border-color: var(--control-border);
+    color: var(--text-secondary);
+  }
+  .dark .chip-idle:hover {
+    background-color: var(--bg-row-hover);
+    border-color: var(--control-border-hover);
+    color: #fafafa;
+  }
+  .chip-soft-active {
+    background-color: var(--brand-soft);
+    border: 1px solid var(--brand-border);
+    color: var(--brand-primary);
+  }
+  .chip-soft-active:hover {
+    background-color: var(--brand-soft-strong);
+  }
+  .chip-solid-active {
+    background-color: var(--brand-primary);
+    border: 1px solid transparent;
+    color: #ffffff;
+  }
+  .chip-solid-active:hover {
+    filter: brightness(0.92);
+  }
+  .chip-danger-soft-active {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+  }
+  .chip-danger-soft-active:hover {
+    background-color: #fee2e2;
+  }
+  .dark .chip-danger-soft-active {
+    background-color: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+  }
+  .dark .chip-danger-soft-active:hover {
+    background-color: rgba(239, 68, 68, 0.22);
+  }
+  .chip-danger-solid-active {
+    background-color: #dc2626;
+    border: 1px solid transparent;
+    color: #ffffff;
+  }
+  .chip-danger-solid-active:hover {
+    filter: brightness(0.92);
+  }
+
+  /* ── Toggle (44 × 26) ────────────────────────────────────────────────── */
+  .atlas-toggle {
+    background-color: #d6d6d6;
+    transition:
+      background-color 0.24s var(--ease-smooth),
+      filter var(--dur-hover) var(--ease-smooth);
+  }
+  .atlas-toggle:hover {
+    filter: brightness(0.95);
+  }
+  .dark .atlas-toggle {
+    background-color: #323236;
+  }
+  .atlas-toggle[data-state="checked"],
+  .atlas-toggle[aria-checked="true"] {
+    background-color: var(--brand-primary);
+  }
+
+  /* ── Pagination ──────────────────────────────────────────────────────── */
+  .atlas-page-btn {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    border: 1px solid var(--control-border);
+    color: #3f3f46;
+    box-shadow: none;
+    cursor: pointer;
+    transition-property: background-color, border-color, color;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease-smooth);
+  }
+  .atlas-page-btn:hover:not(:disabled):not(.active):not(.is-active) {
+    background-color: var(--bg-row-hover);
+    border-color: var(--control-border-hover);
+    color: #141417;
+  }
+  .atlas-page-btn:active:not(:disabled):not(.active):not(.is-active) {
+    background-color: var(--bg-row-active);
+  }
+  .atlas-page-btn.active,
+  .atlas-page-btn.is-active {
+    background-color: #141417;
+    border-color: transparent;
+    color: #ffffff;
+  }
+  .atlas-page-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .dark .atlas-page-btn {
+    background-color: var(--bg-layer-2);
+    border-color: var(--control-border);
+    color: var(--text-secondary);
+  }
+  .dark .atlas-page-btn:hover:not(:disabled):not(.active):not(.is-active) {
+    background-color: #26262a;
+    border-color: var(--control-border-hover);
+    color: #fafafa;
+  }
+  .dark .atlas-page-btn.active,
+  .dark .atlas-page-btn.is-active {
+    background-color: var(--solid-dark);
+    color: var(--solid-dark-foreground);
+  }
+
+  /* ── Lists ───────────────────────────────────────────────────────────── */
+  .list-row-hover {
+    transition:
+      background-color var(--dur-hover) var(--ease-smooth),
+      color var(--dur-hover) var(--ease-smooth);
+  }
+  .list-row-hover:hover {
+    background-color: var(--bg-row-hover);
+  }
+  .list-row-hover:active {
+    background-color: var(--bg-row-active);
+  }
+  .group-list-header {
+    background-color: #ffffff;
+    color: #71717a;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .dark .group-list-header {
+    background-color: var(--bg-group-header);
+    color: var(--text-muted);
+  }
+
+  /* ── Overlays (Radix-driven: open/close animation via data-state) ───── */
+  .atlas-backdrop {
+    background-color: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+  .atlas-modal-panel {
+    background-color: var(--background);
+    border: var(--rim-width) solid var(--rim-color);
+    border-radius: 20px;
+    box-shadow: 0 28px 64px -12px rgba(0, 0, 0, 0.28);
+  }
+  .dark .atlas-modal-panel {
+    background-color: var(--bg-layer-1);
+  }
+  .atlas-drawer {
+    background-color: var(--background);
+    border: var(--rim-width) solid var(--rim-color);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.28);
+  }
+  .dark .atlas-drawer {
+    background-color: var(--bg-layer-1);
+  }
+
+  .tooltip-dark,
+  .atlas-tooltip-dark {
+    background-color: #141417;
+    color: #fafafa;
+    border-radius: 10px;
+    box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.35);
+  }
+  .dark .tooltip-dark,
+  .dark .atlas-tooltip-dark {
+    background-color: #f4f4f5;
+    color: #141417;
+  }
+  .tooltip-rich,
+  .atlas-tooltip-light {
+    background-color: #f6f6f6;
+    color: #18181b;
+    border-radius: 8px;
+    width: 230px;
+    box-shadow:
+      0 14px 32px -6px rgba(15, 23, 42, 0.16),
+      inset 0 0 0 1.5px #ffffff;
+  }
+  .dark .tooltip-rich,
+  .dark .atlas-tooltip-light {
+    background-color: var(--bg-float);
+    color: var(--text-main);
+    box-shadow:
+      0 16px 36px -6px rgba(0, 0, 0, 0.6),
+      inset 0 0 0 1.5px var(--float-rim);
+  }
+
+  /* ── Toasts ──────────────────────────────────────────────────────────── */
+  .mint-pill-toast {
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    border-radius: 9999px;
+    box-shadow: 0 10px 26px -8px rgba(16, 185, 129, 0.25);
+  }
+  .dark .mint-pill-toast {
+    background-color: #0f2920;
+    border-color: rgba(16, 185, 129, 0.3);
+    color: #a7f3d0;
+  }
+  .dark-micro-pill {
+    background-color: #141417;
+    color: #ffffff;
+    border-radius: 9999px;
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.35);
+  }
+  .dark .dark-micro-pill {
+    background-color: var(--solid-dark);
+    color: var(--solid-dark-foreground);
+  }
+  .toast-timer-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2.5px;
+    width: 100%;
+    transform-origin: left;
+    background-color: var(--brand-primary);
+    animation: pro-timer-shrink var(--toast-duration, 4500ms) linear forwards;
+  }
+
+  /* ── Typography ──────────────────────────────────────────────────────── */
+  .pro-page-title {
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--text-main);
+  }
+  .pro-section-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 2px;
+    color: var(--text-main);
+  }
+  .pro-section-subtitle {
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+  .micro-label {
+    font-size: 11px;
+    font-weight: 400;
+    /* letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted); */
+  }
+
+  /* ── Sonner toasts: soft semantic icon badges ────────────────────────── */
+  [data-sonner-toast] [data-icon] {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  [data-sonner-toast] [data-icon] svg {
+    width: 16px;
+    height: 16px;
+  }
+  [data-sonner-toast][data-type="success"] [data-icon] {
+    background: #ecfdf5;
+    color: #059669;
+  }
+  [data-sonner-toast][data-type="error"] [data-icon] {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+  [data-sonner-toast][data-type="warning"] [data-icon] {
+    background: #fffbeb;
+    color: #d97706;
+  }
+  [data-sonner-toast][data-type="info"] [data-icon] {
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  [data-sonner-toast][data-type="loading"] [data-icon] {
+    background: var(--brand-soft);
+    color: var(--brand-primary);
+  }
+  .dark [data-sonner-toast][data-type="success"] [data-icon] {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+  }
+  .dark [data-sonner-toast][data-type="error"] [data-icon] {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+  }
+  .dark [data-sonner-toast][data-type="warning"] [data-icon] {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+  }
+  .dark [data-sonner-toast][data-type="info"] [data-icon] {
+    background: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+  }
+  /* Standard sonner toasts (data-styled="true") get the elevated-float card.
+     Layered !important is required to beat sonner's unlayered stylesheet.
+     Custom proToast variants (data-styled="false") render their own surface. */
+  [data-sonner-toast][data-styled="true"] {
+    background: var(--bg-float) !important;
+    color: var(--text-main) !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    box-shadow:
+      0 18px 42px -10px rgba(15, 23, 42, 0.16),
+      0 4px 14px -3px rgba(15, 23, 42, 0.06),
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.92) !important;
+    gap: 12px !important;
+    padding: 16px !important;
+  }
+  .dark [data-sonner-toast][data-styled="true"] {
+    box-shadow:
+      0 20px 46px -8px rgba(0, 0, 0, 0.65),
+      0 4px 14px -2px rgba(0, 0, 0, 0.4),
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.065) !important;
+  }
+}
+
+@keyframes pro-tab-panel-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pro-timer-shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes pro-drawer-in-right {
+  from {
+    transform: translate3d(106%, 0, 0);
+    opacity: 0.75;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+@keyframes pro-drawer-out-right {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(106%, 0, 0);
+    opacity: 0.75;
+  }
+}
+@keyframes pro-drawer-in-left {
+  from {
+    transform: translate3d(-106%, 0, 0);
+    opacity: 0.75;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+@keyframes pro-drawer-out-left {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(-106%, 0, 0);
+    opacity: 0.75;
+  }
+}
+
+/* Unlayered on purpose: must beat the layered tw-animate animate-in/out
+   utilities so drawers slide strictly from their own edge (106%) on both
+   open and close (Pro UI offcanvas spec). */
+.atlas-drawer[data-side="right"][data-state="open"] {
+  animation: pro-drawer-in-right 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atlas-drawer[data-side="right"][data-state="closed"] {
+  animation: pro-drawer-out-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.atlas-drawer[data-side="left"][data-state="open"] {
+  animation: pro-drawer-in-left 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atlas-drawer[data-side="left"][data-state="closed"] {
+  animation: pro-drawer-out-left 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

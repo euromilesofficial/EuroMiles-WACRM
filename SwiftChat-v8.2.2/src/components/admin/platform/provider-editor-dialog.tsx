@@ -1,0 +1,304 @@
+/**
+ * Super Admin — create/edit dialog for an AI provider.
+ *
+ * Credentials are never stored in the database: only the NAME of the backend
+ * secret holding the API key is persisted, and the value is read from the
+ * server environment at call time.
+ */
+import * as React from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+
+import {
+  listAiProviderTargets,
+  PROVIDER_KINDS,
+  savePlatformAiProvider,
+  type ProviderKindInfo,
+} from "@/lib/admin/ai-providers.functions";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useTranslation } from "react-i18next";
+
+export type ProviderDraft = {
+  id?: string;
+  workspaceId?: string;
+  kind: string;
+  name: string;
+  baseUrl: string;
+  apiKeySecretName: string;
+  organizationId: string;
+  enabled: boolean;
+  isDefault: boolean;
+  priority: number;
+};
+
+export const emptyDraft: ProviderDraft = {
+  kind: "gemini",
+  name: "Google Gemini",
+  baseUrl: "",
+  apiKeySecretName: "GEMINI_API_KEY",
+  organizationId: "",
+  enabled: true,
+  isDefault: true,
+  priority: 10,
+};
+
+export function ProviderEditorDialog({
+  open,
+  onOpenChange,
+  draft,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  draft: ProviderDraft | null;
+}) {
+  const { t } = useTranslation("admin");
+  const qc = useQueryClient();
+  const fetchTargets = useServerFn(listAiProviderTargets);
+  const save = useServerFn(savePlatformAiProvider);
+
+  const [form, setForm] = React.useState<ProviderDraft>(draft ?? emptyDraft);
+  const [allWorkspaces, setAllWorkspaces] = React.useState(false);
+
+  React.useEffect(() => {
+    if (open) {
+      setForm(draft ?? emptyDraft);
+      setAllWorkspaces(false);
+    }
+  }, [open, draft]);
+
+  const {
+    data: targets,
+    error: targetsError,
+    isLoading: targetsLoading,
+    refetch: refetchTargets,
+  } = useQuery({
+    queryKey: ["admin", "ai-provider-targets"],
+    queryFn: () => fetchTargets(),
+    enabled: open,
+    staleTime: 60_000,
+  });
+
+  const kinds: ProviderKindInfo[] = targets?.kinds?.length ? targets.kinds : PROVIDER_KINDS;
+  const kindInfo = kinds.find((k) => k.kind === form.kind);
+  const isEdit = Boolean(form.id);
+
+  const mutation = useMutation({
+    mutationFn: () =>
+      save({
+        data: {
+          id: form.id,
+          workspaceId: allWorkspaces ? undefined : form.workspaceId,
+          applyToAllWorkspaces: allWorkspaces,
+          kind: form.kind as never,
+          name: form.name.trim(),
+          baseUrl: form.baseUrl.trim() || null,
+          apiKeySecretName: form.apiKeySecretName.trim() || null,
+          organizationId: form.organizationId.trim() || null,
+          enabled: form.enabled,
+          isDefault: form.isDefault,
+          priority: form.priority,
+        },
+      }),
+    onSuccess: (res) => {
+      toast.success(
+        isEdit ? "Provider updated" : `Provider created for ${res.ids?.length ?? 0} workspace(s)`,
+      );
+      qc.invalidateQueries({ queryKey: ["admin", "ai-providers"] });
+      onOpenChange(false);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  function pickKind(kind: string) {
+    const info = kinds.find((k) => k.kind === kind);
+    setForm((f) => ({
+      ...f,
+      kind,
+      name: isEdit ? f.name : (info?.label ?? kind),
+      baseUrl: info?.defaultBaseUrl ?? "",
+      apiKeySecretName: info?.suggestedSecretName ?? "",
+    }));
+  }
+
+  const canSave =
+    form.name.trim().length > 0 && (isEdit || allWorkspaces || Boolean(form.workspaceId));
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{isEdit ? "Configure provider" : "Add AI provider"}</DialogTitle>
+          <DialogDescription>{t("providerEditorDialog.apiKeysAreReadFrom")}</DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+          {!isEdit && (
+            <div className="space-y-2">
+              <Label>{t("providerEditorDialog.workspace")}</Label>
+              <Select
+                value={allWorkspaces ? "__all__" : (form.workspaceId ?? "")}
+                onValueChange={(v) => {
+                  if (v === "__all__") {
+                    setAllWorkspaces(true);
+                  } else {
+                    setAllWorkspaces(false);
+                    setForm((f) => ({ ...f, workspaceId: v }));
+                  }
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={t("providerEditorDialog.selectAWorkspace")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__all__">
+                    {t("providerEditorDialog.allWorkspacesPlatformWide")}
+                  </SelectItem>
+                  {(targets?.workspaces ?? []).map((w) => (
+                    <SelectItem key={w.id} value={w.id}>
+                      {w.name}
+                      {w.organizationName ? ` — ${w.organizationName}` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {targetsLoading && (
+                <p className="text-xs text-muted-foreground">
+                  {t("providerEditorDialog.loadingWorkspaces")}
+                </p>
+              )}
+              {targetsError && (
+                <p className="text-xs text-destructive" role="alert">
+                  {t("providerEditorDialog.couldNotLoadWorkspaces")}{" "}
+                  {(targetsError as Error).message}{" "}
+                  <button type="button" className="underline" onClick={() => refetchTargets()}>
+                    {t("providerEditorDialog.retry")}
+                  </button>
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label>{t("providerEditorDialog.providerKind")}</Label>
+            <Select value={form.kind} onValueChange={pickKind}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {kinds.map((k) => (
+                  <SelectItem key={k.kind} value={k.kind}>
+                    {k.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="prov-name">{t("providerEditorDialog.displayName")}</Label>
+            <Input
+              id="prov-name"
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="prov-url">{t("providerEditorDialog.baseUrl")}</Label>
+            <Input
+              id="prov-url"
+              value={form.baseUrl}
+              placeholder={kindInfo?.defaultBaseUrl || "https://"}
+              onChange={(e) => setForm((f) => ({ ...f, baseUrl: e.target.value }))}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="prov-secret">{t("providerEditorDialog.apiKeySecretName")}</Label>
+            <Input
+              id="prov-secret"
+              className="font-mono text-xs"
+              value={form.apiKeySecretName}
+              placeholder={kindInfo?.suggestedSecretName || "MY_PROVIDER_API_KEY"}
+              onChange={(e) => setForm((f) => ({ ...f, apiKeySecretName: e.target.value }))}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t("providerEditorDialog.nameOfTheBackendSecret")}
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="prov-org">{t("providerEditorDialog.organizationIdOptional")}</Label>
+            <Input
+              id="prov-org"
+              value={form.organizationId}
+              onChange={(e) => setForm((f) => ({ ...f, organizationId: e.target.value }))}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="prov-priority">{t("providerEditorDialog.priority")}</Label>
+              <Input
+                id="prov-priority"
+                type="number"
+                min={1}
+                max={1000}
+                value={form.priority}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, priority: Number(e.target.value) || 100 }))
+                }
+              />
+            </div>
+            <div className="space-y-3 pt-6">
+              <label className="flex items-center gap-2 text-base">
+                <Switch
+                  checked={form.enabled}
+                  onCheckedChange={(v) => setForm((f) => ({ ...f, enabled: v }))}
+                />
+                {t("providerEditorDialog.enabled")}
+              </label>
+              <label className="flex items-center gap-2 text-base">
+                <Switch
+                  checked={form.isDefault}
+                  onCheckedChange={(v) => setForm((f) => ({ ...f, isDefault: v }))}
+                />
+                {t("providerEditorDialog.defaultProvider")}
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t("providerEditorDialog.cancel")}
+          </Button>
+          <Button disabled={!canSave || mutation.isPending} onClick={() => mutation.mutate()}>
+            {mutation.isPending && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
+            {isEdit ? "Save changes" : "Create provider"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

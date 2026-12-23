@@ -1,0 +1,38 @@
+{
+  "taskReminder": {
+    "sourceCrm": "CRM",
+    "sourceProject": "Proyecto",
+    "subject": "Recordatorio de tarea de {{source}}: {{title}}",
+    "dueNow": "vence ahora",
+    "dueIn": "vence en {{offset}}",
+    "overdue": "{{offset}} vencida",
+    "body": "{{title}}\nTarea de {{source}} {{timing}}.\nVencimiento: {{due}}\nAbre la página de tareas de {{source}} en tu espacio de trabajo para revisarla.",
+    "minutes_one": "{{count}} minuto",
+    "minutes_many": "{{count}} minutos",
+    "minutes_other": "{{count}} minutos",
+    "hours_one": "{{count}} hora",
+    "hours_many": "{{count}} horas",
+    "hours_other": "{{count}} horas",
+    "days_one": "{{count}} día",
+    "days_many": "{{count}} días",
+    "days_other": "{{count}} días"
+  },
+  "booking": {
+    "subject": {
+      "confirmation": "Cita confirmada",
+      "reschedule": "Cita reprogramada",
+      "cancellation": "Cita cancelada",
+      "reminder": "Recordatorio: tu cita",
+      "follow_up": "Seguimiento de nuestra reunión",
+      "review_request": "¿Cómo estuvo tu sesión?"
+    },
+    "body": {
+      "confirmation": "Hola {{customer_name}}, tu cita de {{location_kind}} está confirmada para el {{start_at}} ({{customer_timezone}}).\nEnlace para unirte: {{join_url}}\n{{payment_summary}}\nGestionar reserva: {{manage_url}}",
+      "reschedule": "Hola {{customer_name}}, tu cita ha sido reprogramada para el {{start_at}} ({{customer_timezone}}).\nEnlace para unirte: {{join_url}}\nGestionar reserva: {{manage_url}}",
+      "cancellation": "Hola {{customer_name}}, tu cita del {{start_at}} ha sido cancelada.",
+      "reminder": "Recordatorio: {{customer_name}}, tu cita de {{location_kind}} comienza a las {{start_at}}.\nEnlace para unirte: {{join_url}}",
+      "follow_up": "Hola {{customer_name}}, gracias por reunirte con nosotros el {{start_date}}. Cuéntanos cómo te fue.",
+      "review_request": "Hola {{customer_name}}, ¿podrías tomarte un momento para compartir tus comentarios sobre tu sesión del {{start_date}}?"
+    }
+  }
+}

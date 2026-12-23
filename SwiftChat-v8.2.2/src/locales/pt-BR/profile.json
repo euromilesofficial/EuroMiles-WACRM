@@ -1,0 +1,74 @@
+{
+  "preferences": {
+    "title": "Preferências regionais e de exibição",
+    "description": "Como datas, horários e textos aparecem em todo o <brand />.",
+    "timezone": "Fuso horário",
+    "timezonePlaceholder": "Selecionar fuso horário",
+    "timezoneSearch": "Buscar fusos horários",
+    "dateFormat": "Formato de data",
+    "timeFormat": "Formato de hora",
+    "time24": "24 horas (14:30)",
+    "time12": "12 horas (2:30 PM)",
+    "save": "Salvar preferências",
+    "saved": "Preferências salvas"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "subtitle": "Escolha sobre o que você quer ser notificado.",
+    "saved": "Preferências de notificação salvas",
+    "save": "Salvar",
+    "comingSoon": "Em breve",
+    "groups": {
+      "email": "E-mail",
+      "push": "Push",
+      "device": "Este dispositivo"
+    },
+    "rows": {
+      "email_marketing": {
+        "label": "Novidades e dicas",
+        "desc": "Atualizações ocasionais sobre novos recursos."
+      },
+      "email_product": {
+        "label": "Atualizações do produto",
+        "desc": "Notas de versão e mudanças que afetam seu trabalho."
+      },
+      "email_security": {
+        "label": "Alertas de segurança",
+        "desc": "Logins de novos dispositivos ou atividade incomum."
+      },
+      "push_new_message": {
+        "label": "Novas mensagens",
+        "desc": "Quando um cliente envia uma nova mensagem."
+      },
+      "push_mentions": {
+        "label": "Menções",
+        "desc": "Quando um colega @menciona você."
+      },
+      "push_assignments": {
+        "label": "Atribuições",
+        "desc": "Quando uma conversa ou negócio é atribuído a você."
+      }
+    },
+    "digest": {
+      "label": "Frequência do resumo",
+      "daily": "Diário",
+      "weekly": "Semanal",
+      "monthly": "Mensal",
+      "never": "Nunca"
+    },
+    "device": {
+      "desktopTitle": "Alertas na área de trabalho",
+      "allowed": "Permitidos",
+      "blocked": "Bloqueados",
+      "unsupported": "Não compatível",
+      "notAsked": "Ainda não solicitado",
+      "blockedHint": "Seu navegador bloqueia alertas deste site. Permita-os nas configurações do site no navegador.",
+      "hint": "Pop-ups do navegador para novas mensagens enquanto esta aba está em segundo plano.",
+      "allow": "Permitir",
+      "callTitle": "Alertas de chamadas",
+      "callDesc": "Toca este dispositivo para chamadas recebidas, mesmo com o app fechado.",
+      "sendTest": "Enviar teste",
+      "sounds": "Sons de notificação"
+    }
+  }
+}

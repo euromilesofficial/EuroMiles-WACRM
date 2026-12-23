@@ -1,0 +1,83 @@
+{
+  "actions": {
+    "save": "Guardar",
+    "saveChanges": "Guardar cambios",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "add": "Agregar",
+    "remove": "Quitar",
+    "confirm": "Confirmar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "retry": "Intentar de nuevo",
+    "search": "Buscar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "loading": "Cargando…",
+    "saving": "Guardando…",
+    "clear": "Limpiar"
+  },
+  "status": {
+    "somethingWrong": "Algo salió mal",
+    "saved": "Guardado",
+    "noResults": "Sin resultados",
+    "enabled": "Habilitado",
+    "disabled": "Deshabilitado"
+  },
+  "language": {
+    "label": "Idioma",
+    "interface": "Idioma de la interfaz",
+    "platformDefault": "Predeterminado de la plataforma ({{language}})",
+    "noTranslationHint": "Las traducciones de la interfaz están disponibles en: {{languages}}. Los demás idiomas muestran la interfaz en inglés.",
+    "lockedHint": "Tu administrador estableció el idioma de la interfaz para todos.",
+    "search": "Buscar idiomas",
+    "select": "Seleccionar idioma"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema",
+    "current": "Aplicado actualmente: {{theme}}"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "No pudimos encontrar <code>{{path}}</code>.",
+    "didYouMean": "quisiste decir",
+    "underscoreHint": "Las rutas que empiezan con un guion bajo (como <code>_authenticated</code>) son segmentos de diseño internos y no forman parte de la URL real.",
+    "goTo": "Ir a {{path}}",
+    "home": "Volver al inicio"
+  },
+  "routeError": {
+    "title": "Esta página no se cargó",
+    "body": "Algo salió mal al cargar <code>{{path}}</code>. Inténtalo de nuevo o vuelve al inicio.",
+    "reference": "Referencia: <ref>{{id}}</ref>",
+    "retry": "Intentar de nuevo",
+    "home": "Ir al inicio"
+  },
+  "platformLocaleHint": "Estas listas muestran lo que habilitó el administrador de la plataforma. Los superadministradores pueden activar más de 100 idiomas, 160 monedas y 400 zonas horarias en Admin → Configuración de la plataforma → Localización.",
+  "colorPicker": {
+    "openAria": "Abrir selector de color",
+    "valueAria": "Valor del color",
+    "placeholder": "#111827",
+    "saturationAria": "Saturación y brillo del color",
+    "hueAria": "Matiz",
+    "opacityLabel": "Opacidad",
+    "opacityAria": "Opacidad del color",
+    "presetsLabel": "Preestablecidos",
+    "selectPresetAria": "Seleccionar color {{color}}",
+    "eyedropperAria": "Tomar color de la pantalla",
+    "clearAria": "Limpiar color",
+    "clear": "Limpiar"
+  },
+  "announcementBanner": {
+    "region": "Anuncios",
+    "maintenance": "Mantenimiento programado",
+    "learnMore": "Más información",
+    "dismiss": "Descartar anuncio",
+    "gotIt": "Entendido"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskReminder": {
+    "sourceCrm": "CRM",
+    "sourceProject": "Project",
+    "subject": "{{source}} task reminder: {{title}}",
+    "dueNow": "due now",
+    "dueIn": "due in {{offset}}",
+    "overdue": "{{offset}} overdue",
+    "body": "{{title}}\n{{source}} task {{timing}}.\nDue: {{due}}\nOpen the {{source}} tasks page in your workspace to review it.",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "booking": {
+    "subject": {
+      "confirmation": "Appointment confirmed",
+      "reschedule": "Appointment rescheduled",
+      "cancellation": "Appointment cancelled",
+      "reminder": "Reminder: your appointment",
+      "follow_up": "Following up on our meeting",
+      "review_request": "How was your session?"
+    },
+    "body": {
+      "confirmation": "Hi {{customer_name}}, your {{location_kind}} appointment is confirmed for {{start_at}} ({{customer_timezone}}).\nJoin link: {{join_url}}\n{{payment_summary}}\nManage booking: {{manage_url}}",
+      "reschedule": "Hi {{customer_name}}, your appointment has been rescheduled to {{start_at}} ({{customer_timezone}}).\nJoin link: {{join_url}}\nManage booking: {{manage_url}}",
+      "cancellation": "Hi {{customer_name}}, your appointment on {{start_at}} has been cancelled.",
+      "reminder": "Reminder: {{customer_name}}, your {{location_kind}} appointment starts at {{start_at}}.\nJoin link: {{join_url}}",
+      "follow_up": "Hi {{customer_name}}, thanks for meeting with us on {{start_date}}. Let us know how it went.",
+      "review_request": "Hi {{customer_name}}, could you take a moment to share feedback about your session on {{start_date}}?"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "actions": {
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "add": "Add",
+    "remove": "Remove",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "retry": "Try again",
+    "search": "Search",
+    "copy": "Copy",
+    "copied": "Copied",
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "clear": "Clear"
+  },
+  "status": {
+    "somethingWrong": "Something went wrong",
+    "saved": "Saved",
+    "noResults": "No results",
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "language": {
+    "label": "Language",
+    "interface": "Interface language",
+    "platformDefault": "Platform default ({{language}})",
+    "noTranslationHint": "Interface translations are available in: {{languages}}. Other languages show the interface in English.",
+    "lockedHint": "Your administrator set the interface language for everyone.",
+    "search": "Search languages",
+    "select": "Select language"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "current": "Currently applied: {{theme}}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "We couldn't find <code>{{path}}</code>.",
+    "didYouMean": "Did you mean",
+    "underscoreHint": "Paths starting with an underscore (like <code>_authenticated</code>) are internal layout segments — they aren't part of the real URL.",
+    "goTo": "Go to {{path}}",
+    "home": "Return home"
+  },
+  "routeError": {
+    "title": "This page didn't load",
+    "body": "Something went wrong while loading <code>{{path}}</code>. Try again or head back home.",
+    "reference": "Reference: <ref>{{id}}</ref>",
+    "retry": "Try again",
+    "home": "Go home"
+  },
+  "platformLocaleHint": "These lists show what your platform admin enabled. Super admins can turn on any of the 100+ languages, 160+ currencies and 400+ timezones in Admin → Platform Settings → Localization.",
+  "colorPicker": {
+    "openAria": "Open color picker",
+    "valueAria": "Color value",
+    "placeholder": "#111827",
+    "saturationAria": "Color saturation and brightness",
+    "hueAria": "Hue",
+    "opacityLabel": "Opacity",
+    "opacityAria": "Color opacity",
+    "presetsLabel": "Presets",
+    "selectPresetAria": "Select color {{color}}",
+    "eyedropperAria": "Pick color from screen",
+    "clearAria": "Clear color",
+    "clear": "Clear"
+  },
+  "announcementBanner": {
+    "region": "Announcements",
+    "maintenance": "Scheduled maintenance",
+    "learnMore": "Learn more",
+    "dismiss": "Dismiss announcement",
+    "gotIt": "Got it"
+  }
+}

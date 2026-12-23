@@ -1,0 +1,4192 @@
+{
+  "ai": {
+    "modelSelect": {
+      "loading": "Loading models…",
+      "noProvider": "No AI provider is set up yet — add one in Settings → AI.",
+      "placeholder": "Select a model",
+      "unavailable": "{{model}} · unavailable"
+    },
+    "settings": {
+      "access": {
+        "allowedRolesDesc": "Only these workspace roles can invoke AI features.",
+        "allowedRolesTitle": "Allowed roles",
+        "perUserDailyDesc": "Max AI requests per user per day. Blank = unlimited.",
+        "perUserDailyTitle": "Per-user daily limit"
+      },
+      "audit": {
+        "empty": "No AI setting changes yet.",
+        "entriesLabel": "entries",
+        "loading": "Loading audit log",
+        "systemActor": "System"
+      },
+      "businessContext": {
+        "description": "Describe your business — products, services, pricing rules, policies, opening hours, tone. The AI reply assistant uses this to ground suggested replies in the inbox.",
+        "loadError": "Failed to load business context",
+        "loading": "Loading business context",
+        "placeholder": "e.g. We are a boutique bakery in Dhaka. We deliver within 10 km, same-day orders close at 2 pm, custom cakes need 48 hours' notice",
+        "readOnly": "Read-only",
+        "readOnlyHint": " · Only workspace owners and admins can edit this.",
+        "save": "Save context",
+        "title": "Business context"
+      },
+      "description": "Customize how AI behaves in this workspace — providers, prompts, quotas, moderation, and audit trail.",
+      "limits": {
+        "alerts": {
+          "dailyRequests": "Daily request limit reached.",
+          "monthlyCost": "Monthly cost cap reached.",
+          "monthlyRequests": "Monthly request limit reached.",
+          "title": "Quota alert"
+        },
+        "dailyRequestsHint": "Blocks new AI calls once reached.",
+        "dailyRequestsTitle": "Daily requests",
+        "dailyTokensHint": "Prompt + completion tokens.",
+        "dailyTokensTitle": "Daily tokens",
+        "monthlyCostHint": "AI usage cost cap for the workspace.",
+        "monthlyCostTitle": "Monthly cost limit (USD)",
+        "monthlyRequestsHint": "Rolling calendar month.",
+        "monthlyRequestsTitle": "Monthly requests",
+        "monthlyTokensTitle": "Monthly tokens",
+        "noLimit": "No limit",
+        "usedLabel": "Used: {{value}}"
+      },
+      "loading": "Loading AI settings",
+      "model": {
+        "autoModel": "Auto (recommended)",
+        "autoModelWithResolved": "Auto ({{model}})",
+        "autoProvider": "Auto (configured provider)",
+        "autoProviderActive": "Routes to {{provider}}",
+        "chooseModel": "Choose model",
+        "conversationActionsAuto": "Auto-add when confident",
+        "conversationActionsDesc": "Choose whether AI suggests follow-up tasks and durable notes for 1-click review, adds them automatically, or runs only when requested.",
+        "conversationActionsOff": "Off (manual menu only)",
+        "conversationActionsSuggest": "Suggest before adding (Recommended)",
+        "conversationActionsTitle": "Inbox tasks & notes",
+        "defaultModelDesc": "Selected model used by default across AI features.",
+        "defaultModelTitle": "Default model",
+        "defaultProviderDesc": "Provider used when a feature has no explicit override.",
+        "defaultProviderTitle": "Default provider",
+        "maxTokensDesc": "Upper bound on tokens per AI response.",
+        "maxTokensTitle": "Max tokens",
+        "temperatureDesc": "Higher = more creative. Lower = more deterministic.",
+        "temperatureScale": "0.0 precise · 0.7 balanced · 1.2+ creative",
+        "temperatureTitle": "Temperature"
+      },
+      "moderation": {
+        "addTerm": "Add",
+        "blocklistAddPlaceholder": "Add a phrase or keyword (press Enter or comma)…",
+        "blocklistBulkEdit": "Bulk edit",
+        "blocklistChipView": "Token view",
+        "blocklistClear": "Clear all",
+        "blocklistCount_one": "{{count}} phrase",
+        "blocklistCount_other": "{{count}} phrases",
+        "blocklistDesc": "One phrase per line. Case-insensitive match.",
+        "blocklistEmpty": "No blocked phrases yet — add terms above or paste a list.",
+        "blocklistPlaceholder": "e.g. competitor-name\ninternal-code-word",
+        "blocklistTitle": "Custom blocklist",
+        "categories": {
+          "harassment": "Harassment",
+          "hate": "Hate speech",
+          "illegal": "Illegal activity",
+          "self_harm": "Self-harm",
+          "sexual": "Sexual content",
+          "violence": "Violence"
+        },
+        "categoriesAllSelected": "All categories blocked ({{count}})",
+        "categoriesClear": "Clear",
+        "categoriesCount": "{{count}} selected",
+        "categoriesDesc": "Refuse content matching any selected category.",
+        "categoriesNone": "Select categories…",
+        "categoriesSelectAll": "Select all",
+        "categoriesTitle": "Blocked categories",
+        "enabledDesc": "Scan every prompt and reply before storing or sending.",
+        "enabledTitle": "Content moderation",
+        "removeTermAria": "Remove {{term}}"
+      },
+      "privacy": {
+        "auditTrailDesc": "Record who changes AI settings and what changed.",
+        "auditTrailTitle": "Enable settings audit trail",
+        "logPromptsDesc": "Store outgoing prompts for auditing and analytics.",
+        "logPromptsTitle": "Log prompts",
+        "logResponsesDesc": "Store AI responses alongside prompts.",
+        "logResponsesTitle": "Log responses",
+        "redactPiiDesc": "Auto-mask emails, phone numbers, and IDs before sending to providers.",
+        "redactPiiTitle": "Redact PII",
+        "retentionDesc": "Auto-delete AI logs older than this.",
+        "retentionTitle": "Retention (days)",
+        "trainingOptOutDesc": "Send zero-retention headers to supported providers.",
+        "trainingOptOutTitle": "Opt out of provider training"
+      },
+      "prompts": {
+        "orgDesc": "Applied to every AI call across your organization. Brand, tone, hard rules.",
+        "orgTitle": "Organization prompt",
+        "stackHint": "Prompts stack in order: <b>Organization</b> → <b>Workspace</b> → per-feature system prompt. Reusable prompt templates live in the <b>AI Studio → Prompts</b> section.",
+        "systemDesc": "Optional override for the default assistant persona. Leave empty to inherit.",
+        "systemTitle": "System prompt override",
+        "workspaceDesc": "Team/workspace-level context appended after the organization prompt.",
+        "workspaceTitle": "Workspace prompt"
+      },
+      "providers": {
+        "apiKeyAria": "{{kind}} API key",
+        "byokDescription": "Saving another key for the same provider securely rotates the existing credential.",
+        "byokTitle": "Tenant BYOK",
+        "description": "Use a platform provider or bring your own OpenAI/Gemini key. Tenant keys are encrypted at rest and are never shown again. API usage is billed to the account that owns the key.",
+        "empty": "No AI provider is available for this workspace. Ask your platform administrator to configure one before using AI features.",
+        "encryptAndSave": "Encrypt & save",
+        "loading": "Loading providers",
+        "orgIdPlaceholder": "OpenAI organization ID (optional)",
+        "platformKey": "Platform key",
+        "removeAria": "Remove {{name}}",
+        "removeConfirm": "Remove {{name}} and its encrypted API key?",
+        "tenantKey": "Tenant key",
+        "title": "AI Providers"
+      },
+      "readOnlyFooter": "Only workspace owners and admins can change these settings.",
+      "reset": "Reset",
+      "roles": {
+        "admin": "Admin",
+        "agent": "Agent",
+        "member": "Member",
+        "owner": "Owner",
+        "viewer": "Viewer"
+      },
+      "tabs": {
+        "access": "Access",
+        "audit": "Audit log",
+        "limits": "Limits & cost",
+        "model": "Model",
+        "moderation": "Moderation",
+        "privacy": "Privacy",
+        "prompts": "Prompts"
+      },
+      "title": "AI Settings",
+      "unlimited": "Unlimited"
+    },
+    "tools": {
+      "availableTools": "Available tools",
+      "countAvailable_one": "{{count}} tool available",
+      "countAvailable_other": "{{count}} tools available",
+      "empty": "No executions yet.",
+      "justNow": "just now",
+      "recentExecutions": "Recent executions",
+      "title": "AI Actions"
+    }
+  },
+  "backups": {
+    "actions": {
+      "refresh": "Refresh"
+    },
+    "destinations": {
+      "description": "Distribution across configured backup targets.",
+      "externalNote": "Backups are stored in the app’s private storage, encrypted at rest, and can be downloaded from History. External destinations (S3, R2, GCS, Azure, Wasabi, Backblaze) aren’t connected yet.",
+      "local": "Built-in storage (private)",
+      "scopeDistDesc": "What data is being protected.",
+      "scopeDistTitle": "Backup scope distribution",
+      "scopeUsage_one": "{{count}} backup · {{size}}",
+      "scopeUsage_other": "{{count}} backups · {{size}}",
+      "title": "Storage destinations"
+    },
+    "engineUnavailable": {
+      "description": "Creating backups, saving schedules, verifying and restoring are turned off so this page never reports a backup that does not exist. Reason: {{reason}}",
+      "title": "No backup engine is connected on this deployment"
+    },
+    "fields": {
+      "actions": "Actions",
+      "active": "Active",
+      "created": "Created",
+      "cron": "Cron",
+      "description": "Description",
+      "destination": "Destination",
+      "encrypted": "Encrypted",
+      "lastRun": "Last run",
+      "name": "Name",
+      "retention": "Retention",
+      "scope": "Scope",
+      "size": "Size",
+      "status": "Status",
+      "type": "Type"
+    },
+    "hero": {
+      "health": "Health"
+    },
+    "history": {
+      "cancelledToast": "Backup cancelled",
+      "deletedToast": "Backup deleted",
+      "description": "Recent backup runs with verification and encryption status.",
+      "empty": "No backups yet — run your first backup.",
+      "emptyNoEngine": "No backups. Backups can’t run until a backup engine is connected to this deployment.",
+      "off": "Off",
+      "title": "Backup history",
+      "verifiedToast": "Backup verified",
+      "verify": "Verify",
+      "download": "Download",
+      "contents": "{{tables}} tables · {{rows}} records"
+    },
+    "scopeHelp": {
+      "full": "Everything in Database and Configuration together ({{tables}} tables). Not included yet: files and media, team logins, and connected-channel credentials.",
+      "database": "Your business records ({{tables}} tables): contacts, companies, leads, deals, tasks, conversations and messages, products, quotes, invoices, payments, campaigns, bookings and the knowledge base.",
+      "config": "Your settings ({{tables}} tables): business hours, departments, assignment and SLA rules, custom fields, pipelines, tags, templates, inboxes, booking pages, automations and chatbots."
+    },
+    "newDialog": {
+      "description": "Trigger a manual backup with encryption at rest.",
+      "encryptAtRest": "Encrypted at rest (AES-256)",
+      "fullBackup": "Full backup",
+      "queuedToast": "Backup queued",
+      "start": "Start",
+      "title": "New backup",
+      "trigger": "Run backup",
+      "completedToast": "Backup completed — {{rows}} records saved."
+    },
+    "notifications": {
+      "description": "Alerts about failed backups, verification issues, and restore events.",
+      "empty": "No notifications.",
+      "markRead": "Mark read",
+      "title": "Backup notifications"
+    },
+    "posture": {
+      "atRisk": "AT RISK",
+      "critical": "CRITICAL",
+      "healthy": "HEALTHY"
+    },
+    "restore": {
+      "confirmExecute": "Confirm & execute restore",
+      "description": "Bring data from a backup back into this workspace. Preview first: nothing changes until you confirm.",
+      "durationMinutes": "{{minutes}} min",
+      "empty": "No restore operations yet.",
+      "estimatedDuration": "Estimated duration",
+      "estimatedSize": "Estimated size",
+      "generatePreview": "Generate preview",
+      "modeLabel": "Restore mode",
+      "modes": {
+        "inPlace": "In-place restore (destructive)",
+        "newWorkspace": "Restore to new workspace",
+        "pointInTime": "Point-in-time recovery",
+        "preview": "Dry-run preview"
+      },
+      "pointInTimeLabel": "Point in time (UTC)",
+      "previewGeneratedToast": "Restore preview generated",
+      "previewMode": "Mode",
+      "previewTitle": "Restore preview",
+      "recentDesc": "Audit trail of restore attempts.",
+      "recentTitle": "Recent restore operations",
+      "selectBackupPlaceholder": "Select a backup",
+      "sourceBackupLabel": "Source backup",
+      "startedToast": "Restore started",
+      "tables": "Tables:",
+      "title": "Restore a backup",
+      "unavailableTitle": "Restoring from the app isn’t available yet",
+      "unavailableDescription": "Your backups are stored and verified. To restore, download the backup file (History → Download) and restore it with your administrator or support.",
+      "strategyLabel": "What to restore",
+      "strategies": {
+        "missing": "Bring back deleted records",
+        "merge": "Bring back deleted records and undo changes"
+      },
+      "strategyHelp": {
+        "missing": "Re-creates records that were deleted after this backup. Nothing that exists now is changed.",
+        "merge": "Also sets records changed after this backup back to how they were in the backup. Records created after the backup are kept."
+      },
+      "previewing": "Checking the backup…",
+      "previewMissing": "Deleted records to bring back: {{n}}.",
+      "previewChanged": "Changed records to set back: {{n}}.",
+      "rowMissing": "{{n}} to bring back",
+      "rowChanged": "{{n}} to set back",
+      "nothingToRestore": "Nothing to restore: your current data already has everything in this backup.",
+      "noteSafety": "A safety backup of your current data is taken first, so this restore can be undone.",
+      "noteKeepsNew": "Records created after this backup are kept.",
+      "noteMerge": "Changes made to these records after the backup will be lost.",
+      "confirmLabel": "I understand that this changes my workspace data.",
+      "restoreNow": "Restore now",
+      "restoring": "Restoring…",
+      "doneToast": "Restore finished: {{inserted}} brought back, {{updated}} set back.",
+      "failedRowsToast": "Records that couldn’t be restored: {{n}}. See Recent restore operations.",
+      "resultLine": "{{inserted}} brought back · {{updated}} set back"
+    },
+    "schedules": {
+      "cronExpression": "Cron expression",
+      "description": "Automated backups with retention and notifications.",
+      "dialogDesc": "Cron-based automated backups.",
+      "editTitle": "Edit schedule",
+      "empty": "No schedules yet. Create one to automate backups.",
+      "emptyNoEngine": "No schedules. Schedules can’t be created until a backup engine is connected to this deployment.",
+      "encrypt": "Encrypt",
+      "keepLastN": "Keep last N",
+      "namePlaceholder": "Nightly full backup",
+      "newButton": "New schedule",
+      "newTitle": "New backup schedule",
+      "notifyEmails": "Notify emails (comma-separated)",
+      "notifyFailure": "Notify on failure",
+      "notifySuccess": "Notify on success",
+      "retentionDays": "Retention (days)",
+      "retentionFormat_one": "{{days}}d / N={{count}}",
+      "retentionFormat_other": "{{days}}d / N={{count}}",
+      "savedToast": "Schedule saved",
+      "timezone": "Timezone",
+      "title": "Backup scheduler"
+    },
+    "scopes": {
+      "config": "Configuration",
+      "database": "Database",
+      "full": "Full workspace",
+      "media": "Media",
+      "storage": "Storage"
+    },
+    "stats": {
+      "activeSchedules": "Active schedules",
+      "encrypted": "Encrypted",
+      "failed30d": "Failed 30d",
+      "restores30d": "Restores 30d",
+      "success30d": "Success 30d",
+      "totalBackups": "Total backups",
+      "totalSize": "Total size",
+      "verified": "Verified"
+    },
+    "statuses": {
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "failed": "Failed",
+      "queued": "Queued",
+      "restored": "Restored",
+      "restoring": "Restoring",
+      "running": "Running",
+      "verified": "Verified",
+      "verifying": "Verifying"
+    },
+    "subtitle": "Backup jobs, schedules and restore operations for this workspace",
+    "tabs": {
+      "destinations": "Destinations",
+      "history": "History",
+      "notifications": "Notifications",
+      "restore": "Restore",
+      "scheduler": "Scheduler"
+    },
+    "title": "Backup Management",
+    "types": {
+      "full": "Full",
+      "incremental": "Incremental"
+    }
+  },
+  "billing": {
+    "checkoutReturn": {
+      "canceling": "Cancelling checkout",
+      "checkoutCanceled": "Checkout canceled",
+      "confirmError": "We couldn't confirm the change",
+      "confirming": "Confirming your payment",
+      "dismiss": "Dismiss",
+      "finishing": "Finishing up",
+      "planUpdated": "Plan updated"
+    },
+    "featureGate": {
+      "requiresHigherPlan": "<code>{{feature}}</code> requires a higher plan.",
+      "title": "Not included in your plan",
+      "upgradePlan": "Upgrade plan"
+    },
+    "gatewayHealth": {
+      "defaultBadge": "Default",
+      "description": "Connection state and webhook activity for this workspace.",
+      "empty": "No payment gateways are available to this workspace yet.",
+      "failingCount_one": "{{count}} gateway failing.",
+      "failingCount_other": "{{count}} gateways failing.",
+      "failures": "Failures",
+      "justNow": "just now",
+      "lastWebhook": "Last webhook",
+      "loadError": "Couldn't load gateway health for this workspace.",
+      "mode": "{{mode}} mode",
+      "never": "Never",
+      "refreshAria": "Refresh gateway health",
+      "states": {
+        "degraded": "Degraded",
+        "disabled": "Disabled",
+        "failing": "Failing",
+        "healthy": "Connected",
+        "idle": "No traffic"
+      },
+      "title": "Gateway health",
+      "windowFooter": "Window: last {{hours}}h · updated {{when}}",
+      "windows": {
+        "d30": "Last 30 days",
+        "d7": "Last 7 days",
+        "h24": "Last 24 hours"
+      }
+    },
+    "planChange": {
+      "badges": {
+        "current": "Current",
+        "popular": "Popular"
+      },
+      "billingNotes": {
+        "atRenewal": "Nothing is charged today — the new price applies at your next renewal.",
+        "dueToday": "Due today at checkout: {{amount}}",
+        "manualActivation": "Online payment isn't available for this plan. Contact the platform administrator to activate this paid plan.",
+        "noPayment": "No payment required — entitlement updates immediately."
+      },
+      "billingTitle": "Billing",
+      "buttons": {
+        "atRenewal": "At renewal",
+        "back": "Back",
+        "confirmChange": "Confirm change",
+        "continueCheckout": "Continue to checkout",
+        "now": "Now",
+        "scheduleChange": "Schedule change"
+      },
+      "calculating": "Calculating your change",
+      "description": {
+        "change": "Pick the plan you want to move to.",
+        "review": "Confirm what changes, when it takes effect, and what you'll be charged today."
+      },
+      "directions": {
+        "downgrade": "Downgrade",
+        "same": "Current plan",
+        "upgrade": "Upgrade"
+      },
+      "effectWhen": {
+        "atRenewal": "At your next renewal",
+        "immediately": "Immediately"
+      },
+      "intervalAria": "Billing interval",
+      "intervals": {
+        "month": "Monthly",
+        "year": "Yearly"
+      },
+      "noPlan": "No plan",
+      "takesEffect": "Takes effect",
+      "title": {
+        "change": "Change plan",
+        "review": "Review your change"
+      },
+      "toasts": {
+        "redirecting": "Redirecting to secure checkout",
+        "scheduledFor": "Change scheduled for {{date}}.",
+        "scheduledRenewal": "Change scheduled for your renewal date.",
+        "updated": "Your plan has been updated."
+      },
+      "unitInterval": {
+        "month": "month",
+        "year": "year"
+      },
+      "unusedCredit": "Unused credit from your current period: {{amount}}",
+      "viaProvider": "via {{provider}}",
+      "youLose": "You lose {{item}}"
+    },
+    "planCheckout": {
+      "adminOnly": "Only workspace owners and admins can change the plan.",
+      "current": "Current",
+      "description": "Plans are purchased through the payment gateway linked to them by the platform team.",
+      "empty": "No plans available.",
+      "free": "Free",
+      "loading": "Loading plans",
+      "noCheckoutUrl": "The gateway did not return a checkout URL.",
+      "noGateway": "No gateway linked",
+      "renew": "Renew",
+      "startError": "Could not start checkout.",
+      "title": "Change plan",
+      "upgrade": "Upgrade",
+      "viaProviders": " · via {{providers}}"
+    },
+    "quotaAlert": {
+      "limitReached": "{{label}} limit reached",
+      "progressAria": "{{label}} usage",
+      "upgrade": "Upgrade",
+      "usageHigh": "{{label}} usage is high",
+      "usedAria": "{{used}} of {{limit}} used"
+    },
+    "subscriptionHealth": {
+      "details": {
+        "cancelsAtPeriodEnd": "Cancels at period end.",
+        "graceEnds": "Grace ends in {{when}}",
+        "pastDue": "A recent payment failed. We'll retry automatically.",
+        "paused": "Subscription is paused.",
+        "renews": "Renews in {{when}}",
+        "suspended": "Access is restricted until payment is received.",
+        "trialEnds": "Trial ends in {{when}}"
+      },
+      "manageBilling": "Manage billing",
+      "noPlan": "No plan",
+      "statuses": {
+        "active": "Active",
+        "canceled": "Canceled",
+        "gracePeriod": "Grace period",
+        "none": "None",
+        "pastDue": "Past due",
+        "paused": "Paused",
+        "suspended": "Suspended",
+        "trial": "Trial",
+        "unknown": "Unknown"
+      },
+      "title": "Subscription",
+      "upgrade": "Upgrade"
+    },
+    "workspaceGateways": {
+      "adminOnly": "Only workspace owners and admins can change these settings.",
+      "defaultUpdatedToast": "Default gateway updated",
+      "description": "Choose which of the platform's gateways this workspace uses, and which one is selected by default. Gateways switched off platform-wide can't be turned on here.",
+      "empty": "No payment gateways are enabled on the platform yet.",
+      "enableAria": "Enable {{name}} for this workspace",
+      "inherit": "Inherit",
+      "inheriting": "Inheriting the platform setting (on)",
+      "makeDefault": "Make default",
+      "platformDefault": "Platform default",
+      "title": "Payment gateways",
+      "turnedOff": "Turned off for this workspace",
+      "turnedOn": "Turned on for this workspace",
+      "updatedToast": "Workspace gateway updated",
+      "updateError": "Could not update gateway",
+      "workspaceDefault": "Workspace default"
+    }
+  },
+  "billingDocs": {
+    "detail": {
+      "activityTitle": "Activity",
+      "deletedToast": "Deleted",
+      "downloadPdf": "Download PDF",
+      "emailButton": "Email",
+      "emailDialogHint": "The document will be marked as sent and logged in activity.",
+      "emailDialogTitle": "Email document",
+      "emailLoggedToast": "Email logged",
+      "emptyActivity": "No activity yet.",
+      "issue": "Issue",
+      "issuedToast": "Issued",
+      "print": "Print",
+      "recipientEmail": "Recipient email",
+      "send": "Send",
+      "table": {
+        "amount": "Amount",
+        "description": "Description",
+        "qty": "Qty",
+        "unit": "Unit"
+      },
+      "void": "Void",
+      "voidedToast": "Voided"
+    },
+    "docTypesPlural": {
+      "creditNote": "Credit notes",
+      "invoice": "Invoices",
+      "receipt": "Receipts",
+      "refundReceipt": "Refund receipts"
+    },
+    "docTypesSingular": {
+      "creditNote": "Credit note",
+      "invoice": "Invoice",
+      "receipt": "Receipt",
+      "refundReceipt": "Refund receipt"
+    },
+    "empty": {
+      "creditNote": "No credit notes yet.",
+      "invoice": "No invoices yet.",
+      "receipt": "No receipts yet.",
+      "refundReceipt": "No refund receipts yet."
+    },
+    "errors": {
+      "failed": "Failed"
+    },
+    "newDialog": {
+      "addLine": "Add line",
+      "createIssue": "Create & issue",
+      "currency": "Currency",
+      "customerEmail": "Customer email",
+      "customerName": "Customer name",
+      "customerTaxId": "Customer Tax ID (VAT/GST)",
+      "description": "Create an invoice, credit note, receipt, or refund receipt with tax and localization.",
+      "documentType": "Document type",
+      "dueDate": "Due date",
+      "lineDescriptionPlaceholder": "Description",
+      "lineItems": "Line items",
+      "locale": "Locale",
+      "noTax": "No tax",
+      "noTemplate": "No template (auto number)",
+      "notes": "Notes",
+      "saveDraft": "Save as draft",
+      "taxExempt": "Tax exempt",
+      "template": "Template",
+      "title": "New billing document",
+      "unitPricePlaceholder": "Unit price"
+    },
+    "newDocumentButton": "New document",
+    "searchPlaceholder": "Search number, customer, email",
+    "statuses": {
+      "draft": "Draft",
+      "issued": "Issued",
+      "paid": "Paid",
+      "refunded": "Refunded",
+      "sent": "Sent",
+      "void": "Void"
+    },
+    "subtitle": "Invoices, credit notes, receipts & refunds",
+    "summary": {
+      "discount": "Discount",
+      "subtotal": "Subtotal",
+      "tax": "Tax",
+      "total": "Total"
+    },
+    "table": {
+      "customer": "Customer",
+      "issued": "Issued",
+      "number": "Number",
+      "status": "Status",
+      "total": "Total"
+    },
+    "templates": {
+      "accentColor": "Accent color",
+      "addressJson": "Address (JSON)",
+      "companyEmail": "Company email",
+      "companyName": "Company name",
+      "companyPhone": "Company phone",
+      "defaultBadge": "Default",
+      "defaultName": "Default",
+      "defaultTag": "default",
+      "description": "Brand your invoices and receipts. Set colors, logo, addresses, and numbering.",
+      "footerNote": "Footer note",
+      "logoUrl": "Logo URL",
+      "newButton": "New",
+      "newName": "New template",
+      "numberPadding": "Number padding",
+      "numberPrefix": "Number prefix",
+      "primaryColor": "Primary color",
+      "savedToast": "Template saved",
+      "saveTemplate": "Save template",
+      "setDefault": "Set as default template",
+      "taxId": "Tax ID",
+      "templateName": "Template name",
+      "terms": "Terms",
+      "title": "Document templates",
+      "website": "Website"
+    },
+    "templatesButton": "Templates",
+    "title": "Billing Documents",
+    "toasts": {
+      "created": "Document created"
+    }
+  },
+  "birthdays": {
+    "deliveryChannels": "Delivery channels",
+    "description": "Get alerted before your contacts' birthdays so you never miss a chance to reach out. Runs daily at 08:00 UTC.",
+    "emailDescription": "Sends to the contact's owner. Configure an email domain first to enable delivery.",
+    "emailRequiresSetup": "(requires email setup)",
+    "emailTitle": "Email",
+    "enableDescription": "Master switch. Turn off to pause all reminders without losing settings.",
+    "enableTitle": "Enable birthday reminders",
+    "inAppDescription": "Shows in the bell menu and alerts panel.",
+    "inAppTitle": "In-app notification",
+    "inDays": "in {{days}}d",
+    "lead": {
+      "d0": "Same day",
+      "d1": "1 day before",
+      "d14": "2 weeks before",
+      "d3": "3 days before",
+      "d30": "1 month before",
+      "d7": "1 week before"
+    },
+    "remindMe": "Remind me",
+    "runScan": "Run scan now",
+    "title": "Birthday reminders",
+    "toasts": {
+      "pickTiming": "Pick at least one reminder timing",
+      "runFailed": "Run failed",
+      "saved": "Birthday reminders saved",
+      "saveError": "Could not save",
+      "scanComplete": "Scan complete · {{matched}} matched · {{sent}} alerts sent"
+    },
+    "today": "Today",
+    "upcomingEmpty": "No birthdays in the next 30 days.",
+    "upcomingTitle": "Upcoming birthdays (next 30 days)"
+  },
+  "compliance": {
+    "actions": {
+      "generateReport": "Generate report",
+      "refresh": "Refresh",
+      "reportGeneratedToast": "Report generated"
+    },
+    "consent": {
+      "description": "Marketing, transactional, and channel-specific consent posture.",
+      "empty": "No consent records yet.",
+      "ratio": "{{optedIn}} opted-in · {{revoked}} revoked",
+      "title": "Consent by purpose"
+    },
+    "cookies": {
+      "bannerEnabled": "Cookie banner enabled",
+      "bannerMessage": "Banner message",
+      "categories": {
+        "analytics": "Analytics",
+        "essentialRequired": "Essential (required)",
+        "functional": "Functional",
+        "marketing": "Marketing"
+      },
+      "categoriesLabel": "Categories",
+      "description": "Cookie banner & category defaults shown to visitors.",
+      "policiesDesc": "Linked from cookie banner, emails, and public pages.",
+      "policiesTitle": "Terms & Privacy policy",
+      "privacyPolicyUrl": "Privacy policy URL",
+      "termsUrl": "Terms of service URL",
+      "title": "Cookie management"
+    },
+    "hero": {
+      "score": "Score"
+    },
+    "posture": {
+      "actionNeeded": "ACTION NEEDED",
+      "compliant": "COMPLIANT",
+      "nonCompliant": "NON-COMPLIANT"
+    },
+    "processing": {
+      "categoryColumn": "Data category",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "description": "Live view of workspace data lifecycle & purge activity.",
+      "empty": "Configure retention policies to populate this record.",
+      "lastPurgeColumn": "Last purge",
+      "purgedColumn": "Records purged",
+      "retentionColumn": "Retention",
+      "title": "Records of processing activities (Art. 30 GDPR)"
+    },
+    "requests": {
+      "createdToast": "Privacy request created",
+      "description": "Access, portability, erasure, rectification, restriction.",
+      "dialogDesc": "Log a data-subject request. Due date defaults to 30 days.",
+      "dialogTitle": "New privacy request",
+      "empty": "No privacy requests yet.",
+      "newButton": "New request",
+      "reasonLabel": "Reason (optional)",
+      "requestTypeLabel": "Request type",
+      "statusUpdatedToast": "Status updated",
+      "subjectIdentifierLabel": "Subject identifier (email or phone)",
+      "subjectTypeLabel": "Subject type",
+      "subjectTypes": {
+        "contact": "Contact",
+        "user": "User"
+      },
+      "table": {
+        "due": "Due",
+        "requested": "Requested",
+        "status": "Status",
+        "subject": "Subject",
+        "type": "Type"
+      },
+      "title": "Privacy Requests"
+    },
+    "requestStatuses": {
+      "completed": "Completed",
+      "failed": "Failed",
+      "pending": "Pending",
+      "processing": "Processing",
+      "rejected": "Rejected"
+    },
+    "requestTypes": {
+      "erasure": "Right to Erasure",
+      "export": "Right to Access / Export",
+      "portability": "Data Portability",
+      "rectification": "Rectification",
+      "restriction": "Restriction of Processing"
+    },
+    "resources": {
+      "activities": "Activities",
+      "auditLogs": "Audit logs",
+      "conversations": "Conversations",
+      "errorLogs": "Error logs",
+      "loginHistory": "Login history",
+      "media": "Media",
+      "messages": "Messages",
+      "notifications": "Notifications",
+      "webhookEvents": "Webhook events"
+    },
+    "retention": {
+      "activeColumn": "Active",
+      "activeTitle": "Active policies",
+      "addDesc": "Data older than the retention window is purged automatically.",
+      "addOrUpdate": "Add / Update",
+      "addTitle": "Add retention policy",
+      "daysLabel": "Retention (days)",
+      "deleteAria": "Delete policy",
+      "empty": "No retention policies configured yet.",
+      "lastRunColumn": "Last run",
+      "purgedColumn": "Purged",
+      "resourceLabel": "Resource",
+      "savedToast": "Retention policy saved"
+    },
+    "settings": {
+      "ccpaMode": "CCPA mode (California)",
+      "controllerAddress": "Controller address",
+      "controllerName": "Controller name",
+      "dpoEmail": "DPO contact email",
+      "dpoName": "Data Protection Officer",
+      "dpoNamePlaceholder": "Jane Doe",
+      "dpoTitle": "Data controller & DPO",
+      "gdprMode": "GDPR mode (EU)",
+      "notesDesc": "Internal notes for auditors and DPAs.",
+      "notesTitle": "Data processing notes",
+      "regulationsTitle": "Regulations",
+      "responseWindow": "Response window (days)",
+      "savedToast": "Settings saved",
+      "saveSettings": "Save settings"
+    },
+    "stats": {
+      "activeRetention": "Active retention",
+      "auditEvents30d": "Audit events 30d",
+      "breachSignals30d": "Breach signals 30d",
+      "completed30d": "Completed 30d",
+      "openRequests": "Open requests",
+      "optedInContacts": "Opted-in contacts",
+      "overdue": "Overdue",
+      "retentionNotRunning": "Retention (not running)",
+      "revokedConsent": "Revoked consent"
+    },
+    "subtitle": "GDPR, CCPA, data governance and privacy operations",
+    "tabs": {
+      "consent": "Consent",
+      "cookies": "Cookies & Policies",
+      "processing": "Processing Records",
+      "requests": "Privacy Requests",
+      "retention": "Retention",
+      "settings": "Settings"
+    },
+    "title": "Compliance Center"
+  },
+  "consent": {
+    "audit": {
+      "emptyDesc": "Every consent, GDPR and contact change is recorded here for compliance.",
+      "emptyTitle": "No audit events yet",
+      "loading": "Loading audit log",
+      "systemActor": "system",
+      "table": {
+        "action": "Action",
+        "actor": "Actor",
+        "resource": "Resource",
+        "resourceId": "Resource ID",
+        "when": "When"
+      }
+    },
+    "channels": {
+      "email": "Email",
+      "push": "Push",
+      "voice": "Voice"
+    },
+    "fields": {
+      "channel": "Channel",
+      "contact": "Contact",
+      "effective": "Effective",
+      "expires": "Expires",
+      "purpose": "Purpose",
+      "source": "Source",
+      "status": "Status"
+    },
+    "gdpr": {
+      "dialogTitle": "New GDPR request",
+      "emptyTitle": "No GDPR requests yet",
+      "loggedToast": "GDPR request logged",
+      "newRequest": "New request",
+      "reasonLabel": "Reason",
+      "requestTypeLabel": "Request type",
+      "subjectIdLabel": "Subject (contact) ID",
+      "subtitle": "Track data subject requests under GDPR / CCPA. Due dates default to 30 days.",
+      "table": {
+        "due": "Due",
+        "requested": "Requested",
+        "subject": "Subject",
+        "type": "Type"
+      },
+      "types": {
+        "erasure": "Erasure (right to be forgotten)",
+        "export": "Data export",
+        "portability": "Portability",
+        "rectification": "Rectification",
+        "restriction": "Restriction"
+      }
+    },
+    "overview": {
+      "byChannel": "Consent by channel",
+      "byPurpose": "Consent by purpose",
+      "complianceScore": "Compliance score",
+      "expiredConsents": "Expired consents",
+      "expiringSoon": "Expiring < 30 days",
+      "loading": "Loading compliance dashboard",
+      "noData": "No data yet.",
+      "optedInRatio": "Opted-in ratio",
+      "pendingDoubleOptIn": "Pending (double opt-in)",
+      "totalRecords": "Total records"
+    },
+    "preferences": {
+      "commDesc": "Which purposes can be reached on which channels by default.",
+      "commTitle": "Communication preferences",
+      "defaultsDesc": "Baseline behaviours applied to every new contact until they set explicit preferences.",
+      "defaultsTitle": "Privacy defaults",
+      "expireInactivity": "Consent expires after 24 months of inactivity",
+      "honorUnsubscribe": "Honor unsubscribe replies (STOP, UNSUBSCRIBE)",
+      "requireDoubleOptIn": "Require double opt-in for marketing",
+      "suppressOutsideHours": "Suppress marketing outside business hours"
+    },
+    "purposes": {
+      "authentication": "Authentication",
+      "marketing": "Marketing",
+      "service": "Service",
+      "transactional": "Transactional",
+      "utility": "Utility"
+    },
+    "recordDialog": {
+      "contactId": "Contact ID",
+      "contactIdPlaceholder": "uuid",
+      "expiresAt": "Expires at",
+      "notesLabel": "Notes",
+      "notesPlaceholder": "Optional context / proof reference",
+      "savedToast": "Consent recorded",
+      "sourcePlaceholder": "web-form, whatsapp-reply, api",
+      "title": "Record consent",
+      "trigger": "Record consent"
+    },
+    "records": {
+      "allChannels": "All channels",
+      "allPurposes": "All purposes",
+      "allStatuses": "All statuses",
+      "doubleOptInConfirmed": "Double opt-in confirmed",
+      "emptyDesc": "Consent is recorded automatically from forms, replies and API calls.",
+      "emptyTitle": "No consent records match your filters",
+      "exportCsv": "Export CSV",
+      "searchPlaceholder": "Search by contact, phone, email, source",
+      "filters": "Filters",
+      "clearFilters": "Clear filters"
+    },
+    "statuses": {
+      "optedIn": "Opted in",
+      "optedOut": "Opted out",
+      "pending": "Pending",
+      "unsubscribed": "Unsubscribed"
+    },
+    "subtitle": "GDPR-ready opt-in/out records, suppression lists and audit trail",
+    "suppression": {
+      "description": "Contacts on this list are blocked from receiving marketing messages. The campaign dispatcher automatically filters these contacts out at send time.",
+      "emptyDesc": "All contacts are eligible for marketing outreach.",
+      "emptyTitle": "Nobody suppressed",
+      "reasonColumn": "Reason",
+      "reinstate": "Reinstate",
+      "reinstatedToast": "Consent reinstated",
+      "sinceColumn": "Since",
+      "title": "Suppression list"
+    },
+    "tabs": {
+      "audit": "Audit Log",
+      "gdpr": "GDPR",
+      "overview": "Overview",
+      "preferences": "Preferences",
+      "records": "Records",
+      "suppression": "Suppression"
+    },
+    "title": "Consent Management"
+  },
+  "enterpriseSecurity": {
+    "events": {
+      "description": "Add an audit log that records every template edit, delete attempt, and sync change with timestamps and user details.",
+      "empty": "No security events yet.",
+      "title": "Security Event Stream"
+    },
+    "gdpr": {
+      "complete": "Complete",
+      "contactIdLabel": "Contact ID",
+      "description": "Log and track data subject requests (export, erasure, restriction).",
+      "dialogDescription": "Must be completed within 30 days under GDPR Article 12.",
+      "dialogTitle": "New data subject request",
+      "empty": "No GDPR requests logged.",
+      "identifierLabel": "Identifier (email or phone)",
+      "logRequest": "Log request",
+      "newRequest": "New request",
+      "notesLabel": "Notes",
+      "rejectAria": "Reject request",
+      "statuses": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "pending": "Pending",
+        "rejected": "Rejected"
+      },
+      "table": {
+        "actions": "Actions",
+        "due": "Due",
+        "status": "Status",
+        "subject": "Subject",
+        "type": "Type"
+      },
+      "title": "GDPR Requests",
+      "toasts": {
+        "createError": "Failed to create request",
+        "logged": "GDPR request logged",
+        "subjectRequired": "Subject ID (contact UUID) is required"
+      },
+      "typeLabel": "Type",
+      "types": {
+        "erasure": "Erasure / right to be forgotten (Art. 17)",
+        "export": "Data export (Art. 15)",
+        "portability": "Portability (Art. 20)",
+        "rectification": "Rectification (Art. 16)",
+        "restriction": "Restriction (Art. 18)"
+      },
+      "typesShort": {
+        "erasure": "Erasure",
+        "export": "Export",
+        "portability": "Portability",
+        "rectification": "Rectification",
+        "restriction": "Restriction"
+      }
+    },
+    "ipAllowlist": {
+      "addRange": "Add range",
+      "appliesToField": "Applies to",
+      "cidrField": "CIDR",
+      "deleteAria": "Delete rule",
+      "description": "Allow API/UI access only from listed CIDR ranges.",
+      "dialogDescription": "Traffic outside this list will be denied for the selected surface.",
+      "dialogTitle": "Add IP range",
+      "empty": "No IP restrictions. Access is allowed from any address.",
+      "labelField": "Label",
+      "labelPlaceholder": "Office HQ",
+      "scopes": {
+        "all": "API and UI",
+        "api": "API only",
+        "ui": "UI only"
+      },
+      "table": {
+        "cidr": "CIDR",
+        "label": "Label",
+        "scope": "Scope"
+      },
+      "title": "IP Restrictions",
+      "toasts": {
+        "added": "IP range added",
+        "invalidCidr": "Invalid CIDR",
+        "required": "Label and CIDR are required",
+        "saveError": "Failed to save"
+      }
+    },
+    "justNow": "just now",
+    "posture": {
+      "description": "Secure-by-default controls. Warnings turn amber when action is required.",
+      "items": {
+        "dataRetention": "Data retention active",
+        "ipAllowlist": "IP allowlist configured",
+        "mediaSignedUrls": "Media served via signed URLs",
+        "noCriticalEvents": "No critical security events",
+        "owaspValidation": "OWASP input validation via Zod",
+        "rlsEnforced": "RLS enforced on all workspace tables",
+        "tokensHashed": "API tokens hashed at rest",
+        "webhookSignatures": "Webhook signatures verified (HMAC-SHA256)"
+      },
+      "title": "Enterprise Security Posture"
+    },
+    "retention": {
+      "description": "Automatically delete or archive workspace data after the specified number of days. Runs daily.",
+      "resources": {
+        "activities": "Activity feed",
+        "audit_logs": "Audit logs",
+        "conversations": "Conversations",
+        "error_logs": "Error logs",
+        "login_history": "Login history",
+        "media": "Media & attachments",
+        "messages": "Messages",
+        "notifications": "Notifications",
+        "webhook_events": "Webhook events"
+      },
+      "saveError": "Failed to save",
+      "table": {
+        "active": "Active",
+        "days": "Days",
+        "lastDeleted": "Last deleted",
+        "lastRun": "Last run",
+        "resource": "Resource"
+      },
+      "title": "Data Retention"
+    },
+    "webhookRotation": {
+      "copyDescription": "We only store a hash. This is the only time we can show the plaintext value.",
+      "copyTitle": "Copy the new secret now",
+      "description": "Rotate HMAC signing secrets used to verify inbound webhooks.",
+      "empty": "No signing secret yet — rotate to create one.",
+      "iveSavedIt": "Copy",
+      "primary": "Primary",
+      "retired": "Retired",
+      "rotateNow": "Rotate now",
+      "table": {
+        "activated": "Activated",
+        "prefix": "Prefix",
+        "status": "Status"
+      },
+      "title": "Webhook Signing",
+      "toasts": {
+        "rotated": "Webhook signing secret rotated",
+        "rotateError": "Rotation failed"
+      }
+    }
+  },
+  "identity": {
+    "connectedAccounts": {
+      "channels": {
+        "email": "Email",
+        "liveChat": "Live chat"
+      },
+      "dialog": {
+        "channelLabel": "Channel",
+        "handleLabel": "Handle / external id",
+        "handlePlaceholder": "+1555, @handle, user@example.com",
+        "title": "Link a channel identity"
+      },
+      "empty": "No channels linked yet. This customer will get linked automatically the first time they message you.",
+      "link": "Link",
+      "linkedToast": "Channel linked",
+      "linkError": "Link failed",
+      "title": "Connected accounts",
+      "unlinkAria": "Unlink channel",
+      "unlinkedToast": "Unlinked",
+      "unlinkError": "Unlink failed",
+      "verified": "verified"
+    },
+    "matchingRules": {
+      "addRule": "Add rule",
+      "defaultCountryCode": "Default country code",
+      "defaultNewLabel": "Last 8 digits",
+      "deleteAria": "Delete rule",
+      "description": "Rules run in priority order (lowest number first). The first rule that matches an existing contact wins; otherwise a new contact is created.",
+      "digitsToMatch": "Digits to match",
+      "labelPlaceholder": "Label (optional)",
+      "loading": "Loading rules",
+      "preview": {
+        "button": "Preview",
+        "description": "Enter a phone number to see how each active rule normalizes it and whether it matches an existing CRM contact.",
+        "digitsOnly": "Digits only:",
+        "matchedContact": "Matched contact",
+        "na": "n/a",
+        "noMatch": "No existing contact matches. Inbound messages from this number would create a new contact.",
+        "placeholder": "e.g. +1 415 555 0123 or 4155550123",
+        "title": "Test matching",
+        "unnamed": "(unnamed)"
+      },
+      "priority": "Priority",
+      "strategies": {
+        "e164": {
+          "description": "Normalize both sides to +<country><number>. Requires default country code.",
+          "label": "E.164 normalization"
+        },
+        "exact": {
+          "description": "Match the stored phone byte-for-byte. Fastest, strictest.",
+          "label": "Exact phone match"
+        },
+        "last_n_digits": {
+          "description": "Match by the last N digits of the phone number.",
+          "label": "Last N digits (suffix)"
+        },
+        "national": {
+          "description": "Strip the country code and compare the national significant number.",
+          "label": "National number match"
+        }
+      },
+      "strategy": "Strategy",
+      "title": "Contact matching rules",
+      "toasts": {
+        "added": "Rule added",
+        "addError": "Failed to add rule",
+        "saved": "Rule saved",
+        "saveError": "Failed to save rule"
+      }
+    },
+    "rematch": {
+      "description": "Re-run the current matching rules against past conversations and update linked contacts when a better match is found.",
+      "empty": "No re-match jobs yet.",
+      "jobSince": "since {{date}}",
+      "jobUnlinkedOnly": "unlinked only",
+      "maxConversations": "Max conversations",
+      "metrics": {
+        "relinked": "Re-linked",
+        "scanned": "Scanned",
+        "skipped": "Skipped",
+        "unchanged": "Unchanged"
+      },
+      "recentRuns": "Recent runs",
+      "refresh": "Refresh",
+      "scopeLabel": "Scope",
+      "scopeOptions": {
+        "all": "All channels",
+        "whatsapp": "WhatsApp channels only"
+      },
+      "sinceDaysLabel": "Only conversations from the last N days",
+      "sinceDaysPlaceholder": "Leave blank for all time",
+      "start": "Start re-match",
+      "status": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "queued": "Queued",
+        "running": "Running"
+      },
+      "title": "Bulk re-match historical conversations",
+      "toasts": {
+        "done": "Re-match done · scanned {{scanned}} · re-linked {{relinked}}",
+        "failed": "Re-match failed",
+        "startError": "Failed to start re-match"
+      },
+      "unlinkedOnly": "Unlinked conversations only"
+    }
+  },
+  "organization": {
+    "activity": {
+      "desc": "Changes made in this organization.",
+      "empty": "No activity yet.",
+      "loadMore": "Load more",
+      "title": "Activity log"
+    },
+    "brand": {
+      "accentColor": "Accent color",
+      "darkModeLogo": "Dark-mode logo",
+      "desc": "Colors and assets used across customer-facing surfaces (WhatsApp templates, portal, invoices).",
+      "preview": "Preview",
+      "primaryColor": "Primary color",
+      "title": "Brand",
+      "updatedToast": "Brand updated"
+    },
+    "contact": {
+      "address": "Address",
+      "billingEmail": "Billing email",
+      "contactEmail": "Contact email",
+      "phone": "Phone",
+      "title": "Contact information",
+      "updatedToast": "Contact information updated",
+      "website": "Website"
+    },
+    "danger": {
+      "confirmTransferTitle": "Confirm transfer",
+      "continue": "Continue",
+      "deleteBullet1": "All workspaces, members, and invitations",
+      "deleteBullet2": "All contacts, deals, conversations, and messages",
+      "deleteBullet3": "All files, media, and integrations",
+      "deleteBullet4": "All billing history and audit logs",
+      "deleteDesc": "This permanently deletes the organization, all workspaces, contacts, deals, conversations, and files. This cannot be undone.",
+      "deletedToast": "Organization deleted",
+      "deleteFailed": "Delete failed. Please try again.",
+      "deleteForever": "Delete forever",
+      "deleteNoUndo": "There is no undo. Backups cannot be restored from the app.",
+      "deletePermanently": "Delete organization permanently",
+      "deleteTitle": "Delete organization",
+      "deleteWarnIntro": "This will immediately and irreversibly delete:",
+      "deleteWarnTitle": "Permanently delete {{name}}?",
+      "deleting": "Deleting",
+      "finalConfirmPrompt": "Type <code>{{name}}</code> once more to delete this organization forever.",
+      "finalConfirmTitle": "Final confirmation",
+      "keepOrganization": "Keep organization",
+      "memberFallback": "Member {{id}}",
+      "newOwnerLabel": "New owner",
+      "ownerOnly": "Only the organization owner can transfer ownership or delete the organization.",
+      "pickMemberToast": "Pick a member to transfer to",
+      "reviewBullet1": "They will get full control, including billing and deletion rights.",
+      "reviewBullet2": "You will be demoted to <strong>admin</strong>.",
+      "reviewBullet3": "You will not be able to reverse this yourself.",
+      "reviewTransferIntro": "You are about to transfer ownership of <strong>{{orgName}}</strong> to <strong>{{memberName}}</strong>.",
+      "reviewTransferTitle": "Review ownership transfer",
+      "selectedMember": "selected member",
+      "selectMemberOption": "Select a member",
+      "transferDesc": "The new owner gets full control. You'll be demoted to admin and lose the ability to delete this organization.",
+      "transferFailed": "Transfer failed. Please try again.",
+      "transferredToast": "Ownership transferred to {{member}}",
+      "transferring": "Transferring",
+      "transferTitle": "Transfer ownership",
+      "transferToMember": "Transfer to {{member}}",
+      "transferTypePhrase": "Type <code>{{phrase}}</code> to confirm.",
+      "typeNameConfirmToast": "Type the organization name to confirm",
+      "typeNameToEnable": "Type \"{{name}}\" to enable",
+      "understandContinue": "I understand, continue"
+    },
+    "hours": {
+      "businessHoursDesc": "Times shown in the organization's timezone ({{timezone}}).",
+      "businessHoursTitle": "Business hours",
+      "to": "to",
+      "updatedToast": "Business hours updated",
+      "workingDaysDesc": "Days when your team is available to respond to customers.",
+      "workingDaysTitle": "Working days"
+    },
+    "industries": {
+      "aerospaceDefense": "Aerospace & Defense",
+      "agriculture": "Agriculture",
+      "artsCrafts": "Arts & Crafts",
+      "automotive": "Automotive",
+      "beautyWellness": "Beauty & Wellness",
+      "construction": "Construction",
+      "consulting": "Consulting",
+      "consumerGoods": "Consumer Goods",
+      "education": "Education",
+      "energyUtilities": "Energy & Utilities",
+      "eventsEntertainment": "Events & Entertainment Services",
+      "fashionApparel": "Fashion & Apparel",
+      "financeBanking": "Finance & Banking",
+      "fitnessSports": "Fitness & Sports",
+      "foodBeverage": "Food & Beverage",
+      "governmentPublicSector": "Government & Public Sector",
+      "healthcare": "Healthcare",
+      "hospitalityTravel": "Hospitality & Travel",
+      "hrStaffing": "Human Resources & Staffing",
+      "insurance": "Insurance",
+      "legal": "Legal",
+      "logisticsSupplyChain": "Logistics & Supply Chain",
+      "manufacturing": "Manufacturing",
+      "marketingAdvertising": "Marketing & Advertising",
+      "mediaEntertainment": "Media & Entertainment",
+      "miningMetals": "Mining & Metals",
+      "nonProfit": "Non-profit",
+      "other": "Other",
+      "petCareVeterinary": "Pet Care & Veterinary",
+      "pharmaceuticals": "Pharmaceuticals",
+      "professionalServices": "Professional Services",
+      "realEstate": "Real Estate",
+      "retailEcommerce": "Retail & E-commerce",
+      "technologySoftware": "Technology/Software",
+      "telecommunications": "Telecommunications",
+      "transportationLogistics": "Transportation & Logistics"
+    },
+    "loadErrorTitle": "Could not load your organization.",
+    "loading": "Loading organization",
+    "locale": {
+      "currencyLabel": "Currency",
+      "currencyPlaceholder": "Select currency",
+      "currencySearch": "Search currencies",
+      "languageLabel": "Language",
+      "languagePlaceholder": "Select language",
+      "languageSearch": "Search languages",
+      "timezoneLabel": "Timezone",
+      "timezonePlaceholder": "Select timezone",
+      "timezoneSearch": "Search timezones",
+      "title": "Locale",
+      "updatedToast": "Locale updated"
+    },
+    "logoUpload": {
+      "hideUrlField": "Hide URL field",
+      "pasteUrlInstead": "Paste URL instead",
+      "upload": "Upload",
+      "uploadedToast": "Logo uploaded",
+      "uploadFailed": "Upload failed",
+      "uploading": "Uploading"
+    },
+    "missingContextNone": "Your account is not a member of any organization. Ask an owner to invite you, or create one from the organization switcher.",
+    "missingContextSelected": "The selected organization is no longer available to your account. Pick another one from the organization switcher.",
+    "missingContextTitle": "Organization context is missing.",
+    "profile": {
+      "businessName": "Business name",
+      "industryLabel": "Industry",
+      "industryPlaceholder": "Select an industry",
+      "industrySearch": "Search industries",
+      "logoLabel": "Logo",
+      "slugLabel": "Slug",
+      "title": "Organization profile",
+      "updatedToast": "Organization updated"
+    },
+    "roles": {
+      "admin": "Admin",
+      "member": "Member",
+      "owner": "Owner"
+    },
+    "sections": {
+      "activity": "Activity log",
+      "brand": "Brand",
+      "contact": "Contact",
+      "danger": "Danger zone",
+      "hours": "Business hours",
+      "locale": "Locale",
+      "profile": "Profile"
+    },
+    "title": "Organization",
+    "unknownError": "Unknown error",
+    "updateFailed": "Update failed"
+  },
+  "routes": {
+    "billing": {
+      "currentPlan": {
+        "description": "Your active subscription. Change plans below.",
+        "fields": {
+          "cancelsAt": "Cancels at",
+          "currentPeriod": "Current period",
+          "plan": "Plan",
+          "price": "Price",
+          "provider": "Provider",
+          "seats": "Seats",
+          "status": "Status",
+          "trialEnds": "Trial ends"
+        },
+        "loading": "Loading subscription",
+        "noActive": "No active subscription. Workspace is on the <planBadge>{{plan}}</planBadge> plan.",
+        "title": "Current plan",
+        "untilDate": "Until {{date}}"
+      },
+      "history": {
+        "description": "Plan changes, renewals, and payment events for this workspace.",
+        "empty": "No subscription events yet.",
+        "results": {
+          "failed": "Failed",
+          "pending": "Pending",
+          "processed": "Processed"
+        },
+        "systemSource": "system",
+        "table": {
+          "date": "Date",
+          "event": "Event",
+          "result": "Result",
+          "source": "Source"
+        },
+        "title": "Subscription history"
+      },
+      "invoices": {
+        "empty": "No invoices yet.",
+        "pdf": "PDF",
+        "table": {
+          "issued": "Issued",
+          "number": "Number",
+          "status": "Status",
+          "total": "Total"
+        },
+        "title": "Invoices"
+      },
+      "invoiceStatuses": {
+        "draft": "Draft",
+        "open": "Open",
+        "paid": "Paid",
+        "uncollectible": "Uncollectible",
+        "void": "Void"
+      },
+      "noOrg": "This workspace is not attached to an organization.",
+      "subStatuses": {
+        "active": "Active",
+        "canceled": "Canceled",
+        "past_due": "Past due",
+        "paused": "Paused",
+        "suspended": "Suspended",
+        "trialing": "Trialing"
+      },
+      "subtitle": "Plan and invoices",
+      "title": "Billing"
+    },
+    "billingAutomation": {
+      "footerNote": "Automation pass runs periodically from the server. Use \"Run now\" to trigger an immediate pass for this organization.",
+      "graceCard": {
+        "autoReactivateHint": "Restore access automatically once all outstanding invoices are paid.",
+        "autoReactivateLabel": "Auto-reactivate on payment",
+        "autoSuspendHint": "Move accounts to paused once grace expires and invoices remain unpaid.",
+        "autoSuspendLabel": "Auto-suspend after grace",
+        "description": "Control how accounts behave when payments stay unpaid.",
+        "graceDays": "Grace period (days after past-due)",
+        "title": "Grace period & account lifecycle"
+      },
+      "notificationsCard": {
+        "description": "Toggle which billing events trigger customer notifications.",
+        "title": "Notifications"
+      },
+      "notifStatuses": {
+        "failed": "Failed",
+        "pending": "Pending",
+        "sent": "Sent"
+      },
+      "recentCard": {
+        "description": "Queue for this organization — the last 50 events.",
+        "empty": "No notifications yet.",
+        "title": "Recent notifications"
+      },
+      "retriesCard": {
+        "description": "Dunning schedule for failed payments.",
+        "maxRetries": "Max retries",
+        "scheduleHint": "Comma-separated hours between successive retry attempts.",
+        "scheduleLabel": "Retry schedule (hours)",
+        "title": "Payment Retries"
+      },
+      "rows": {
+        "notify_invoice_due": {
+          "hint": "Remind before an open invoice's due date.",
+          "label": "Invoice Due"
+        },
+        "notify_invoice_generated": {
+          "hint": "Notify when a new invoice is issued.",
+          "label": "Invoice Generated"
+        },
+        "notify_payment_failed": {
+          "hint": "Alert admins the moment a charge is declined.",
+          "label": "Payment Failed"
+        },
+        "notify_payment_succeeded": {
+          "hint": "Send a receipt confirmation email.",
+          "label": "Payment Succeeded"
+        },
+        "notify_quota_warning": {
+          "hint": "Early warning at the configured threshold.",
+          "label": "Quota Warning"
+        },
+        "notify_subscription_expired": {
+          "hint": "Alert when a canceled subscription's access ends.",
+          "label": "Subscription Expired"
+        },
+        "notify_subscription_renewed": {
+          "hint": "Confirm every renewal cycle.",
+          "label": "Subscription Renewed"
+        },
+        "notify_trial_ending": {
+          "hint": "Warn before a trial converts or expires.",
+          "label": "Trial Ending"
+        },
+        "notify_upgrade_recommendation": {
+          "hint": "Suggest better plans based on usage patterns.",
+          "label": "Upgrade Recommendation"
+        },
+        "notify_usage_limit_reached": {
+          "hint": "Alert on 100% of a metered resource.",
+          "label": "Usage Limit Reached"
+        }
+      },
+      "runNow": "Run now",
+      "subtitle": "Notifications, dunning, grace periods and account lifecycle — all configurable here.",
+      "timingCard": {
+        "description": "How early to warn before events.",
+        "invoiceDueDays": "Invoice-due reminder (days before)",
+        "quotaThresholdPct": "Quota warning threshold (%)",
+        "title": "Timing",
+        "trialEndingDays": "Trial-ending warning (days before)"
+      },
+      "title": "Billing Rules",
+      "toasts": {
+        "runCompleted": "Automation pass completed",
+        "runSummary": "Retried {{retried}} • Suspended {{suspended}} • Reactivated {{reactivated}}",
+        "saved": "Automation settings saved"
+      }
+    },
+    "billingPage": {
+      "cancelDialog": {
+        "confirmButton": "Confirm cancellation",
+        "description": "You'll keep access until the end of your current billing period. We'd love to hear what we could do better.",
+        "immediateLabel": "Cancel immediately instead of at period end",
+        "keepButton": "Keep subscription",
+        "reasonPlaceholder": "Why are you canceling? (optional)",
+        "title": "Cancel subscription"
+      },
+      "cancelsOn": "Cancels on {{date}}",
+      "changePlan": "Change plan",
+      "features": {
+        "agents_one": "{{count}} agent",
+        "agents_other": "{{count}} agents",
+        "aiStudio": "AI Studio",
+        "apiAccess": "API access",
+        "automations": "Automations",
+        "messagesPerMonth": "{{countFormatted}} messages / month",
+        "unlimitedAgents": "Unlimited agents",
+        "unlimitedMessages": "Unlimited messages"
+      },
+      "noSub": {
+        "description": "Try any plan free for 14 days. No credit card required.",
+        "pricePerMonth": "{{price}} / mo",
+        "title": "Start your free trial"
+      },
+      "orgSetupDescription": "Refresh this page to retry automatic setup. If it still fails, contact your platform administrator.",
+      "orgSetupTitle": "Organization setup needs attention",
+      "pause": "Pause",
+      "paymentMethodEmpty": "No card on file. You'll be prompted when your trial ends.",
+      "paymentMethodTitle": "Payment method",
+      "recommended": "Recommended: {{plan}}",
+      "renewsAt": "renews {{date}}",
+      "resume": "Resume",
+      "subtitle": "Plan, seats, and invoices",
+      "switchButton": "Switch",
+      "title": "Billing",
+      "toasts": {
+        "canceled": "Subscription canceled",
+        "paused": "Subscription paused",
+        "resumed": "Subscription resumed",
+        "trialStarted": "Trial started"
+      },
+      "trialEndsAt": "trial ends {{date}}"
+    },
+    "birthdays": {
+      "subtitle": "Automated birthday greetings for your contacts",
+      "title": "Birthday reminders"
+    },
+    "connectedApps": {
+      "connectedAt": "Connected {{date}}",
+      "empty": "No connected applications.",
+      "notFound": "Connected apps not found.",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke access for {{name}}?",
+      "revokedToast": "Access revoked",
+      "subtitle": "Third-party applications authorized to access your account",
+      "title": "Connected Apps",
+      "unknownApp": "Unknown app",
+      "browse": "Browse integrations",
+      "workspaceIntegrations": "Integrations connected to this workspace",
+      "workspaceIntegrationsHint": "Services SwiftChat connects to. Manage or disconnect them under Integrations → Installed.",
+      "manage": "Manage",
+      "emptyHint": "This list shows only third-party apps that you have authorized to access your SwiftChat account (OAuth sign-ins). Integrations that SwiftChat itself connects to, like Google Workspace, are managed under Integrations → Installed.",
+      "installed": "Installed integrations"
+    },
+    "data": {
+      "callRetention": {
+        "description": "Translated calls store real customer audio. Set how long it is kept — older items are deleted automatically each night, and permanently.",
+        "purgeHint": "Applies this workspace's policies immediately instead of waiting for tonight.",
+        "purging": "Purging…",
+        "recordings": {
+          "help": "Deletes the audio file. The call log, summary and transcript stay.",
+          "label": "Call recordings"
+        },
+        "runPurgeNow": "Run purge now",
+        "table": {
+          "data": "Data",
+          "enabled": "Enabled",
+          "keepDays": "Keep for (days)",
+          "lastRun": "Last run"
+        },
+        "title": "Call recordings & transcripts",
+        "toasts": {
+          "nothingDue": "Nothing was due yet",
+          "purgedCount_one": "Purged {{count}} item",
+          "purgedCount_other": "Purged {{count}} items",
+          "purgedWithErrors": "Purged {{purged}}, but {{failed}} failed",
+          "purgeFailed": "Purge failed",
+          "saveError": "Could not save",
+          "updated": "Call retention updated"
+        },
+        "transcripts": {
+          "help": "Strips the spoken lines. The one-line summary and call details stay.",
+          "label": "Call transcripts"
+        }
+      },
+      "dangerZone": {
+        "confirmDescription": "Type <code>{{name}}</code> to confirm. All members, conversations, and data will be removed.",
+        "confirmTitle": "Delete workspace?",
+        "deleteButton": "Delete workspace",
+        "deleteForever": "Delete forever",
+        "description": "Permanently delete this workspace and all associated data. This cannot be undone.",
+        "ownerOnly": "Only the workspace owner can delete it.",
+        "title": "Danger zone"
+      },
+      "datasets": {
+        "activities": "Activities",
+        "audit_logs": "Audit logs",
+        "contacts": "Contacts",
+        "conversations": "Conversations",
+        "deals": "Deals",
+        "messages": "Messages"
+      },
+      "exports": {
+        "description": "Queue a dataset export. You'll be notified when it's ready.",
+        "jobName": "{{dataset}} export",
+        "queueButton": "Queue export",
+        "table": {
+          "created": "Created",
+          "format": "Format",
+          "name": "Name",
+          "rows": "Rows",
+          "status": "Status"
+        },
+        "title": "Export workspace data"
+      },
+      "gdpr": {
+        "description": "Submit and track data subject requests.",
+        "empty": "No requests yet.",
+        "reasonLabel": "Reason / notes",
+        "subjectIdentifierLabel": "Subject identifier (email or phone)",
+        "subjectIdLabel": "Subject (contact) UUID",
+        "submitButton": "Submit request",
+        "table": {
+          "due": "Due",
+          "requested": "Requested",
+          "status": "Status",
+          "subject": "Subject",
+          "type": "Type"
+        },
+        "title": "GDPR requests",
+        "typeLabel": "Request type"
+      },
+      "retention": {
+        "description": "Automatically purge older data by resource.",
+        "table": {
+          "days": "Retention (days)",
+          "enabled": "Enabled",
+          "lastRun": "Last run",
+          "resource": "Resource"
+        },
+        "title": "Retention policies"
+      },
+      "statuses": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "pending": "Pending",
+        "queued": "Queued",
+        "rejected": "Rejected",
+        "running": "Running"
+      },
+      "subtitle": "Exports, retention, GDPR, and workspace deletion",
+      "title": "Data & Privacy",
+      "toasts": {
+        "deleteFailed": "Delete failed",
+        "exportFailed": "Export failed",
+        "exportQueued": "Export queued",
+        "gdprSubmitted": "GDPR request submitted",
+        "retentionUpdated": "Retention updated for {{resource}}",
+        "subjectRequired": "Subject ID (UUID) is required",
+        "submitFailed": "Submit failed",
+        "updateFailed": "Update failed",
+        "workspaceDeleted": "Workspace deleted"
+      }
+    },
+    "general": {
+      "about": {
+        "description": "Release information for this installation.",
+        "downloadPdf": "Download release notes (PDF)",
+        "links": {
+          "changelog": "Changelog",
+          "docs": "Documentation",
+          "status": "System status",
+          "support": "Support"
+        },
+        "product": "Product",
+        "productValue": "{{brand}} — Omnichannel CRM",
+        "title": "About {{brand}}",
+        "version": "Version"
+      },
+      "fields": {
+        "description": "Description",
+        "logo": "Logo",
+        "name": "Workspace name",
+        "notifications": "Workspace notifications",
+        "notificationsHelp": "Send activity emails to workspace members.",
+        "slug": "Slug"
+      },
+      "logo": {
+        "alt": "Workspace logo",
+        "hideUrl": "Hide URL field",
+        "none": "None",
+        "noOrgTooltip": "This workspace has no organization to scope the upload to",
+        "pasteUrl": "Paste URL instead",
+        "upload": "Upload",
+        "uploadedToast": "Logo uploaded",
+        "uploadFailed": "Upload failed",
+        "uploading": "Uploading"
+      },
+      "readOnlyHint": "Only owners and admins can edit workspace details.",
+      "subtitle": "Workspace details and preferences",
+      "title": "General",
+      "toasts": {
+        "nameRequired": "Workspace name is required",
+        "saved": "Workspace saved",
+        "saveFailed": "Save failed"
+      },
+      "workspaceCard": {
+        "description": "Basic details about this workspace.",
+        "title": "Workspace"
+      },
+      "language": {
+        "title": "Language",
+        "description": "Choose the language your team sees and which languages members can switch to.",
+        "onlyOne": "Your platform currently offers only one interface language, so there is nothing to choose here yet.",
+        "defaultLabel": "Default language for this workspace",
+        "platformDefault": "Platform default ({{language}})",
+        "defaultHelp": "Members see this language unless they pick their own.",
+        "allowedLabel": "Languages members can use",
+        "allowedHelp": "Only these languages appear in the language menu. At least one must stay selected.",
+        "memberChoiceLabel": "Let members choose their own language",
+        "memberChoiceHelp": "When off, everyone in this workspace sees the default language and the language menu is hidden.",
+        "memberChoiceOffByPlatform": "Turned off for the whole platform by the administrator.",
+        "previewChoice": "Your team starts in {{language}} and can switch between: {{list}}.",
+        "previewFixed": "Everyone in this workspace sees {{language}}.",
+        "saved": "Language settings saved",
+        "lockedByPlatform": "The platform administrator manages languages for all workspaces, so these settings cannot be changed here.",
+        "customerLabel": "Customer pages language",
+        "customerBrowser": "Visitor's browser language (recommended)",
+        "customerHelp": "Booking pages, quotes, payment links, surveys and vCards. Visitors can still switch with the language button on the page."
+      }
+    },
+    "identity": {
+      "config": {
+        "aiCard": {
+          "confidenceLabel": "Confidence threshold ·",
+          "description": "Fuzzy identity resolution across names, spellings and handles.",
+          "enableDesc": "Use language models to detect same-person duplicates.",
+          "enableLabel": "Enable AI matching",
+          "scanWindowLabel": "Duplicate scan window (days)",
+          "title": "AI matching"
+        },
+        "autoCard": {
+          "description": "Rules the identity engine applies to inbound messages.",
+          "emailDesc": "Merge contacts that share the same email address.",
+          "emailLabel": "Auto-merge on email match",
+          "manualDesc": "Never merge automatically — always show suggestions instead.",
+          "manualLabel": "Require manual approval",
+          "phoneDesc": "Merge contacts that share a phone or WhatsApp number.",
+          "phoneLabel": "Auto-merge on phone match",
+          "title": "Automatic matching"
+        },
+        "loading": "Loading configuration",
+        "saveFailed": "Save failed"
+      },
+      "duplicates": {
+        "autoReason": "Auto-detected by {{kind}} match",
+        "empty": "No duplicate customers detected in the selected window.",
+        "groupsCount_one": "{{count}} group",
+        "groupsCount_other": "{{count}} groups",
+        "kinds": {
+          "email": "Same email address",
+          "name": "Same name",
+          "phone": "Same phone number"
+        },
+        "matchPct": "{{pct}}% match",
+        "mergeButton": "Merge into primary",
+        "mergedToast_one": "Merged {{count}} customer",
+        "mergedToast_other": "Merged {{count}} customers",
+        "mergeFailed": "Merge failed",
+        "primaryBadge": "Primary",
+        "rescan": "Rescan",
+        "scanning": "Scanning contacts",
+        "scanWindow": "Scan window (days)",
+        "unknownContact": "Unknown"
+      },
+      "merges": {
+        "empty": "No merges yet. Merges done from the duplicates tab or contact detail will appear here.",
+        "loading": "Loading merge log",
+        "manualReason": "manual",
+        "revertedBadge": "Reverted",
+        "revertedToast": "Merge reverted",
+        "splitBack": "Split back",
+        "splitFailed": "Split failed"
+      },
+      "subtitle": "One customer, one CRM profile — across every channel",
+      "tabs": {
+        "config": "Configuration",
+        "duplicates": "Duplicates",
+        "matching": "Matching rules",
+        "merges": "Merge history"
+      },
+      "title": "Customer Info"
+    },
+    "invitations": {
+      "allWorkspaces": "All workspaces",
+      "confirmDelete": {
+        "description": "This removes the record for {{email}} entirely, including from history. This cannot be undone.",
+        "title": "Delete this invitation permanently?"
+      },
+      "confirmRevoke": {
+        "description": "The link sent to {{email}} stops working immediately. The invitation stays in history.",
+        "keep": "Keep it",
+        "title": "Revoke this invitation?"
+      },
+      "createDialog": {
+        "emailLabel": "Email",
+        "hint": "The link expires after 14 days and is copied to your clipboard when created. You can change the role later from the pending list.",
+        "roleLabel": "Role",
+        "submit": "Create invitation",
+        "title": "New invitation",
+        "workspaceLabel": "Workspace",
+        "workspacePlaceholder": "Select workspace"
+      },
+      "expiresAt": "expires {{date}}",
+      "history": {
+        "empty": "No accepted, revoked or expired invitations yet."
+      },
+      "loading": "Loading invitations",
+      "newButton": "New invitation",
+      "noManagedWorkspaces": "You need to be an owner or admin of a workspace to manage invitations.",
+      "pending": {
+        "copyLink": "Copy link",
+        "deleteAria": "Delete invitation",
+        "empty": "No pending invitations.",
+        "regenerate": "Regenerate",
+        "revoke": "Revoke"
+      },
+      "refresh": "Refresh",
+      "searchPlaceholder": "Search by email, role or workspace",
+      "statuses": {
+        "accepted": "Accepted",
+        "expired": "expired",
+        "pending": "pending",
+        "revoked": "Revoked"
+      },
+      "subtitleCount_one": "{{pending}} pending across {{count}} workspace",
+      "subtitleCount_other": "{{pending}} pending across {{count}} workspaces",
+      "tabs": {
+        "history_one": "History ({{count}})",
+        "history_other": "History ({{count}})",
+        "pending_one": "Pending ({{count}})",
+        "pending_other": "Pending ({{count}})",
+        "verify": "Verify token"
+      },
+      "title": "Invitations",
+      "toasts": {
+        "copyError": "Could not copy link",
+        "createdCopied": "Invitation created — link copied",
+        "createError": "Could not create invitation",
+        "deleted": "Invitation deleted",
+        "deleteError": "Could not delete",
+        "linkCopied": "Link copied",
+        "newLinkCopied": "New link copied",
+        "regenerated": "Invitation regenerated",
+        "resendError": "Could not resend",
+        "revoked": "Invitation revoked",
+        "revokeError": "Could not revoke",
+        "roleUpdated": "Role updated to {{role}}",
+        "roleUpdateError": "Could not update role"
+      },
+      "verify": {
+        "button": "Verify",
+        "description": "Paste an invite link or token to check whether it is still valid, who it belongs to and what role it grants.",
+        "errorToast": "Verification failed",
+        "fields": {
+          "email": "Email",
+          "expires": "Expires",
+          "role": "Role",
+          "status": "Status",
+          "workspace": "Workspace"
+        },
+        "notFound": "No invitation matches that token.",
+        "notUsable": "Not usable ({{status}})",
+        "placeholder": "https:///invite/abc123 or abc123",
+        "title": "Verify an invitation",
+        "usable": "Valid and ready to accept"
+      },
+      "workspaceFallback": "Workspace",
+      "filters": "Filters",
+      "clearFilters": "Clear filters",
+      "workspace": "Workspace"
+    },
+    "members": {
+      "inviteCard": {
+        "description": "They will receive an email invitation link.",
+        "emailLabel": "Email",
+        "emailPlaceholder": "teammate@company.com",
+        "send": "Send invite",
+        "sending": "Sending",
+        "title": "Invite a teammate"
+      },
+      "membersCard": {
+        "empty": "No members yet.",
+        "loadError": "Failed to load members.",
+        "table": {
+          "role": "Role",
+          "status": "Status",
+          "user": "User"
+        },
+        "title_one": "Members ({{count}})",
+        "title_other": "Members ({{count}})"
+      },
+      "pendingCard": {
+        "empty": "No pending invitations.",
+        "resend": "Resend",
+        "revoke": "Revoke",
+        "table": {
+          "email": "Email",
+          "expires": "Expires",
+          "role": "Role"
+        },
+        "title": "Pending invitations"
+      },
+      "removeDialog": {
+        "description": "They will lose access immediately.",
+        "title": "Remove member?"
+      },
+      "roles": {
+        "admin": "Admin",
+        "agent": "Agent",
+        "manager": "Manager",
+        "owner": "Owner",
+        "viewer": "Viewer"
+      },
+      "statuses": {
+        "active": "Active",
+        "pending": "Pending",
+        "suspended": "Suspended"
+      },
+      "subtitle": "Invite teammates and manage roles",
+      "title": "Members",
+      "toasts": {
+        "invalidEmail": "Enter a valid email",
+        "inviteFailed": "Invite failed",
+        "inviteSent": "Invitation sent to {{email}}",
+        "noPermission": "You don't have permission to invite members"
+      }
+    },
+    "notifications": {
+      "items": {
+        "automationErrors": "Automation errors",
+        "inboundMessage": "New inbound message",
+        "weeklyDigest": "Weekly performance digest"
+      },
+      "subtitle": "Choose which events notify you",
+      "title": "Notifications"
+    },
+    "pluginMgmt": {
+      "allCategories_one": "All ({{count}})",
+      "allCategories_other": "All ({{count}})",
+      "badges": {
+        "active": "Active",
+        "disabled": "Disabled",
+        "error": "Error"
+      },
+      "card": {
+        "backup": "Backup",
+        "enableAria": "Enable",
+        "manage": "Manage",
+        "rollback": "Rollback",
+        "uninstallAria": "Uninstall",
+        "unknown": "Unknown",
+        "update": "Update"
+      },
+      "detail": {
+        "backupsTab": {
+          "createButton": "Create backup",
+          "empty": "No backups yet.",
+          "hint": "Restoring reverts the plugin to the snapshot's version, config, permissions, and storage.",
+          "reasonPlaceholder": "Reason (optional)",
+          "restoreButton": "Restore",
+          "savedSnapshots": "Saved snapshots"
+        },
+        "healthTab": {
+          "empty": "No health checks recorded yet.",
+          "errorRate": "Error rate",
+          "lastChecks_one": "Last {{count}} check",
+          "lastChecks_other": "Last {{count}} checks",
+          "latency": "Latency",
+          "memory": "Memory",
+          "status": "Status"
+        },
+        "logsTab": {
+          "empty": "No logs match the selected levels."
+        },
+        "permissionsTab": {
+          "hint": "The plugin will only be able to use permissions you grant. Missing a permission triggers a runtime error and is logged.",
+          "requestedBadge": "requested",
+          "saveButton": "Save permissions"
+        },
+        "settingsTab": {
+          "hint": "Plugin configuration is stored as JSON. Only fields declared in the plugin manifest are consumed.",
+          "invalidJson": "Invalid JSON: {{message}}",
+          "saveButton": "Save settings"
+        },
+        "tabs": {
+          "backups": "Backups",
+          "health": "Health",
+          "logs": "Logs",
+          "permissions": "Permissions",
+          "settings": "Settings"
+        }
+      },
+      "empty": "No plugins installed yet. Browse the <marketplaceLink>marketplace</marketplaceLink> to add some.",
+      "health": {
+        "degraded": "Degraded",
+        "failing": "Failing",
+        "healthy": "Healthy",
+        "unknown": "Unknown"
+      },
+      "refresh": "Refresh",
+      "stats": {
+        "active": "Active",
+        "disabled": "Disabled",
+        "errored": "Errored",
+        "healthy": "Healthy",
+        "total": "Total installed"
+      },
+      "subtitle": "One-click install, update, disable, uninstall, rollback, backup, and monitor every plugin in your workspace.",
+      "title": "Plugin Management",
+      "toasts": {
+        "actionFailed": "Action failed",
+        "backupCreated": "Backup created",
+        "backupRestored": "Backup restored",
+        "disabled": "Plugin disabled",
+        "enabled": "Plugin enabled",
+        "permissionsUpdated": "Permissions updated",
+        "restoreFailed": "Restore failed",
+        "rolledBack": "Rolled back",
+        "saveFailed": "Save failed",
+        "settingsSaved": "Settings saved",
+        "uninstalled": "Uninstalled",
+        "upgraded": "Upgraded to latest"
+      }
+    },
+    "plugins": {
+      "badges": {
+        "active": "Active",
+        "error": "Error"
+      },
+      "empty": "No plugins installed. Browse the <marketplaceLink>marketplace</marketplaceLink>.",
+      "enableAria": "Enable plugin",
+      "grantedPermissions": "Granted permissions",
+      "license": {
+        "expired": "Expired",
+        "freeOpen": "Free / open",
+        "invalid": "Invalid",
+        "unknown": "Unknown",
+        "valid": "Valid",
+        "validExp": " · exp {{date}}"
+      },
+      "licenseTitle": "License",
+      "nonePermissions": "None",
+      "permissionGroups": {
+        "ai": {
+          "description": "Use AI chat and embeddings on behalf of the workspace.",
+          "label": "AI"
+        },
+        "analytics": {
+          "description": "Read reporting data and metrics.",
+          "label": "Analytics"
+        },
+        "contacts": {
+          "description": "Access customer records, companies, and CRM data.",
+          "label": "Contacts & CRM"
+        },
+        "conversations": {
+          "description": "Read and send messages across all channels.",
+          "label": "Conversations & Messaging"
+        },
+        "files": {
+          "description": "Read and upload workspace files.",
+          "label": "Files & storage"
+        },
+        "helpdesk": {
+          "description": "Manage support tickets and SLAs.",
+          "label": "Helpdesk & Tickets"
+        },
+        "integrations": {
+          "description": "Send outbound webhooks and receive inbound calls.",
+          "label": "Integrations"
+        },
+        "marketing": {
+          "description": "View and launch campaigns.",
+          "label": "Marketing"
+        },
+        "sales": {
+          "description": "Access sales pipeline, deals, and revenue data.",
+          "label": "Deals & Pipeline"
+        },
+        "schedule": {
+          "description": "Run scheduled/cron tasks.",
+          "label": "Background jobs"
+        },
+        "ui": {
+          "description": "Add nav items, panels, and settings pages.",
+          "label": "User interface"
+        }
+      },
+      "permissionReference": "Permission reference",
+      "reloadHost": "Reload host",
+      "removeAria": "Remove plugin",
+      "subtitle": "Hot-install, update, disable, and remove workspace plugins without a redeploy.",
+      "title": "Installed plugins",
+      "toasts": {
+        "actionFailed": "Action failed",
+        "done": "Done"
+      },
+      "updateAria": "Update plugin"
+    },
+    "roles": {
+      "availableCount_one": "{{count}} available",
+      "availableCount_other": "{{count}} available",
+      "createDialog": {
+        "description": "Start empty and assign permissions from the matrix.",
+        "descriptionLabel": "Description",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. Regional Manager",
+        "newButton": "New role",
+        "title": "Create custom role"
+      },
+      "deleteConfirm": "Delete role \"{{name}}\"?",
+      "filterPlaceholder": "Filter permissions",
+      "groups": {
+        "ai": "AI Studio",
+        "analytics": "Analytics",
+        "api_keys": "API",
+        "audit_logs": "Audit Log",
+        "automations": "Automations",
+        "billing": "Billing",
+        "campaigns": "Campaigns",
+        "chatbots": "AI Chatbots",
+        "commerce": "Commerce",
+        "companies": "Companies",
+        "contacts": "Contacts",
+        "deals": "Deals",
+        "helpdesk": "Helpdesk",
+        "inbox": "Inbox",
+        "livechat": "Live Chat",
+        "members": "Members",
+        "organizations": "Organization",
+        "pages": "Pages & Menu",
+        "reports": "Reports",
+        "roles": "Roles & Permissions",
+        "satisfaction": "CSAT & Feedback",
+        "social": "Social Studio",
+        "workspaces": "Workspace"
+      },
+      "listTitle": "Roles",
+      "noneSelected": "No role selected.",
+      "permissionsCount_one": "{{count}} permission",
+      "permissionsCount_other": "{{count}} permissions",
+      "selectPrompt": "Choose a role to view or edit its permission matrix.",
+      "subtitle": "Configure who can do what across the organization",
+      "superAdminDescription": "You have platform-wide override — permission checks always pass for your account.",
+      "superAdminTitle": "Super Admin",
+      "systemReadOnlyHint": "System role permissions are read-only. Duplicate as a custom role to customize.",
+      "title": "Roles & Permissions",
+      "toasts": {
+        "created": "Role created",
+        "deleted": "Role deleted",
+        "permissionsUpdated": "Permissions updated"
+      },
+      "systemSuperAdminHint": "System role: changes apply to every organization that uses it."
+    },
+    "security": {
+      "activeSessionsCard": {
+        "empty": "No sessions tracked.",
+        "lastSeen": "Last seen {{date}}",
+        "revoke": "Revoke",
+        "revoked": "Revoked",
+        "sessionsLabel": "sessions",
+        "title": "Active sessions",
+        "unknownDevice": "Unknown device"
+      },
+      "passwordCard": {
+        "confirmLabel": "Confirm password",
+        "description": "Use at least 8 characters.",
+        "descriptionWithCount": "Use at least {{count}} characters.",
+        "errors": {
+          "common": "Choose a less common password",
+          "lowercase": "Include at least one lowercase letter",
+          "minLength": "Use at least {{count}} characters",
+          "mismatch": "Passwords do not match",
+          "number": "Include at least one number",
+          "symbol": "Include at least one symbol",
+          "uppercase": "Include at least one uppercase letter",
+          "currentRequired": "Enter your current password.",
+          "currentWrong": "Your current password is incorrect.",
+          "sameAsCurrent": "The new password must be different from your current password."
+        },
+        "newLabel": "New password",
+        "reqLowercase": "a lowercase letter",
+        "reqNumber": "a number",
+        "reqSymbol": "a symbol",
+        "reqUppercase": "an uppercase letter",
+        "requirementsHint": "Requires {{requirements}}.",
+        "submit": "Update password",
+        "title": "Change password",
+        "updating": "Updating",
+        "currentLabel": "Current password"
+      },
+      "sessionCard": {
+        "description": "Auto sign-out after inactivity.",
+        "idleLabel": "Idle timeout (minutes)",
+        "signingOut": "Signing out",
+        "signOutAll": "Sign out on all devices",
+        "title": "Session",
+        "trustDescription": "Never sign out automatically on this browser, however long it stays idle. Only turn this on for your own private device.",
+        "trustLabel": "Trust this device"
+      },
+      "subtitle": "Password, 2FA, and active sessions",
+      "title": "Security",
+      "toasts": {
+        "couldNotUpdate": "Could not update",
+        "deviceTrusted": "This device is trusted",
+        "deviceUntrusted": "This device is no longer trusted",
+        "passwordUpdated": "Password updated",
+        "revokeFailed": "Revoke failed",
+        "sessionRevoked": "Session revoked",
+        "signedOutAll": "Signed out on all devices",
+        "signOutFailed": "Sign-out failed",
+        "twoFactorDisabled": "Two-factor disabled",
+        "twoFactorEnabled": "Two-factor enabled",
+        "updateFailed": "Update failed"
+      },
+      "twoFactorCard": {
+        "channelDisabledToast": "Verification method disabled",
+        "completeSetup": "Complete setup",
+        "configureEmailLink": "Configure Email Accounts",
+        "configureSmsLink": "Configure SMS Numbers",
+        "description": "Require a second factor when signing in.",
+        "disableAll": "Disable all 2FA",
+        "disableChannelDesc": "You can re-enable this verification method later. If another method remains active, 2FA stays enabled.",
+        "disableChannelTitle": "Disable this verification method?",
+        "disabledHint": "Protect sign-ins with an authenticator app QR code and one-time recovery codes.",
+        "emailAddressDesc": "Send backup or primary 6-digit OTP codes to {{email}}.",
+        "emailEnabledToast": "Email OTP enabled",
+        "emailFallbackDesc": "Receive 6-digit verification codes by email if your authenticator app is unavailable.",
+        "emailOtpLabel": "Email OTP",
+        "emailSetupHint": "Email delivery requires an active Resend or Gmail account.",
+        "enterRecoveryCodeToast": "Enter a recovery code",
+        "exploreSecurityCenter": "Manage recovery codes, login history, and account policies in Security Center.",
+        "issuerHint": "Scan this QR code with Google Authenticator, 1Password, or Authy, or copy the key manually.",
+        "openSecurityCenter": "Security Center",
+        "otpSentToast": "Verification code sent to {{destination}}",
+        "phoneRequiredToast": "Enter a phone number in international format",
+        "phoneSavedToast": "SMS phone number saved",
+        "primaryBadge": "Primary",
+        "primaryUpdatedToast": "Primary 2FA method updated",
+        "providerNotConfigured": "Provider not configured",
+        "providerReady": "Ready ({{provider}})",
+        "qrCodeAlt": "Authenticator QR code",
+        "reconfigure": "Reconfigure",
+        "recoveryCodeInputLabel": "Recovery code",
+        "recoveryCodeUsedToast": "Recovery code verified and redeemed ({{count}} remaining)",
+        "recoveryCodesDesc": "Single-use reserve codes let you verify sign-ins if your authenticator app, email, or phone is unavailable.",
+        "recoveryCodesSaved": "{{count}} recovery codes active",
+        "recoveryCodesTitle": "Recovery codes",
+        "sendTestCode": "Send OTP",
+        "setPrimary": "Set as primary",
+        "setupAuthenticator": "Set up authenticator",
+        "setupIncomplete": "Setup incomplete",
+        "setupIncompleteDesc": "TOTP toggle is enabled, but no authenticator key or recovery codes are configured yet.",
+        "smsEnabledToast": "SMS OTP enabled",
+        "smsFallbackDesc": "Receive 6-digit verification codes via SMS when your authenticator app is unavailable.",
+        "smsOtpLabel": "SMS OTP",
+        "smsPhoneLabel": "Phone number for SMS codes",
+        "smsSetupHint": "SMS delivery requires a connected Twilio number.",
+        "title": "Two-factor authentication",
+        "totpHint": "Time-based 6-digit codes from Google Authenticator, 1Password, or Authy.",
+        "totpLabel": "TOTP authenticator app",
+        "useRecoveryCodeAction": "Use recovery code",
+        "useRecoveryModalDesc": "Enter one of your saved 10-character recovery codes. Each code can only be used once.",
+        "useRecoveryModalTitle": "Verify with a recovery code",
+        "verifiedAt": "Verified {{date}}",
+        "verifyChannelModalDesc": "Enter the 6-digit verification code sent to {{destination}}.",
+        "verifyEmailModalTitle": "Verify Email OTP",
+        "verifyEmailOtp": "Verify & Enable",
+        "verifyRecoveryAction": "Verify recovery code",
+        "verifySmsModalTitle": "Verify SMS OTP",
+        "verifySmsOtp": "Verify & Enable"
+      },
+      "validation": {
+        "minLength": "At least 8 characters",
+        "mismatch": "Passwords do not match"
+      }
+    },
+    "securityCenter": {
+      "access": {
+        "accountProtectionTitle": "Account protection",
+        "active": "Active",
+        "failedLogins7d": "Failed logins 7d",
+        "ipAllowlistRules": "IP allowlist rules",
+        "lockoutThreshold": "Lockout threshold",
+        "maxAgeDays": "Max age (days)",
+        "minLength": "Minimum length",
+        "notConfigured": "Not configured",
+        "passwordPolicyTitle": "Password policy",
+        "requireNumber": "Require number",
+        "requireSymbol": "Require symbol",
+        "requireUppercase": "Require uppercase",
+        "successfulLogins24h": "Successful logins 24h"
+      },
+      "alerts": {
+        "description": "Real-time threat signals across the platform.",
+        "empty": "No active alerts. Systems nominal.",
+        "title": "Security alerts"
+      },
+      "api": {
+        "apiErrorRate": "API error rate",
+        "apiErrors24h": "API 4xx/5xx 24h",
+        "rateLimitHits24h": "Rate-limit hits 24h",
+        "rateLimitPressure": "Rate-limit pressure",
+        "surfaceHealthDesc": "Rolling 24-hour snapshots across API and webhook surfaces.",
+        "surfaceHealthTitle": "Surface health",
+        "webhookFailureRate": "Webhook failure rate",
+        "webhookFailures24h": "Webhook failures 24h"
+      },
+      "kpis": {
+        "activeSessions": "Active sessions",
+        "auditEvents24h": "Audit events 24h",
+        "countries7d": "Countries 7d",
+        "devices7d": "Devices 7d",
+        "failedLogins24h": "Failed logins 24h",
+        "lockedAccounts": "Locked accounts",
+        "loginIps7d": "Login IPs 7d",
+        "suspiciousEvents24h": "Suspicious events 24h"
+      },
+      "loadError": "Couldn't load the security overview: {{message}}",
+      "no": "No",
+      "posture": {
+        "fair": "FAIR",
+        "strong": "STRONG",
+        "weak": "WEAK"
+      },
+      "priority": {
+        "high": "High",
+        "low": "Low",
+        "medium": "Medium"
+      },
+      "recommendations": {
+        "description": "OWASP Top 10-aligned improvements.",
+        "empty": "All best-practice checks pass.",
+        "title": "Security recommendations"
+      },
+      "refresh": "Refresh",
+      "scoreLabel": "Score",
+      "subtitle": "OWASP-aligned posture, real-time threat detection, and audit trail",
+      "tabs": {
+        "access": "Access",
+        "alerts": "Alerts",
+        "api": "API & Webhooks",
+        "recommendations": "Recommendations",
+        "threats": "Threats",
+        "timeline": "Audit Timeline"
+      },
+      "threats": {
+        "attempts": "attempts",
+        "bruteForceDesc": "IPs with ≥5 failed logins.",
+        "bruteForceEmpty": "No brute-force activity detected.",
+        "bruteForceTitle": "Brute-force IPs (24h)",
+        "deviceEmpty": "No device data yet.",
+        "deviceTitle": "Device tracking",
+        "events": "events",
+        "geoEmpty": "No geo data yet.",
+        "geoTitle": "Geo login distribution",
+        "suspiciousDesc": "IPs seen in security events.",
+        "suspiciousEmpty": "No suspicious IPs.",
+        "suspiciousTitle": "Suspicious IPs (7d)"
+      },
+      "timeline": {
+        "actorPrefix": "actor {{id}}",
+        "description": "Latest security & audit events.",
+        "empty": "No recent events.",
+        "title": "Audit timeline"
+      },
+      "title": "Enterprise Security Center",
+      "unknownError": "unknown error",
+      "yes": "Yes"
+    },
+    "securityIssues": {
+      "applying": "Applying",
+      "applySelected": "Apply selected fixes",
+      "autoRescanLabel": "Re-run scan after applying fixes",
+      "autoRescanOffHint": "Auto re-run is off.",
+      "autoRescanOnHint": "Scan will re-run automatically after applying.",
+      "card": {
+        "evidenceLabel": "Evidence:",
+        "fixAppliedBadge": "Fix applied — awaiting verification",
+        "fixNotDetectedBadge": "Marked fixed — still failing",
+        "fixLabel": "Fix:",
+        "selectAria": "Select {{title}}"
+      },
+      "clear": "Clear",
+      "emptyFiltered": "No findings match the current filters.",
+      "filterAll": "All",
+      "filterAriaLabel": "Filter findings by status",
+      "findingsLabel": "findings",
+      "lastScanned": "Last scanned {{when}}",
+      "surfacesLabel": "surfaces",
+      "loadError": "Could not load scan results. Try re-running the scan.",
+      "rerunScan": "Re-run scan",
+      "runningScan": "Running scan",
+      "scanning": "Scanning",
+      "searchPlaceholder": "Search findings",
+      "selectedCount_one": "{{count}} finding selected",
+      "selectedCount_other": "{{count}} findings selected",
+      "severities": {
+        "critical": "Critical",
+        "high": "High",
+        "info": "Info",
+        "low": "Low",
+        "medium": "Medium"
+      },
+      "statuses": {
+        "action_required": "Action required",
+        "monitor": "Monitor",
+        "passing": "Passing"
+      },
+      "subtitle": "Actionable findings from the latest scan, with live status for every protected surface",
+      "summary": {
+        "atRiskSurfaces": "At-risk surfaces",
+        "protectedSurfaces": "Protected surfaces"
+      },
+      "surfacesCard": {
+        "description": "Current enforcement status of every policy, cron hook, and public endpoint touched by this scan.",
+        "title": "Protected surfaces"
+      },
+      "surfacesStatus": {
+        "degraded": "Degraded",
+        "protected": "Protected",
+        "unprotected": "Unprotected"
+      },
+      "tabs": {
+        "findings": "Findings",
+        "surfaces": "Policies & hooks"
+      },
+      "title": "Security issues",
+      "toasts": {
+        "allClear": "All findings clear.",
+        "findingsNeedAttention_one": "{{count}} finding needs attention.",
+        "findingsNeedAttention_other": "{{count}} findings need attention.",
+        "markedApplied_one": "Marked {{count}} fix as applied",
+        "markedApplied_other": "Marked {{count}} fixes as applied",
+        "noneNeedAttention": "No findings need attention.",
+        "rescanComplete": "Re-scan complete",
+        "scanComplete": "Scan complete",
+        "scanFailed": "Scan failed",
+        "stillNeedAttention_one": "{{count}} finding still needs attention.",
+        "stillNeedAttention_other": "{{count}} findings still need attention."
+      }
+    },
+    "sounds": {
+      "accountSoundAria": "{{name}} sound",
+      "channelSoundAria": "{{channel}} sound",
+      "inbox": {
+        "channelDefaults": "Channel defaults",
+        "chooseWorkspace": "Choose a workspace to set channel sounds.",
+        "connectedAccounts": "Connected accounts",
+        "connectedDescription": "Override one account or inherit its channel sound.",
+        "description": "Rings for new incoming messages. Muted conversations stay silent.",
+        "emptyAccounts": "No connected accounts in this workspace.",
+        "loadError": "Some connected channels could not load. Channel defaults still work.",
+        "loadingChannels": "Loading channels…",
+        "title": "Inbox messages",
+        "toggleAria": "Play inbox message sounds"
+      },
+      "library": {
+        "description": "{{count}} original tones. Preview a sound before choosing it. Your selections are saved in this browser for the current workspace.",
+        "title": "Sound library",
+        "volumeAria": "Notification sound volume",
+        "volumeHint": "Applies to previews, inbox messages, and task reminders in this browser. 0% is silent.",
+        "volumeLabel": "Sound volume",
+        "toneLabel": "Tone"
+      },
+      "previewAria": "Preview {{label}}",
+      "reminderLinkHint": "Reminder times and email delivery: <settingsLink>Task reminder settings</settingsLink>",
+      "reminders": {
+        "description": "Plays while this app is open when a CRM or Project task reminder arrives.",
+        "soundAria": "Task reminder sound",
+        "soundLabel": "Reminder sound",
+        "title": "Task reminders",
+        "toggleAria": "Play task reminder sound"
+      },
+      "subtitle": "Choose a sound for each inbox channel and task reminders",
+      "title": "Notification sounds",
+      "useChannelDefault": "Use {{channel}} default"
+    },
+    "taskReminders": {
+      "subtitle": "Stay on top of due and overdue tasks",
+      "title": "Task reminders"
+    },
+    "workspace": {
+      "activity": {
+        "description": "Events in this workspace.",
+        "empty": "No activity yet.",
+        "loadMore": "Load more",
+        "title": "Activity log"
+      },
+      "danger": {
+        "archiveDescription": "Archived workspaces are hidden from the switcher and read-only for members. You can restore later.",
+        "archivedToast": "Workspace archived",
+        "archiveTitle": "Archive workspace",
+        "confirmDescription": "All data in this workspace will be permanently removed. This cannot be undone.",
+        "confirmTitle": "Delete “{{name}}”?",
+        "deleteDescription": "Permanently deletes this workspace and all its contacts, deals, conversations, messages and files. This cannot be undone.",
+        "deleteDialogAction": "Delete permanently",
+        "deleteForever": "Delete workspace permanently",
+        "deleteTitle": "Delete workspace",
+        "failedToast": "Failed",
+        "newOwnerLabel": "New owner",
+        "ownerOnly": "Only the workspace owner can archive, transfer or delete the workspace.",
+        "restoreDescription": "This workspace is archived. Restore it to bring it back to normal state.",
+        "restoredToast": "Workspace restored",
+        "restoreTitle": "Restore workspace",
+        "selectMember": "Select a member",
+        "transferDescription": "The new owner gets full control. You'll be demoted to admin.",
+        "transferFailed": "Transfer failed",
+        "transferredToast": "Ownership transferred",
+        "transferTitle": "Transfer ownership",
+        "typeConfirmLabel": "Type <code>{{name}}</code> to confirm"
+      },
+      "general": {
+        "avatarUrl": "Avatar URL",
+        "description": "Basic information about this workspace.",
+        "descriptionPlaceholder": "What is this workspace for?",
+        "toasts": {
+          "updated": "Workspace updated",
+          "updateError": "Update failed"
+        }
+      },
+      "invitations": {
+        "description": "Invite team members with a shareable link. Links expire after 14 days.",
+        "empty": "No invitations yet.",
+        "linkCopiedToast": "Link copied"
+      },
+      "loading": "Loading workspace",
+      "memberFallback": "member",
+      "members": {
+        "description": "People with access to this workspace.",
+        "removeAria": "Remove member",
+        "removeDescription": "They will immediately lose access to this workspace.",
+        "removedToast": "Member removed",
+        "removeFailed": "Remove failed",
+        "roleUpdatedToast": "Role updated",
+        "unnamed": "Unnamed",
+        "updateFailed": "Update failed"
+      },
+      "notifications": {
+        "description": "Control what this workspace notifies members about.",
+        "items": {
+          "assignmentsDesc": "Notify me when work is assigned to me.",
+          "assignmentsTitle": "Assignments",
+          "digestDesc": "Summary of workspace activity every Monday.",
+          "digestTitle": "Weekly digest",
+          "mentionsDesc": "Notify me when I'm @mentioned.",
+          "mentionsTitle": "Mentions",
+          "workspaceEnabledDesc": "Master switch for this workspace."
+        },
+        "savedToast": "Notification settings saved",
+        "saveFailed": "Save failed"
+      },
+      "preferences": {
+        "defaultLandingLabel": "Default landing",
+        "density": {
+          "comfortable": "Comfortable",
+          "compact": "Compact"
+        },
+        "densityLabel": "UI density",
+        "description": "Defaults applied to this workspace.",
+        "landing": {
+          "contacts": "Contacts",
+          "dashboard": "Dashboard",
+          "deals": "Deals",
+          "inbox": "Inbox"
+        },
+        "saveButton": "Save preferences",
+        "savedToast": "Preferences saved",
+        "saveFailed": "Save failed",
+        "weekStart": {
+          "monday": "Monday",
+          "sunday": "Sunday"
+        },
+        "weekStartLabel": "Week starts on"
+      },
+      "rolesLegend": {
+        "admin": "Manage workspace settings, members and invitations.",
+        "agent": "Work with data (contacts, deals, conversations).",
+        "owner": "Full control including delete and transfer.",
+        "title": "Permissions",
+        "viewer": "Read-only access.",
+        "you": "you"
+      },
+      "tabs": {
+        "activity": "Activity",
+        "danger": "Danger zone",
+        "general": "General",
+        "invitations": "Invitations",
+        "members": "Members",
+        "notifications": "Notifications",
+        "preferences": "Preferences"
+      },
+      "title": "Workspace"
+    }
+  },
+  "security": {
+    "unavailableSignals": {
+      "description": "Figures that depend on these show 0 because the data was unreadable, not because nothing happened.",
+      "title_one": "{{count}} signal could not be read",
+      "title_other": "{{count}} signals could not be read"
+    }
+  },
+  "securityCenter": {
+    "activity": {
+      "columns": {
+        "event": "Event",
+        "events": "Events",
+        "lastSeen": "Last seen",
+        "notes": "Notes",
+        "when": "When"
+      },
+      "emptyHistory": "No login events yet.",
+      "emptyIp": "No IP data yet.",
+      "historyDesc": "Recent successful and failed sign-in attempts.",
+      "historyTitle": "Login History",
+      "ipDesc": "Unique IPs seen on your account.",
+      "ipTitle": "IP Address History"
+    },
+    "emailVerification": {
+      "description": "Sign-in notifications and password resets are sent to this address.",
+      "noEmail": "No email on file",
+      "resend": "Resend confirmation",
+      "sentToast": "Verification email sent",
+      "title": "Email Verification",
+      "verified": "Verified"
+    },
+    "events": {
+      "failed": "Failed",
+      "locked": "Locked",
+      "logout": "Sign out",
+      "mfaChallenge": "MFA prompt",
+      "mfaFailed": "MFA failed",
+      "mfaSuccess": "MFA success",
+      "passwordReset": "Password reset",
+      "success": "Success"
+    },
+    "lockout": {
+      "failedAttemptsLabel": "Failed attempts:",
+      "goodStanding": "Account is in good standing.",
+      "lockedUntil": "Locked until {{time}}",
+      "title": "Account Lockout"
+    },
+    "notifications": {
+      "description": "You'll be emailed about new sign-ins, changes to 2FA, new tokens, and suspicious activity.",
+      "items": {
+        "failedSignin": "Repeated failed sign-in attempts",
+        "newSignin": "Sign-in from a new device or location",
+        "passwordChanged": "Password or email changed",
+        "recoveryUsed": "Recovery code used",
+        "tokenCreated": "New personal access token created",
+        "twoFaChanged": "2FA enabled or disabled"
+      },
+      "manageChannels": "Manage delivery channels in your <link>profile preferences</link>.",
+      "title": "Security Notifications"
+    },
+    "overview": {
+      "activeSessions": "Active sessions",
+      "failedLogins30d": "Failed logins (30d)",
+      "off": "Off",
+      "on": "On",
+      "securityScore": "Security score",
+      "twoFactorAuth": "Two-factor auth"
+    },
+    "password": {
+      "confirmPassword": "Confirm password",
+      "description": "Use a strong, unique password (12+ chars, mixed case, symbols).",
+      "minLengthToast": "Password must be at least 12 characters",
+      "mismatchToast": "Passwords don't match",
+      "newPassword": "New password",
+      "title": "Password",
+      "updateAction": "Update password",
+      "updatedToast": "Password updated"
+    },
+    "policy": {
+      "absoluteSession": "Absolute session (hours)",
+      "accountLockout": "Account lockout",
+      "description": "Enterprise-wide password, session, and lockout rules enforced on all members.",
+      "disallowCommon": "Disallow common passwords",
+      "historyCount": "Password history remembered",
+      "idleTimeout": "Idle timeout (min)",
+      "lockoutDuration": "Lockout duration (min)",
+      "maxFailedAttempts": "Max failed attempts",
+      "minLength_one": "Minimum length: {{count}}",
+      "minLength_other": "Minimum length: {{count}}",
+      "passwordRequirements": "Password requirements",
+      "require2fa": "Require 2FA for all members",
+      "requireLowercase": "Require lowercase",
+      "requireNumber": "Require number",
+      "requireSymbol": "Require symbol",
+      "requireUppercase": "Require uppercase",
+      "rotationDays": "Rotation (days)",
+      "saveAction": "Save policy",
+      "savedToast": "Password policy saved",
+      "selectOrg": "Select an organization to configure policy.",
+      "sessionLimits": "Session limits",
+      "title": "Organization Security Policy"
+    },
+    "sessions": {
+      "columns": {
+        "device": "Device",
+        "ip": "IP",
+        "lastActive": "Last active",
+        "status": "Status"
+      },
+      "description": "Active sign-ins across devices. Revoke anything you don't recognise.",
+      "empty": "No sessions recorded yet.",
+      "itemLabel": "sessions",
+      "revokedToast_one": "Revoked {{count}} session",
+      "revokedToast_other": "Revoked {{count}} sessions",
+      "signOutOthers": "Sign out other devices",
+      "title": "Sessions & Devices",
+      "unknownDevice": "Unknown"
+    },
+    "statuses": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "subtitle": "Manage account security, sessions, tokens, and enterprise policies",
+    "tabs": {
+      "account": "Account",
+      "activity": "Activity",
+      "alerts": "Alerts",
+      "enterprise": "Enterprise",
+      "policy": "Policy",
+      "sessions": "Sessions",
+      "tokens": "Tokens"
+    },
+    "title": "Security Center",
+    "tokens": {
+      "columns": {
+        "expires": "Expires",
+        "lastUsed": "Last used",
+        "name": "Name",
+        "prefix": "Prefix",
+        "scopes": "Scopes"
+      },
+      "copyNowDesc": "This is the only time you'll see the full token. Store it in a secret manager.",
+      "copyNowTitle": "Copy your token now",
+      "createAction": "Create token",
+      "createTitle": "Create personal access token",
+      "description": "API tokens scoped to your user. Treat them like passwords.",
+      "done": "Done",
+      "empty": "No tokens yet.",
+      "expiresInLabel": "Expires in (days, blank = never)",
+      "namePlaceholder": "CI pipeline",
+      "nameRequiredToast": "Give the token a name",
+      "never": "Never",
+      "newButton": "New token",
+      "revoke": "Revoke",
+      "scopes": {
+        "admin": "admin",
+        "delete": "delete",
+        "read": "read",
+        "write": "write"
+      },
+      "scopesLabel": "Scopes",
+      "title": "Personal Access Tokens",
+      "tokenNameLabel": "Token name"
+    },
+    "twoFa": {
+      "codesRegeneratedToast": "New recovery codes generated",
+      "copiedAllToast": "Copied all codes",
+      "copyAll": "Copy all",
+      "description": "Require a time-based one-time password from an authenticator app on sign-in.",
+      "disable": "Disable",
+      "disableAction": "Disable 2FA",
+      "disableConfirmDesc": "This will remove the requirement to enter a one-time code when signing in.",
+      "disableConfirmTitle": "Disable two-factor authentication?",
+      "enableAction": "Enable 2FA",
+      "enabledToast": "Two-factor authentication enabled",
+      "enter6DigitToast": "Enter the 6-digit code",
+      "newRecoveryCodes": "New recovery codes",
+      "otpLabel": "Enter 6-digit code",
+      "recoveryAlertDesc": "Each code can be used once if you lose access to your authenticator. Store them safely.",
+      "recoveryAlertTitle": "Save your recovery codes",
+      "savedThem": "I've saved them",
+      "secretKeyLabel": "Secret key",
+      "setupDesc": "Scan the QR code in your authenticator app, or enter the secret manually.",
+      "setupTitle": "Set up authenticator",
+      "title": "Two-Factor Authentication",
+      "verifiedAt": "Verified {{time}}",
+      "verifyAndEnable": "Verify & Enable"
+    }
+  },
+  "securitySection": {
+    "activeSessions": {
+      "description": "Sign out of <brand /> on every device where you're currently signed in.",
+      "signingOut": "Signing out",
+      "submit": "Sign out on all devices",
+      "title": "Active sessions"
+    },
+    "autoSignOut": {
+      "ariaLabel": "Auto sign-out delay",
+      "description": "Automatically end your session after a period of inactivity on this device.",
+      "options": {
+        "15m": "15 min",
+        "1h": "1 hour",
+        "30m": "30 min",
+        "4h": "4 hours",
+        "off": "Off"
+      },
+      "title": "Auto sign-out",
+      "trustCheckbox": "Trust this device — never sign out automatically here (private devices only)",
+      "trustedToast": "This device is trusted",
+      "untrustedToast": "This device is no longer trusted"
+    },
+    "changePassword": {
+      "confirmLabel": "Confirm password",
+      "description": "Use at least 8 characters. Passwords are hashed on our servers — we never see the raw value.",
+      "newLabel": "New password",
+      "submit": "Update password",
+      "title": "Change password",
+      "updating": "Updating"
+    },
+    "toasts": {
+      "passwordError": "Could not update password",
+      "passwordUpdated": "Password updated",
+      "signedOutAll": "Signed out on all devices",
+      "signOutError": "Could not sign out everywhere"
+    },
+    "validation": {
+      "minLength": "At least 8 characters",
+      "mismatch": "Passwords do not match"
+    }
+  },
+  "taskReminders": {
+    "deliveryChannels": "Delivery channels",
+    "description": "Get notified before CRM and project tasks assigned to you (or created by you) are due, and when they slip past their due date. Project deadlines alert at 09:00 in the organization timezone. Runs every 5 minutes.",
+    "emailAria": "Email task reminders",
+    "emailDescription": "Sends before and at the due time to your profile email through the task workspace's connected Resend account.",
+    "emailTitle": "Email reminder",
+    "emailUnavailableNotice": "Email reminders need a database update. Other reminder settings can still be saved.",
+    "enableDescription": "Master switch. Turn off to pause all task alerts without losing settings.",
+    "enableTitle": "Enable task reminders",
+    "inAppDescription": "Shows in the bell menu and notifications page.",
+    "inAppTitle": "In-app notification",
+    "lead": {
+      "m0": "At due time",
+      "m10080": "1 week before",
+      "m1440": "1 day before",
+      "m15": "15 minutes before",
+      "m240": "4 hours before",
+      "m2880": "2 days before",
+      "m30": "30 minutes before",
+      "m60": "1 hour before"
+    },
+    "notifyOverdueDescription": "Alerts at 15 min, 1 h, 4 h and 1 day past due (unless you set a repeat interval below).",
+    "notifyOverdueTitle": "Notify when a task is overdue",
+    "overdueTitle": "Overdue alerts",
+    "preview": "Preview",
+    "remindHint": "Pick any combination. Leave empty to skip pre-due reminders.",
+    "remindMeBeforeDue": "Remind me before due",
+    "repeatEveryDescription": "Optional. Minutes between repeated overdue alerts (0 = use defaults above).",
+    "repeatEveryTitle": "Repeat every",
+    "runScan": "Run scan now",
+    "soundAria": "Play task reminder sound",
+    "soundDescription": "Rings when a task reminder arrives while the app is open.",
+    "soundsLinkHint": "Choose and preview a ringtone in <soundsLink>Notification sounds</soundsLink>.",
+    "soundTitle": "Play a reminder sound in this browser",
+    "title": "Task reminders",
+    "toasts": {
+      "deliveryErrors_one": "{{count}} reminder delivery error",
+      "deliveryErrors_other": "{{count}} reminder delivery errors",
+      "runFailed": "Run failed",
+      "saved": "Task reminders saved",
+      "saveError": "Could not save",
+      "scanComplete": "Scanned {{crm}} CRM and {{project}} project tasks · {{alerts}} app alerts · {{emails}} emails sent",
+      "scanCompleteSkipped": "Scanned {{crm}} CRM and {{project}} project tasks · {{alerts}} app alerts · {{emails}} emails sent · {{skipped}} emails skipped"
+    }
+  },
+  "team": {
+    "actions": {
+      "bulkImport": "Bulk import",
+      "invite": "Invite"
+    },
+    "activity": {
+      "desc": "Team events, updated live.",
+      "empty": "No activity yet.",
+      "fullAuditLog": "Full audit log →",
+      "loadMore": "Load more",
+      "title": "Activity timeline"
+    },
+    "auditLog": {
+      "actions": {
+        "accepted": "Accepted",
+        "deleted": "Deleted",
+        "expired": "Expired",
+        "invite": "Invite",
+        "resent": "Resent",
+        "revoked": "Revoked",
+        "sent": "Sent"
+      },
+      "allEvents": "All events",
+      "byActor": "by {{actor}}",
+      "desc": "Every invite sent, resent, accepted, revoked, or expired — with timestamps and who acted.",
+      "empty": "No invitation events yet.",
+      "filterPlaceholder": "Filter by email or actor",
+      "systemActor": "System",
+      "title": "Invitation audit log"
+    },
+    "autoInvite": {
+      "activateAria": "Activate rule",
+      "addedAt": "Added {{date}}",
+      "addRule": "Add rule",
+      "banner": "When someone signs up or signs in with a <b>verified</b> email on an approved domain, they're automatically added to this workspace with the role you set. Unverified emails are ignored.",
+      "confirmDelete": {
+        "description": "New users with an @{{domain}} email will no longer be auto-added. Existing members are not affected.",
+        "title": "Remove auto-invite rule?"
+      },
+      "deleteAria": "Delete rule",
+      "domainLabel": "Domain",
+      "domainPlaceholder": "company.com",
+      "empty": "No auto-invite rules yet.",
+      "loading": "Loading rules",
+      "pauseAria": "Pause rule",
+      "pausedBadge": "Paused",
+      "roleLabel": "Role",
+      "toasts": {
+        "added": "Anyone with @{{domain}} will auto-join as {{role}}",
+        "duplicateDomain": "That domain already has a rule",
+        "invalidDomain": "Enter a valid domain, e.g. company.com",
+        "noRole": "No assignable role is available",
+        "removed": "Rule removed"
+      }
+    },
+    "bulkInvite": {
+      "chooseCsv": "Choose CSV",
+      "clear": "Clear",
+      "csvFileLabel": "CSV file",
+      "defaultRoleLabel": "Default role",
+      "downloadTemplate": "Download template",
+      "formatHint": "Format: <code>email,role</code> — one per line. Role is optional; falls back to the default. Role may be any available system or custom role key/name.",
+      "pill": {
+        "failed": "Failed",
+        "invalid": "Invalid",
+        "pending": "Pending",
+        "sending": "Sending",
+        "sent": "Sent",
+        "skipped": "Skipped"
+      },
+      "removeRowAria": "Remove row",
+      "retryFailed": "Retry failed",
+      "rowMessages": {
+        "alreadyMember": "Already invited or a member",
+        "duplicateInFile": "Duplicate in file",
+        "failed": "Failed to send",
+        "invalidEmail": "Invalid email",
+        "sent": "Invitation sent"
+      },
+      "sendCount_one": "Send {{count}} invitation",
+      "sendCount_other": "Send {{count}} invitations",
+      "sendZero": "Send invitations",
+      "stats": {
+        "failed_one": "{{count}} failed",
+        "failed_other": "{{count}} failed",
+        "invalid_one": "{{count}} invalid",
+        "invalid_other": "{{count}} invalid",
+        "pending_one": "{{count}} pending",
+        "pending_other": "{{count}} pending",
+        "sent_one": "{{count}} sent",
+        "sent_other": "{{count}} sent",
+        "skipped_one": "{{count}} skipped",
+        "skipped_other": "{{count}} skipped",
+        "total_one": "{{count}} total",
+        "total_other": "{{count}} total"
+      },
+      "table": {
+        "detail": "Detail",
+        "email": "Email",
+        "role": "Role",
+        "status": "Status"
+      },
+      "title": "Bulk invite from CSV",
+      "toasts": {
+        "emptyCsv": "No rows found in CSV",
+        "fileTooLarge": "File too large — 1MB maximum",
+        "finished": "Bulk invite finished",
+        "noPermission": "You don't have permission to invite members",
+        "noRole": "No assignable role is available"
+      }
+    },
+    "directory": {
+      "columns": {
+        "email": "Email",
+        "lastActive": "Last active",
+        "member": "Member",
+        "role": "Role",
+        "status": "Status"
+      },
+      "filterActive": "Active",
+      "filterAll": "All members",
+      "filterOnline_one": "Online now ({{count}})",
+      "filterOnline_other": "Online now ({{count}})",
+      "filterSuspended": "Suspended",
+      "noMatches": "No matches.",
+      "searchPlaceholder": "Search by name, email or role",
+      "filters": "Filters",
+      "clearFilters": "Clear filters"
+    },
+    "invitations": {
+      "cancelFailed": "Cancel failed",
+      "cancelledToast": "Invitation cancelled",
+      "copiedToast": "Invite link copied",
+      "copyFailedToast": "Could not copy link",
+      "copyLink": "Copy link",
+      "emptyHistory": "Nothing here yet.",
+      "emptyPending": "No pending invitations.",
+      "historyDesc": "Accepted, revoked and expired invitations.",
+      "historyTitle": "History",
+      "pendingDesc": "Invitations waiting for someone to accept.",
+      "pendingTitle_one": "Pending ({{count}})",
+      "pendingTitle_other": "Pending ({{count}})",
+      "regenerateFailed": "Could not regenerate invite link",
+      "regenerateLink": "Regenerate link",
+      "roleExpires": "{{role}} · expires {{date}}",
+      "status": {
+        "accepted": "accepted",
+        "expired": "expired",
+        "pending": "pending",
+        "revoked": "revoked"
+      },
+      "statusWithTime": "{{status}} {{time}}"
+    },
+    "inviteDialog": {
+      "createdToast": "Invitation created — link copied to clipboard",
+      "emailLabel": "Email",
+      "emailPlaceholder": "teammate@company.com",
+      "expiryHint": "Invitation links expire after 14 days. Share the copied link by email or chat.",
+      "noPermission": "You don't have permission to invite members",
+      "noRole": "No assignable role is available",
+      "roleLabel": "Role",
+      "sendFailed": "Could not send invitation",
+      "submit": "Send invitation",
+      "title": "Invite a teammate"
+    },
+    "loading": "Loading team",
+    "member": {
+      "actionFailed": "Action failed",
+      "actionsAria": "Member actions",
+      "confirmReactivateDesc": "They will regain access with their existing role.",
+      "confirmReactivateTitle": "Reactivate member?",
+      "confirmRemoveDesc": "They will immediately lose access to this workspace.",
+      "confirmRemoveTitle": "Remove {{name}}?",
+      "confirmSuspendDesc": "They will lose access to workspace data until reactivated. Their role and history are preserved.",
+      "confirmSuspendTitle": "Suspend member?",
+      "confirmTransferDesc": "You will be demoted to admin. This cannot be undone by you afterwards.",
+      "confirmTransferTitle": "Transfer workspace ownership?",
+      "reactivate": "Reactivate",
+      "reactivatedToast": "Member reactivated",
+      "removedToast": "Member removed",
+      "removeFromWorkspace": "Remove from workspace",
+      "roleUpdatedToast": "Role updated",
+      "suspendAccess": "Suspend access",
+      "suspendedToast": "Member suspended",
+      "thisMember": "this member",
+      "transferOwnership": "Transfer ownership",
+      "transferredToast": "Ownership transferred",
+      "unnamed": "Unnamed",
+      "updateFailed": "Update failed"
+    },
+    "never": "Never",
+    "roleSelect": {
+      "custom": "Custom",
+      "loading": "Loading roles…",
+      "placeholder": "Select role",
+      "system": "System"
+    },
+    "status": {
+      "offline": "offline",
+      "online": "online",
+      "suspended": "suspended"
+    },
+    "subtitle_one": "{{count}} member · {{workspace}}",
+    "subtitle_other": "{{count}} members · {{workspace}}",
+    "tabs": {
+      "activity": "Activity",
+      "autoInvite": "Auto-invite",
+      "directory": "Directory",
+      "invitations": "Invitations",
+      "inviteLog": "Invite log"
+    },
+    "title": "Team"
+  },
+  "themes": {
+    "actions": {
+      "activate": "Activate",
+      "browseThemes": "Browse Themes",
+      "deactivateTitle": "Deactivate — back to default look",
+      "deleteTitle": "Delete theme",
+      "newTheme": "New theme",
+      "reactivate": "Re-activate",
+      "saveTheme": "Save theme",
+      "useDefaultLook": "Use default look instead"
+    },
+    "badges": {
+      "editing": "Editing",
+      "live": "Live",
+      "unsaved": "Unsaved changes"
+    },
+    "brandColors": {
+      "accentAria": "Accent {{label}}",
+      "accessibleAlternatives": "Accessible alternatives in your hue",
+      "accessiblePresets": "Accessible presets",
+      "brandAccentDesc": "One accent color applied to highlights, commerce, Social Studio, and Digital Cards.",
+      "brandAccentTitle": "Brand accent",
+      "brandColorDesc": "The primary color for buttons, navigation, and theme gradients.",
+      "brandColorTitle": "Brand color",
+      "contrastPass": "Contrast passes WCAG AA",
+      "contrastTight": "Usable, but contrast is tight",
+      "contrastUnsafe": "Accessible variants will be applied",
+      "preview": "Preview",
+      "primaryColorLabel": "Primary color",
+      "wcagVerified": "WCAG AA verified"
+    },
+    "deleteConfirm": {
+      "confirm": "Delete theme",
+      "description": "\"{{name}}\" will be permanently deleted. This can't be undone.",
+      "title": "Delete this theme?"
+    },
+    "discardConfirm": {
+      "confirm": "Discard changes",
+      "newThemeDesc": "\"{{name}}\" has edits that haven't been saved. Starting a new theme will discard them.",
+      "switchDesc": "\"{{name}}\" has edits that haven't been saved. Switching now will discard them.",
+      "title": "Discard unsaved changes?"
+    },
+    "editor": {
+      "descriptionPlaceholder": "Description (optional)",
+      "editingExisting": "Editing theme",
+      "editingNew": "Editing new theme (not saved yet)",
+      "namePlaceholder": "Theme name",
+      "livePreview": "Live preview",
+      "back": "All themes",
+      "saveAndActivate": "Save & activate",
+      "notFound": "This theme doesn't exist or was deleted.",
+      "previewTitle": "Preview",
+      "leaveConfirm": "You have unsaved changes. Leave without saving?",
+      "preview": {
+        "dashboard": "Dashboard",
+        "inbox": "Inbox",
+        "contacts": "Contacts",
+        "cardTitle": "Revenue this month",
+        "cardBody": "12 new leads today",
+        "badge": "New",
+        "primary": "Primary button",
+        "secondary": "Secondary",
+        "search": "Search…"
+      }
+    },
+    "email": {
+      "description": "Applied to automated emails sent from your connected email account: booking notices, task reminders, workflow and invoice emails.",
+      "emailLogo": "Email logo",
+      "footerLabel": "Email footer",
+      "fromName": "From name",
+      "fromNamePlaceholder": "Acme Team",
+      "headerColor": "Email header color",
+      "primaryColor": "Email primary color",
+      "title": "Email branding"
+    },
+    "groups": {
+      "brandTouchpoints": "Brand touchpoints",
+      "visualDesign": "Visual design"
+    },
+    "identity": {
+      "brandName": "Brand name",
+      "brandNamePlaceholder": "Acme Inc",
+      "description": "Logo, favicon, and brand name for this workspace.",
+      "favicon": "Favicon",
+      "faviconHint": "Square PNG, SVG or ICO",
+      "logoDark": "Logo (dark)",
+      "logoLight": "Logo (light)",
+      "metaDescription": "Meta description",
+      "metaTitle": "Meta title",
+      "metaTitlePlaceholder": "Acme — Customer Platform",
+      "supportEmail": "Support email",
+      "supportUrl": "Support URL",
+      "title": "Brand identity"
+    },
+    "layout": {
+      "borderRadius": "Border radius",
+      "dashboardAccent": "Dashboard accent",
+      "dashboardBackground": "Dashboard background",
+      "dashboardTitle": "Dashboard theme",
+      "iconsRadiusTitle": "Icons & radius",
+      "iconStrokeWidth": "Icon stroke width",
+      "iconStyleLabel": "Icon style",
+      "iconStyles": {
+        "duotone": "Duotone",
+        "outline": "Outline",
+        "solid": "Solid"
+      },
+      "sidebarAccent": "Sidebar accent",
+      "sidebarBackground": "Sidebar background",
+      "sidebarBorder": "Sidebar border",
+      "sidebarForeground": "Sidebar foreground",
+      "sidebarTitle": "Sidebar theme"
+    },
+    "liveRightNow": "Live right now: <name>{{name}}</name>. You're editing a different theme — nothing changes for visitors until you hit Activate.",
+    "loader": {
+      "imageUrl": "Loader image URL (for custom / logo)",
+      "styleLabel": "Loader style",
+      "styles": {
+        "bar": "Progress bar",
+        "custom": "Custom image",
+        "dots": "Dots",
+        "logo": "Animated logo",
+        "spinner": "Spinner"
+      },
+      "title": "Loader"
+    },
+    "login": {
+      "backgroundUrl": "Background image URL",
+      "headline": "Headline",
+      "headlinePlaceholder": "Welcome back to Acme",
+      "layoutLabel": "Layout",
+      "layouts": {
+        "centered": "Centered card",
+        "minimal": "Minimal",
+        "split": "Split screen"
+      },
+      "subheadline": "Subheadline",
+      "title": "Login page"
+    },
+    "marketplace": {
+      "description": "Shared, ready-made themes anyone can activate. To customize one, create your own theme instead — editing here isn't possible since these are shared with every workspace that installs them.",
+      "empty": "No themes available yet.",
+      "title": "Theme Marketplace"
+    },
+    "modes": {
+      "darkAccent": "Dark accent",
+      "darkBackground": "Dark background",
+      "darkPrimary": "Dark primary",
+      "defaultColorMode": "Default color mode",
+      "description": "Default mode and dark-mode color overrides for this theme.",
+      "followSystem": "Follow system",
+      "title": "Dark & light"
+    },
+    "myThemes": {
+      "description": "Create as many as you like — only one is ever live at a time.",
+      "empty": "No themes yet — editing a new one below.",
+      "title": "My themes"
+    },
+    "newThemeDefaultName": "New theme",
+    "otherColors": {
+      "appBorder": "App border",
+      "background": "Background",
+      "description": "Optional overrides. Leave blank to use the default look.",
+      "secondary": "Secondary",
+      "text": "Text",
+      "title": "Other colors"
+    },
+    "sections": {
+      "brandColors": "Brand colors",
+      "email": "Email",
+      "identity": "Identity & logos",
+      "layout": "Layout",
+      "login": "Login page",
+      "modes": "Default mode",
+      "otherColors": "Other colors",
+      "typography": "Typography",
+      "colors": "Colors & mode",
+      "areas": "App areas"
+    },
+    "socialHandles": {
+      "description": "Public footer links and default Social Studio accounts.",
+      "facebookPage": "Facebook Page",
+      "title": "Social handles",
+      "website": "Website"
+    },
+    "themeFallback": "Theme",
+    "thisTheme": "This theme",
+    "toasts": {
+      "activatedLive": "\"{{name}}\" is now live",
+      "activateFailed": "Could not activate this theme",
+      "deactivateBeforeDelete": "Deactivate this theme before deleting it",
+      "deleted": "Theme deleted",
+      "deleteFailed": "Could not delete this theme",
+      "marketplaceActivated": "Theme activated",
+      "marketplaceActivateFailed": "Activation failed",
+      "resetFailed": "Could not reset the theme",
+      "resetSuccess": "Back to the plain default look",
+      "saved": "\"{{name}}\" saved",
+      "saveFailed": "Could not save this theme"
+    },
+    "typography": {
+      "baseFontSize": "Base font size",
+      "description": "Pick from the Google Fonts library for each role.",
+      "headingHint": "Page titles and section headings.",
+      "headingLabel": "Heading font",
+      "monoHint": "Code blocks and technical fields.",
+      "monoLabel": "Mono font",
+      "sansHint": "Body text across the app.",
+      "sansLabel": "Sans font",
+      "title": "Fonts"
+    },
+    "untitled": "Untitled theme",
+    "brandPage": {
+      "title": "Brand",
+      "subtitle": "Your workspace name, logos, support details, login page, and emails.",
+      "appliesTo": "Your brand applies to the whole workspace and stays the same whichever theme is live.",
+      "publish": "Save & publish",
+      "published": "Brand published"
+    },
+    "themesPage": {
+      "title": "Themes",
+      "subtitle": "Colors, typography, layout, and light or dark mode."
+    },
+    "gallery": {
+      "myThemes": "My themes",
+      "myThemesHint": "One theme is live at a time. When no custom theme is live, the Default theme applies.",
+      "defaultName": "Default",
+      "defaultDescription": "The built-in look. Always available. Duplicate it to customize.",
+      "locked": "Built-in theme: it can't be edited or deleted",
+      "newTheme": "New theme",
+      "newThemeHint": "Starts from the Default look",
+      "browse": "Browse themes",
+      "browseHint": "Installing a theme adds an editable copy to My themes.",
+      "install": "Install",
+      "installed": "{{name}} added to My themes",
+      "installFailed": "Couldn't install the theme",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "copyName": "Copy of {{name}}",
+      "deleteLiveDescription": "\"{{name}}\" is live. Deleting it switches the workspace back to the Default theme. This can't be undone.",
+      "alreadyInstalled": "Installed",
+      "allTags": "All",
+      "filterByTag": "Filter themes by tag"
+    },
+    "colors": {
+      "modeTitle": "Mode",
+      "modeDescription": "The mode new users start in. Everyone can still switch light or dark from the top bar.",
+      "editing": "Edit colors for",
+      "light": "Light",
+      "dark": "Dark",
+      "darkHint": "Empty fields use the built-in dark palette. Primary and accent fall back to the light ones.",
+      "brandTitle": "Brand colors (dark)",
+      "primary": "Primary",
+      "primaryHint": "Buttons, links and active states.",
+      "accent": "Accent",
+      "accentHint": "Highlights, badges, commerce and Digital Cards.",
+      "surfacesTitle": "Surfaces",
+      "surfacesDescription": "The page itself: background, text, lines and secondary areas. Empty uses the default.",
+      "backgroundHint": "Behind everything on the page.",
+      "textHint": "Body text. Empty: picked automatically to read on the background.",
+      "borderHint": "Lines, inputs and dividers.",
+      "secondaryHint": "Secondary buttons, chips and muted areas."
+    },
+    "areas": {
+      "lightHint": "Empty fields keep the default look for that area.",
+      "darkHint": "Empty: the light color is kept only if it is already dark; otherwise the built-in dark palette applies.",
+      "headerTitle": "Header",
+      "headerDescription": "The top bar with search, notifications and your account.",
+      "background": "Background",
+      "textIcons": "Text and icons",
+      "bottomBorder": "Bottom border",
+      "contentTitle": "Content area",
+      "contentDescription": "Cards on every page, and the dashboard.",
+      "cardBackground": "Card background",
+      "shapeTitle": "Shape",
+      "shapeDescription": "Corner roundness and icon line weight, for both modes."
+    },
+    "design": {
+      "menuLabel": "Visual design sections",
+      "default": "Default",
+      "auto": "Auto",
+      "reset": "Reset",
+      "groups": {
+        "mode": "Mode",
+        "colors": "Colors",
+        "typography": "Typography",
+        "components": "Components",
+        "surfaces": "Surfaces",
+        "utilities": "Utilities"
+      },
+      "sections": {
+        "palette": {
+          "title": "Brand palette",
+          "summary": "Primary · secondary · accent · presets"
+        },
+        "text": {
+          "title": "Text",
+          "summary": "Body and secondary text",
+          "description": "Text colours used across the whole app."
+        },
+        "borders": {
+          "title": "Borders",
+          "summary": "App and secondary borders",
+          "description": "Lines around inputs, cards and dividers."
+        },
+        "background": {
+          "title": "Background",
+          "summary": "Page background colour",
+          "description": "The colour behind every page. For gradients, patterns or images, use Surfaces → Main content."
+        },
+        "body": {
+          "title": "Body",
+          "summary": "Family · weight · sizes · spacing",
+          "description": "Text in paragraphs, tables, forms and menus."
+        },
+        "heading": {
+          "title": "Headings",
+          "summary": "Family · weight · sizes · spacing",
+          "description": "Page, section and card titles. Large = page titles, base = section and card titles, small = minor headings."
+        },
+        "mono": {
+          "title": "Mono",
+          "summary": "Code, IDs and numbers",
+          "description": "Code snippets, keys and IDs."
+        },
+        "links": {
+          "title": "Links",
+          "summary": "Colour · hover · weight · underline",
+          "description": "Text links inside page content."
+        },
+        "sidebar": {
+          "title": "Sidebar",
+          "summary": "Background · text · states · border"
+        },
+        "header": {
+          "title": "Header",
+          "summary": "Background · text · states · border"
+        },
+        "content": {
+          "title": "Content",
+          "summary": "Flat · gradient · pattern · image",
+          "description": "The area every page is drawn on."
+        },
+        "footer": {
+          "title": "Footer",
+          "summary": "Background · text · links · border"
+        },
+        "announcement": {
+          "title": "Announcement",
+          "summary": "Background · icon · text · CTA · dismiss",
+          "description": "Broadcast and notice banners at the top of the workspace."
+        },
+        "cards": {
+          "title": "Cards",
+          "summary": "Background and border",
+          "description": "Cards on every page. Keep them readable on rich backgrounds."
+        },
+        "buttons": {
+          "title": "Buttons",
+          "summary": "Primary · secondary · sizing · shape",
+          "description": "Primary and secondary button colours, spacing, typography and shape."
+        },
+        "dropdowns": {
+          "title": "Dropdowns",
+          "summary": "Menu panel · item hover · radius",
+          "description": "Floating menus, popovers and menu rows."
+        },
+        "selects": {
+          "title": "Selects",
+          "summary": "Trigger · border · states · sizing",
+          "description": "Select and combobox triggers across forms and toolbars."
+        },
+        "inbox": {
+          "title": "Chat & receipts",
+          "summary": "Outgoing bubbles · seen/unseen ticks",
+          "description": "Customize outgoing chat bubble colours and seen/unseen checkmarks."
+        },
+        "radius": {
+          "title": "Radius",
+          "summary": "Base radius and shared control roundness",
+          "description": "Empty uses the base radius. Cards, buttons, tabs, dropdowns and selects manage radius under Components."
+        },
+        "shadows": {
+          "title": "Shadows",
+          "summary": "Depth for inputs, text areas and badges",
+          "description": "Cards, buttons, tabs, dropdowns and selects manage shadows under Components."
+        },
+        "overlays": {
+          "title": "Overlays",
+          "summary": "Dialog · drawer · toast"
+        },
+        "tabs": {
+          "title": "Tabs",
+          "summary": "List and item styling",
+          "description": "Tab lists on every page."
+        },
+        "behaviour": {
+          "title": "Focus & motion",
+          "summary": "Focus ring · motion · density · scrollbar"
+        },
+        "extras": {
+          "title": "Tooltips & tables",
+          "summary": "Tooltip and table rows"
+        },
+        "contrast": {
+          "title": "Contrast check",
+          "summary": "WCAG check of every text colour"
+        },
+        "general": {
+          "title": "General",
+          "summary": "Name, description, status, import and export"
+        },
+        "preview": {
+          "title": "Preview",
+          "summary": "The finished theme in light and dark"
+        }
+      },
+      "modeBar": {
+        "editing": "Editing",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System",
+        "lightHint": "Values for light mode. Empty fields keep the default look.",
+        "darkHint": "Values for dark mode. Empty: sizes, fonts and brand colours follow light; other colours use the built-in dark palette.",
+        "systemHint": "System follows each person's device. This device is in {{mode}} mode, so you are editing those values."
+      },
+      "colors": {
+        "presetsTitle": "Palette presets",
+        "presetsHint": "One click sets primary, secondary, accent, muted and highlight for this mode.",
+        "paletteTitle": "Palette",
+        "paletteHint": "Used by every component in the app.",
+        "primary": "Primary",
+        "primaryHint": "Buttons, links and active states.",
+        "accent": "Accent",
+        "accentHint": "Highlights, badges and focus.",
+        "secondary": "Secondary",
+        "secondaryHint": "Secondary buttons and chips.",
+        "muted": "Muted",
+        "mutedHint": "Quiet fills: hover rows, empty states.",
+        "highlight": "Highlight",
+        "highlightHint": "Selected text and marked search matches.",
+        "accessible": "Accessible text",
+        "accessibleHint": "If body text fails WCAG AA on the background, a readable colour is used instead.",
+        "text": "Body text",
+        "textHint": "Paragraphs, labels and table text.",
+        "textMuted": "Secondary text",
+        "textMutedHint": "Descriptions, hints and timestamps.",
+        "contrastPass": "Body text on the background passes WCAG AA.",
+        "contrastFail": "Body text on the background fails WCAG AA (4.5 : 1). Pick a stronger colour or turn on Accessible text.",
+        "border": "App border",
+        "borderHint": "Inputs, cards and controls.",
+        "borderSecondary": "Secondary border",
+        "borderSecondaryHint": "Hairline dividers inside panels.",
+        "background": "Background",
+        "backgroundHint": "Empty uses the default."
+      },
+      "palettes": {
+        "ocean": "Ocean",
+        "forest": "Forest",
+        "sunset": "Sunset",
+        "grape": "Grape",
+        "graphite": "Graphite",
+        "teal": "Teal"
+      },
+      "font": {
+        "family": "Font family and weight",
+        "sizeSm": "Small size",
+        "sizeBase": "Base size",
+        "sizeLg": "Large size",
+        "sizeUpper": "Uppercase label size",
+        "letterSpacing": "Letter spacing",
+        "lineHeight": "Line height"
+      },
+      "link": {
+        "color": "Colour",
+        "hoverColor": "Hover colour",
+        "size": "Size",
+        "transform": "Text transform",
+        "letterSpacing": "Letter spacing",
+        "underline": "Underline",
+        "family": "Font family and weight",
+        "transforms": {
+          "none": "None",
+          "uppercase": "UPPERCASE",
+          "lowercase": "lowercase",
+          "capitalize": "Capitalize"
+        },
+        "underlines": {
+          "always": "Always",
+          "hover": "On hover",
+          "none": "Never"
+        }
+      },
+      "area": {
+        "backgroundTitle": "Background",
+        "backgroundHint": "Flat colour, gradient, animated gradient, pattern or image. Text turns readable automatically unless you set it.",
+        "textTitle": "Text and icons",
+        "text": "Text",
+        "textHint": "Empty: picked to read on the background.",
+        "icon": "Icons",
+        "accent": "Accent",
+        "accentHint": "Active item colour when no active colours are set.",
+        "statesTitle": "Hover and active",
+        "statesHint_sidebar": "Navigation items when pointed at and when selected.",
+        "statesHint_header": "Header buttons when pointed at and when open.",
+        "hoverBg": "Hover background",
+        "hoverText": "Hover text",
+        "activeBg": "Active background",
+        "activeText": "Active text",
+        "borderTitle": "Border",
+        "borderSide": "Side border colour",
+        "borderBottom": "Bottom border colour",
+        "borderTop": "Top border colour",
+        "borderWidth": "Border width",
+        "sizeTitle": "Width",
+        "sidebarWidth": "Sidebar width",
+        "sidebarWidthHint": "Default expanded width on desktop (200px–480px). Users can also drag the sidebar edge to resize.",
+        "buttonsTitle": "Buttons",
+        "buttonsHint": "Buttons and icon buttons inside this area.",
+        "buttonBg": "Button background",
+        "buttonText": "Button text",
+        "buttonHoverBg": "Button hover background",
+        "buttonHoverText": "Button hover text"
+      },
+      "announcement": {
+        "textIconTitle": "Text and icon",
+        "textIconHint": "Title, message text, icon colour and optional icon badge.",
+        "titleText": "Title colour",
+        "bodyText": "Body text",
+        "iconBg": "Icon badge background",
+        "ctaTitle": "Action link & button",
+        "ctaHint": "Style the call-to-action as a link, button or pill, and customise its colours.",
+        "ctaStyle": "Action style",
+        "ctaStyles": {
+          "auto": "Follow announcement setting",
+          "link": "Text link",
+          "button": "Button",
+          "pill": "Pill button"
+        },
+        "linkColor": "Link colour",
+        "linkHoverColor": "Link hover colour",
+        "dismissTitle": "Dismiss button",
+        "dismissColor": "Close icon colour",
+        "dismissHoverBg": "Close hover background",
+        "dismissHoverColor": "Close hover icon colour",
+        "shapeTitle": "Border & spacing",
+        "paddingX": "Horizontal padding",
+        "paddingY": "Vertical padding"
+      },
+      "bg": {
+        "types": {
+          "flat": "Flat",
+          "gradient": "Gradient",
+          "animated": "Animated",
+          "pattern": "Pattern",
+          "image": "Image"
+        },
+        "color": "Colour",
+        "stop": "Colour {{n}}",
+        "kind": "Shape",
+        "linear": "Linear",
+        "radial": "Radial",
+        "angle": "Angle",
+        "speed": "Cycle length",
+        "reducedMotion": "Animation stops for people who turn on reduced motion.",
+        "patterns": {
+          "dots": "Dots",
+          "grid": "Grid",
+          "diagonal": "Diagonal",
+          "cross": "Cross",
+          "waves": "Waves",
+          "checker": "Checker",
+          "zigzag": "Zigzag",
+          "triangles": "Triangles",
+          "circles": "Circles",
+          "plus": "Plus",
+          "lines": "Lines",
+          "hexagons": "Hexagons"
+        },
+        "baseColor": "Base colour",
+        "patternColor": "Pattern colour",
+        "scale": "Tile size",
+        "opacity": "Pattern strength",
+        "uploadPattern": "Or upload a pattern tile",
+        "uploadHint": "PNG, JPG, WEBP or SVG, up to 5 MB.",
+        "images": {
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "ocean": "Ocean",
+          "peaks": "Peaks",
+          "mesh": "Mesh",
+          "midnight": "Midnight"
+        },
+        "uploadImage": "Or upload an image",
+        "fit": "Fit",
+        "fits": {
+          "cover": "Cover",
+          "contain": "Contain",
+          "repeat": "Repeat"
+        },
+        "blendTitle": "Colour blend (optional)",
+        "blendHint": "A colour wash over the pattern or image, so text stays readable.",
+        "blendColor": "Blend colour",
+        "blendOpacity": "Blend strength",
+        "blendMode": "Blend mode"
+      },
+      "shadows": {
+        "none": "None",
+        "xs": "Extra small",
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large",
+        "xl": "Extra large"
+      },
+      "overlay": {
+        "background": "Background",
+        "text": "Text",
+        "borderColor": "Border colour",
+        "borderWidth": "Border width",
+        "radius": "Corner radius",
+        "shadow": "Shadow",
+        "backdropColor": "Backdrop colour",
+        "backdropOpacity": "Backdrop dim",
+        "backdropBlur": "Backdrop blur"
+      },
+      "utilities": {
+        "cardBackground": "Card background",
+        "cardBorder": "Card border",
+        "cardBorderWidth": "Card border width",
+        "shapeDepthTitle": "Shape & depth",
+        "cornerRadius": "Corner radius",
+        "shadow": "Shadow",
+        "radiusBase": "Base radius",
+        "components": {
+          "button": "Buttons",
+          "input": "Inputs",
+          "select": "Selects",
+          "textarea": "Text areas",
+          "card": "Cards",
+          "dropdown": "Dropdowns and popovers",
+          "tabs": "Tab lists",
+          "badge": "Badges"
+        },
+        "dialogTitle": "Modal and dialog",
+        "dialogHint": "Pop-up windows and confirmations.",
+        "drawerTitle": "Drawer and side panel",
+        "drawerHint": "Panels that slide in from the side or bottom.",
+        "toastTitle": "Toast notifications",
+        "toastHint": "Short messages in the corner.",
+        "toastSuccess": "Success colour",
+        "toastError": "Error colour",
+        "toastWarning": "Warning colour",
+        "toastInfo": "Info colour",
+        "focusTitle": "Focus ring",
+        "focusHint": "The outline keyboard users see on the focused control.",
+        "focusColor": "Colour",
+        "focusWidth": "Width",
+        "focusOffset": "Offset",
+        "motionTitle": "Motion and density",
+        "motionSpeed": "Animation speed",
+        "speeds": {
+          "fast": "Fast",
+          "normal": "Normal",
+          "slow": "Slow",
+          "none": "Off"
+        },
+        "density": "Density",
+        "densities": {
+          "compact": "Compact",
+          "comfortable": "Comfortable",
+          "spacious": "Spacious"
+        },
+        "disabledOpacity": "Disabled opacity",
+        "scrollbarTitle": "Scrollbar and icons",
+        "scrollbarWidth": "Scrollbar",
+        "scrollbars": {
+          "auto": "Default",
+          "thin": "Thin",
+          "none": "Hidden"
+        },
+        "scrollbarColor": "Scrollbar colour",
+        "iconStroke": "Icon line weight",
+        "tooltipTitle": "Tooltips",
+        "tooltipBg": "Background",
+        "tooltipText": "Text",
+        "tooltipRadius": "Corner radius",
+        "tableTitle": "Table rows",
+        "tableHover": "Hover row",
+        "tableStripe": "Striped rows"
+      },
+      "buttons": {
+        "primaryTitle": "Primary button",
+        "primaryBg": "Background",
+        "primaryText": "Text",
+        "primaryHoverBg": "Hover background",
+        "secondaryTitle": "Secondary button",
+        "secondaryBg": "Background",
+        "secondaryText": "Text",
+        "secondaryBorder": "Border colour",
+        "secondaryHoverBg": "Hover background",
+        "lightTitle": "Light & outline button",
+        "lightBg": "Background",
+        "lightText": "Text",
+        "lightBorder": "Border colour",
+        "lightHoverBg": "Hover background",
+        "ghostTitle": "Ghost button",
+        "ghostText": "Text",
+        "ghostHoverBg": "Hover background",
+        "ghostHoverText": "Hover text",
+        "dangerTitle": "Danger button",
+        "dangerBg": "Background",
+        "dangerText": "Text",
+        "dangerHoverBg": "Hover background",
+        "sizingTitle": "Shared shape & defaults",
+        "sizingHint": "Shared font weight, border, default radius and shadow across text buttons.",
+        "height": "Height",
+        "paddingX": "Horizontal padding",
+        "fontSize": "Font size",
+        "fontWeight": "Font weight",
+        "borderWidth": "Border width",
+        "radius": "Corner radius",
+        "iconRadius": "Icon corner radius",
+        "shadow": "Shadow",
+        "textSizesTitle": "Text button sizes",
+        "textSizesHint": "Tune each Pro UI button size individually. Empty keeps the built-in scale.",
+        "iconSizesTitle": "Icon button sizes",
+        "iconSizesHint": "Tune square dimensions, icon size and radius per icon button size.",
+        "boxSize": "Box size (W × H)",
+        "iconSize": "Icon size",
+        "sizeLabels": {
+          "xs": "XS (Extra small)",
+          "sm": "SM (Small)",
+          "md": "MD (Medium)",
+          "default": "Default",
+          "lg": "LG (Large)",
+          "xl": "XL (Extra large)",
+          "iconXS": "Icon XS",
+          "iconSM": "Icon SM",
+          "icon": "Icon Default",
+          "iconMD": "Icon MD",
+          "iconLG": "Icon LG"
+        }
+      },
+      "dropdowns": {
+        "panelTitle": "Menu panel",
+        "background": "Background",
+        "text": "Text",
+        "borderColor": "Border colour",
+        "borderWidth": "Border width",
+        "padding": "Panel padding",
+        "radius": "Corner radius",
+        "shadow": "Shadow",
+        "itemsTitle": "Menu items",
+        "itemHoverBg": "Hover background",
+        "itemHoverText": "Hover text",
+        "itemRadius": "Item radius",
+        "itemFontSize": "Item font size"
+      },
+      "selects": {
+        "triggerTitle": "Trigger",
+        "background": "Background",
+        "text": "Text",
+        "placeholderColor": "Placeholder colour",
+        "borderStatesTitle": "Border & states",
+        "borderColor": "Border colour",
+        "borderWidth": "Border width",
+        "hoverBg": "Hover background",
+        "hoverBorderColor": "Hover border",
+        "iconColor": "Chevron colour",
+        "sizingTitle": "Sizing & shape",
+        "height": "Height",
+        "paddingX": "Horizontal padding",
+        "fontSize": "Font size",
+        "radius": "Corner radius",
+        "shadow": "Shadow"
+      },
+      "inbox": {
+        "bubblesTitle": "Outgoing chat bubbles",
+        "bubblesHint": "Leave blank to follow the theme primary colour.",
+        "outgoingBg": "Bubble background",
+        "outgoingText": "Bubble text",
+        "incomingBubblesTitle": "Incoming chat bubbles",
+        "incomingBubblesHint": "Leave blank to use the default surface colour.",
+        "incomingBg": "Bubble background",
+        "incomingText": "Bubble text",
+        "ticksTitle": "Seen & unseen checkmarks",
+        "ticksHint": "Auto-adjusted when blank so read ticks stay visible against bubble backgrounds.",
+        "tickSeenColor": "Bubble seen (read)",
+        "tickUnseenColor": "Bubble unseen (sent / delivered)",
+        "listTickSeenColor": "Conversation list seen",
+        "listTickUnseenColor": "Conversation list unseen",
+        "previewLabel": "Live contrast check",
+        "contrastLabel": "Seen contrast",
+        "optimizeContrast": "Optimize contrast",
+        "bubblePreviewTitle": "Chat bubbles",
+        "listPreviewTitle": "Conversation list",
+        "sampleMessageIncoming": "Hi! Can you share the details?",
+        "sampleMessageUnseen": "Delivered, waiting to be read",
+        "sampleMessageSeen": "Read by contact",
+        "sampleContactSeen": "Seen thread",
+        "sampleContactUnseen": "Unseen thread"
+      },
+      "tabs": {
+        "listTitle": "Tab list",
+        "style": "Style",
+        "styles": {
+          "pill": "Pill",
+          "underline": "Underline",
+          "boxed": "Boxed"
+        },
+        "listBg": "List background",
+        "listPadding": "List padding",
+        "listRadius": "List radius",
+        "gap": "Gap between tabs",
+        "itemTitle": "Tab items",
+        "itemHeight": "Height",
+        "itemMinWidth": "Minimum width",
+        "itemPadding": "Side padding",
+        "itemFontSize": "Font size",
+        "itemRadius": "Radius",
+        "colorsTitle": "Tab colours",
+        "activeBg": "Active background",
+        "activeText": "Active text",
+        "hoverBg": "Hover background",
+        "inactiveText": "Inactive text"
+      },
+      "preview": {
+        "title": "Preview",
+        "dashboard": "Dashboard",
+        "inbox": "Inbox",
+        "contacts": "Contacts",
+        "search": "Search…",
+        "themeToggle": "Theme",
+        "announcementTitle": "Black-Friday 2026 [80% OFF]",
+        "announcementBody": "Broadcast platform news, maintenance windows, and product updates.",
+        "announcementCta": "GRAB NOW",
+        "overline": "Overview",
+        "heading": "Monthly report",
+        "body": "Your team answered 128 conversations this week. See the",
+        "link": "full report",
+        "code": "npm run dev",
+        "primary": "Primary",
+        "secondary": "Secondary",
+        "lightBtn": "Light",
+        "ghostBtn": "Ghost",
+        "dangerBtn": "Danger",
+        "badge": "New",
+        "highlight": "Highlight",
+        "input": "Input field",
+        "tabA": "Overview",
+        "tabB": "Activity",
+        "tabC": "Settings",
+        "dialogTitle": "Dialog",
+        "dialogBody": "Modals and confirmations.",
+        "toast": "Saved successfully",
+        "selectPlaceholder": "Choose an option",
+        "selectOptionA": "Standard plan",
+        "selectOptionB": "Enterprise plan",
+        "footerLeft": "Acme Workspace",
+        "footerRight": "v7.4 · All systems operational",
+        "workspaceName": "SwiftChat",
+        "settings": "Settings",
+        "newChat": "New chat",
+        "docs": "Docs",
+        "subtitle": "Live surface, component and typography check.",
+        "mutedBox": "Muted panel",
+        "badgeLive": "Live",
+        "disabledBtn": "Disabled",
+        "textareaPlaceholder": "Write a quick internal note…",
+        "menuTitle": "Quick actions",
+        "menuProfile": "View profile",
+        "menuLanguage": "Language",
+        "menuSignOut": "Sign out",
+        "tableTitle": "Recent conversations",
+        "colContact": "Contact",
+        "colStatus": "Status",
+        "colChannel": "Channel",
+        "rowActive": "Active",
+        "rowPending": "Pending",
+        "rowResolved": "Resolved",
+        "drawerTitle": "Drawer",
+        "drawerBody": "Slide-over details.",
+        "tooltipText": "Quick tip (⌘K)",
+        "toastError": "Webhook needs attention",
+        "footerStatusLink": "Status",
+        "footerSupportLink": "Support"
+      },
+      "resetSection": "Reset {{section}} ({{mode}})",
+      "contrast": {
+        "title": "Contrast check",
+        "summaryPass": "Every text colour in this mode is readable (WCAG AA, 4.5 : 1).",
+        "summaryFail_one": "{{count}} pair is below WCAG AA (4.5 : 1). Use Fix, or pick a stronger colour.",
+        "summaryFail_other": "{{count}} pairs are below WCAG AA (4.5 : 1). Use Fix, or pick stronger colours.",
+        "sample": "Aa",
+        "fix": "Fix",
+        "note": "Only hex colours can be measured. Empty values are checked against the built-in look.",
+        "levels": {
+          "aaa": "AAA",
+          "aa": "AA",
+          "large": "Large text only",
+          "fail": "Fails",
+          "unknown": "Can't measure"
+        },
+        "pairs": {
+          "bodyText": "Body text on the page",
+          "mutedText": "Secondary text on the page",
+          "cardText": "Text on cards",
+          "primaryButton": "Primary button label",
+          "links": "Links on the page",
+          "sidebar": "Sidebar text",
+          "header": "Main header text",
+          "footer": "Footer text",
+          "announcement": "Announcement banner text",
+          "sidebarActive": "Active sidebar item",
+          "headerActive": "Active header button",
+          "footerActive": "Active footer item",
+          "tabs": "Active tab",
+          "dialog": "Dialog text",
+          "drawer": "Drawer text",
+          "toast": "Toast text",
+          "tooltip": "Tooltip text"
+        }
+      },
+      "io": {
+        "export": "Export",
+        "import": "Import",
+        "imported": "Theme file imported. Save to keep it.",
+        "importFailed": "That file is not a valid theme file."
+      },
+      "general": {
+        "title": "Theme details",
+        "description": "Name and describe the theme here. Then work through Colors, Typography, Components, Surfaces and Utilities, and check the result in Preview.",
+        "name": "Name",
+        "descriptionLabel": "Description",
+        "statusTitle": "Status",
+        "statusLive": "Live in this workspace.",
+        "statusDraft": "Not active. Use Save & activate to make it live.",
+        "statusNew": "Not saved yet.",
+        "livePreviewHint": "Show unsaved changes across the whole app while you edit.",
+        "fileTitle": "Theme file",
+        "fileDescription": "Export this theme as a JSON file, or import one to replace the current design.",
+        "duplicate": "Duplicate",
+        "dangerTitle": "Delete theme",
+        "dangerDescription": "Remove this theme permanently. A live theme switches the workspace back to the default look.",
+        "tags": "Tags",
+        "tagsHint": "Labels to find this theme later. Press Enter to add; up to 12.",
+        "tagsPlaceholder": "Add a tag…",
+        "removeTag": "Remove tag {{tag}}",
+        "versionTitle": "Version & changelog",
+        "versionDescription": "Release a new version when you save, and see what changed over time.",
+        "versionNew": "Starts at v1.0.0 when you save the theme.",
+        "currentVersion": "Current version",
+        "releaseTitle": "New version",
+        "bumpLabel": "Version type",
+        "bumpPatch": "Patch (small fix)",
+        "bumpMinor": "Minor (new styling)",
+        "bumpMajor": "Major (big redesign)",
+        "releaseNotes": "What changed",
+        "releaseNotesPlaceholder": "e.g. Darker sidebar and rounder cards",
+        "releaseHint": "Leave empty to save without a new version.",
+        "releaseNext": "Saving will release v{{version}}.",
+        "historyTitle": "Changelog history",
+        "historyCreated": "Theme created.",
+        "bumpCustom": "Custom version…",
+        "customVersion": "Version number",
+        "customVersionHint": "Use the format x.y.z, e.g. 2.1.0.",
+        "currentBadge": "Current",
+        "releaseButton": "Release v{{version}}"
+      },
+      "modeMenu": {
+        "label": "{{card}}: editing {{mode}}. Change mode or reset",
+        "editingFor": "Edit values for",
+        "systemNow": "System (now {{mode}})",
+        "custom": "Has custom values",
+        "reset": "Reset {{card}} ({{mode}})"
+      }
+    }
+  },
+  "vcards": {
+    "history": {
+      "actions": {
+        "created": "Created",
+        "restored": "Restored",
+        "revoked": "Revoked",
+        "updated": "Updated"
+      },
+      "changed": "Changed: {{fields}}",
+      "confirmDescription": "The card content is rolled back to this snapshot. This is recorded as a new version, so nothing is lost.",
+      "confirmLabel": "Restore",
+      "confirmTitle": "Restore version {{version}}?",
+      "currentBadge": "· current",
+      "description": "Every change to {{name}}'s card — currently on version {{version}}.",
+      "empty": "No history recorded yet.",
+      "loading": "Loading history",
+      "reason": "Reason: {{reason}}",
+      "restoreButton": "Restore this version",
+      "restoredToast": "Restored version {{version}}",
+      "restoreError": "Failed to restore version",
+      "title": "Audit trail"
+    },
+    "workspaceContext": {
+      "fallbackBadge": "fallback",
+      "fallbackTip": "“{{name}}” is not linked to your active organization, so it is used as a fallback. All cards and versions you create here are stored in this workspace.",
+      "linkedTip": "Cards and versions are stored in “{{name}}”, the workspace linked to your active organization.",
+      "noWorkspace": "No workspace available",
+      "resolving": "Resolving workspace",
+      "savingTo": "Saving to {{name}}"
+    }
+  },
+  "whiteLabel": {
+    "adminOnly": "Only workspace owners and admins can manage customization.",
+    "domain": {
+      "description": "Serve this workspace on your own domain. Stays the same no matter which theme is active.",
+      "dnsPoint": "Point <code>{{domain}}</code> to your app host and configure that hostname with your hosting provider.",
+      "dnsSetupTitle": "DNS setup",
+      "dnsTxt": "Add a TXT record for <prefix>_swiftchat.{{domain}}</prefix> with value <token>swiftchat-verify={{workspaceId}}</token>.",
+      "fieldLabel": "Custom domain",
+      "pendingBadge": "Pending",
+      "saveBeforeVerify": "Save changes before verifying this domain.",
+      "saveButton": "Save domain",
+      "savedToast": "Domain saved",
+      "saveError": "Save failed",
+      "title": "Custom domain",
+      "verifiedBadge": "Verified",
+      "verifiedToast": "Domain verified",
+      "verifyButton": "Verify domain",
+      "verifyError": "Verification failed",
+      "verifying": "Verifying"
+    },
+    "fields": {
+      "colorPickerAria": "{{label}} color picker",
+      "colorPlaceholder": "#111827 or 220 90% 56%",
+      "customWeight": "Custom",
+      "fontPreviewSample": "The quick brown fox jumps over the lazy dog",
+      "searchFontsCountPlaceholder": "Search 50+ fonts…",
+      "searchFontsPlaceholder": "Search Google Fonts…",
+      "weightLabel": "Weight"
+    },
+    "loadingSubtitle": "Themes, colors, brand identity, and workspace appearance.",
+    "noWorkspace": "Select a workspace before editing its branding.",
+    "subtitle": "Manage workspace themes, colors, identity, and appearance.",
+    "title": "Customization"
+  }
+}

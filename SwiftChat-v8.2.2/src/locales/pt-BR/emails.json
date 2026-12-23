@@ -1,0 +1,38 @@
+{
+  "taskReminder": {
+    "sourceCrm": "CRM",
+    "sourceProject": "Projeto",
+    "subject": "Lembrete de tarefa do {{source}}: {{title}}",
+    "dueNow": "vence agora",
+    "dueIn": "vence em {{offset}}",
+    "overdue": "{{offset}} em atraso",
+    "body": "{{title}}\nTarefa do {{source}} {{timing}}.\nVencimento: {{due}}\nAbra a página de tarefas do {{source}} no seu espaço de trabalho para revisar.",
+    "minutes_one": "{{count}} minuto",
+    "minutes_many": "{{count}} minutos",
+    "minutes_other": "{{count}} minutos",
+    "hours_one": "{{count}} hora",
+    "hours_many": "{{count}} horas",
+    "hours_other": "{{count}} horas",
+    "days_one": "{{count}} dia",
+    "days_many": "{{count}} dias",
+    "days_other": "{{count}} dias"
+  },
+  "booking": {
+    "subject": {
+      "confirmation": "Agendamento confirmado",
+      "reschedule": "Agendamento reagendado",
+      "cancellation": "Agendamento cancelado",
+      "reminder": "Lembrete: seu agendamento",
+      "follow_up": "Acompanhando nossa reunião",
+      "review_request": "Como foi a sua sessão?"
+    },
+    "body": {
+      "confirmation": "Olá {{customer_name}}, seu agendamento em {{location_kind}} está confirmado para {{start_at}} ({{customer_timezone}}).\nLink para participar: {{join_url}}\n{{payment_summary}}\nGerenciar agendamento: {{manage_url}}",
+      "reschedule": "Olá {{customer_name}}, seu agendamento foi reagendado para {{start_at}} ({{customer_timezone}}).\nLink para participar: {{join_url}}\nGerenciar agendamento: {{manage_url}}",
+      "cancellation": "Olá {{customer_name}}, seu agendamento em {{start_at}} foi cancelado.",
+      "reminder": "Lembrete: {{customer_name}}, seu agendamento em {{location_kind}} começa às {{start_at}}.\nLink para participar: {{join_url}}",
+      "follow_up": "Olá {{customer_name}}, obrigado por se reunir conosco em {{start_date}}. Conte-nos como foi.",
+      "review_request": "Olá {{customer_name}}, você poderia dedicar um momento para compartilhar seu feedback sobre a sessão em {{start_date}}?"
+    }
+  }
+}

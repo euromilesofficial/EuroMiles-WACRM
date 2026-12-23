@@ -1,0 +1,3085 @@
+{
+  "pages": {
+    "features/unified-inbox": {
+      "navLabel": "Caixa de entrada unificada",
+      "navDescription": "Caixa de entrada compartilhada para equipes em mais de 16 canais.",
+      "metaTitle": "Caixa de entrada unificada — SwiftChat",
+      "metaDescription": "Gerencie WhatsApp Cloud API, WhatsApp QR, Instagram DM, Messenger, Telegram, Viber, LINE, WeChat, TikTok DM, SMS, e-mail e chat na web em uma única fila compartilhada.",
+      "eyebrow": "Caixa de entrada omnichannel",
+      "title": "Todas as conversas com clientes em uma fila compartilhada da equipe",
+      "subtitle": "O SwiftChat direciona mensagens recebidas de mais de 16 canais de mensagens, e-mail e chat ao vivo para um único espaço de trabalho, permitindo que agentes de suporte e representantes de conta respondam a partir de uma única linha do tempo do cliente.",
+      "primaryCtaLabel": "Iniciar teste gratuito",
+      "secondaryCtaLabel": "Agendar uma demonstração",
+      "capabilitiesTitle": "Criada para filas de suporte e vendas de alto volume",
+      "capabilitiesSubtitle": "Os agentes leem o histórico completo da conversa, coordenam-se em privado com colegas de equipe e alternam de canal sem perder o contexto.",
+      "workflowTitle": "Como uma mensagem recebida avança até a resolução",
+      "workflowSubtitle": "Cada etapa mantém respostas ao cliente, contexto interno e responsabilidade alinhados.",
+      "outcomesTitle": "O que as equipes de operações ganham no trabalho diário com filas",
+      "ctaTitle": "Reúna todos os canais de clientes em uma única fila",
+      "ctaSubtitle": "Conecte seu primeiro número de WhatsApp, caixa de entrada de e-mail ou widget da web e comece a atribuir conversas em minutos.",
+      "ctaButtonLabel": "Iniciar teste gratuito",
+      "metrics": {
+        "0": {
+          "value": "16+",
+          "label": "Canais conectados",
+          "note": "WhatsApp Cloud API, worker de QR, DMs sociais, SMS, e-mail e chat na web"
+        },
+        "1": {
+          "value": "4.096",
+          "label": "Limite de caracteres para divisão automática",
+          "note": "Respostas longas divididas de forma limpa nos limites de mensagem do WhatsApp"
+        },
+        "2": {
+          "value": "2",
+          "label": "Modos de conexão do WhatsApp",
+          "note": "Meta Cloud API oficial ou worker de sessão QR multidispositivo"
+        },
+        "3": {
+          "value": "1",
+          "label": "Linha do tempo compartilhada do contato",
+          "note": "Chats, tickets, negócios e notas permanecem vinculados ao mesmo contato"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Suporte a WhatsApp Cloud API e QR",
+          "description": "Conecte números oficiais do Meta Business para envios de modelos ou pareie números existentes por leitura de QR sem atrasos de aprovação da Meta.",
+          "bullets": {
+            "0": "Markdown automático do WhatsApp e divisão em 4.096 caracteres",
+            "1": "Detecção de status de coexistência e diagnóstico de Perfil Comercial",
+            "2": "Roteamento de múltiplos números em um único espaço de trabalho"
+          }
+        },
+        "1": {
+          "title": "DMs sociais, e-mail, SMS e chat na web",
+          "description": "Reúna Instagram DM, Messenger, Telegram, Viber, LINE, WeChat, TikTok DM, SMS, e-mail IMAP/SMTP e chat ao vivo incorporável na mesma lista.",
+          "bullets": {
+            "0": "Captura de respostas a stories e comentários para DM no Instagram",
+            "1": "Encadeamento de e-mails com CC/CCO e anexos",
+            "2": "Widget da web incorporável com captura offline"
+          }
+        },
+        "2": {
+          "title": "Atribuição, adiamento e notas privadas",
+          "description": "Atribua conversas a agentes ou departamentos específicos, deixe notas internas com @menção e adie conversas em espera até o momento do acompanhamento.",
+          "bullets": {
+            "0": "Filtros de responsabilidade por agente e equipe",
+            "1": "Notas apenas internas, ocultas para o cliente",
+            "2": "Indicadores de colisão quando dois representantes visualizam a mesma conversa"
+          }
+        },
+        "3": {
+          "title": "Respostas rápidas, mensagens de voz e ditado",
+          "description": "Insira respostas salvas com atalhos de barra, grave clipes de áudio ou dite respostas diretamente no editor.",
+          "bullets": {
+            "0": "Biblioteca compartilhada de respostas rápidas com substituição de variáveis",
+            "1": "Gravação e reprodução de mensagens de voz no navegador",
+            "2": "Ditado de voz para texto ao vivo no editor"
+          }
+        },
+        "4": {
+          "title": "Chamadas de voz e vídeo com tradução ao vivo",
+          "description": "Inicie chamadas de áudio ou vídeo pelo navegador a partir de uma conversa, com tradução de fala em tempo real e resumos pós-chamada.",
+          "bullets": {
+            "0": "Links compartilháveis da sala de chamada para clientes",
+            "1": "Sobreposição de transcrição e tradução em tempo real",
+            "2": "Extração automática de tarefas e notas pós-chamada"
+          }
+        },
+        "5": {
+          "title": "Visibilidade de fila por função",
+          "description": "Controle quais departamentos, canais e registros de clientes cada membro da equipe pode abrir ou exportar.",
+          "bullets": {
+            "0": "20 permissões de módulo aplicadas na camada de banco de dados",
+            "1": "16 subpermissões granulares por função",
+            "2": "Histórico de contatos e mensagens isolado por espaço de trabalho"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Mensagem chega pelo canal",
+          "description": "Webhooks da Meta Cloud API, do worker de QR, de aplicativos sociais, SMS ou IMAP chegam à fila compartilhada e são vinculados ao registro do contato."
+        },
+        "1": {
+          "title": "Fila roteia e aplica tags",
+          "description": "Regras de roteamento atribuem a conversa a um agente ou departamento, aplicam cronômetros de SLA e exibem negócios do CRM na barra lateral direita."
+        },
+        "2": {
+          "title": "Equipe colabora na conversa",
+          "description": "Os agentes criam rascunhos com respostas rápidas ou sugestões de IA, marcam especialistas em notas internas ou iniciam uma chamada traduzida."
+        },
+        "3": {
+          "title": "Conversa é resolvida e registrada",
+          "description": "Encerrar a conversa atualiza as métricas de SLA, dispara pesquisas de CSAT opcionais e mantém a transcrição anexada ao perfil do CRM."
+        }
+      },
+      "outcomes": {
+        "0": "Agentes de suporte atendem WhatsApp, Instagram, e-mail e chat ao vivo sem trocar de aba no navegador.",
+        "1": "Supervisores identificam prazos de SLA violados e filas sem atribuição usando filtros em tempo real na caixa de entrada.",
+        "2": "Representantes de vendas veem negócios em aberto, orçamentos e pedidos anteriores ao lado de cada nova mensagem do cliente.",
+        "3": "Novos integrantes respondem mais rápido usando respostas rápidas compartilhadas e notas internas de transferência.",
+        "4": "Equipes multimarcas separam números de clientes em workspaces isolados sob um único login.",
+        "5": "Usuários no celular respondem no Android e no iOS com contagem de não lidas sincronizada e ações rápidas."
+      },
+      "faqs": {
+        "0": {
+          "question": "Podemos usar tanto a WhatsApp Cloud API quanto o WhatsApp QR no mesmo workspace?",
+          "answer": "Sim. Você pode conectar números oficiais da Meta Cloud API junto com números pareados via QR e filtrar ou rotear cada canal separadamente na caixa de entrada compartilhada."
+        },
+        "1": {
+          "question": "Como funciona a divisão de mensagens para respostas longas no WhatsApp?",
+          "answer": "Quando um agente envia uma resposta maior que o limite de 4.096 caracteres do WhatsApp, tanto o editor quanto o servidor dividem o texto automaticamente em partes ordenadas, sem cortar palavras no meio."
+        },
+        "2": {
+          "question": "As notas internas ficam visíveis para os clientes em algum momento?",
+          "answer": "Não. As notas internas são armazenadas e exibidas como registros privados da equipe dentro do workspace e nunca são enviadas pelos webhooks de saída dos canais."
+        },
+        "3": {
+          "question": "Os agentes podem restringir quais membros da equipe veem conversas VIP confidenciais?",
+          "answer": "Sim. Funções do workspace e regras de Row Level Security delimitam a visibilidade da caixa de entrada por agente atribuído, departamento e permissão de módulo."
+        }
+      }
+    },
+    "features/ai-chatbots": {
+      "navLabel": "Chatbots e Agentes de IA",
+      "navDescription": "Respostas instantâneas com IA, base de conhecimento e roteamento inteligente.",
+      "metaTitle": "Chatbots e Agentes de IA — SwiftChat",
+      "metaDescription": "Implante agentes de IA com Gemini, OpenAI, Anthropic ou Groq com embeddings da base de conhecimento, rascunho de respostas, tradução e transferência para humanos.",
+      "eyebrow": "Estúdio de IA e Assistentes",
+      "title": "Agentes de IA baseados nos seus documentos e dados do CRM",
+      "subtitle": "O SwiftChat conecta Gemini, OpenAI, Anthropic e Groq à sua base de conhecimento e às conversas ao vivo para que os bots respondam perguntas de rotina, rascunhem respostas para agentes e transfiram para humanos sem atritos.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Ver preços",
+      "capabilitiesTitle": "Ferramentas práticas de IA integradas à conversa",
+      "capabilitiesSubtitle": "Use bots autônomos para perguntas de primeiro nível e mantenha os agentes humanos no controle do tom, da tradução e do escalonamento.",
+      "workflowTitle": "Como a IA conduz uma conversa antes de transferir",
+      "workflowSubtitle": "Configure diretrizes uma única vez para que os bots mantenham a precisão em todos os canais.",
+      "outcomesTitle": "Por que equipes de suporte e operações mantêm humanos no processo",
+      "ctaTitle": "Implante um assistente de IA em que seus agentes possam confiar",
+      "ctaSubtitle": "Conecte sua Base de Conhecimento e escolha seu modelo de IA preferido para testar respostas ao vivo em minutos.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "4",
+          "label": "Provedores de IA suportados",
+          "note": "Gemini, OpenAI, Anthropic e Groq com troca de modelo por workspace"
+        },
+        "1": {
+          "value": "20",
+          "label": "Gatilhos de automação com IA",
+          "note": "Classifique intenções, rascunhe respostas, extraia tarefas e roteie conversas"
+        },
+        "2": {
+          "value": "RAG",
+          "label": "Embeddings da base de conhecimento",
+          "note": "As respostas citam PDFs enviados, documentos de ajuda e especificações de produtos"
+        },
+        "3": {
+          "value": "1 clique",
+          "label": "Transferência para humano",
+          "note": "Escale no meio da conversa com um resumo de IA e a transcrição completa"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Roteamento de modelos multiproveedor",
+          "description": "Escolha Gemini, OpenAI, Anthropic ou Groq por chatbot ou workspace usando chaves gerenciadas pela plataforma ou suas próprias credenciais de API.",
+          "bullets": {
+            "0": "Fallback de provedor e aviso claro de erro de cota",
+            "1": "Escolha de modelos separados para bots e rascunhos de agentes",
+            "2": "Modelos de prompt definidos por canal e idioma"
+          }
+        },
+        "1": {
+          "title": "Busca vetorial na Base de Conhecimento",
+          "description": "Indexe catálogos de produtos, políticas de devolução e artigos de suporte para que os bots respondam com base em dados verificados da empresa, sem adivinhações.",
+          "bullets": {
+            "0": "Envie documentos, perguntas frequentes e URLs de sites",
+            "1": "Segmentação automática e geração de embeddings",
+            "2": "Limites de confiança que acionam a transferência para humanos"
+          }
+        },
+        "2": {
+          "title": "Assistente de Resposta com IA no editor",
+          "description": "Os agentes geram, reescrevem, encurtam ou traduzem rascunhos de resposta diretamente na caixa de entrada, com predefinições de tom e estilo selecionáveis.",
+          "bullets": {
+            "0": "Controles de tom e estilo (conciso, formal, amigável)",
+            "1": "Comandos por voz para redigir rascunhos sem usar as mãos",
+            "2": "Tradução integrada antes de enviar ao cliente"
+          }
+        },
+        "3": {
+          "title": "Compreensão de áudio, vídeo e chamadas",
+          "description": "Transcreva mensagens de voz dos clientes, analise clipes curtos de vídeo e transforme chamadas ao vivo ou traduzidas em notas estruturadas e tarefas de acompanhamento.",
+          "bullets": {
+            "0": "Criação automática de tarefas e notas a partir das conversas",
+            "1": "Painel de Inteligência de IA exibindo os itens extraídos recentemente",
+            "2": "Aprovação de tarefas em um clique diretamente no CRM ou em Projetos"
+          }
+        },
+        "4": {
+          "title": "Transferência controlada para atendimento humano",
+          "description": "Pause as respostas do bot automaticamente quando um agente humano responder ou quando o cliente solicitar cobrança, reembolso ou um especialista.",
+          "bullets": {
+            "0": "Gatilhos de escalonamento por palavra-chave, sentimento e intenção",
+            "1": "Resumo da conversa salvo como nota interna na transferência",
+            "2": "Horários do bot para expediente e fora do expediente"
+          }
+        },
+        "5": {
+          "title": "Análises e QA do bot",
+          "description": "Revise taxas de resolução automática, frequência de transferência, uso de tokens e transcrições de conversas nas Análises de IA.",
+          "bullets": {
+            "0": "Detalhamento de latência e uso por provedor",
+            "1": "Registro de perguntas sem resposta para expandir sua Base de Conhecimento",
+            "2": "Comparação de CSAT entre conversas atendidas por bot e por agentes"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Indexe o conhecimento aprovado",
+          "description": "Envie documentos de ajuda, tabelas de preços ou POPs para a Base de Conhecimento do espaço de trabalho e escolha seu modelo Gemini, OpenAI, Anthropic ou Groq."
+        },
+        "1": {
+          "title": "O cliente faz uma pergunta",
+          "description": "O bot busca os trechos correspondentes da Base de Conhecimento e os campos do cliente no CRM para montar uma resposta precisa e localizada."
+        },
+        "2": {
+          "title": "Extraia tarefas ou escale o atendimento",
+          "description": "Se a solicitação exigir revisão humana, o bot registra uma nota de resumo, atribui a equipe certa e pausa as respostas automáticas."
+        },
+        "3": {
+          "title": "O agente finaliza com rascunhos",
+          "description": "O atendente responsável usa o Assistente de Resposta com IA para ajustar o tom ou traduzir a resposta final e encerra a conversa."
+        }
+      },
+      "outcomes": {
+        "0": "Os agentes revisam e editam rascunhos gerados por IA em vez de escrever respostas repetitivas do zero.",
+        "1": "Os clientes recebem respostas no próprio idioma com predefinições de tom controladas pelo espaço de trabalho.",
+        "2": "Mensagens de voz e chamadas traduzidas se transformam automaticamente em tarefas e notas concretas no CRM.",
+        "3": "Alternar entre Gemini, OpenAI, Anthropic e Groq leva segundos, sem precisar reconstruir fluxos.",
+        "4": "Regras claras de transferência evitam que os bots improvisem sobre preços, reembolsos ou termos legais."
+      },
+      "faqs": {
+        "0": {
+          "question": "Quais provedores de IA podemos conectar?",
+          "answer": "O SwiftChat oferece suporte nativo a Gemini, OpenAI, Anthropic e Groq, seja por modelos configurados na plataforma ou por credenciais BYOK no nível do espaço de trabalho."
+        },
+        "1": {
+          "question": "Como impedimos o bot de IA de responder quando um agente assume a conversa?",
+          "answer": "As regras do bot pausam automaticamente quando um humano envia uma mensagem, quando um agente ativa a pausa do bot no cabeçalho da conversa ou quando um nó de escalonamento é acionado."
+        },
+        "2": {
+          "question": "O assistente de IA consegue entender mensagens de voz dos clientes?",
+          "answer": "Sim. Áudios recebidos e anexos de mídia compatíveis podem ser transcritos e analisados para que agentes e bots ajam com base no conteúdo sem precisar ouvir clipes longos."
+        },
+        "3": {
+          "question": "A IA lê dados entre espaços de trabalho de diferentes clientes?",
+          "answer": "Não. Documentos da Base de Conhecimento, embeddings e memória das conversas são estritamente isolados por espaço de trabalho."
+        }
+      }
+    },
+    "features/flow-builder": {
+      "navLabel": "Construtor Visual de Fluxos",
+      "navDescription": "Jornadas de arrastar e soltar com 176 nós de automação.",
+      "metaTitle": "Construtor Visual de Fluxos — SwiftChat",
+      "metaDescription": "Crie automações em várias etapas usando 176 nós entre mensagens, CRM, Helpdesk e CSAT, Comércio e Cobrança, Agendamentos, Marketing, Projetos e webhooks assinados.",
+      "eyebrow": "Automação de Fluxos",
+      "title": "Fluxos visuais com 176 nós conectados",
+      "subtitle": "Crie jornadas ramificadas no SwiftChat disparadas por mensagens recebidas, agendamentos ou atualizações no CRM e atue diretamente em tickets, pedidos, projetos e APIs externas.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Agendar demonstração",
+      "capabilitiesTitle": "Todos os módulos conectados em uma única tela",
+      "capabilitiesSubtitle": "Crie fluxos sem scripts intermediários — cada nó lê e grava diretamente no banco de dados do seu espaço de trabalho.",
+      "workflowTitle": "Do rascunho visual à execução em produção",
+      "workflowSubtitle": "Teste fluxos com campos reais do esquema antes de publicar para os clientes.",
+      "outcomesTitle": "Tarefas operacionais que você pode delegar ao Construtor de Fluxos",
+      "ctaTitle": "Automatize triagens e acompanhamentos repetitivos",
+      "ctaSubtitle": "Abra a tela visual, conecte seus canais e publique seu primeiro fluxo ramificado sem código intermediário externo.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "176",
+          "label": "Nós do Criador de Fluxos",
+          "note": "Abrange mensagens, CRM, Helpdesk, Comércio, Agendamentos, Marketing e Projetos"
+        },
+        "1": {
+          "value": "3",
+          "label": "Ações de agendamento",
+          "note": "Crie compromissos, cancele agendamentos ou envie links de agendamento ao vivo no fluxo"
+        },
+        "2": {
+          "value": "Ao vivo",
+          "label": "Logs de rastreamento de execução",
+          "note": "Inspecione cada entrada de nó, decisão de ramificação e erro por execução"
+        },
+        "3": {
+          "value": "HMAC",
+          "label": "Solicitações de webhook assinadas",
+          "note": "Acione serviços externos ou verifique payloads de entrada com segurança"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Mensagens e menus interativos",
+          "description": "Envie modelos do WhatsApp, botões de resposta rápida, seletores de lista, arquivos de mídia e solicitações de aguardar resposta nos canais compatíveis.",
+          "bullets": {
+            "0": "Gatilhos de palavra-chave, canal e primeiro contato",
+            "1": "Validação de entrada para e-mails, números de telefone e datas",
+            "2": "Armazenamento de variáveis diretamente nos campos personalizados do contato"
+          }
+        },
+        "1": {
+          "title": "Condicionais, atrasos e divisões A/B",
+          "description": "Direcione contatos por tag, etapa do negócio, horário comercial, idioma ou valores de campos personalizados com esperas programadas de acompanhamento.",
+          "bullets": {
+            "0": "Verificações de janela de tempo e ramificações de horário comercial",
+            "1": "Caminhos de tempo limite quando o cliente para de responder",
+            "2": "Proteções contra loops para evitar execuções descontroladas"
+          }
+        },
+        "2": {
+          "title": "Nós nativos de Agendamento e Comércio",
+          "description": "Acione ações de agendamento create, cancel e send_link, gere links de pagamento do Stripe ou consulte status de pedidos no meio do chat.",
+          "bullets": {
+            "0": "Envie links de agendamento personalizados no chat",
+            "1": "Crie ou cancele compromissos a partir das respostas do bot",
+            "2": "Crie faturas, orçamentos e links de pagamento automaticamente"
+          }
+        },
+        "3": {
+          "title": "Ações de CRM, Helpdesk e Projetos",
+          "description": "Crie leads, avance etapas de negócios, abra tickets no helpdesk, envie pesquisas de CSAT ou crie tarefas de projeto quando um fluxo for concluído.",
+          "bullets": {
+            "0": "Crie ou atualize contatos, empresas, leads e negócios",
+            "1": "Atribua tickets com prioridade e tags de SLA",
+            "2": "Crie itens `pm_tasks` para execução no back-office"
+          }
+        },
+        "4": {
+          "title": "Solicitações HTTP e webhooks assinados",
+          "description": "Chame endpoints REST externos, analise respostas JSON em variáveis do fluxo e inicie fluxos a partir de eventos de sistemas externos.",
+          "bullets": {
+            "0": "Gatilhos de webhook de entrada com verificação de assinatura HMAC",
+            "1": "Cabeçalhos personalizados, autenticação bearer e mapeamento de caminho JSON",
+            "2": "Tratamento de novas tentativas e ramificações de erro em falhas HTTP"
+          }
+        },
+        "5": {
+          "title": "Inspetor de execução passo a passo",
+          "description": "Depure execuções ao vivo ou de teste com status por nó, snapshots de payload e tempo de conclusão.",
+          "bullets": {
+            "0": "Filtre execuções por fluxo, contato ou status de falha",
+            "1": "Inspecione valores de condições avaliados",
+            "2": "Versões de rascunho vs. publicadas do fluxo"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Escolha um gatilho de entrada",
+          "description": "Comece com uma mensagem recebida, correspondência de palavra-chave, clique em anúncio da Meta, envio de formulário, evento de agendamento ou webhook de entrada."
+        },
+        "1": {
+          "title": "Conecte ramificações e ações",
+          "description": "Conecte prompts de mensagem, nós de classificação por IA, atualizações de CRM e ações de agendamento ou cobrança na tela visual."
+        },
+        "2": {
+          "title": "Verifique caminhos e variáveis",
+          "description": "Verifique ramificações alternativas para tempos limite, entradas inválidas e erros de API antes de ativar o fluxo."
+        },
+        "3": {
+          "title": "Monitore os logs de execução ao vivo",
+          "description": "Acompanhe contagens de conclusão e inspecione rastreamentos de execução individuais sempre que um webhook ou etapa seguinte precisar de ajustes."
+        }
+      },
+      "outcomes": {
+        "0": "Qualifique leads recebidos pelo WhatsApp e crie negócios no CRM antes que um agente abra a conversa.",
+        "1": "Envie um link de agendamento instantâneo, receba o pagamento pelo Stripe e confirme o horário em um único fluxo.",
+        "2": "Crie um ticket no helpdesk e uma tarefa de projeto automaticamente quando um problema no pedido for relatado.",
+        "3": "Envie pesquisas de CSAT após a resolução e escale avaliações baixas para um líder de equipe.",
+        "4": "Sincronize atributos de leads com seu ERP ou backend de faturamento usando nós HTTP de saída assinados."
+      },
+      "faqs": {
+        "0": {
+          "question": "A que os 176 nós do Criador de Fluxos podem se conectar?",
+          "answer": "Os nós abrangem canais de mensagens, classificação por IA, registros de CRM, Helpdesk e CSAT, Comércio e Faturamento, ações de Agendamento (create, cancel, send_link), gatilhos de Marketing, Projetos e webhooks HTTP."
+        },
+        "1": {
+          "question": "Podemos atualizar um fluxo sem interromper as conversas atualmente em andamento?",
+          "answer": "Sim. Você pode editar rascunhos na tela e publicar versões atualizadas sem problemas enquanto inspeciona os rastreamentos de execução ao vivo."
+        },
+        "2": {
+          "question": "Um aplicativo externo pode acionar um fluxo do SwiftChat?",
+          "answer": "Sim. Cada fluxo pode expor um gatilho de webhook de entrada para que pedidos, cadastros ou envios de formulários de ferramentas externas iniciem uma sequência no WhatsApp ou multicanal."
+        },
+        "3": {
+          "question": "O que acontece se um nó HTTP externo retornar um erro?",
+          "answer": "Os nós HTTP oferecem suporte a ramificações de erro para que seu fluxo possa notificar um agente, registrar uma nota interna ou recorrer a uma etapa alternativa em vez de abandonar o cliente."
+        }
+      }
+    },
+    "features/marketing-broadcasts": {
+      "navLabel": "Marketing e Transmissões",
+      "navDescription": "Campanhas segmentadas, modelos e rastreamento de entrega.",
+      "metaTitle": "Marketing e Transmissões — SwiftChat",
+      "metaDescription": "Execute transmissões segmentadas com modelos do WhatsApp, campanhas de gotejamento em várias etapas, entregas cadenciadas por fila e publicações sociais em um único espaço de marketing.",
+      "eyebrow": "Campanhas e Transmissões",
+      "title": "Campanhas segmentadas com base em dados ao vivo do CRM",
+      "subtitle": "O SwiftChat separa Campanhas agendadas de Transmissões diretas, combina modelos aprovados pela Meta com segmentos dinâmicos do CRM e acompanha a entrega por meio de uma fila de disparo dedicada.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Ver preços",
+      "capabilitiesTitle": "Planejamento de campanhas sem exportações de CSV",
+      "capabilitiesSubtitle": "Crie públicos diretamente da sua base de contatos e acompanhe as respostas na mesma caixa de entrada que sua equipe já utiliza.",
+      "workflowTitle": "Como uma transmissão vai do segmento à resposta",
+      "workflowSubtitle": "Cada envio passa por validação, cadenciamento em fila e atribuição à caixa de entrada.",
+      "outcomesTitle": "Ganhos mensuráveis para equipes de crescimento e ciclo de vida",
+      "ctaTitle": "Envie campanhas segmentadas sem sair do seu CRM",
+      "ctaSubtitle": "Sincronize seus modelos do WhatsApp, crie um segmento de contatos ao vivo e acompanhe cada resposta em um só espaço de trabalho.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "Fila",
+          "label": "Processador de disparo cadenciado",
+          "note": "Com suporte de campaign_dispatch_queue para taxa de envio controlada"
+        },
+        "1": {
+          "value": "Ao vivo",
+          "label": "Filtros de segmento do CRM",
+          "note": "Segmente contatos por etapa do negócio, tags, canal ou campos personalizados"
+        },
+        "2": {
+          "value": "Meta",
+          "label": "Sincronização de aprovação de modelos",
+          "note": "Gerencie cabeçalhos, mídia, variáveis e botões de resposta rápida"
+        },
+        "3": {
+          "value": "Multi",
+          "label": "Alcance de canais",
+          "note": "Modelos do WhatsApp, SMS, e-mail, além de Reels e agendamento social"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Campanhas e Transmissões separadas",
+          "description": "Execute campanhas de marketing em várias etapas com envio sequencial junto a comunicados avulsos de transmissão sem misturar relatórios.",
+          "bullets": {
+            "0": "Espaços dedicados para Campanhas e Transmissões",
+            "1": "Janelas de envio agendadas e reconhecimento de fuso horário",
+            "2": "Pause, retome ou cancele disparos na fila"
+          }
+        },
+        "1": {
+          "title": "Segmentos dinâmicos e listas de contatos",
+          "description": "Combine listas estáticas importadas com segmentos ao vivo do CRM filtrados por tags, valor do negócio, última atividade ou consentimento de opt-in.",
+          "bullets": {
+            "0": "Aplicação automática de opt-out e cancelamento de inscrição",
+            "1": "Remoção de números de telefone duplicados antes do enfileiramento",
+            "2": "Visualize a contagem exata de destinatários antes do envio"
+          }
+        },
+        "2": {
+          "title": "Gerenciador de modelos do WhatsApp da Meta",
+          "description": "Crie, envie e sincronize modelos aprovados do WhatsApp com suporte a cabeçalhos de imagem, vídeo e documento, além de valores padrão para variáveis.",
+          "bullets": {
+            "0": "Status de aprovação de modelos da Meta em tempo real",
+            "1": "Mapeie os marcadores {{1}}, {{2}} para campos do CRM",
+            "2": "Rastreamento de botões interativos de CTA e resposta rápida"
+          }
+        },
+        "3": {
+          "title": "Sequências de gotejamento e publicação social",
+          "description": "Inscreva contatos em sequências de acompanhamento de vários dias e agende publicações no Facebook Reels, LinkedIn, YouTube e X em um único calendário.",
+          "bullets": {
+            "0": "Inscrição automática na sequência por gatilho de tag ou formulário",
+            "1": "Interrompa a sequência automaticamente quando o contato responder",
+            "2": "Envio de Facebook Reels e agendamento OAuth multirrede"
+          }
+        },
+        "4": {
+          "title": "Atribuição de entrega, leitura e resposta",
+          "description": "Monitore métricas de enfileirado, enviado, entregue, lido, com falha e respondido com códigos de erro da Meta por destinatário.",
+          "bullets": {
+            "0": "Motivos exatos de falha para números não entregues",
+            "1": "Conversão de respostas vinculada a negócios e receita",
+            "2": "Resumos exportáveis de desempenho de campanha"
+          }
+        },
+        "5": {
+          "title": "Controles de consentimento e conformidade",
+          "description": "Respeite palavras-chave de opt-out do cliente, links públicos de cancelamento de inscrição e registros de GDPR/consentimento antes de cada envio.",
+          "bullets": {
+            "0": "Gerenciamento hospedado de preferências em `/unsubscribe`",
+            "1": "Trilha de auditoria de consentimento por contato",
+            "2": "Limites de taxa de envio por workspace"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Selecionar segmento ou lista",
+          "description": "Escolha uma lista de contatos salva ou crie um filtro dinâmico de CRM excluindo contatos que optaram por não receber."
+        },
+        "1": {
+          "title": "Vincular template e mídia",
+          "description": "Escolha um template do WhatsApp aprovado pela Meta, anexe mídia de cabeçalho e mapeie variáveis de contato com valores padrão."
+        },
+        "2": {
+          "title": "Enviar via fila de processamento",
+          "description": "Agende ou inicie agora. A fila de disparo controla o ritmo dos envios para proteger a pontuação de qualidade do número."
+        },
+        "3": {
+          "title": "Direcionar respostas para vendas ou bots",
+          "description": "As respostas dos clientes abrem na Caixa de Entrada Unificada com a atribuição da campanha ou entram em um acompanhamento no Flow Builder."
+        }
+      },
+      "outcomes": {
+        "0": "Equipes de marketing param de exportar planilhas entre o CRM e a ferramenta de transmissão.",
+        "1": "Os vendedores veem qual campanha gerou uma resposta no WhatsApp diretamente na conversa.",
+        "2": "O envio baseado em fila evita falhas por pico de API durante grandes lançamentos de produtos.",
+        "3": "As sequências de nutrição param automaticamente assim que um lead agenda uma chamada ou responde a um vendedor.",
+        "4": "Os registros de consentimento e descadastro permanecem sincronizados entre transmissões, SMS e e-mail."
+      },
+      "faqs": {
+        "0": {
+          "question": "Qual é a diferença entre Campanhas e Transmissões no SwiftChat?",
+          "answer": "As Transmissões fazem comunicados diretos e pontuais para uma lista ou segmento, enquanto as Campanhas oferecem abordagens estruturadas em várias etapas, sequências de nutrição e acompanhamento de conversões."
+        },
+        "1": {
+          "question": "Precisamos de templates aprovados pela Meta para transmissões ativas no WhatsApp?",
+          "answer": "Sim, ao enviar pela API oficial do WhatsApp Cloud fora da janela de atendimento de 24 horas, a Meta exige um template aprovado—que você pode criar e sincronizar dentro do SwiftChat."
+        },
+        "2": {
+          "question": "Como a plataforma protege contra limites de taxa durante grandes envios?",
+          "answer": "As mensagens enviadas entram em `campaign_dispatch_queue` e são processadas em lotes cadenciados com callbacks de status de entrega e registro de erros por mensagem."
+        },
+        "3": {
+          "question": "Podemos agendar publicações em redes sociais junto com as campanhas de mensagens?",
+          "answer": "Sim. Você pode conectar contas do Facebook Reels, LinkedIn, YouTube e X para planejar publicações no mesmo calendário de marketing."
+        }
+      }
+    },
+    "features/crm-sales": {
+      "navLabel": "CRM e Vendas",
+      "navDescription": "Contatos, empresas, leads e funis de negócios em sincronia.",
+      "metaTitle": "CRM e Vendas — SwiftChat",
+      "metaDescription": "Vincule cada conversa de cliente a Contatos, Empresas, Leads, funis de Negócios em Kanban, Orçamentos detalhados, Faturas e vCards digitais dentro do SwiftChat.",
+      "eyebrow": "Grafo de Receita e Contatos",
+      "title": "Um CRM onde cada negócio vive ao lado da conversa",
+      "subtitle": "O SwiftChat armazena Contatos, Empresas, Leads, Negócios, Orçamentos e Faturas no mesmo banco de dados da sua caixa de entrada para que os vendedores fechem negócios sem copiar anotações entre aplicativos.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Agendar demonstração",
+      "capabilitiesTitle": "Gestão completa do funil sem uma licença separada de CRM",
+      "capabilitiesSubtitle": "Cada conversa abre ao lado da etapa do negócio do cliente, perfil da empresa, campos personalizados e orçamentos em aberto.",
+      "workflowTitle": "Da primeira mensagem no WhatsApp à fatura paga",
+      "workflowSubtitle": "Mantenha prospecção, orçamentos e fechamentos em um único registro.",
+      "outcomesTitle": "Por que equipes de vendas unificam CRM e mensagens",
+      "ctaTitle": "Conecte seu funil de vendas diretamente às conversas com clientes",
+      "ctaSubtitle": "Substitua planilhas desconectadas e CRMs de terceiros por um único workspace para mensagens, negócios e faturas.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "1",
+          "label": "Grafo de contatos compartilhado",
+          "note": "Contatos, Empresas, Leads, Negócios, Orçamentos e Faturas permanecem vinculados"
+        },
+        "1": {
+          "value": "Kanban",
+          "label": "Funis de negócios personalizados",
+          "note": "Arraste negócios entre etapas com receita ponderada e probabilidade"
+        },
+        "2": {
+          "value": "Web + App",
+          "label": "Sincronização com CRM móvel",
+          "note": "Visualize e atualize contatos, leads e negócios no iOS e Android"
+        },
+        "3": {
+          "value": "vCards",
+          "label": "Cartões de visita digitais",
+          "note": "Perfis compartilháveis /v/$slug que capturam leads de volta para o CRM"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Contatos, Empresas e Leads unificados",
+          "description": "Elimine duplicidades de clientes entre números do WhatsApp, perfis do Instagram e endereços de e-mail em um único perfil principal.",
+          "bullets": {
+            "0": "Mesclar registros duplicados sem perder o histórico de conversas",
+            "1": "Campos personalizados do workspace para setor, orçamento ou SKU",
+            "2": "Hierarquias de empresas vinculando vários compradores a uma conta"
+          }
+        },
+        "1": {
+          "title": "Funis de negócios em Kanban com arrastar e soltar",
+          "description": "Crie múltiplos funis de vendas com etapas personalizadas, datas previstas de fechamento, valores de negócios e registro de motivos de ganho ou perda.",
+          "bullets": {
+            "0": "Mover negócios diretamente pelo painel lateral da caixa de entrada",
+            "1": "Gatilhos de entrada em etapa no Flow Builder",
+            "2": "Valor do pipeline e detalhamento de conversão por etapa"
+          }
+        },
+        "2": {
+          "title": "Orçamentos, faturas e links de pagamento",
+          "description": "Crie orçamentos detalhados (`/q/$token`) e faturas vinculados a negócios, envie pelo WhatsApp ou e-mail e acompanhe a aprovação.",
+          "bullets": {
+            "0": "Páginas de aprovação de orçamento para o cliente",
+            "1": "Conversão com um clique de orçamento aprovado em fatura",
+            "2": "Cobrança de pagamentos via Stripe, PayPal ou links manuais"
+          }
+        },
+        "3": {
+          "title": "vCards digitais para vendedores e equipe de campo",
+          "description": "Ofereça a cada membro da equipe um cartão de visita digital `/v/$slug` com a sua marca, botões de conversa direta no WhatsApp e download em VCF.",
+          "bullets": {
+            "0": "Tema com cor de destaque dinâmica da empresa nos cartões públicos",
+            "1": "Contagem de leituras e análise de cliques por vendedor",
+            "2": "Links diretos do WhatsApp e de agendamento incorporados"
+          }
+        },
+        "4": {
+          "title": "Tarefas, follow-ups e linha do tempo de atividades",
+          "description": "Agende tarefas de follow-up em negócios ou contatos, atribua responsáveis e revise cada chamada, nota, orçamento e mensagem em ordem cronológica.",
+          "bullets": {
+            "0": "Contadores de tarefas atrasadas nos painéis web e mobile",
+            "1": "Tarefas criadas automaticamente pela extração de chamadas e conversas com IA",
+            "2": "Filtre atividades por vendedor, equipe ou resultado"
+          }
+        },
+        "5": {
+          "title": "Relatórios de vendas e receita",
+          "description": "Meça a velocidade de conversão de leads, o atingimento de metas dos vendedores e a receita do pipeline por canal de origem ou campanha.",
+          "bullets": {
+            "0": "Atribuição de anúncios da Meta e campanhas de transmissão",
+            "1": "Detalhamento de negócios ganhos vs. perdidos por período",
+            "2": "Relatórios exportáveis de pipeline e contatos"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Capture leads automaticamente",
+          "description": "Uma mensagem recebida no WhatsApp, DM do Instagram ou widget da web cria um Contato e um Lead com atribuição de canal."
+        },
+        "1": {
+          "title": "Qualifique e abra um Negócio",
+          "description": "O Flow Builder ou um agente atualiza campos personalizados, vincula a Empresa e posiciona o Negócio no pipeline Kanban."
+        },
+        "2": {
+          "title": "Envie o orçamento no chat",
+          "description": "Gere um link de orçamento detalhado e envie diretamente na conversa ativa para que o comprador revise e aprove pelo celular."
+        },
+        "3": {
+          "title": "Fature e marque como ganho",
+          "description": "Converta o orçamento aprovado em fatura, receba o pagamento via Stripe ou PayPal e registre a receita de negócio ganho."
+        }
+      },
+      "outcomes": {
+        "0": "Os vendedores nunca perdem o contexto do negócio porque as transcrições de chat ficam no registro do Negócio.",
+        "1": "Os gestores preveem a receita do pipeline com precisão por meio de atualizações de etapa em tempo real na web e no celular.",
+        "2": "Os compradores aprovam orçamentos detalhados e pagam faturas com dois toques pelo WhatsApp.",
+        "3": "Contatos duplicados de vários canais são mesclados em uma única linha do tempo organizada do cliente.",
+        "4": "Resumos de chamadas com IA registram automaticamente as tarefas dos próximos passos após reuniões de descoberta."
+      },
+      "faqs": {
+        "0": {
+          "question": "Podemos importar contatos e negócios existentes para o SwiftChat CRM?",
+          "answer": "Sim. Você pode importar contatos via CSV, conectar o Google Contacts ou sincronizar registros existentes de CRM pela API REST e webhooks."
+        },
+        "1": {
+          "question": "Orçamentos e Faturas podem ser visualizados sem login do cliente?",
+          "answer": "Sim. As páginas compartilhadas de orçamento (`/q/$token`) e pagamento (`/pay/$token`) usam tokens seguros com escopo limitado para que os compradores possam conferir os itens, aprovar e pagar sem criar uma conta."
+        },
+        "2": {
+          "question": "Os vendedores podem usar o CRM pelo celular?",
+          "answer": "Sim. O aplicativo móvel nativo do SwiftChat sincroniza Contatos, Empresas, Leads, Negócios, Orçamentos, Faturas e Tarefas do espaço de trabalho com o app web."
+        },
+        "3": {
+          "question": "Podemos restringir os vendedores para visualizarem apenas seus próprios leads e negócios?",
+          "answer": "Sim. As permissões baseadas em função permitem que os administradores definam o alcance de leitura, criação, atualização e exportação no CRM por função e propriedade do registro."
+        }
+      }
+    },
+    "features/helpdesk-ticketing": {
+      "navLabel": "Helpdesk e Tickets",
+      "navDescription": "SLAs, filas de prioridade, escalonamentos e acompanhamento de CSAT.",
+      "metaTitle": "Helpdesk e Tickets — SwiftChat",
+      "metaDescription": "Gerencie filas de suporte estruturadas com tickets vinculados a conversas, temporizadores de violação de SLA, regras de escalonamento, macros e painéis de CSAT no SwiftChat.",
+      "eyebrow": "Operações de Suporte",
+      "title": "SLAs estruturados sobre mensagens rápidas",
+      "subtitle": "O SwiftChat transforma conversas de chat e e-mail em tickets rastreáveis com filas de prioridade, prazos de SLA, fluxos de escalonamento e coleta automatizada de CSAT.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Agendar demonstração",
+      "capabilitiesTitle": "Feito para líderes de suporte que medem a qualidade do atendimento",
+      "capabilitiesSubtitle": "Mantenha a agilidade do WhatsApp e do chat ao vivo garantindo responsabilidade pelos tickets e relatórios de SLA.",
+      "workflowTitle": "Como os tickets de suporte permanecem dentro das metas de SLA",
+      "workflowSubtitle": "Combine a velocidade das mensagens em tempo real com fluxos de escalonamento previsíveis.",
+      "outcomesTitle": "O que os gestores de suporte veem após consolidar o helpdesk",
+      "ctaTitle": "Leve a disciplina de SLA para todos os canais de mensagens",
+      "ctaSubtitle": "Configure suas filas, regras de prioridade e pesquisas de CSAT em um só espaço de trabalho.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "SLA",
+          "label": "Cronômetros de primeira resposta e resolução",
+          "note": "Acompanhe contagens regressivas e alertas de violação por nível de prioridade"
+        },
+        "1": {
+          "value": "CSAT",
+          "label": "Pesquisas automáticas pós-fechamento",
+          "note": "Meça a satisfação do cliente por agente e departamento"
+        },
+        "2": {
+          "value": "1 clique",
+          "label": "Macros e respostas rápidas",
+          "note": "Padronize respostas, etiquetas, alterações de status e reatribuições"
+        },
+        "3": {
+          "value": "24/7",
+          "label": "Fluxos de escalonamento",
+          "note": "Direcione tickets urgentes ou com SLA violado automaticamente no Flow Builder"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Tickets vinculados a conversas ao vivo",
+          "description": "Abra um ou vários tickets monitorados a partir de qualquer conversa sem dividir o histórico de chat do cliente.",
+          "bullets": {
+            "0": "Níveis de prioridade (Baixa, Normal, Alta, Urgente)",
+            "1": "Transições de status do ticket (Aberto, Pendente, Escalonado, Resolvido)",
+            "2": "Visibilidade da conversa principal para cada agente de suporte"
+          }
+        },
+        "1": {
+          "title": "Políticas de SLA e avisos de violação",
+          "description": "Defina metas de primeira resposta e resolução por prioridade ou canal e destaque tickets próximos da violação.",
+          "bullets": {
+            "0": "Suporte a calendário de horário comercial para relógios de SLA",
+            "1": "Sinalizadores visuais de violação nas visualizações de fila",
+            "2": "Alertas automáticos para supervisores antes do vencimento de uma meta"
+          }
+        },
+        "2": {
+          "title": "Regras de escalonamento e macros",
+          "description": "Reatribua tickets parados a especialistas de nível 2 automaticamente ou aplique macros com várias ações em um clique.",
+          "bullets": {
+            "0": "As macros combinam texto de resposta, status, prioridade e etiquetas",
+            "1": "Gatilhos do Flow Builder para criação e escalonamento de tickets",
+            "2": "Registro interno de auditoria de cada alteração de status e responsável"
+          }
+        },
+        "3": {
+          "title": "Pesquisas e avaliações de CSAT",
+          "description": "Envie solicitações automáticas de satisfação após a resolução do ticket e vincule as notas ao agente responsável e à categoria.",
+          "bullets": {
+            "0": "Botões de avaliação no chat via WhatsApp, Web Chat e E-mail",
+            "1": "Fluxos de acompanhamento acionados automaticamente em notas baixas",
+            "2": "Tendências de CSAT por agente e departamento ao longo do tempo"
+          }
+        },
+        "4": {
+          "title": "Filas por departamento e roteamento por habilidades",
+          "description": "Separe faturamento, onboarding e suporte técnico em filas distintas com agentes dedicados e respostas prontas.",
+          "bullets": {
+            "0": "Distribuição em rodízio ou retirada manual da fila",
+            "1": "Visibilidade da carga de trabalho entre agentes online",
+            "2": "Transferências entre departamentos com contexto privado"
+          }
+        },
+        "5": {
+          "title": "Painéis de desempenho do helpdesk e dos agentes",
+          "description": "Acompanhe o volume de tickets acumulados, tempo mediano de primeira resposta, tempo de resolução, taxa de cumprimento de SLA e produtividade dos agentes.",
+          "bullets": {
+            "0": "Filtre métricas por canal, departamento e prioridade",
+            "1": "Identifique horários de pico de tickets para planejar turnos",
+            "2": "Exporte relatórios para revisões da liderança"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Ticket abre com relógio de SLA",
+          "description": "Uma nova solicitação de suporte cria um ticket com prioridade, fila do departamento e prazo de primeira resposta vinculados."
+        },
+        "1": {
+          "title": "Agente trabalha com macros e notas",
+          "description": "O agente atribuído aplica uma macro, verifica pedidos do cliente ou notas do CRM e aciona o nível 2 por meio de menções internas."
+        },
+        "2": {
+          "title": "Regras de violação escalonam se ficar parado",
+          "description": "Se um ticket se aproximar do limite de SLA sem resposta, a automação notifica o líder da equipe e reatribui a prioridade."
+        },
+        "3": {
+          "title": "Resolva e colete o CSAT",
+          "description": "Fechar o ticket interrompe o cronômetro de resolução, envia uma breve avaliação de CSAT ao cliente e atualiza os painéis do agente."
+        }
+      },
+      "outcomes": {
+        "0": "Zero solicitações de clientes perdidas entre WhatsApp, e-mail e canais sociais.",
+        "1": "Tempos consistentes de primeira resposta e resolução garantidos por contagens regressivas de SLA em tempo real.",
+        "2": "Onboarding mais rápido para novos agentes de suporte usando macros compartilhadas e rascunhos de IA baseados na base de conhecimento.",
+        "3": "Visibilidade clara de bugs recorrentes do produto por meio de etiquetas de tickets e detalhamentos de CSAT.",
+        "4": "Escalonamento direto entre agentes de chat da linha de frente e as equipes de engenharia ou faturamento."
+      },
+      "faqs": {
+        "0": {
+          "question": "Os clientes recebem números de ticket confusos no WhatsApp?",
+          "answer": "Apenas se você optar por incluí-los. Os clientes têm uma conversa de chat normal enquanto sua equipe acompanha IDs de tickets, prioridades e SLAs internamente."
+        },
+        "1": {
+          "question": "Os cronômetros de SLA podem pausar enquanto aguardam a resposta do cliente?",
+          "answer": "Sim. Mover um ticket para Pendente pausa os relógios ativos de resposta do agente e retoma o acompanhamento assim que o cliente responder."
+        },
+        "2": {
+          "question": "Como as notas de CSAT são coletadas?",
+          "answer": "Quando um ticket ou conversa é resolvido, o Flow Builder ou as regras do helpdesk enviam uma solicitação rápida de avaliação diretamente no canal que o cliente usou."
+        },
+        "3": {
+          "question": "Podemos criar tickets automaticamente a partir de palavras-chave ou formulários específicos do WhatsApp?",
+          "answer": "Sim. O Flow Builder inclui nós de Helpdesk e CSAT que abrem, marcam com tags, priorizam e atribuem tickets automaticamente."
+        }
+      }
+    },
+    "features/commerce-appointments": {
+      "navLabel": "Comércio e Agendamentos",
+      "navDescription": "Catálogos no chat, agendamentos, checkout Stripe e sincronização de calendário.",
+      "metaTitle": "Comércio e Agendamentos — SwiftChat",
+      "metaDescription": "Venda com catálogos no chat do WhatsApp, aceite agendamentos pagos com checkout Stripe, sincronize o Google Calendar e envie confirmações localizadas.",
+      "eyebrow": "Comércio e Agendamento",
+      "title": "Venda produtos e agende horários pagos no chat",
+      "subtitle": "O SwiftChat combina catálogos de produtos do WhatsApp, gestão de pedidos, páginas públicas de agendamento, checkout Stripe pré ou pós-agendamento e sincronização com o Google Calendar em um só fluxo.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Ver preços",
+      "capabilitiesTitle": "Transforme conversas em pedidos e horários confirmados",
+      "capabilitiesSubtitle": "Os clientes navegam pelos produtos, escolhem horários disponíveis e pagam sem sair do celular.",
+      "workflowTitle": "Como o cliente agenda ou faz pedidos sem atrito",
+      "workflowSubtitle": "Conecte disponibilidade, checkout e lembretes de acompanhamento automaticamente.",
+      "outcomesTitle": "Resultados operacionais para equipes de serviços e varejo",
+      "ctaTitle": "Conecte catálogos, calendários e pagamentos em um único fluxo",
+      "ctaSubtitle": "Lance sua página de agendamento ou catálogo de produtos do WhatsApp e confirme sessões pagas automaticamente.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "Stripe",
+          "label": "Checkout de agendamentos pagos",
+          "note": "Cobre taxas de reserva antes ou depois da confirmação do horário"
+        },
+        "1": {
+          "value": "Bidirecional",
+          "label": "Sincronização com Google Calendar",
+          "note": "Evite agendamentos duplicados nas agendas da equipe"
+        },
+        "2": {
+          "value": "Idioma",
+          "label": "Notificações traduzidas",
+          "note": "Confirmações de agendamento são enviadas no idioma do destinatário"
+        },
+        "3": {
+          "value": "Catálogo",
+          "label": "Fluxos de pedidos no chat",
+          "note": "Navegue pelos itens, capture carrinhos e confirme pedidos no WhatsApp"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Catálogos de produtos e pedidos no WhatsApp",
+          "description": "Sincronize os itens da loja nos fluxos do WhatsApp Commerce para que os clientes naveguem pelos SKUs, tirem dúvidas e façam pedidos no chat.",
+          "bullets": {
+            "0": "Prévias de itens do catálogo dentro de conversas ativas",
+            "1": "Lembretes de carrinho abandonado via Flow Builder",
+            "2": "Registros de pedidos vinculados a Contatos e Faturas"
+          }
+        },
+        "1": {
+          "title": "Páginas de agendamento com autoatendimento e regras de horários",
+          "description": "Publique páginas de agendamento hospedadas `/book/$slug` e multisserviço `/book/p/$pageSlug` com disponibilidade da equipe e intervalos de folga.",
+          "bullets": {
+            "0": "Detecção de fuso horário e durações de horário personalizadas",
+            "1": "Reagendamento ou cancelamento pelo próprio cliente via `/book/manage/$token`",
+            "2": "Links diretos de agendamento enviados pelo Flow Builder (`send_link`)"
+          }
+        },
+        "2": {
+          "title": "Checkout Stripe pré e pós-agendamento",
+          "description": "Exija pagamento antecipado para reservar um horário ou envie um link de checkout Stripe após aprovar a consulta.",
+          "bullets": {
+            "0": "Checkout Stripe hospedado e links `/pay/$token`",
+            "1": "Confirmação automática do agendamento via webhook de pagamento",
+            "2": "Status do pagamento visível no painel do agendamento"
+          }
+        },
+        "3": {
+          "title": "Sincronização com Google Calendar e links de reunião",
+          "description": "Leia horários ocupados no Google Calendar, grave agendamentos confirmados de volta e anexe links de videochamada automaticamente.",
+          "bullets": {
+            "0": "Verificação de conflitos em tempo real entre a equipe conectada",
+            "1": "Links de sala de vídeo instantâneos incluídos nos convites do calendário",
+            "2": "Atualizações automáticas quando um agendamento é reagendado"
+          }
+        },
+        "4": {
+          "title": "Confirmações e lembretes localizados",
+          "description": "Envie confirmações de agendamento, atualizações de reagendamento e lembretes programados no idioma preferido de cada cliente.",
+          "bullets": {
+            "0": "Agendamento de lembretes por modelo do WhatsApp e e-mail",
+            "1": "Definição de idioma por destinatário em e-mails e mensagens de agendamento",
+            "2": "Ações de confirmação ou reagendamento com um clique"
+          }
+        },
+        "5": {
+          "title": "Ações automatizadas de agendamento nos fluxos",
+          "description": "Permita que chatbots criem reservas, cancelem agendamentos ou enviem links de horário durante a conversa com base nas respostas do cliente.",
+          "bullets": {
+            "0": "Nós de agendamento `create`, `cancel` e `send_link` do Flow Builder",
+            "1": "Sincronize leads agendados diretamente nas etapas do funil de CRM",
+            "2": "Feedback pós-atendimento e lembretes para novo agendamento"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "O cliente navega ou escolhe um horário",
+          "description": "O comprador abre uma mensagem de catálogo do WhatsApp ou toca em um link de agendamento enviado por um atendente ou pelo Flow Builder."
+        },
+        "1": {
+          "title": "Concluir o pagamento, se necessário",
+          "description": "Para consultas ou pedidos pagos, o checkout do Stripe confirma o pagamento e atualiza o registro automaticamente."
+        },
+        "2": {
+          "title": "Sincronizar calendários e link da reunião",
+          "description": "O horário confirmado é gravado no Google Agenda, anexa uma URL de reunião e é registrado na linha do tempo do cliente no CRM."
+        },
+        "3": {
+          "title": "Enviar lembretes localizados",
+          "description": "Lembretes automáticos chegam no idioma do cliente antes do agendamento, reduzindo faltas."
+        }
+      },
+      "outcomes": {
+        "0": "Clínicas, salões e consultores eliminam o vai e vem de mensagens para agendar.",
+        "1": "O pagamento antecipado via Stripe reduz faltas de última hora em horários de alta demanda.",
+        "2": "Equipes de vendas e suporte criam ou cancelam agendamentos sem abrir outro aplicativo de calendário.",
+        "3": "Clientes internacionais recebem confirmações e lembretes no próprio idioma.",
+        "4": "Cada pedido e agendamento fica vinculado ao perfil do cliente no CRM e ao seu gasto total."
+      },
+      "faqs": {
+        "0": {
+          "question": "Podemos exigir pagamento antes de confirmar um agendamento?",
+          "answer": "Sim. Os agendamentos oferecem suporte tanto a reservas gratuitas quanto a checkout pago via Stripe (antes ou depois da reserva) antes de bloquear o horário na agenda."
+        },
+        "1": {
+          "question": "Como os clientes reagendam ou cancelam um agendamento?",
+          "answer": "Toda confirmação inclui um link seguro `/book/manage/$token` para que os clientes possam reagendar dentro do prazo da sua política ou cancelar sem precisar falar com o suporte."
+        },
+        "2": {
+          "question": "Ele evita agendamentos duplicados com eventos pessoais do Google Agenda?",
+          "answer": "Sim. Quando o Google Agenda está conectado, o SwiftChat lê os intervalos ocupados antes de exibir os horários disponíveis e grava os agendamentos confirmados de volta."
+        },
+        "3": {
+          "question": "Os chatbots conseguem fazer agendamentos dentro do WhatsApp?",
+          "answer": "Sim. O Flow Builder inclui nós de ação nativos de Agendamento (`create`, `cancel` e `send_link`) para agendamentos automatizados no chat."
+        }
+      }
+    },
+    "features/marketplace-apis": {
+      "navLabel": "Marketplace e APIs",
+      "navDescription": "Plugins, webhooks, apps OAuth e integrações personalizadas.",
+      "metaTitle": "Marketplace e APIs — SwiftChat",
+      "metaDescription": "Expanda o SwiftChat com o Marketplace de Plugins, plugins de pagamento Stripe/PayPal/Manual, conectores do Google Workspace, chaves de API com escopo, apps OAuth e webhooks assinados.",
+      "eyebrow": "Extensibilidade e plataforma para desenvolvedores",
+      "title": "Plugins, conectores do Google e APIs sob seu controle",
+      "subtitle": "O SwiftChat traz um Marketplace de Plugins integrado, catálogo público /store, integrações com Google Agenda/Drive/Contatos, chaves de API com escopo, apps OAuth e webhooks assinados.",
+      "primaryCtaLabel": "Explorar loja de plugins",
+      "secondaryCtaLabel": "Iniciar teste grátis",
+      "capabilitiesTitle": "Expanda a plataforma sem modificar o código principal",
+      "capabilitiesSubtitle": "Instale plugins verificados da loja, conecte serviços do Google ou crie sincronizações personalizadas com seu ERP via API.",
+      "workflowTitle": "Como equipes expandem o SwiftChat em produção",
+      "workflowSubtitle": "Comece com plugins integrados e adicione sincronizações personalizadas via API conforme seus sistemas crescem.",
+      "outcomesTitle": "Por que equipes técnicas entregam mais rápido no SwiftChat",
+      "ctaTitle": "Conecte sua stack ou crie suas próprias extensões",
+      "ctaSubtitle": "Explore plugins prontos para instalar na loja ou crie um workspace para gerar chaves de API e webhooks.",
+      "ctaButtonLabel": "Explorar loja de plugins",
+      "metrics": {
+        "0": {
+          "value": "10",
+          "label": "Plugins v1.0.0 integrados",
+          "note": "Prontos para instalar pelo Marketplace com controle de acesso por plano"
+        },
+        "1": {
+          "value": "4",
+          "label": "Modos de checkout de pagamento",
+          "note": "Stripe, PayPal, aprovação manual e links de pagamento personalizados"
+        },
+        "2": {
+          "value": "20 / 16",
+          "label": "Módulos e permissões RBAC",
+          "note": "Aplicados via Row Level Security no banco de dados entre workspaces"
+        },
+        "3": {
+          "value": "HMAC",
+          "label": "Webhooks assinados e OAuth",
+          "note": "Chaves de API com escopo, clientes OAuth e payloads de eventos verificados"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "/store público e Marketplace de Plugins",
+          "description": "Navegue, instale e gerencie plugins do workspace pelo Marketplace no app ou pelo diretório público `/store` com versões controladas.",
+          "bullets": {
+            "0": "10 plugins v1.0.0 integrados prontos para uso",
+            "1": "Checkout com Stripe, PayPal, Manual e plugins personalizados",
+            "2": "Controle opcional de módulos e plugins por plano"
+          }
+        },
+        "1": {
+          "title": "Google Agenda, Drive e Contatos",
+          "description": "Conecte contas do Google Workspace por workspace para sincronizar contatos, anexar arquivos do Drive e coordenar a disponibilidade de agendamentos.",
+          "bullets": {
+            "0": "Sincronização bidirecional de horários com o Google Agenda",
+            "1": "Importação e sincronização com o Google Contatos",
+            "2": "Seleção de arquivos do Google Drive e suporte a backup"
+          }
+        },
+        "2": {
+          "title": "Webhooks de entrada e saída assinados",
+          "description": "Inscreva backends externos em eventos de mensagem, lead, negócio, ticket e agendamento com assinaturas verificáveis e logs de entrega.",
+          "bullets": {
+            "0": "Compatível com cabeçalhos SwiftChat e legados X-WACRM",
+            "1": "Filtragem de inscrição por evento",
+            "2": "Executor de testes manuais e inspeção de falhas"
+          }
+        },
+        "3": {
+          "title": "Chaves de API com escopo e aplicativos OAuth 2.0",
+          "description": "Emita tokens de API com escopo de workspace ou registre aplicativos OAuth para ferramentas parceiras e portais internos.",
+          "bullets": {
+            "0": "Escopos granulares de leitura/gravação por chave",
+            "1": "Rotação e revogação instantâneas de chaves",
+            "2": "Isolamento de workspace verificado em cada requisição"
+          }
+        },
+        "4": {
+          "title": "Proteção de Dados, backups e auto-hospedagem",
+          "description": "Execute backups automatizados do workspace, logs de auditoria e permissões baseadas em função na nuvem gerenciada ou na sua própria infraestrutura.",
+          "bullets": {
+            "0": "Console de backup e restauração em Proteção de Dados",
+            "1": "Verificação de dispositivos confiáveis e histórico completo de auditoria",
+            "2": "Domínio personalizado e marca white-label por tenant"
+          }
+        },
+        "5": {
+          "title": "Portal do Desenvolvedor e Console de Execução",
+          "description": "Teste ações de integração, inspecione payloads de webhook e revise esquemas de endpoints no Portal do Desenvolvedor integrado.",
+          "bullets": {
+            "0": "Caixa de execução interativa para integrações instaladas",
+            "1": "Registro de requisição/resposta em tempo real",
+            "2": "Endpoints REST compatíveis com SDK para automação externa"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Instalar plugins pelo Marketplace",
+          "description": "Ative conectores integrados ou compre plugins verificados via Stripe, PayPal ou checkout manual em `/store`."
+        },
+        "1": {
+          "title": "Conectar OAuth e gateways de pagamento",
+          "description": "Autorize o Google Agenda/Drive/Contatos e configure as credenciais de API do workspace em Configurações de API."
+        },
+        "2": {
+          "title": "Emitir chaves com escopo e webhooks",
+          "description": "Gere chaves de API e inscreva endpoints de ERP, faturamento ou estoque em eventos assinados do workspace."
+        },
+        "3": {
+          "title": "Monitorar logs e permissões",
+          "description": "Audite entregas de webhooks, revise backups de Proteção de Dados e aplique RBAC para cada membro da equipe."
+        }
+      },
+      "outcomes": {
+        "0": "Agências e operadoras de SaaS monetizam ou agrupam plugins com cobrança integrada via Stripe, PayPal ou manual.",
+        "1": "Desenvolvedores integram ERPs internos usando endpoints REST documentados e webhooks assinados.",
+        "2": "Equipes de segurança aplicam RBAC de 20 módulos e Row Level Security no banco de dados sem middleware personalizado.",
+        "3": "Equipes de operações fazem backup e restauram dados do workspace com segurança pelo console de Proteção de Dados.",
+        "4": "Google Agenda, Drive e Contatos funcionam prontos para uso, sem taxas de automação de terceiros."
+      },
+      "faqs": {
+        "0": {
+          "question": "Os administradores do workspace podem instalar plugins diretamente sem ajuda de desenvolvedores?",
+          "answer": "Sim. Plugins integrados e do marketplace são instalados em poucos cliques em Marketplace → Plugins, com emissão automática de licença após o checkout."
+        },
+        "1": {
+          "question": "Quais métodos de pagamento o Marketplace de Plugins aceita?",
+          "answer": "Os anúncios do Marketplace oferecem suporte a instalações gratuitas, Stripe, PayPal, aprovação manual de fatura e fluxos com link de pagamento personalizado."
+        },
+        "2": {
+          "question": "Como os webhooks de saída são protegidos?",
+          "answer": "Os webhooks de saída incluem assinaturas HMAC para que os servidores de destino possam verificar a autenticidade antes de processar eventos de clientes ou pedidos."
+        },
+        "3": {
+          "question": "Podemos auto-hospedar o SwiftChat e manter acesso total à API e aos webhooks?",
+          "answer": "Sim. As implantações auto-hospedadas incluem o Portal do Desenvolvedor completo, chaves de API com escopo, aplicativos OAuth, mecanismo do Marketplace e ferramentas de Proteção de Dados."
+        }
+      }
+    },
+    "product/omnichannel-inbox": {
+      "navLabel": "Caixa de Entrada Omnichannel",
+      "navDescription": "Mais de 16 canais de mensagens e redes sociais sincronizados.",
+      "metaTitle": "Caixa de Entrada Omnichannel — SwiftChat",
+      "metaDescription": "Direcione WhatsApp Cloud API, WhatsApp QR, Instagram DM, Messenger, Telegram, Viber, LINE, WeChat, TikTok DM, SMS, e-mail e chat na web para uma única fila da equipe.",
+      "eyebrow": "Produto — Caixa de Entrada Omnichannel",
+      "title": "Dezesseis canais de mensagens em uma única linha do tempo do contato",
+      "subtitle": "O SwiftChat centraliza conversas da WhatsApp Cloud API, do worker de sessão QR, DMs sociais, SMS, e-mail IMAP/SMTP e chat na web em uma única fila compartilhada com atribuição de agentes e proteção contra colisões.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar recursos da Caixa de Entrada",
+      "capabilitiesTitle": "Como a caixa de entrada compartilhada gerencia o tráfego multicanal",
+      "capabilitiesSubtitle": "Cada mensagem recebida é vinculada a um registro unificado de contato, aplica o roteamento do workspace e mantém o contexto privado da equipe separado das respostas ao cliente.",
+      "workflowTitle": "Como uma conversa recebida avança do webhook até o encerramento",
+      "workflowSubtitle": "Cada etapa mantém metadados do canal, registros de CRM e prazos de SLA sincronizados.",
+      "outcomesTitle": "Resultados operacionais nas filas de suporte e vendas",
+      "ctaTitle": "Consolide mais de 16 canais em uma única caixa de entrada da equipe",
+      "ctaSubtitle": "Conecte seu número do WhatsApp, DMs de redes sociais ou widget de chat na web e gerencie todas as conversas em um único workspace.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "16+",
+          "label": "Canais compatíveis",
+          "note": "WhatsApp Cloud API, worker QR, redes sociais, SMS, e-mail e chat na web"
+        },
+        "1": {
+          "value": "4.096",
+          "label": "Limite de divisão do WhatsApp",
+          "note": "Mensagens enviadas com mais de 4.096 caracteres são divididas automaticamente entre palavras"
+        },
+        "2": {
+          "value": "2 modos",
+          "label": "Transporte do WhatsApp",
+          "note": "Meta Cloud API oficial junto com sessões QR multidispositivos"
+        },
+        "3": {
+          "value": "Tempo real",
+          "label": "Sincronização web e móvel",
+          "note": "Contagens de não lidas e atribuições permanecem sincronizadas entre desktop e celular"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "WhatsApp Cloud API e worker QR",
+          "description": "Use números oficiais do Meta Business para disparos de modelos junto com números pareados por QR na mesma fila.",
+          "bullets": {
+            "0": "Formatação automática do WhatsApp e divisão de mensagens de 4.096 caracteres",
+            "1": "Detecção de status de coexistência e diagnósticos do Perfil Comercial",
+            "2": "Roteamento por número e regras de atribuição de agentes"
+          }
+        },
+        "1": {
+          "title": "DMs sociais, e-mail, SMS e chat na web",
+          "description": "Capture respostas de stories do Instagram, conversas do Messenger, Telegram, Viber, LINE, WeChat, TikTok DM, SMS, e-mail e chat na web ao vivo em uma única lista.",
+          "bullets": {
+            "0": "Gatilhos de comentário para DM e menção em story no Instagram",
+            "1": "Encadeamento de e-mails IMAP/SMTP com CC, CCO e anexos",
+            "2": "Widget web incorporável com captura pré-chat"
+          }
+        },
+        "2": {
+          "title": "Detecção de colisão, adiamento e notas privadas",
+          "description": "Evite respostas duplicadas de agentes com indicadores de visualização ativa, agende retornos adiando conversas e alinhe a equipe com notas internas.",
+          "bullets": {
+            "0": "Marcadores de presença em tempo real quando colegas visualizam uma conversa",
+            "1": "Notas internas com @menção nunca transmitidas para canais externos",
+            "2": "Filtre filas por não atribuídas, minhas, adiadas ou status de SLA"
+          }
+        },
+        "3": {
+          "title": "Atalhos do editor e ferramentas de voz",
+          "description": "Responda mais rápido usando respostas rápidas com barra e variáveis de contato, áudios gravados no navegador e ditado de voz para texto em tempo real.",
+          "bullets": {
+            "0": "Biblioteca compartilhada de respostas rápidas com preenchimento dinâmico de variáveis",
+            "1": "Gravação de clipes de áudio e reprodução integrada",
+            "2": "Ditado de voz em tempo real diretamente na caixa de mensagem"
+          }
+        },
+        "4": {
+          "title": "Chamadas de áudio e vídeo no navegador com tradução",
+          "description": "Inicie salas compartilháveis de chamadas de áudio ou vídeo a partir de uma conversa, com tradução de voz ao vivo e extração de resumo pós-chamada.",
+          "bullets": {
+            "0": "Links de sala de chamada enviados em um clique no chat ativo",
+            "1": "Sobreposição de transcrição traduzida ao vivo durante chamadas",
+            "2": "Tarefas de acompanhamento e notas automáticas após desligar"
+          }
+        },
+        "5": {
+          "title": "Limites de fila por departamento e função",
+          "description": "Restrinja a visibilidade da caixa de entrada por departamento, responsável atribuído e permissões de função do workspace aplicadas na camada de banco de dados.",
+          "bullets": {
+            "0": "Filas separadas para equipes de suporte, faturamento e vendas",
+            "1": "Controles de exportação e exclusão protegidos por permissões RBAC",
+            "2": "Credenciais de canal isoladas por workspace"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "O payload de entrada chega ao webhook do canal",
+          "description": "Mensagens da Meta Cloud API, do worker QR, de APIs sociais, SMS ou IMAP são normalizadas em um único esquema de conversa."
+        },
+        "1": {
+          "title": "Correspondência de contatos e atribuição de fila",
+          "description": "A plataforma associa números de telefone, nomes de usuário ou e-mails ao grafo de contatos do CRM e direciona a conversa para um agente ou bot."
+        },
+        "2": {
+          "title": "O agente ou a IA rascunha a resposta",
+          "description": "Os atendentes usam respostas rápidas, predefinições de tom do Assistente de Resposta com IA, notas internas ou chamadas traduzidas sem sair da conversa."
+        },
+        "3": {
+          "title": "A resolução atualiza o SLA e o estado no celular",
+          "description": "Encerrar a conversa para os cronômetros de SLA ativos, dispara solicitações opcionais de CSAT e limpa os selos de não lidas na web e no celular."
+        }
+      },
+      "outcomes": {
+        "0": "Os agentes trabalham em uma única fila em vez de verificar WhatsApp Web, Gmail e Meta Business Suite separadamente.",
+        "1": "Dois representantes nunca enviam respostas conflitantes ao mesmo cliente graças à presença ao vivo na conversa.",
+        "2": "Supervisores filtram SLAs violados e conversas não atribuídas sem exportar planilhas.",
+        "3": "Representantes em campo respondem pelo Android ou iOS com contagens de não lidas por workspace e ações rápidas.",
+        "4": "Cada chat permanece vinculado aos negócios, tickets, pedidos e orçamentos do contato."
+      },
+      "faqs": {
+        "0": {
+          "question": "Um mesmo workspace pode conectar vários números do WhatsApp?",
+          "answer": "Sim. Você pode conectar vários números da Meta Cloud API e sessões pareadas por QR no mesmo workspace e rotear ou filtrar cada canal de forma independente."
+        },
+        "1": {
+          "question": "Como os selos de mensagens não lidas na caixa de entrada móvel são calculados?",
+          "answer": "Tanto o aplicativo web quanto o móvel contabilizam conversas ativas com mensagens não lidas de clientes no workspace ativo e atualizam via assinaturas em tempo real."
+        },
+        "2": {
+          "question": "As notas internas chegam a sair do workspace?",
+          "answer": "Não. As notas internas são armazenadas como registros de conversa exclusivos do workspace e são filtradas de todos os adaptadores de canal de saída."
+        },
+        "3": {
+          "question": "O que acontece se um atendente digitar uma mensagem maior do que o WhatsApp permite?",
+          "answer": "O SwiftChat divide textos enviados com mais de 4.096 caracteres em partes ordenadas nos limites das palavras, para que respostas longas sejam entregues por completo."
+        }
+      }
+    },
+    "product/workflow-automation": {
+      "navLabel": "Automação de Fluxos",
+      "navDescription": "Bots visuais, gatilhos inteligentes e transferências.",
+      "metaTitle": "Automação de Fluxos — SwiftChat",
+      "metaDescription": "Crie jornadas multicanal com 176 nós no Construtor de Fluxos, chatbots de IA com Base de Conhecimento, transferências para humanos no meio da conversa, ações de agendamento/CRM e logs de rastreamento de execução.",
+      "eyebrow": "Produto — Automação de Fluxos",
+      "title": "Fluxos visuais, roteamento com IA e transferências fluidas para humanos",
+      "subtitle": "O SwiftChat combina um Construtor de Fluxos de 176 nós com chatbots de IA baseados em Conhecimento para que triagem, qualificação, agendamentos e criação de tickets rodem automaticamente antes de escalar para um atendente.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar o Construtor de Fluxos",
+      "capabilitiesTitle": "Automação conectada diretamente aos módulos do seu banco de dados",
+      "capabilitiesSubtitle": "Os fluxos leem e gravam contatos, negócios, tickets, agendamentos e webhooks de saída sem precisar de middlewares externos.",
+      "workflowTitle": "Como uma conversa automatizada escala sem atritos",
+      "workflowSubtitle": "Bots cuidam da triagem previsível enquanto atendentes mantêm controle total sobre exceções.",
+      "outcomesTitle": "O que as equipes automatizam primeiro em produção",
+      "ctaTitle": "Automatize triagem, agendamentos e roteamento em uma única tela",
+      "ctaSubtitle": "Monte seu primeiro fluxo com nós nativos de CRM, agendamento e IA e teste cada ramificação no inspetor de execuções.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "176",
+          "label": "Nós no Construtor de Fluxos",
+          "note": "Abrange mensagens, CRM, Helpdesk, Comércio, Agendamento, Projetos e HTTP"
+        },
+        "1": {
+          "value": "4",
+          "label": "Provedores de IA para bots",
+          "note": "Direcione as interações do chatbot por Gemini, OpenAI, Anthropic ou Groq"
+        },
+        "2": {
+          "value": "3",
+          "label": "Ações nativas de agendamento",
+          "note": "Crie, cancele ou envie links de agendamento no meio da conversa"
+        },
+        "3": {
+          "value": "Rastreamento",
+          "label": "Logs de execução por nó",
+          "note": "Inspecione snapshots de payload, decisões de ramificação e erros HTTP"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Construtor de Fluxos visual com 176 nós",
+          "description": "Conecte gatilhos de entrada, prompts de mensagem, atrasos, ramificações de horário comercial e ações de módulo em uma tela de arrastar e soltar.",
+          "bullets": {
+            "0": "Gatilhos para palavras-chave, primeiro contato, formulários, agendamentos e webhooks",
+            "1": "Validadores de entrada para telefone, e-mail, números e datas",
+            "2": "Limites de loop e caminhos alternativos por tempo esgotado"
+          }
+        },
+        "1": {
+          "title": "Chatbots de IA baseados em conhecimento",
+          "description": "Responda dúvidas de clientes a partir de PDFs enviados, artigos de ajuda e documentos de produto usando embeddings vetoriais antes de encaminhar para a equipe.",
+          "bullets": {
+            "0": "Modelos selecionáveis do Gemini, OpenAI, Anthropic ou Groq",
+            "1": "Limites de confiança e intenção para escalonamento seguro",
+            "2": "Transcrição automática de áudios e notas de voz"
+          }
+        },
+        "2": {
+          "title": "Transferência para humano no meio da conversa",
+          "description": "Pause a execução do bot no momento em que o cliente pedir um especialista, um atendente responder ou regras de sentimento forem acionadas.",
+          "bullets": {
+            "0": "Nota interna de resumo gerada automaticamente para o atendente que recebe",
+            "1": "Atribuição por departamento e fila de habilidades no escalonamento",
+            "2": "Agendamento de bot para horário comercial vs. fora do expediente"
+          }
+        },
+        "3": {
+          "title": "Ações de Agendamento, Comércio e Helpdesk",
+          "description": "Execute ações nativas dentro da conversa: envie links de agendamento, crie compromissos, gere links de pagamento ou abra tickets de SLA.",
+          "bullets": {
+            "0": "Nós de agendamento: create, cancel e send_link",
+            "1": "Crie ou atualize Contatos, Leads, Negócios e itens de `pm_tasks`",
+            "2": "Abra tickets priorizados e dispare pesquisas CSAT"
+          }
+        },
+        "4": {
+          "title": "Sequências drip agendadas",
+          "description": "Inscreva leads em sequências de acompanhamento com múltiplas etapas cronometradas que param automaticamente assim que o destinatário responde ou converte.",
+          "bullets": {
+            "0": "Gatilhos de inscrição por tag, segmento e etapa do negócio",
+            "1": "Disparos de modelos do WhatsApp controlados por fila",
+            "2": "Saída automática ao receber resposta do cliente ou confirmação de agendamento"
+          }
+        },
+        "5": {
+          "title": "Requisições HTTP assinadas e inspetor de execuções",
+          "description": "Troque dados JSON com ERPs externos ou serviços de faturamento e depure cada execução ao vivo ou de teste passo a passo.",
+          "bullets": {
+            "0": "Pontos de entrada de webhook de recebimento verificados por HMAC",
+            "1": "Cabeçalhos personalizados e ramificações de erro em chamadas HTTP de saída",
+            "2": "Logs de payload e tempo nó por nó"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Gatilho dispara em evento de entrada",
+          "description": "Uma nova mensagem no WhatsApp, clique em anúncio da Meta, formulário web ou webhook assinado inicia o fluxo publicado correspondente."
+        },
+        "1": {
+          "title": "O fluxo qualifica e atualiza o CRM",
+          "description": "Prompts interativos ou nós de IA da Base de Conhecimento coletam requisitos e gravam campos personalizados no Contato ou Negócio."
+        },
+        "2": {
+          "title": "Ação automatizada é executada",
+          "description": "O fluxo envia um link de agendamento, confirma um horário, abre um chamado de suporte ou chama um endpoint REST externo."
+        },
+        "3": {
+          "title": "Transferência entrega contexto completo",
+          "description": "Quando é necessária análise humana, o bot pausa, publica uma nota interna de resumo e direciona a conversa para a fila certa."
+        }
+      },
+      "outcomes": {
+        "0": "Dúvidas no WhatsApp fora do horário comercial recebem respostas fundamentadas e links de agendamento em segundos.",
+        "1": "Leads de vendas recebidos são marcados, pontuados e adicionados a etapas de negócio no Kanban antes mesmo de um agente abrir o chat.",
+        "2": "Solicitações de suporte coletam IDs de pedido e capturas de tela antecipadamente e abrem um chamado priorizado.",
+        "3": "Pesquisas de CSAT pós-resolução coletam avaliações sem acompanhamento manual dos agentes.",
+        "4": "Engenheiros inspecionam payloads exatos dos nós no log de execução quando um webhook externo muda."
+      },
+      "faqs": {
+        "0": {
+          "question": "O Flow Builder e os chatbots de IA podem funcionar na mesma conversa?",
+          "answer": "Sim. Os fluxos podem acionar nós de classificação por IA ou respostas da Base de Conhecimento em etapas específicas e recorrer a botões estruturados ou agentes humanos quando necessário."
+        },
+        "1": {
+          "question": "O que acontece quando um agente humano responde durante um fluxo de bot ativo?",
+          "answer": "Regras de assumir atendimento pausam o bot automaticamente para que o cliente nunca receba respostas automáticas e humanas ao mesmo tempo."
+        },
+        "2": {
+          "question": "Precisamos do Zapier ou Make para criar negócios ou chamados no CRM a partir de um bot?",
+          "answer": "Não. O Flow Builder inclui nós nativos para Contatos, Leads, Negócios, Chamados, CSAT, Agendamentos, Comércio e Projetos diretamente dentro do SwiftChat."
+        },
+        "3": {
+          "question": "Como diagnosticamos uma etapa de fluxo que chama uma API externa?",
+          "answer": "Cada execução registra status por nó, condições de ramificação avaliadas, payloads de requisição/resposta e ramificações de erro no inspetor de execução passo a passo."
+        }
+      }
+    },
+    "product/crm-pipeline": {
+      "navLabel": "CRM e Pipeline",
+      "navDescription": "Visibilidade de contatos, negócios e receita.",
+      "metaTitle": "CRM e Pipeline — SwiftChat",
+      "metaDescription": "Gerencie Contatos, Empresas, Leads, pipelines de Negócios em Kanban, Orçamentos detalhados, Faturas, vCards digitais e relatórios de receita ao lado de cada conversa.",
+      "eyebrow": "Produto — CRM e Pipeline",
+      "title": "Contatos, negócios, orçamentos e faturas no banco de dados do chat",
+      "subtitle": "O SwiftChat vincula cada conversa recebida a Contatos, Empresas, Leads, Negócios, Orçamentos e Faturas para que vendedores atualizem pipelines e recebam pagamentos sem trocar de ferramenta.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar CRM e Vendas",
+      "capabilitiesTitle": "Visibilidade do pipeline integrada diretamente ao lado da caixa de entrada",
+      "capabilitiesSubtitle": "Equipes de vendas avançam negócios pela barra lateral da conversa enquanto gestores acompanham a previsão de receita em tempo real.",
+      "workflowTitle": "Como uma conversa se transforma em receita ganha",
+      "workflowSubtitle": "Cada etapa atualiza o registro compartilhado sem copiar e colar manualmente.",
+      "outcomesTitle": "Ganhos práticos para equipes de receita e contas",
+      "ctaTitle": "Mantenha cada negócio vinculado à conversa ao vivo",
+      "ctaSubtitle": "Gerencie contatos, negócios em Kanban, orçamentos detalhados e faturas em um único workspace.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "6",
+          "label": "Objetos de CRM vinculados",
+          "note": "Contatos, Empresas, Leads, Negócios, Orçamentos e Faturas em um único grafo"
+        },
+        "1": {
+          "value": "Kanban",
+          "label": "Quadros de negócios multietapas",
+          "note": "Arraste negócios entre etapas com acompanhamento de valor e data de fechamento"
+        },
+        "2": {
+          "value": "Web + App",
+          "label": "Acesso ao CRM móvel",
+          "note": "Listas de CRM por workspace e ações rápidas no iOS e Android"
+        },
+        "3": {
+          "value": "URLs públicas",
+          "label": "Orçamentos e vCards tokenizados",
+          "note": "Orçamentos /q/$token, links /pay/$token e vCards /v/$slug compartilháveis"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Grafo de contatos entre canais",
+          "description": "Unifique números de telefone, perfis do Instagram e endereços de e-mail em um único Contato vinculado à Empresa matriz e aos Leads ativos.",
+          "bullets": {
+            "0": "Desduplicação e mesclagem de perfis sem perder mensagens",
+            "1": "Campos personalizados do workspace para orçamento, território ou SKU",
+            "2": "Visões por conta mostrando cada comprador de uma Empresa"
+          }
+        },
+        "1": {
+          "title": "Pipelines Kanban com arrastar e soltar",
+          "description": "Acompanhe negócios em etapas personalizadas do pipeline com totais de receita ponderada, datas previstas de fechamento e motivos de ganho/perda.",
+          "bullets": {
+            "0": "Crie e atualize negócios diretamente pelo painel lateral da caixa de entrada",
+            "1": "Dispare acompanhamentos do Flow Builder ao mudar de etapa",
+            "2": "Filtre quadros por responsável, canal de origem ou janela de fechamento"
+          }
+        },
+        "2": {
+          "title": "Orçamentos e faturas detalhados",
+          "description": "Gere orçamentos e faturas a partir dos negócios, envie links seguros `/q/$token` e `/pay/$token` no chat e acompanhe a aprovação.",
+          "bullets": {
+            "0": "Impostos, descontos e totais por moeda em cada item",
+            "1": "Conversão com um clique de orçamento aprovado para fatura",
+            "2": "Cobrança de pagamentos via Stripe, PayPal ou aprovação manual"
+          }
+        },
+        "3": {
+          "title": "vCards digitais para equipes de vendas",
+          "description": "Publique cartões de visita digitais personalizados `/v/$slug` para vendedores com links diretos do WhatsApp, botões de agendamento e downloads de VCF.",
+          "bullets": {
+            "0": "Cores de destaque da organização aplicadas às páginas públicas dos cartões",
+            "1": "Contagem de visualizações e rastreamento de cliques em links por vendedor",
+            "2": "Solicitações capturadas vão direto para Leads"
+          }
+        },
+        "4": {
+          "title": "Tarefas, lembretes e extração de chamadas",
+          "description": "Atribua tarefas de acompanhamento em negócios ou contatos, monitore contadores de atraso na web e no celular e aceite itens de ação extraídos por IA.",
+          "bullets": {
+            "0": "Linha do tempo compartilhada para mensagens, chamadas, notas e orçamentos",
+            "1": "Contadores de tarefas atrasadas sincronizados com o painel do celular",
+            "2": "Aprovação com um clique de tarefas extraídas de chamadas por IA"
+          }
+        },
+        "5": {
+          "title": "Atribuição de receita por funil e campanha",
+          "description": "Conecte negócios ganhos de volta à campanha do WhatsApp, anúncio da Meta ou canal que iniciou a conversa.",
+          "bullets": {
+            "0": "Velocidade de conversão por etapa e indicadores dos vendedores",
+            "1": "Detalhamento de valor ganho vs. perdido por período",
+            "2": "Relatórios exportáveis de contatos, negócios e faturas"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Mensagem cria ou vincula um Lead",
+          "description": "Uma mensagem recebida ou leitura de vCard associa a atribuição de canal a um registro de Contato e Lead."
+        },
+        "1": {
+          "title": "Vendedor abre o Negócio no quadro Kanban",
+          "description": "Detalhes de qualificação coletados pelo Flow Builder ou pelo vendedor preenchem campos personalizados e definem o valor estimado do negócio."
+        },
+        "2": {
+          "title": "Link do orçamento é enviado no WhatsApp",
+          "description": "O vendedor gera um orçamento detalhado e compartilha `/q/$token` na conversa para que o cliente revise e aceite no celular."
+        },
+        "3": {
+          "title": "Fatura é paga e os relatórios são atualizados",
+          "description": "Converter o orçamento em fatura inicia o pagamento via `/pay/$token`, marca o negócio como ganho e atualiza os totais do funil."
+        }
+      },
+      "outcomes": {
+        "0": "Executivos de contas leem todo o histórico do WhatsApp e e-mail diretamente na tela do Negócio.",
+        "1": "Gerentes de vendas acompanham os totais reais do funil sem precisar cobrar vendedores para atualizar um CRM externo.",
+        "2": "Compradores aprovam orçamentos e pagam faturas em dois toques sem precisar criar login em portal.",
+        "3": "Vendedores externos levam os mesmos leads, negócios e tarefas do workspace no aplicativo móvel nativo.",
+        "4": "Marketing e vendas compartilham a atribuição desde a primeira resposta de transmissão até a fatura paga."
+      },
+      "faqs": {
+        "0": {
+          "question": "Os clientes precisam de uma conta para visualizar um Orçamento ou pagar uma Fatura?",
+          "answer": "Não. Orçamentos (`/q/$token`) e páginas de pagamento (`/pay/$token`) usam tokens seguros e restritos para que os compradores revisem os itens, aceitem e paguem na hora."
+        },
+        "1": {
+          "question": "Podemos personalizar as etapas do funil e os campos de contato?",
+          "answer": "Sim. Administradores do workspace podem configurar funis de negócios personalizados, probabilidades de etapa e campos personalizados de contato/negócio por workspace."
+        },
+        "2": {
+          "question": "O CRM está disponível no aplicativo móvel?",
+          "answer": "Sim. O aplicativo móvel nativo sincroniza Contatos, Empresas, Leads, Negócios, Orçamentos, Faturas e Tarefas vinculados ao seu workspace ativo."
+        },
+        "3": {
+          "question": "Como migramos contatos de um CRM existente?",
+          "answer": "Importe registros via CSV, conecte o Google Contatos ou sincronize programaticamente usando a API REST e webhooks."
+        }
+      }
+    },
+    "product/platform-ecosystem": {
+      "navLabel": "Ecossistema da plataforma",
+      "navDescription": "APIs, webhooks e 4 provedores de IA.",
+      "metaTitle": "Ecossistema da plataforma — SwiftChat",
+      "metaDescription": "Conecte Gemini, OpenAI, Anthropic e Groq, instale 10 plugins nativos em /store, sincronize Google Agenda/Drive/Contatos e integre via APIs, OAuth e webhooks assinados.",
+      "eyebrow": "Produto — Ecossistema da plataforma",
+      "title": "Quatro provedores de IA, marketplace de plugins e APIs para desenvolvedores",
+      "subtitle": "O SwiftChat reúne roteamento de modelos Gemini, OpenAI, Anthropic e Groq com 10 plugins nativos do Marketplace, conectores do Google Workspace, chaves de API com escopo, apps OAuth 2.0 e webhooks assinados.",
+      "primaryCtaLabel": "Explorar loja de plugins",
+      "secondaryCtaLabel": "Explorar Marketplace e APIs",
+      "capabilitiesTitle": "Feito para se conectar facilmente à sua stack atual",
+      "capabilitiesSubtitle": "Configure provedores de IA, instale extensões do marketplace e conecte serviços internos sem modificar o código-fonte principal.",
+      "workflowTitle": "Como equipes técnicas conectam o SwiftChat à sua stack",
+      "workflowSubtitle": "Combine conectores no-code com APIs e webhooks verificáveis.",
+      "outcomesTitle": "Por que desenvolvedores e equipes de operações constroem neste ecossistema",
+      "ctaTitle": "Expanda seu workspace com plugins, IA e APIs",
+      "ctaSubtitle": "Explore a loja pública de plugins ou inicie um workspace para configurar provedores de IA, webhooks e apps OAuth.",
+      "ctaButtonLabel": "Explorar loja de plugins",
+      "metrics": {
+        "0": {
+          "value": "4",
+          "label": "Provedores de modelos de IA",
+          "note": "Gemini, OpenAI, Anthropic e Groq com chaves da plataforma ou do workspace"
+        },
+        "1": {
+          "value": "10",
+          "label": "Plugins v1.0.0 integrados",
+          "note": "Prontos para instalar pelo Marketplace ou /store com controle de licenças"
+        },
+        "2": {
+          "value": "4",
+          "label": "Modos de pagamento no checkout",
+          "note": "Stripe, PayPal, aprovação manual e links de pagamento personalizados"
+        },
+        "3": {
+          "value": "HMAC",
+          "label": "Webhooks de eventos assinados",
+          "note": "Chaves de API com escopo, clientes OAuth e entregas de webhook verificadas"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "4 provedores de IA com BYOK ou chaves da plataforma",
+          "description": "Execute Gemini, OpenAI, Anthropic ou Groq em chatbots, no Assistente de Respostas, na transcrição de voz e na localização por IA.",
+          "bullets": {
+            "0": "Padrões em nível de plataforma ou credenciais de API por workspace",
+            "1": "Relatório explícito de cota e limite de requisições na caixa de entrada",
+            "2": "Seleção separada de modelos por caso de uso e workspace"
+          }
+        },
+        "1": {
+          "title": "/store público e Marketplace de Plugins",
+          "description": "Navegue, instale e licencie plugins no Marketplace integrado ou no catálogo público `/store` com controle de módulos por plano.",
+          "bullets": {
+            "0": "10 plugins v1.0.0 integrados prontos para instalar com um clique",
+            "1": "Instalações gratuitas além de checkouts via Stripe, PayPal, manual e personalizado",
+            "2": "Emissão de chaves de licença e rastreamento de atualizações no Marketplace Ops"
+          }
+        },
+        "2": {
+          "title": "Google Agenda, Drive e Contatos",
+          "description": "Autorize contas do Google por workspace para disponibilidade bidirecional de agendamentos, sincronização de contatos e acesso a arquivos no Drive.",
+          "bullets": {
+            "0": "Verificação de horários ocupados e gravação de retorno para Agendamentos",
+            "1": "Importação e sincronização bidirecional de Contatos do Google",
+            "2": "Seleção de arquivos e integração de backup no Google Drive"
+          }
+        },
+        "3": {
+          "title": "Webhooks de saída e entrada assinados",
+          "description": "Envie payloads de eventos verificados em mensagens, leads, negócios, tickets e reservas, e inspecione os logs de entrega.",
+          "bullets": {
+            "0": "Assinaturas HMAC com cabeçalhos SwiftChat e X-WACRM legados",
+            "1": "Filtros de assinatura por evento e executor de testes",
+            "2": "Visibilidade de novas tentativas e inspeção de payloads"
+          }
+        },
+        "4": {
+          "title": "Chaves de API com escopo e clientes OAuth 2.0",
+          "description": "Emita tokens de API com escopo de workspace ou registre aplicativos OAuth para ERPs, data warehouses e portais internos.",
+          "bullets": {
+            "0": "Escopos granulares de leitura/gravação por chave de API",
+            "1": "Rotação e revogação instantâneas de chaves",
+            "2": "Isolamento estrito de locatários aplicado em todos os endpoints"
+          }
+        },
+        "5": {
+          "title": "Portal do Desenvolvedor e Console de Execução",
+          "description": "Teste ações de plugins instalados, inspecione esquemas de webhook e execute integrações diretamente pelo Portal do Desenvolvedor.",
+          "bullets": {
+            "0": "Diálogo de execução interativo para ações de conectores",
+            "1": "Inspeção ao vivo de rastreamento de requisições e respostas",
+            "2": "Implantações auto-hospedadas mantêm acesso total à API e ao OAuth"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Escolha provedores de IA e conectores",
+          "description": "Configure chaves de Gemini, OpenAI, Anthropic ou Groq e autorize Google Agenda, Drive ou Contatos."
+        },
+        "1": {
+          "title": "Instale plugins pelo Marketplace",
+          "description": "Ative qualquer um dos 10 plugins v1.0.0 integrados ou instale extensões pagas via Stripe, PayPal ou checkout manual."
+        },
+        "2": {
+          "title": "Emita chaves com escopo e webhooks",
+          "description": "Crie chaves de API ou clientes OAuth no Portal do Desenvolvedor e inscreva endpoints externos em eventos assinados do workspace."
+        },
+        "3": {
+          "title": "Verifique payloads no Console de Execução",
+          "description": "Dispare eventos de teste, inspecione cabeçalhos HMAC e códigos de resposta e monitore os logs de entrega ao vivo."
+        }
+      },
+      "outcomes": {
+        "0": "Troque ou combine provedores de IA sem reescrever fluxos de chatbot ou ferramentas de resposta dos agentes.",
+        "1": "Agrupe ou monetize complementos entre planos usando cobrança integrada via Stripe, PayPal e manual.",
+        "2": "Sincronize agendamentos e contatos com o Google Workspace sem taxas de conectores de terceiros.",
+        "3": "Conecte ERPs personalizados e backends de faturamento usando webhooks assinados com HMAC e chaves de API com escopo.",
+        "4": "Execute APIs, aplicativos OAuth e plugins idênticos tanto na nuvem hospedada quanto em servidores auto-hospedados."
+      },
+      "faqs": {
+        "0": {
+          "question": "Os workspaces podem usar suas próprias chaves de API da OpenAI, Gemini, Anthropic ou Groq?",
+          "answer": "Sim. Super Admins podem configurar padrões da plataforma, e os workspaces podem fornecer ou substituir credenciais conforme as configurações do plano."
+        },
+        "1": {
+          "question": "Como os webhooks de saída são verificados no nosso servidor receptor?",
+          "answer": "Cada webhook de saída traz um cabeçalho de assinatura HMAC (compatível com os cabeçalhos SwiftChat e X-WACRM legados) calculado com o segredo do seu webhook."
+        },
+        "2": {
+          "question": "Quais gateways de pagamento são compatíveis com os plugins do Marketplace?",
+          "answer": "O Marketplace oferece suporte a instalações gratuitas junto com Stripe, PayPal, fluxos de aprovação manual e checkouts com link de pagamento personalizado."
+        },
+        "3": {
+          "question": "A auto-hospedagem limita o acesso a plugins ou APIs?",
+          "answer": "Não. Implantações auto-hospedadas incluem o Marketplace de Plugins completo, Portal do Desenvolvedor, apps OAuth, chaves de API com escopo e integrações Google."
+        }
+      }
+    },
+    "product/multi-tenant-workspaces": {
+      "navLabel": "Workspaces multilocatário",
+      "navDescription": "Equipes, escopos de função e controle white-label.",
+      "metaTitle": "Workspaces multilocatário — SwiftChat",
+      "metaDescription": "Opere organizações e workspaces isolados com domínios white-label, temas Visual Design v2, idiomas de interface localizados e estado do workspace sincronizado entre web e celular.",
+      "eyebrow": "Produto — Workspaces multilocatário",
+      "title": "Workspaces isolados com marca white-label e temas",
+      "subtitle": "O SwiftChat isola cada marca, conta de cliente ou unidade de negócio em seu próprio workspace com domínios personalizados, temas Visual Design v2, idiomas de interface localizados e estado sincronizado entre web e celular.",
+      "primaryCtaLabel": "Iniciar teste gratuito",
+      "secondaryCtaLabel": "Ver planos e preços",
+      "capabilitiesTitle": "Feito para agências, grupos multimarcas e operadores de SaaS",
+      "capabilitiesSubtitle": "Mantenha dados de clientes, credenciais de canais, identidade visual e funções da equipe claramente separados enquanto gerencia tudo em uma única conta.",
+      "workflowTitle": "Como equipes multimarcas integram um novo workspace",
+      "workflowSubtitle": "Provisione um ambiente isolado com sua própria marca, equipe e canais em minutos.",
+      "outcomesTitle": "Benefícios operacionais para agências e equipes multimarcas",
+      "ctaTitle": "Gerencie cada marca e equipe de cliente em seu próprio workspace",
+      "ctaSubtitle": "Provisione workspaces isolados com marca personalizada, escopos de função e acesso móvel sincronizado.",
+      "ctaButtonLabel": "Iniciar teste gratuito",
+      "metrics": {
+        "0": {
+          "value": "1 login",
+          "label": "Alternador multi-workspace",
+          "note": "Alterne entre organizações e workspaces de clientes sem autenticar novamente"
+        },
+        "1": {
+          "value": "v2",
+          "label": "Temas Visual Design",
+          "note": "Superfícies, componentes, cores de destaque e changelogs versionados por workspace"
+        },
+        "2": {
+          "value": "Web + App",
+          "label": "Workspace ativo sincronizado",
+          "note": "A seleção de workspace sincroniza entre navegador e aplicativo móvel nativo"
+        },
+        "3": {
+          "value": "i18n com IA",
+          "label": "Interface localizada e locatários",
+          "note": "Idiomas de interface nativos e traduzidos por IA por workspace e usuário"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Organizações e workspaces isolados",
+          "description": "Separe contatos, conversas, funis, tickets e tokens de canal por workspace, permitindo que usuários autorizados alternem instantaneamente.",
+          "bullets": {
+            "0": "Alternador instantâneo de workspace no cabeçalho entre contas autorizadas",
+            "1": "Cotas de plano e controle de módulos por workspace",
+            "2": "Consultas com escopo de workspace na web e no app móvel nativo"
+          }
+        },
+        "1": {
+          "title": "Marca white-label e domínios personalizados",
+          "description": "Disponibilize cada workspace ou implantação da plataforma com logotipos claros/escuros, favicons, nomes de marca e domínios personalizados verificados.",
+          "bullets": {
+            "0": "Espaços dedicados para logotipo claro e escuro no cabeçalho",
+            "1": "Configuração white-label (`white_label_configs`) por workspace",
+            "2": "Páginas públicas de agendamento, orçamento e vCard com sua marca"
+          }
+        },
+        "2": {
+          "title": "Editor de temas Visual Design v2",
+          "description": "Personalize superfícies da barra lateral, cabeçalho, conteúdo e rodapé, estilos de componentes, tokens de destaque e largura da barra lateral com controle de versão.",
+          "bullets": {
+            "0": "Configuração dos modos Claro, Escuro e Sistema por workspace",
+            "1": "Versões de tema versionadas (`x.y.z`) com histórico de alterações",
+            "2": "Carregamento de tema sem cintilação ao recarregar a página"
+          }
+        },
+        "3": {
+          "title": "Localização de workspace e usuário",
+          "description": "Opere equipes multilíngues com idiomas incluídos, tradução de idiomas com IA para Super Admin e notificações localizadas por destinatário.",
+          "bullets": {
+            "0": "Idiomas de interface habilitados pelo administrador com geração de pacotes por IA",
+            "1": "Idioma padrão do workspace separado do idioma pessoal do usuário",
+            "2": "Modelos localizados de notificações de agendamento e transmissão"
+          }
+        },
+        "4": {
+          "title": "Gestão granular de membros do workspace",
+          "description": "Convide membros da equipe para workspaces específicos com funções personalizadas, filas de departamentos e limites de assentos.",
+          "bullets": {
+            "0": "Atribuições de função independentes por workspace",
+            "1": "Agrupamento por departamentos para roteamento de suporte e vendas",
+            "2": "Console Super Admin para supervisão e faturamento entre locatários"
+          }
+        },
+        "5": {
+          "title": "Sincronização de workspace entre web e celular",
+          "description": "Salve a seleção do workspace ativo e substituições de tema white-label em tempo real para que o app Android e iOS reflita sua configuração no desktop.",
+          "bullets": {
+            "0": "Sincronização automática do workspace ativo entre web e celular",
+            "1": "Espelhamento ao vivo do logotipo do cabeçalho e tokens de destaque no celular",
+            "2": "Caches de consulta isolados limpos corretamente ao alternar de workspace"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Criar ou alternar workspace",
+          "description": "Crie um novo workspace na sua organização e atribua o plano de assinatura e os módulos ativos."
+        },
+        "1": {
+          "title": "Aplicar marca white-label e tema",
+          "description": "Envie logotipos claro/escuro, conecte um domínio personalizado se necessário e selecione ou publique um tema do Visual Design v2."
+        },
+        "2": {
+          "title": "Convidar equipe com escopos de função",
+          "description": "Adicione administradores, gerentes e atendentes do workspace com permissões exatas de módulos e seções."
+        },
+        "3": {
+          "title": "Conectar canais e operar",
+          "description": "Conecte canais dedicados de WhatsApp, redes sociais e e-mail e trabalhe na web e no celular com dados de tenant isolados."
+        }
+      },
+      "outcomes": {
+        "0": "Agências gerenciam dezenas de marcas de clientes em um único login sem vazar contatos ou números.",
+        "1": "Cada workspace de cliente exibe seu próprio logotipo, cores de destaque e domínio personalizado na web e no celular.",
+        "2": "Super Admins ativam ou desativam módulos de plano e idiomas da interface de forma centralizada, sem deploys de código.",
+        "3": "Equipes regionais leem a interface no idioma habilitado enquanto administradores globais mantêm o inglês.",
+        "4": "Alternar entre workspaces limpa os dados em cache e recarrega as métricas e a caixa de entrada exatas daquele tenant."
+      },
+      "faqs": {
+        "0": {
+          "question": "Um usuário pode pertencer a vários workspaces com funções diferentes?",
+          "answer": "Sim. Um usuário pode ter a função de Admin em um workspace e a de Atendente ou Membro em outro, alternando entre eles pela barra lateral ou pelo aplicativo móvel."
+        },
+        "1": {
+          "question": "O tema white-label também é aplicado ao aplicativo móvel?",
+          "answer": "Sim. Quando um workspace possui uma configuração ou tema white-label ativo, o aplicativo móvel nativo reflete em tempo real o logotipo da marca e os tokens de cor."
+        },
+        "2": {
+          "question": "Podemos reverter uma atualização de tema do Visual Design?",
+          "answer": "Sim. O Visual Design v2 armazena números de versão e históricos de alterações nos temas para que as equipes acompanhem lançamentos e restaurem configurações anteriores com segurança."
+        },
+        "3": {
+          "question": "Como novos idiomas da interface são adicionados?",
+          "answer": "Super Admins podem habilitar idiomas em Localização e executar a tradução por IA integrada para gerar e publicar pacotes completos de namespaces da interface sem novo deploy."
+        }
+      }
+    },
+    "product/enterprise-security": {
+      "navLabel": "Segurança Corporativa",
+      "navDescription": "Isolamento em nível de linha, RBAC e trilhas de auditoria.",
+      "metaTitle": "Segurança Corporativa — SwiftChat",
+      "metaDescription": "Proteja dados de clientes multi-tenant com PostgreSQL Row Level Security, RBAC de 20 módulos / 16 seções, 2FA, dispositivos confiáveis, backups criptografados e logs de auditoria.",
+      "eyebrow": "Produto — Segurança Corporativa",
+      "title": "Isolamento imposto no banco de dados, RBAC e trilhas de auditoria",
+      "subtitle": "O SwiftChat aplica limites de tenant na camada PostgreSQL Row Level Security, combina RBAC de 20 módulos / 16 seções com 2FA e dispositivos confiáveis e oferece backups criptografados em Proteção de Dados.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Falar com a equipe de segurança",
+      "capabilitiesTitle": "Controles integrados às camadas de dados, autenticação e auditoria",
+      "capabilitiesSubtitle": "Os limites de segurança ficam em políticas de banco de dados, tokens assinados e logs imutáveis, em vez de apenas ocultações na interface.",
+      "workflowTitle": "Como as verificações de segurança atuam em cada solicitação",
+      "workflowSubtitle": "Defesa em autenticação, políticas de função, consultas ao banco de dados e logs de auditoria.",
+      "outcomesTitle": "O que as equipes de segurança e conformidade verificam imediatamente",
+      "ctaTitle": "Implante operações com clientes sobre isolamento de tenant verificado",
+      "ctaSubtitle": "Comece com PostgreSQL RLS, RBAC de 20 módulos, 2FA e backups de Proteção de Dados integrados desde o primeiro dia.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "RLS",
+          "label": "Isolamento de linhas no PostgreSQL",
+          "note": "Políticas de tenant aplicadas dentro do banco de dados em cada consulta"
+        },
+        "1": {
+          "value": "20 / 16",
+          "label": "Módulos e seções de RBAC",
+          "note": "Controles granulares de função em recursos e abas de configurações"
+        },
+        "2": {
+          "value": "2FA",
+          "label": "Autenticação e dispositivos confiáveis",
+          "note": "Verificação em dois fatores, reconhecimento de dispositivo e bloqueio por PIN/biometria"
+        },
+        "3": {
+          "value": "Backup",
+          "label": "Console de Proteção de Dados",
+          "note": "Exportações criptografadas do workspace, restaurações e políticas de retenção"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "PostgreSQL Row Level Security (RLS)",
+          "description": "Cada tabela pertencente ao tenant avalia a associação ao workspace e as políticas de função diretamente no PostgreSQL antes de retornar linhas.",
+          "bullets": {
+            "0": "Limites rígidos de tenant em conversas, CRM, tickets e arquivos",
+            "1": "Evita vazamentos entre workspaces em consultas de API e de cliente",
+            "2": "Proteções de função de servidor com escopo para operações exclusivas de admin"
+          }
+        },
+        "1": {
+          "title": "RBAC de 20 módulos e 16 seções",
+          "description": "Conceda ou restrinja o acesso em 20 módulos do aplicativo e 16 seções de configurações/API por função do workspace.",
+          "bullets": {
+            "0": "Permissões separadas de leitura, criação, edição, exclusão e exportação",
+            "1": "Opções de visibilidade por departamento e propriedade de registro",
+            "2": "Controle de módulos por plano aplicado no servidor"
+          }
+        },
+        "2": {
+          "title": "2FA, dispositivos confiáveis e bloqueio do app",
+          "description": "Exija autenticação em dois fatores nas contas de usuário, verifique novos dispositivos de login e bloqueie sessões móveis com PIN ou biometria.",
+          "bullets": {
+            "0": "Cadastro de dois fatores via TOTP e verificações de recuperação",
+            "1": "Gerenciamento de dispositivos confiáveis e revogação de sessões",
+            "2": "LockGate móvel nativo para celulares desacompanhados"
+          }
+        },
+        "3": {
+          "title": "Trilhas imutáveis de auditoria de segurança",
+          "description": "Inspecione eventos de login, alterações de função, criações de chaves de API, exportações de dados e atualizações nas configurações do workspace no explorador de Logs de Auditoria.",
+          "bullets": {
+            "0": "Filtre logs por responsável, workspace, tipo de ação e data",
+            "1": "Central de Segurança do Super Admin para revisão de toda a plataforma",
+            "2": "Logs de entrega de webhooks e execução de integrações"
+          }
+        },
+        "4": {
+          "title": "Backup e restauração de Proteção de Dados",
+          "description": "Crie backups do workspace, baixe arquivos ou restaure registros de forma limpa pelo console integrado de Proteção de Dados.",
+          "bullets": {
+            "0": "Backups de workspace agendados e sob demanda",
+            "1": "Destino opcional de backup no Google Drive",
+            "2": "Ferramentas de conformidade para consentimento, exportação GDPR e `/unsubscribe`"
+          }
+        },
+        "5": {
+          "title": "Webhooks assinados, escopos de API e auto-hospedagem",
+          "description": "Verifique o tráfego externo com assinaturas HMAC de webhook, restrinja escopos de chaves de API ou faça a implantação em sua própria nuvem e banco de dados.",
+          "bullets": {
+            "0": "Webhooks de saída assinados por HMAC e gatilhos de entrada verificados",
+            "1": "Proteções de URL e HTML sanitizados em todas as entradas públicas do CMS",
+            "2": "Opção completa de implantação auto-hospedada para residência rigorosa de dados"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Verifique identidade e dispositivo",
+          "description": "As sessões validam declarações JWT, verificação 2FA e status de dispositivo confiável antes de liberar o acesso ao workspace."
+        },
+        "1": {
+          "title": "Avalie o RBAC e os limites do plano",
+          "description": "Funções de servidor e rotas da interface verificam as permissões de função em 20 módulos / 16 seções do usuário e os módulos ativos do plano."
+        },
+        "2": {
+          "title": "Aplique políticas RLS do PostgreSQL",
+          "description": "Consultas ao banco de dados filtram estritamente por IDs de workspace autorizados e escopos de propriedade na camada do motor SQL."
+        },
+        "3": {
+          "title": "Registre alterações e faça backup do estado",
+          "description": "Alterações sensíveis são registradas na trilha de auditoria enquanto os agendamentos de Proteção de Dados preservam snapshots restauráveis."
+        }
+      },
+      "outcomes": {
+        "0": "Consultas entre locatários não conseguem retornar registros de outro workspace porque o RLS do PostgreSQL aplica o filtro.",
+        "1": "Administradores revogam em segundos as sessões, chaves de API e funções de workspace de um colaborador que está saindo.",
+        "2": "Revisores de conformidade rastreiam alterações de permissão, exportações e logins em um único explorador de auditoria.",
+        "3": "Equipes de operações mantêm snapshots recuperáveis do workspace dentro da Proteção de Dados.",
+        "4": "Organizações com requisitos rigorosos de residência de dados podem auto-hospedar toda a stack."
+      },
+      "faqs": {
+        "0": {
+          "question": "O isolamento de locatários é tratado apenas no frontend?",
+          "answer": "Não. O isolamento é aplicado na camada do banco de dados PostgreSQL por meio de políticas de Row Level Security (RLS) nas tabelas de locatários, com respaldo de validação no servidor."
+        },
+        "1": {
+          "question": "Quão granulares são as permissões de função do workspace?",
+          "answer": "O SwiftChat oferece 20 permissões por módulo e 16 subpermissões por seção para que administradores controlem o acesso exato entre caixa de entrada, CRM, faturamento, APIs e configurações."
+        },
+        "2": {
+          "question": "Administradores de workspace podem fazer backup e restaurar seus próprios dados?",
+          "answer": "Sim. Administradores autorizados podem executar backups e restaurações diretamente pelo console de Proteção de Dados em Configurações."
+        },
+        "3": {
+          "question": "Podemos implantar o SwiftChat em nossa própria infraestrutura?",
+          "answer": "Sim. O SwiftChat oferece suporte a implantações auto-hospedadas para que equipes regulamentadas mantenham registros do banco de dados, armazenamento de arquivos e tráfego de webhooks dentro de sua própria nuvem."
+        }
+      }
+    },
+    "solutions/team-roles": {
+      "navLabel": "Funções e Acesso da Equipe",
+      "navDescription": "Escopos de Admin, Gerente, Agente e Prestador.",
+      "metaTitle": "Funções e Acesso da Equipe — SwiftChat",
+      "metaDescription": "Controle o acesso ao workspace com 20 permissões de módulo, 16 permissões de seção, Row Level Security do PostgreSQL, filas de departamento, 2FA e logs de auditoria.",
+      "eyebrow": "Soluções — Por Equipe e Função",
+      "title": "Escopos de função de agentes da linha de frente a administradores de workspace",
+      "subtitle": "O SwiftChat aplica permissões em 20 módulos do aplicativo e 16 seções de configurações usando Row Level Security do PostgreSQL para que Administradores, Gerentes, Agentes e Prestadores de Serviço vejam apenas as filas, contatos e controles que sua função permite.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar Segurança Empresarial",
+      "capabilitiesTitle": "Visibilidade separada para administradores, gerentes, agentes e prestadores",
+      "capabilitiesSubtitle": "Defina funções personalizadas ou atribua modelos padrão de workspace sem duplicar contas nem ocultar campos apenas na interface.",
+      "workflowTitle": "Como as equipes configuram e aplicam o acesso por função",
+      "workflowSubtitle": "Defina os limites uma vez e aplique-os no tráfego web, móvel e de API.",
+      "outcomesTitle": "Resultados operacionais para equipes focadas em segurança",
+      "ctaTitle": "Dê a cada função exatamente o acesso ao workspace de que ela precisa",
+      "ctaSubtitle": "Configure RBAC de 20 módulos, filas de departamento e 2FA em suas equipes web e móveis.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "20 / 16",
+          "label": "Controles de módulos e seções",
+          "note": "20 permissões de módulo e 16 permissões de configurações/API por função"
+        },
+        "1": {
+          "value": "RLS",
+          "label": "Isolamento no nível do banco de dados",
+          "note": "O Row Level Security do PostgreSQL filtra cada consulta por workspace e escopo"
+        },
+        "2": {
+          "value": "2FA",
+          "label": "Proteção de dispositivo e PIN",
+          "note": "Autenticação em dois fatores TOTP, dispositivos confiáveis e bloqueio por PIN/biometria no celular"
+        },
+        "3": {
+          "value": "Auditoria",
+          "label": "Histórico de alterações e exportações",
+          "note": "Acompanhe edições de função, logins, atualizações de chaves de API e exportações CSV"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Funções de Proprietário, Administrador, Gerente, Agente e Prestador",
+          "description": "Atribua escopos operacionais compatíveis com o trabalho de cada pessoa entre respostas na caixa de entrada, edições no CRM, envios em massa e agendas de atendimento.",
+          "bullets": {
+            "0": "Administradores configuram canais, faturamento, temas e assentos da equipe",
+            "1": "Gerentes acompanham filas de SLA, quadros de negócios e placares da equipe",
+            "2": "Agentes e Prestadores atendem conversas, tickets e horários atribuídos"
+          }
+        },
+        "1": {
+          "title": "Matriz RBAC de 20 módulos e 16 seções",
+          "description": "Alterne permissões de leitura, criação, edição, exclusão e exportação em 20 módulos e 16 abas de configurações/API por função.",
+          "bullets": {
+            "0": "Oculte faturamento, chaves de API ou backups de Proteção de Dados da equipe de linha de frente",
+            "1": "Restrinja exportações em massa de contatos a gerentes seniores e administradores",
+            "2": "Aplique verificações de função tanto nas funções do servidor quanto nas rotas do cliente"
+          }
+        },
+        "2": {
+          "title": "Aplicação de Row Level Security do PostgreSQL",
+          "description": "As consultas ao banco de dados avaliam a associação ao workspace e as políticas de propriedade dentro do PostgreSQL antes de retornar linhas para a web ou celular.",
+          "bullets": {
+            "0": "Zero vazamento entre workspaces em contatos, negócios ou tickets",
+            "1": "Filtros por propriedade para agentes restritos aos seus próprios registros",
+            "2": "Isolamento consistente entre APIs REST e endpoints móveis nativos"
+          }
+        },
+        "3": {
+          "title": "Filas da caixa de entrada por departamento",
+          "description": "Direcione conversas para os departamentos de Vendas, Suporte, Faturamento ou Regionais para que as equipes foquem na própria fila sem ruído.",
+          "bullets": {
+            "0": "Atribua canais ou escalonamentos do Flow Builder a departamentos específicos",
+            "1": "Notas internas com @menção permanecem dentro do workspace",
+            "2": "Indicadores de visualização em tempo real evitam que dois agentes respondam juntos"
+          }
+        },
+        "4": {
+          "title": "2FA, dispositivos confiáveis e LockGate móvel",
+          "description": "Proteja contas usadas em computadores compartilhados no escritório e smartphones em campo com autenticação em dois fatores e bloqueio do app.",
+          "bullets": {
+            "0": "Verificação em dois fatores TOTP com códigos de recuperação",
+            "1": "Lista de dispositivos confiáveis e revogação instantânea de sessão no desligamento",
+            "2": "LockGate por biometria ou PIN no iOS e Android antes de abrir conversas"
+          }
+        },
+        "5": {
+          "title": "Explorador imutável de Logs de Auditoria",
+          "description": "Revise quem alterou permissões, exportou registros, emitiu chaves de API ou atualizou configurações do workspace com registros de data e hora filtráveis.",
+          "bullets": {
+            "0": "Filtre por usuário, workspace, categoria de ação ou intervalo de datas",
+            "1": "Central de Segurança de Super Admin para revisão de conformidade entre workspaces",
+            "2": "Acompanhe alterações de credenciais de webhook e aplicativos OAuth"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Defina as funções do workspace",
+          "description": "Comece pelos modelos de Administrador, Gerente, Agente ou Prestador e ajuste as 20 permissões de módulo e 16 de seção."
+        },
+        "1": {
+          "title": "Mapeie departamentos e filas",
+          "description": "Vincule canais, transferências do Flow Builder e regras de SLA do Helpdesk aos departamentos correspondentes da equipe."
+        },
+        "2": {
+          "title": "Convide membros com 2FA",
+          "description": "Envie convites de workspace, exija verificação em dois fatores e vincule o acesso do app móvel ao workspace ativo."
+        },
+        "3": {
+          "title": "Revise logs e faça desligamentos com segurança",
+          "description": "Consulte o explorador de Logs de Auditoria a qualquer momento e revogue sessões ou tokens de API imediatamente quando um colaborador sair."
+        }
+      },
+      "outcomes": {
+        "0": "Agentes de suporte atendem chats ao vivo e tickets sem ver faturas da empresa ou segredos de API.",
+        "1": "Prestadores de serviço visualizam a própria agenda de atendimentos e notas de clientes sem navegar por outros calendários.",
+        "2": "Gerentes exportam relatórios semanais enquanto evitam downloads não autorizados da lista de contatos.",
+        "3": "Membros que saem da equipe perdem acesso na web, no celular e na API a partir de uma única tela de revogação.",
+        "4": "O PostgreSQL RLS garante limites entre locatários no nível do banco de dados em cada workspace."
+      },
+      "faqs": {
+        "0": {
+          "question": "Uma mesma pessoa pode ter funções diferentes em workspaces diferentes?",
+          "answer": "Sim. As atribuições de função têm escopo por workspace, então um usuário pode atuar como Administrador em um workspace e como Agente ou Gerente em outro."
+        },
+        "1": {
+          "question": "As permissões são aplicadas se alguém chamar o backend diretamente?",
+          "answer": "Sim. Tanto as funções do servidor quanto as políticas de Row Level Security do PostgreSQL validam a associação ao workspace e as permissões da função em cada requisição."
+        },
+        "2": {
+          "question": "Podemos impedir que agentes exportem listas de contatos?",
+          "answer": "Sim. As permissões de exportação são separadas das permissões de leitura e resposta dentro da matriz RBAC de 20 módulos."
+        },
+        "3": {
+          "question": "O acesso pelo aplicativo móvel segue as mesmas permissões do workspace?",
+          "answer": "Sim. O aplicativo móvel nativo lê as políticas RBAC e RLS do workspace ativo e adiciona proteção LockGate por PIN ou biometria no dispositivo."
+        }
+      }
+    },
+    "solutions/sales-revenue": {
+      "navLabel": "Vendas e Receita",
+      "navDescription": "Qualifique leads e feche negócios no chat.",
+      "metaTitle": "Vendas e Receita — SwiftChat",
+      "metaDescription": "Capture leads do WhatsApp, Instagram e Web Chat, qualifique com o Flow Builder, acompanhe negócios no Kanban, envie orçamentos /q/$token e receba pagamentos via Stripe ou PayPal.",
+      "eyebrow": "Soluções — Por equipe e função",
+      "title": "Transforme conversas em negócios qualificados e faturas pagas",
+      "subtitle": "O SwiftChat conecta chats recebidos diretamente a Leads, Empresas, Negócios no Kanban, Orçamentos detalhados e Faturas para que os vendedores qualifiquem prospects, enviem links de pagamento no WhatsApp e acompanhem a receita ganha sem trocar de ferramenta.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar CRM e Pipeline",
+      "capabilitiesTitle": "Cada etapa do ciclo de vendas ao lado da conversa",
+      "capabilitiesSubtitle": "Capture dados de leads automaticamente, mova oportunidades pelas etapas do Kanban e conclua a cobrança na mesma conversa.",
+      "workflowTitle": "Como um prospect avança da primeira mensagem até a fatura paga",
+      "workflowSubtitle": "Cada passagem de etapa atualiza o CRM automaticamente, sem precisar esperar por preenchimento manual.",
+      "outcomesTitle": "O que as equipes de receita ganham na rotina diária",
+      "ctaTitle": "Mantenha pipeline, orçamentos e chat em um único workspace de vendas",
+      "ctaSubtitle": "Conecte seus canais comerciais de WhatsApp ou redes sociais e gerencie negócios até o pagamento das faturas no SwiftChat.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "Kanban",
+          "label": "Pipeline visual de negócios",
+          "note": "Arraste negócios por etapas personalizadas com totais de valor e data de fechamento"
+        },
+        "1": {
+          "value": "/q/ + /pay/",
+          "label": "Orçamentos e pagamentos com token",
+          "note": "Envie links seguros de aprovação de orçamento e pagamento em qualquer chat"
+        },
+        "2": {
+          "value": "4",
+          "label": "Opções de checkout",
+          "note": "Receba pagamentos de faturas via Stripe, PayPal, pagamento manual ou links personalizados"
+        },
+        "3": {
+          "value": "Web + App",
+          "label": "CRM de vendas sincronizado",
+          "note": "Leads, negócios, orçamentos e tarefas atrasadas por workspace no celular"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Captura e qualificação automatizada de leads",
+          "description": "Use formulários do Flow Builder, gatilhos de comentário para DM no Instagram e captação via Web Chat para coletar orçamento, prazo e dados de contato logo no início.",
+          "bullets": {
+            "0": "Crie Contatos, Empresas e Leads automaticamente a partir de mensagens recebidas",
+            "1": "Valide e-mail, telefone e campos personalizados antes de atribuir a um vendedor",
+            "2": "Direcione solicitações de alta intenção diretamente para closers sêniores"
+          }
+        },
+        "1": {
+          "title": "Quadros Kanban de negócios com arrastar e soltar",
+          "description": "Visualize valor do negócio, data prevista de fechamento, responsável e histórico completo do chat em uma única visão do pipeline ou no painel lateral da caixa de entrada.",
+          "bullets": {
+            "0": "Etapas de pipeline personalizadas e controle de ganhos/perdas por workspace",
+            "1": "Dispare follow-ups automáticos no WhatsApp quando um negócio mudar de etapa",
+            "2": "Filtre o valor do pipeline por vendedor, canal de origem ou período"
+          }
+        },
+        "2": {
+          "title": "Orçamentos detalhados e Faturas em um clique",
+          "description": "Monte orçamentos com itens, impostos e descontos, compartilhe links `/q/$token` no chat e converta orçamentos aprovados em faturas pagáveis.",
+          "bullets": {
+            "0": "Clientes analisam e aprovam orçamentos `/q/$token` sem precisar de login",
+            "1": "Receba pagamentos via `/pay/$token` usando Stripe, PayPal ou pagamento manual",
+            "2": "Acompanhe faturas pendentes, pagas e vencidas por conta"
+          }
+        },
+        "3": {
+          "title": "Assistente de Resposta com IA e extração de tarefas de chamadas",
+          "description": "Redija follow-ups claros com predefinições de tom, traduza respostas de prospects e transforme chamadas comerciais no navegador em tarefas de acompanhamento no CRM.",
+          "bullets": {
+            "0": "Predefinições de tom e correção gramatical direto no compositor do chat",
+            "1": "Salas de chamada de áudio/vídeo compartilháveis com transcrições traduzidas ao vivo",
+            "2": "Aprovação em um clique dos próximos passos extraídos pela IA direto no negócio"
+          }
+        },
+        "4": {
+          "title": "vCards digitais para vendedores externos e de atendimento receptivo",
+          "description": "Ofereça a cada vendedor um cartão de visitas `/v/$slug` com sua marca, acesso direto ao WhatsApp, links de agendamento e download em VCF.",
+          "bullets": {
+            "0": "Leituras e envios de formulário caem diretamente em Leads",
+            "1": "Acompanhe visualizações do cartão e cliques nos links por vendedor",
+            "2": "Estilizado automaticamente com as cores da marca do workspace"
+          }
+        },
+        "5": {
+          "title": "Painel de vendas na web e no celular",
+          "description": "Monitore totais do pipeline de negócios, taxas de conversão, `pm_tasks` atrasadas e atribuição de campanhas no desktop ou no celular.",
+          "bullets": {
+            "0": "Métricas de vendas em tempo real no escopo do workspace ativo",
+            "1": "Alertas de tarefas de follow-up atrasadas nos painéis web e móvel",
+            "2": "Atribuição que vincula faturas ganhas a campanhas de anúncios ou transmissões"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "O lead entra pelo chat ou vCard",
+          "description": "Uma mensagem do WhatsApp, DM do Instagram, widget de Web Chat ou vCard `/v/$slug` cria um Contato e um Lead com a origem do canal."
+        },
+        "1": {
+          "title": "O bot ou vendedor qualifica e abre o Negócio",
+          "description": "O Flow Builder captura os campos de requisitos ou um vendedor abre um Negócio diretamente na barra lateral da caixa de entrada e atribui uma etapa no Kanban."
+        },
+        "2": {
+          "title": "O orçamento e o link de agendamento saem no chat",
+          "description": "O vendedor envia um link de horário disponível para uma reunião de descoberta ou envia um orçamento detalhado `/q/$token` na conversa."
+        },
+        "3": {
+          "title": "A fatura é paga e o negócio é fechado como ganho",
+          "description": "O comprador paga via Stripe, PayPal ou transferência manual em `/pay/$token`, atualizando a receita do funil e os indicadores do vendedor."
+        }
+      },
+      "outcomes": {
+        "0": "Os vendedores respondem em segundos em uma única caixa de entrada, em vez de perder contatos do Instagram ou WhatsApp.",
+        "1": "Os gestores visualizam totais precisos por etapa e tarefas atrasadas sem precisar cobrar os vendedores para atualizar outro CRM.",
+        "2": "Os clientes potenciais aprovam orçamentos e pagam sinais pelo celular sem precisar criar senhas de portal.",
+        "3": "As sequências drip de follow-up param automaticamente no momento em que o cliente potencial responde ou agenda uma reunião.",
+        "4": "Os executivos de contas revisam cada e-mail, chat, nota de ligação e orçamento em uma única linha do tempo da Empresa."
+      },
+      "faqs": {
+        "0": {
+          "question": "Os compradores precisam de uma conta para aprovar um orçamento ou pagar uma fatura?",
+          "answer": "Não. Os orçamentos tokenizados `/q/$token` e os links de pagamento `/pay/$token` abrem diretamente no navegador do cliente para revisão e pagamento."
+        },
+        "1": {
+          "question": "O Flow Builder pode atualizar etapas de negócios ou criar leads automaticamente?",
+          "answer": "Sim. O Flow Builder inclui nós nativos de CRM que criam ou atualizam Contatos, Leads e Negócios quando condições ou tags correspondem."
+        },
+        "2": {
+          "question": "Os vendedores podem gerenciar negócios e orçamentos pelo celular?",
+          "answer": "Sim. O aplicativo móvel nativo inclui Leads, Negócios, Contatos, Orçamentos, Faturas, Tarefas e o painel de Vendas no escopo do espaço de trabalho."
+        },
+        "3": {
+          "question": "Quais formas de pagamento podemos vincular às faturas?",
+          "answer": "Os espaços de trabalho podem receber pagamentos de faturas usando Stripe, PayPal, verificação de pagamento manual ou links de pagamento personalizados configurados."
+        }
+      }
+    },
+    "solutions/marketing-growth": {
+      "navLabel": "Marketing e Crescimento",
+      "navDescription": "Execute transmissões segmentadas e jornadas.",
+      "metaTitle": "Marketing e Crescimento — SwiftChat",
+      "metaDescription": "Execute transmissões segmentadas no WhatsApp e Campanhas, crie sequências drip em várias etapas, acione fluxos de comentário para DM no Instagram e acompanhe entregas e atribuição.",
+      "eyebrow": "Soluções — Por Equipe e Função",
+      "title": "Transmissões segmentadas, sequências drip e captura de anúncios para o chat",
+      "subtitle": "O SwiftChat reúne Campanhas, Transmissões, Segmentos de contatos, modelos do WhatsApp da Meta, Sequências Drip programadas e Publicação Social em um único espaço de trabalho para que as equipes de marketing convertam respostas diretamente em leads no CRM.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar Marketing e Transmissões",
+      "capabilitiesTitle": "Execução de campanhas conectada diretamente ao CRM e à caixa de entrada",
+      "capabilitiesSubtitle": "Crie públicos a partir de filtros em tempo real do CRM, agende disparos baseados em fila e direcione respostas de campanhas diretamente para vendas ou bots.",
+      "workflowTitle": "Como as equipes de crescimento executam uma campanha segmentada no WhatsApp",
+      "workflowSubtitle": "Segmente públicos reais do CRM e encaminhe respostas quentes diretamente para vendedores ou fluxos.",
+      "outcomesTitle": "Por que as equipes de marketing executam transmissões dentro do CRM",
+      "ctaTitle": "Envie transmissões segmentadas ligadas diretamente à receita do CRM",
+      "ctaSubtitle": "Conecte sua conta do WhatsApp Business da Meta, crie segmentos e automatize jornadas de follow-up.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "Fila",
+          "label": "Motor de disparo cadenciado",
+          "note": "A `campaign_dispatch_queue` baseada em fila evita falhas por limite de taxa em picos"
+        },
+        "1": {
+          "value": "Meta",
+          "label": "Sincronização de modelos e mídia",
+          "note": "Envie, sincronize e dispare modelos do WhatsApp com variáveis e cabeçalho de mídia"
+        },
+        "2": {
+          "value": "Saída automática",
+          "label": "Drips sensíveis a respostas",
+          "note": "Sequências drip em várias etapas são interrompidas imediatamente quando um contato responde"
+        },
+        "3": {
+          "value": "/unsubscribe",
+          "label": "Conformidade de opt-out",
+          "note": "Tratamento dedicado de opt-out e supressão em todas as campanhas"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Campanhas e Transmissões separadas",
+          "description": "Execute Campanhas multicanal estruturadas com acompanhamento de metas junto a Transmissões pontuais rápidas para comunicados e lançamentos.",
+          "bullets": {
+            "0": "Agende janelas de envio futuras pelo fuso horário do espaço de trabalho",
+            "1": "Acompanhe contagens de na fila, enviadas, entregues, lidas e com falha",
+            "2": "Atribua respostas e negócios ganhos à campanha de origem"
+          }
+        },
+        "1": {
+          "title": "Listas estáticas e segmentos dinâmicos do CRM",
+          "description": "Segmente contatos por tags, status do lead, etapa do negócio, campos personalizados, origem do canal ou atividade recente de agendamento.",
+          "bullets": {
+            "0": "Segmentos dinâmicos são atualizados automaticamente conforme os registros do CRM mudam",
+            "1": "Exclua automaticamente contatos que optaram por sair e números suprimidos",
+            "2": "Reutilize definições de segmentos em transmissões e inscrições de gotejamento"
+          }
+        },
+        "2": {
+          "title": "Gerenciador de modelos do Meta WhatsApp",
+          "description": "Crie, sincronize e visualize modelos aprovados da Meta com cabeçalhos de imagem, vídeo ou PDF, variáveis no corpo e botões de resposta rápida.",
+          "bullets": {
+            "0": "Mapeie campos personalizados do contato e valores de fallback para variáveis do modelo",
+            "1": "Monitore o status de aprovação dos modelos da Meta dentro do SwiftChat",
+            "2": "Vincule gatilhos de clique em botões diretamente a jornadas do Flow Builder"
+          }
+        },
+        "3": {
+          "title": "Sequências de Gotejamento Programadas com saída por resposta",
+          "description": "Nutra novos leads ao longo de dias ou semanas com etapas de acompanhamento automatizadas que pausam assim que o prospect responde ou agenda.",
+          "bullets": {
+            "0": "Inscreva ao preencher formulário, adicionar tag ou entrar em etapa do negócio",
+            "1": "Combine mensagens de modelo, intervalos de espera e verificações de campos do CRM",
+            "2": "Evite acompanhamentos inadequados com saída automática por detecção de resposta"
+          }
+        },
+        "4": {
+          "title": "Comentário para DM no Instagram e publicação em redes sociais",
+          "description": "Publique posts agendados nas redes sociais e transforme comentários em posts ou menções nos stories do Instagram em fluxos imediatos de captura de leads por DM.",
+          "bullets": {
+            "0": "Respostas automáticas a comentários e envio de DM por palavra-chave",
+            "1": "Agende publicações em páginas sociais conectadas a partir de um único calendário",
+            "2": "Direcione respostas de DM diretamente para a caixa de entrada compartilhada e o CRM"
+          }
+        },
+        "5": {
+          "title": "Logs de entrega e controles de opt-out",
+          "description": "Inspecione erros de envio por destinatário em `campaign_dispatch_queue` e respeite as preferências de opt-out de `/unsubscribe` em todos os canais.",
+          "bullets": {
+            "0": "Diagnostique falhas em variáveis de modelos da Meta ou janelas expiradas",
+            "1": "Verificação automática da lista de supressão antes de cada envio em lote",
+            "2": "Exporte métricas de desempenho e conversão de campanhas"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Crie um segmento dinâmico no CRM",
+          "description": "Filtre contatos por etapa do negócio, histórico de compras, tags ou canal de origem, excluindo opt-outs automaticamente."
+        },
+        "1": {
+          "title": "Selecione um modelo aprovado",
+          "description": "Escolha um modelo do WhatsApp aprovado pela Meta, anexe mídia no cabeçalho e mapeie variáveis do contato com fallbacks."
+        },
+        "2": {
+          "title": "Envie via fila cadenciada",
+          "description": "Inicie imediatamente ou agende o envio por meio de `campaign_dispatch_queue` com acompanhamento em tempo real de mensagens enviadas, entregues e lidas."
+        },
+        "3": {
+          "title": "Direcione cliques em botões e respostas",
+          "description": "Respostas interativas acionam a qualificação no Flow Builder ou abrem na caixa de entrada de vendas com atribuição completa da campanha."
+        }
+      },
+      "outcomes": {
+        "0": "Os segmentos de público permanecem atualizados sem precisar exportar e enviar planilhas CSV toda semana.",
+        "1": "As sequências de gotejamento nunca enviam mensagens a um lead depois que ele já respondeu ou agendou uma reunião.",
+        "2": "Toda resposta a uma transmissão do WhatsApp ou publicação do Instagram abre com a tag da campanha de origem vinculada.",
+        "3": "Links de opt-out e status de `/unsubscribe` protegem automaticamente a reputação do remetente.",
+        "4": "Vendas e marketing medem a atribuição real de faturas pagas em vez de contagens de cliques de vaidade."
+      },
+      "faqs": {
+        "0": {
+          "question": "Qual é a diferença entre Campanhas e Transmissões no SwiftChat?",
+          "answer": "Transmissões são envios rápidos e direcionados para uma lista ou segmento, enquanto Campanhas organizam abordagens estruturadas com várias mensagens, rastreamento dedicado, atribuição e agendamentos."
+        },
+        "1": {
+          "question": "As sequências de gotejamento param quando um cliente responde?",
+          "answer": "Sim. As etapas de gotejamento verificam a resposta do cliente e as condições de conversão para que contatos engajados saiam da sequência automatizada e sigam para um atendente ou fluxo de agendamento."
+        },
+        "2": {
+          "question": "Podemos acionar DMs quando alguém comenta em um post do Instagram?",
+          "answer": "Sim. Os gatilhos de comentário para DM e menção nos stories do Instagram iniciam jornadas do Flow Builder ou enviam mensagens de acompanhamento automaticamente."
+        },
+        "3": {
+          "question": "Como são exibidas as rejeições de modelos do Meta WhatsApp ou erros de entrega?",
+          "answer": "O status de aprovação do modelo é sincronizado diretamente da Meta, e `campaign_dispatch_queue` registra os erros exatos de entrega ou de parâmetros por destinatário."
+        }
+      }
+    },
+    "solutions/multi-workspace-ops": {
+      "navLabel": "Operações Multi-Workspace",
+      "navDescription": "Gerencie várias marcas em uma única plataforma.",
+      "metaTitle": "Operações Multi-Workspace — SwiftChat",
+      "metaDescription": "Opere agências, franquias e grupos multimarcas com workspaces isolados por cliente, domínios personalizados white-label, temas Visual Design v2, localização por IA e controles de Super Admin.",
+      "eyebrow": "Soluções — Por Equipe e Função",
+      "title": "Gerencie várias marcas ou contas de clientes em uma única plataforma",
+      "subtitle": "O SwiftChat isola cada marca, franquia ou cliente de agência em seu próprio workspace com tokens de canal dedicados, domínios white-label, temas Visual Design v2, idiomas de interface localizados por IA e sincronização de workspace entre web e celular.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar Workspaces Multi-Tenant",
+      "capabilitiesTitle": "Governança central com separação rigorosa por tenant",
+      "capabilitiesSubtitle": "Provisione novas marcas em minutos mantendo bancos de dados de clientes, credenciais da Meta e planos de cobrança isolados.",
+      "workflowTitle": "Como agências e holdings escalam para mais de 10 workspaces",
+      "workflowSubtitle": "Padronize a configuração uma única vez e isole as operações diárias por marca.",
+      "outcomesTitle": "Vantagens práticas para agências e operadores multimarcas",
+      "ctaTitle": "Gerencie cada marca ou workspace de cliente em um único painel de controle",
+      "ctaSubtitle": "Provisione workspaces isolados com marca white-label, temas personalizados e isolamento rigoroso de banco de dados.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "1 login",
+          "label": "Seletor de workspace",
+          "note": "Alterne entre organizações e contas de clientes em um clique"
+        },
+        "1": {
+          "value": "v2",
+          "label": "Temas versionados",
+          "note": "Superfícies personalizadas, componentes, tokens de destaque e changelogs x.y.z"
+        },
+        "2": {
+          "value": "Web + App",
+          "label": "Sincronização do workspace ativo",
+          "note": "O workspace ativo e os logotipos white-label permanecem sincronizados no desktop e no celular"
+        },
+        "3": {
+          "value": "i18n com IA",
+          "label": "Localização da plataforma",
+          "note": "Ative idiomas e gere traduções de namespaces por IA no Super Admin"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Organizações e workspaces de clientes isolados",
+          "description": "Separe contatos, conversas, negócios, tickets, fluxos e credenciais de API por workspace enquanto a equipe autorizada alterna pelo cabeçalho.",
+          "bullets": {
+            "0": "O PostgreSQL RLS garante o isolamento em todas as tabelas de cada tenant",
+            "1": "Alternar de workspace limpa os dados em cache na web e no celular sem resíduos",
+            "2": "Atribua funções distintas por usuário em cada workspace"
+          }
+        },
+        "1": {
+          "title": "Marca white-label e domínios personalizados",
+          "description": "Configure `white_label_configs` por workspace com logotipos personalizados para temas claro e escuro, nomes de marca e domínios personalizados verificados.",
+          "bullets": {
+            "0": "Espaços dedicados no cabeçalho para logotipos claro e escuro com contraste nítido",
+            "1": "A identidade white-label é aplicada a orçamentos, links de agendamento e cabeçalhos no celular",
+            "2": "Comunicados opcionais no nível da plataforma para avisos agendados ou banners"
+          }
+        },
+        "2": {
+          "title": "Editor de temas Visual Design v2 e versões",
+          "description": "Ajuste a largura da barra lateral (`200px`–`480px`), superfícies de cabeçalho e rodapé, botões, cartões e tokens de destaque com carregamento sem piscar ao recarregar.",
+          "bullets": {
+            "0": "Versões de tema (`x.y.z`) com histórico de changelog integrado",
+            "1": "Exporte e importe arquivos JSON de temas com tags entre ambientes",
+            "2": "Os tokens de tema do workspace ativo são espelhados automaticamente no aplicativo móvel"
+          }
+        },
+        "3": {
+          "title": "Interface multilíngue e tradução por IA no Super Admin",
+          "description": "Atenda equipes regionais no idioma habilitado usando idiomas integrados ou pacotes de namespaces gerados por IA no Super Admin.",
+          "bullets": {
+            "0": "Ative idiomas específicos da interface por implantação",
+            "1": "Gere e atualize traduções por IA diretamente nas configurações de Localização",
+            "2": "Envie transmissões e notificações do sistema no idioma de cada destinatário"
+          }
+        },
+        "4": {
+          "title": "Controle de módulos por plano e Marketplace Ops",
+          "description": "Controle quais módulos cada nível de plano acessa e distribua extensões gratuitas ou pagas entre workspaces pelo Marketplace Ops.",
+          "bullets": {
+            "0": "Chaves de módulos por plano aplicadas na interface e nos endpoints do servidor",
+            "1": "Licenciamento de plugins do Marketplace com checkout via Stripe, PayPal e pagamento manual",
+            "2": "Central de Versões no Super Admin e monitoramento da Saúde do Sistema"
+          }
+        },
+        "5": {
+          "title": "Workspace sincronizado entre web e aplicativo móvel nativo",
+          "description": "Selecionar um workspace na web atualiza o aplicativo móvel automaticamente em primeiro plano para manter as equipes de campo e suporte alinhadas.",
+          "bullets": {
+            "0": "Sincronização de `active_workspace` por usuário entre navegador e celular",
+            "1": "Selos de mensagens não lidas na caixa de entrada e contadores do painel por workspace",
+            "2": "O cabeçalho do aplicativo móvel espelha os logotipos white-label do workspace ativo"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Crie o workspace e o plano",
+          "description": "Provisione um novo workspace de cliente ou marca, defina os limites do plano e escolha os módulos habilitados."
+        },
+        "1": {
+          "title": "Aplique a marca white-label e o tema",
+          "description": "Vincule um domínio personalizado, envie logotipos claro/escuro e importe ou personalize um tema Visual Design v2."
+        },
+        "2": {
+          "title": "Conecte canais dedicados e IA",
+          "description": "Vincule o número do WhatsApp Business da marca, contas sociais, caixa de e-mail e chaves de IA BYOK opcionais."
+        },
+        "3": {
+          "title": "Convide equipes locais e monitore",
+          "description": "Atribua administradores e agentes de workspace com funções definidas e acompanhe a saúde entre tenants no Super Admin."
+        }
+      },
+      "outcomes": {
+        "0": "Gerentes de contas alternam entre workspaces de clientes a partir de uma única conta, sem precisar gerenciar vários perfis de navegador.",
+        "1": "Cada marca opera seus próprios números de WhatsApp, modelos da Meta e CRM sem risco de vazamento entre clientes.",
+        "2": "Os clientes acessam seu próprio domínio white-label e tema Visual Design.",
+        "3": "Super Admins liberam novos idiomas da interface ou restrições de módulos em todos os workspaces sem precisar fazer redeploy.",
+        "4": "Usuários móveis sempre visualizam exatamente o workspace, a identidade visual e os contadores correspondentes à sessão no desktop."
+      },
+      "faqs": {
+        "0": {
+          "question": "Cada workspace pode usar seu próprio domínio personalizado e logotipo?",
+          "answer": "Sim. Os workspaces oferecem suporte a `white_label_configs` com domínios personalizados, nomes de marca e logotipos separados para cabeçalho claro e escuro."
+        },
+        "1": {
+          "question": "Quando um membro da agência alterna de workspace, o aplicativo móvel acompanha?",
+          "answer": "Sim. O SwiftChat armazena a seleção do workspace ativo do usuário e a sincroniza entre o aplicativo web e o aplicativo móvel nativo."
+        },
+        "2": {
+          "question": "Podemos restringir recursos específicos por plano de assinatura?",
+          "answer": "Sim. Super Admins gerenciam as sinalizações de módulos por plano em Recursos do Plano, e `applyPlanGates` aplica essas restrições tanto na interface quanto nas chamadas de backend."
+        },
+        "3": {
+          "question": "Os workspaces podem usar diferentes idiomas de interface simultaneamente?",
+          "answer": "Sim. Usuários e workspaces podem selecionar qualquer pacote de idioma integrado ou traduzido por IA habilitado pelo administrador."
+        }
+      }
+    },
+    "solutions/ecommerce-retail": {
+      "navLabel": "E-commerce e varejo",
+      "navDescription": "Atualizações de pedidos, catálogos e recuperação.",
+      "metaTitle": "E-commerce e varejo — SwiftChat",
+      "metaDescription": "Venda com catálogos de produtos no chat, automatize alertas de pedidos e envios no WhatsApp, execute fluxos de recuperação de carrinho abandonado e resolva devoluções com tickets de SLA.",
+      "eyebrow": "Soluções — Por setor",
+      "title": "Catálogos no chat, atualizações de pedidos e resolução rápida de devoluções",
+      "subtitle": "O SwiftChat combina catálogos de produtos do WhatsApp, links de checkout /pay/$token, alertas de pedidos acionados por webhook, lembretes de carrinho abandonado e filas de devolução do Helpdesk em um único workspace de comércio.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar Comércio e Agendamentos",
+      "capabilitiesTitle": "Conecte descoberta pré-venda, checkout e suporte pós-compra",
+      "capabilitiesSubtitle": "Responda dúvidas sobre tamanhos, envie links de pagamento, dispare alertas de envio e gerencie devoluções sem fazer os clientes trocarem de canal.",
+      "workflowTitle": "Como um pedido online avança do comentário no Instagram até o CSAT pós-entrega",
+      "workflowSubtitle": "Automatize atualizações rotineiras da loja enquanto mantém as equipes de suporte prontas para exceções.",
+      "outcomesTitle": "O que equipes de varejo e D2C alcançam",
+      "ctaTitle": "Conecte catálogos, fluxos de recuperação e suporte a pedidos em uma só caixa de entrada",
+      "ctaSubtitle": "Gerencie vendas no WhatsApp, webhooks da loja e SLAs de Helpdesk em um único workspace do SwiftChat.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "No chat",
+          "label": "Fluxos de catálogo e pedidos",
+          "note": "Compartilhe produtos, monte pedidos e receba pagamentos dentro das mensagens"
+        },
+        "1": {
+          "value": "Webhook",
+          "label": "Gatilhos da loja",
+          "note": "Acione fluxos de pedido, envio e recuperação de carrinho no WhatsApp via HTTP com HMAC"
+        },
+        "2": {
+          "value": "SLA",
+          "label": "Filas de devoluções e reembolsos",
+          "note": "Encaminhe conversas de itens danificados ou trocas para tickets prioritários do Helpdesk"
+        },
+        "3": {
+          "value": "CSAT",
+          "label": "Avaliação pós-resolução",
+          "note": "Meça as avaliações de entrega e suporte por agente e departamento"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Catálogos de produtos e pedidos no chat",
+          "description": "Apresente os catálogos de produtos do workspace no WhatsApp e no Web Chat para que os compradores escolham SKUs e quantidades diretamente na conversa.",
+          "bullets": {
+            "0": "Sincronize preços, descrições e disponibilidade de itens no Commerce",
+            "1": "Crie pedidos vinculados diretamente ao contato do comprador no CRM",
+            "2": "Responda dúvidas de tamanho e estoque usando a Knowledge Base AI"
+          }
+        },
+        "1": {
+          "title": "Recuperação de carrinho abandonado e reposição",
+          "description": "Capture webhooks de abandono de carrinho da loja no Flow Builder e envie lembretes programados no WhatsApp com links diretos para o checkout.",
+          "bullets": {
+            "0": "Gatilhos de webhook de entrada verificados por HMAC de lojas externas",
+            "1": "As sequências de mensagens são encerradas automaticamente após a conclusão do checkout",
+            "2": "Rastreie o valor dos pedidos recuperados atribuído a cada fluxo de recuperação"
+          }
+        },
+        "2": {
+          "title": "Links de pagamento e cobrança de faturas",
+          "description": "Envie links de checkout `/pay/$token` para pedidos personalizados, confirmações de pagamento na entrega ou orçamentos de atacado usando Stripe, PayPal ou comprovante manual.",
+          "bullets": {
+            "0": "Nenhum login do comprador necessário para concluir o checkout `/pay/$token`",
+            "1": "Confirme transferências bancárias ou comprovantes manuais dentro do workspace",
+            "2": "Gere faturas detalhadas para pedidos B2B ou de varejo em grande volume"
+          }
+        },
+        "3": {
+          "title": "Gatilhos de pedidos, envios e Instagram",
+          "description": "Envie atualizações via modelos do Meta WhatsApp na confirmação e despacho do pedido, além de converter comentários de publicações no Instagram em DMs de produtos.",
+          "bullets": {
+            "0": "Códigos de rastreamento dinâmicos e links de transportadoras nos modelos do WhatsApp",
+            "1": "Links de produtos enviados via DM a partir de comentários em Reels de lançamento no Instagram",
+            "2": "Listas de transmissão segmentadas de reposição e ofertas VIP sazonais"
+          }
+        },
+        "4": {
+          "title": "Devoluções, trocas e Helpdesk com SLA",
+          "description": "Converta conversas de reembolso ou garantia em tickets rastreados no Helpdesk com temporizadores de SLA prioritário, macros reutilizáveis e escalonamento para supervisores.",
+          "bullets": {
+            "0": "Colete IDs de pedido e fotos de defeitos antecipadamente pelo Flow Builder",
+            "1": "Acompanhe os SLAs de primeira resposta e resolução durante picos de vendas",
+            "2": "Mantenha notas internas do estoque ocultas na conversa do cliente"
+          }
+        },
+        "5": {
+          "title": "CSAT automatizado e segmentos de compradores recorrentes",
+          "description": "Envie pesquisas de CSAT pós-entrega ou pós-ticket e crie segmentos dinâmicos de compradores de alto LTV para ofertas VIP.",
+          "bullets": {
+            "0": "Solicitação automática de avaliação CSAT ao encerrar um ticket de devolução",
+            "1": "Filtre contatos do CRM por quantidade de pedidos, valor gasto ou tag de produto",
+            "2": "Exporte notas de feedback organizadas por agente e categoria de problema"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Cliente comenta ou pergunta no chat",
+          "description": "Um gatilho de comentário para DM no Instagram ou uma consulta no WhatsApp inicia uma busca de produto e compartilha itens do catálogo."
+        },
+        "1": {
+          "title": "O pedido é criado e `/pay/$token` conclui o pagamento",
+          "description": "O comprador seleciona itens ou recebe um link de pagamento `/pay/$token` via Stripe, PayPal ou verificação manual."
+        },
+        "2": {
+          "title": "Webhook envia template de envio",
+          "description": "Seu webhook de atendimento aciona o Flow Builder e envia um template do Meta WhatsApp com os detalhes de rastreamento."
+        },
+        "3": {
+          "title": "Devoluções escalam e acionam CSAT",
+          "description": "Se um cliente precisar de uma troca, um ticket do Helpdesk acompanha o SLA até a conclusão e coleta uma avaliação CSAT."
+        }
+      },
+      "outcomes": {
+        "0": "Os clientes concluem pedidos personalizados e assistidos dentro do WhatsApp em vez de abandonar formulários de várias etapas.",
+        "1": "Agentes de suporte veem o histórico de pedidos, status de pagamento e tickets anteriores ao lado de cada mensagem recebida.",
+        "2": "Notificações de envio via webhook reduzem o volume de mensagens 'Onde está meu pedido?' na caixa de entrada.",
+        "3": "Filas de devolução em picos de feriados permanecem dentro do SLA com coleta de fotos/pedidos no Flow Builder e macros de tickets.",
+        "4": "Segmentos de compradores VIP recebem alertas de reposição direcionados com conformidade de `/unsubscribe`."
+      },
+      "faqs": {
+        "0": {
+          "question": "Nossa loja externa pode acionar atualizações de pedidos no WhatsApp pelo SwiftChat?",
+          "answer": "Sim. Envie eventos de pedido ou carrinho para um webhook HMAC de entrada do Flow Builder para disparar templates do Meta WhatsApp com variáveis do pedido."
+        },
+        "1": {
+          "question": "Quais gateways de pagamento funcionam para checkout no chat?",
+          "answer": "O SwiftChat oferece suporte a Stripe, PayPal, confirmação de pagamento manual e redirecionamentos de link de pagamento personalizados em páginas `/pay/$token`."
+        },
+        "2": {
+          "question": "Como o comentário para DM no Instagram ajuda nos lançamentos de produtos?",
+          "answer": "Quando seguidores comentam uma palavra-chave em um reel ou publicação, o SwiftChat envia automaticamente uma DM com o link do produto ou inicia um fluxo de catálogo."
+        },
+        "3": {
+          "question": "Os agentes de suporte conseguem separar problemas de devolução de dúvidas pré-venda?",
+          "answer": "Sim. Devoluções abrem tickets priorizados no Helpdesk com acompanhamento de SLA, enquanto dúvidas pré-venda permanecem na fila de vendas ou no funil de negócios."
+        }
+      }
+    },
+    "solutions/healthcare-clinics": {
+      "navLabel": "Saúde e Clínicas",
+      "navDescription": "Lembretes de pacientes e agendamento de horários.",
+      "metaTitle": "Saúde e Clínicas — SwiftChat",
+      "metaDescription": "Agende consultas de pacientes no WhatsApp e Web Chat, sincronize a disponibilidade do Google Agenda, envie lembretes pré-consulta localizados e proteja registros com RBAC e RLS.",
+      "eyebrow": "Soluções — Por Setor",
+      "title": "Agendamento de horários, lembretes localizados e conversas privadas com pacientes",
+      "subtitle": "O SwiftChat permite que clínicas e consultórios agendem consultas diretamente no WhatsApp ou Web Chat, verifiquem a disponibilidade em tempo real no Google Agenda, enviem lembretes localizados e protejam registros de admissão com PostgreSQL RLS e RBAC.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar Segurança Corporativa",
+      "capabilitiesTitle": "Feito para agendamentos de recepção e clínicas com vários profissionais",
+      "capabilitiesSubtitle": "Reduza faltas e o tempo de espera ao telefone mantendo notas clínicas e links de pagamento bem organizados.",
+      "workflowTitle": "Como um paciente vai da consulta no WhatsApp ao atendimento concluído",
+      "workflowSubtitle": "A equipe da recepção e os nós de agendamento automatizados compartilham uma única agenda em tempo real.",
+      "outcomesTitle": "Melhorias mensuráveis para clínicas e centros de diagnóstico",
+      "ctaTitle": "Simplifique o agendamento de pacientes e os lembretes no WhatsApp",
+      "ctaSubtitle": "Conecte agendas de profissionais, fluxos de agendamento e lembretes localizados para pacientes em um só espaço de trabalho seguro.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "3",
+          "label": "Ações no fluxo de agendamento",
+          "note": "Crie, cancele ou envie links de agendamento durante a conversa"
+        },
+        "1": {
+          "value": "Bidirecional",
+          "label": "Sincronização com o Google Agenda",
+          "note": "Verifique horários ocupados dos profissionais e registre consultas confirmadas com precisão"
+        },
+        "2": {
+          "value": "Localizados",
+          "label": "Lembretes pré-consulta",
+          "note": "Confirmações de agendamento e lembretes automatizados no idioma do paciente"
+        },
+        "3": {
+          "value": "RLS + 2FA",
+          "label": "Limites de função rigorosos",
+          "note": "Separe o acesso de recepção, faturamento e profissionais dentro do PostgreSQL"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Agendamento e reagendamento de consultas no chat",
+          "description": "Permita que pacientes escolham horários disponíveis dos profissionais em páginas públicas de agendamento ou nos nós `create`, `cancel` e `send_link` do Flow Builder.",
+          "bullets": {
+            "0": "Configure janelas de disponibilidade, intervalos e durações dos profissionais",
+            "1": "Envie links de reagendamento ou cancelamento com um toque no WhatsApp",
+            "2": "Evite agendamentos duplicados com base nas agendas em tempo real da clínica"
+          }
+        },
+        "1": {
+          "title": "Sincronização bidirecional com o Google Agenda",
+          "description": "Leia horários ocupados das agendas conectadas no Google Agenda dos profissionais e grave automaticamente as consultas confirmadas da clínica.",
+          "bullets": {
+            "0": "Conexão OAuth do Google Agenda por profissional",
+            "1": "Liberação imediata de horário quando um paciente cancela no chat",
+            "2": "Visualização consistente entre a recepção e os aplicativos móveis dos profissionais"
+          }
+        },
+        "2": {
+          "title": "Confirmações e lembretes de consulta localizados",
+          "description": "Envie lembretes automáticos por WhatsApp, SMS ou e-mail antes das consultas agendadas no idioma preferido do paciente.",
+          "bullets": {
+            "0": "Modelos de notificação de agendamento localizados por idioma",
+            "1": "Instruções de preparo pré-consulta anexadas aos lembretes",
+            "2": "Inclua links de reunião automaticamente para teleconsultas"
+          }
+        },
+        "3": {
+          "title": "Taxas de consulta e videochamadas no navegador",
+          "description": "Receba depósitos de consulta via Stripe antes ou depois do agendamento e abra salas de vídeo no navegador direto pela conversa.",
+          "bullets": {
+            "0": "Checkout opcional via Stripe antes ou depois da consulta nos agendamentos",
+            "1": "Links compartilháveis de sala de áudio/vídeo no navegador com tradução opcional",
+            "2": "Acompanhamento de faturas e recibos vinculado ao contato do paciente"
+          }
+        },
+        "4": {
+          "title": "Notas internas privadas e RBAC para profissionais",
+          "description": "Mantenha as notas internas de triagem separadas das respostas ao paciente e restrinja registros usando RBAC de 20 módulos e escopos de prestador de serviço.",
+          "bullets": {
+            "0": "Notas internas nunca são enviadas para o WhatsApp ou SMS",
+            "1": "Restrinja faturamento, exportações e painéis administrativos para perfis de recepção",
+            "2": "Aplique isolamento do espaço de trabalho na camada PostgreSQL RLS"
+          }
+        },
+        "5": {
+          "title": "2FA, backups e opção de hospedagem própria",
+          "description": "Exija 2FA para a equipe da clínica, execute exportações criptografadas em Proteção de Dados ou implante o SwiftChat na sua própria infraestrutura.",
+          "bullets": {
+            "0": "2FA TOTP e LockGate por biometria/PIN no celular para os aparelhos da equipe",
+            "1": "Backups agendados e sob demanda em Proteção de Dados",
+            "2": "Opção de implantação auto-hospedada para residência estrita de dados locais"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Paciente envia mensagem no WhatsApp ou Web Chat",
+          "description": "O Flow Builder cumprimenta o paciente, responde dúvidas sobre horários da clínica ou preparo e coleta o departamento de preferência."
+        },
+        "1": {
+          "title": "Horário é reservado no Google Calendar",
+          "description": "O paciente escolhe um horário disponível via `send_link` ou fluxo interativo, verificando a disponibilidade no Google Calendar em tempo real."
+        },
+        "2": {
+          "title": "Envio de lembretes localizados e link de teleconsulta",
+          "description": "O SwiftChat envia a confirmação, link opcional de depósito via Stripe e lembretes pré-consulta no idioma do paciente."
+        },
+        "3": {
+          "title": "Equipe se coordena por notas privadas",
+          "description": "A recepção e os profissionais registram notas internas, concluem a consulta presencial ou por vídeo e agendam retornos."
+        }
+      },
+      "outcomes": {
+        "0": "Pacientes agendam e remarcam consultas pelo WhatsApp sem esperar em filas de telefone.",
+        "1": "Lembretes automáticos pré-consulta reduzem faltas e horários ociosos dos profissionais.",
+        "2": "As equipes de recepção veem todas as mensagens anteriores, agendamentos e faturas em um único perfil do paciente.",
+        "3": "Recepcionistas não correm risco de vazar notas internas de triagem, pois os registros internos nunca saem do espaço de trabalho.",
+        "4": "Clínicas com várias unidades operam espaços de trabalho ou filas de departamentos separados sob isolamento rigoroso de RLS."
+      },
+      "faqs": {
+        "0": {
+          "question": "Os pacientes podem cancelar ou remarcar uma consulta dentro do WhatsApp?",
+          "answer": "Sim. O Flow Builder oferece suporte nativo aos nós de agendamento `create`, `cancel` e `send_link`, e as mensagens de confirmação podem incluir links de remarcação."
+        },
+        "1": {
+          "question": "O SwiftChat sincroniza com as agendas existentes dos médicos no Google Calendar?",
+          "answer": "Sim. A sincronização bidirecional com o Google Calendar verifica horários ocupados antes de mostrar a disponibilidade e atualiza as agendas quando consultas são marcadas ou canceladas."
+        },
+        "2": {
+          "question": "As clínicas podem cobrar taxas de consulta antes de confirmar um horário?",
+          "answer": "Sim. As configurações de agendamento oferecem suporte ao checkout via Stripe antes ou depois da reserva, junto com links de salas de vídeo para teleconsulta."
+        },
+        "3": {
+          "question": "Podemos auto-hospedar o SwiftChat para atender às regras regionais de residência de dados?",
+          "answer": "Sim. As clínicas podem implantar o SwiftChat em sua própria infraestrutura em nuvem mantendo todas as ferramentas de PostgreSQL RLS, RBAC, 2FA e backups de Proteção de Dados."
+        }
+      }
+    },
+    "solutions/real-estate-education": {
+      "navLabel": "Imobiliárias e Educação",
+      "navDescription": "Fluxos de captação de leads e matrículas.",
+      "metaTitle": "Imobiliárias e Educação — SwiftChat",
+      "metaDescription": "Direcione dúvidas sobre imóveis e cursos do WhatsApp, Instagram e vCards, responda perguntas frequentes de folhetos com IA, agende visitas e acompanhe candidatos em pipelines Kanban.",
+      "eyebrow": "Soluções — Por Setor",
+      "title": "Capte contatos, agende visitas e gerencie pipelines de ciclo longo",
+      "subtitle": "O SwiftChat ajuda imobiliárias, universidades e institutos de ensino a captar leads de anúncios da Meta, Instagram e vCards /v/$slug, responder dúvidas sobre materiais a partir de PDFs da Base de Conhecimento, agendar visitas ao campus ou aos imóveis e acompanhar negociações até a assinatura da matrícula ou do contrato de locação.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar Automação de Fluxos",
+      "capabilitiesTitle": "Feito para equipes de vendas consultivas e admissões",
+      "capabilitiesSubtitle": "Mantenha cada solicitação de material, horário de visita, documento de inscrição e acompanhamento do consultor vinculado a um único registro de contato.",
+      "workflowTitle": "Como uma solicitação se transforma em visita agendada e contrato assinado",
+      "workflowSubtitle": "Combine respostas instantâneas sobre materiais com acompanhamento humano estruturado.",
+      "outcomesTitle": "Resultados operacionais para imobiliárias e secretarias de admissão",
+      "ctaTitle": "Converta mais contatos de imóveis e matrículas sem cobranças manuais",
+      "ctaSubtitle": "Combine IA da Base de Conhecimento, agendamento de visitas, follow-ups em sequência e pipelines Kanban no SwiftChat.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "IA KB",
+          "label": "Respostas de PDFs e folhetos",
+          "note": "Responda dúvidas sobre taxas, grade curricular ou plantas a partir dos documentos enviados"
+        },
+        "1": {
+          "value": "/v/$slug",
+          "label": "vCards digitais para consultores",
+          "note": "Cartões compartilháveis de corretores e orientadores que alimentam os Leads diretamente"
+        },
+        "2": {
+          "value": "Sequências",
+          "label": "Acompanhamentos de várias semanas",
+          "note": "Sequências de nutrição agendadas que param quando o candidato responde"
+        },
+        "3": {
+          "value": "Kanban",
+          "label": "Acompanhamento etapa por etapa",
+          "note": "Acompanhe solicitações desde a visita agendada até a matrícula ou assinatura do contrato"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Captura multicanal de solicitações e vCards",
+          "description": "Capture leads do WhatsApp, Instagram DM, Facebook Messenger, formulários pré-chat do Web Chat e cartões digitais `/v/$slug` de consultores.",
+          "bullets": {
+            "0": "Marque interessados por imóvel, campus ou programa",
+            "1": "Capture campos personalizados como orçamento, período de ingresso ou número de quartos",
+            "2": "Direcione solicitações automaticamente por região ou orientador do programa"
+          }
+        },
+        "1": {
+          "title": "IA com Base de Conhecimento para folhetos e FAQs",
+          "description": "Envie catálogos de cursos, tabelas de taxas, regras de admissão ou fichas de imóveis para que chatbots de IA respondam dúvidas comuns 24/7.",
+          "bullets": {
+            "0": "Com tecnologia de embeddings vetoriais da Gemini, OpenAI, Anthropic ou Groq",
+            "1": "Envie folhetos em PDF ou plantas diretamente no WhatsApp",
+            "2": "Encaminhe dúvidas complexas sobre bolsas ou financiamento para consultores"
+          }
+        },
+        "2": {
+          "title": "Agendamento de visitas a imóveis e ao campus",
+          "description": "Envie horários disponíveis no chat para que interessados agendem visitas ao local, apartamentos decorados ou entrevistas de admissão.",
+          "bullets": {
+            "0": "Sincronização bidirecional com o Google Calendar para corretores e equipe de admissões",
+            "1": "Mensagens automáticas no WhatsApp com localização e lembretes antes das visitas",
+            "2": "Links opcionais de visita por vídeo para compradores à distância"
+          }
+        },
+        "3": {
+          "title": "Sequências de acompanhamento que detectam respostas",
+          "description": "Mantenha contato durante semanas de decisão com mensagens agendadas que são encerradas automaticamente quando o interessado responde ou agenda.",
+          "bullets": {
+            "0": "Acione sequências após download de folheto ou solicitação sem agendamento",
+            "1": "Envie modelos do WhatsApp da Meta quando a janela de 24 horas fechar",
+            "2": "Interrompa sequências imediatamente ao agendar visita ou quando o corretor responder"
+          }
+        },
+        "4": {
+          "title": "Funil Kanban e Orçamentos detalhados",
+          "description": "Acompanhe cada comprador ou candidato por etapas personalizadas do Kanban e compartilhe orçamentos de taxas `/q/$token` ou faturas de reserva no chat.",
+          "bullets": {
+            "0": "Etapas personalizadas de Nova Solicitação até Visita, Inscrição e Ganho",
+            "1": "Receba taxas de inscrição ou reservas via `/pay/$token`",
+            "2": "Atribua tarefas de acompanhamento em atraso nos apps web e móvel"
+          }
+        },
+        "5": {
+          "title": "Visibilidade da equipe e espaços de trabalho por unidade",
+          "description": "Gerencie filiais regionais ou campi separados com espaços de trabalho isolados, ou restrinja agentes aos seus próprios leads atribuídos via RBAC.",
+          "bullets": {
+            "0": "Permissões de CRM baseadas em titularidade para corretores autônomos",
+            "1": "Painéis gerenciais comparando tempos de resposta e conversões de visitas",
+            "2": "Acesso completo ao CRM no celular para corretores e orientadores em campo"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "Interessado envia mensagem por anúncio ou vCard",
+          "description": "Um anúncio com clique para o WhatsApp, Instagram DM ou cartão `/v/$slug` cria um Lead marcado com o imóvel ou programa exato."
+        },
+        "1": {
+          "title": "A IA compartilha informações e qualifica o perfil",
+          "description": "A IA da Base de Conhecimento responde dúvidas sobre taxas ou plantas enquanto o Flow Builder captura data de ingresso, orçamento ou localização."
+        },
+        "2": {
+          "title": "Horário da visita é agendado no Google Calendar",
+          "description": "O interessado escolhe um horário disponível de visita ou atendimento e recebe lembretes no WhatsApp."
+        },
+        "3": {
+          "title": "Consultor fecha no Kanban e recebe a taxa",
+          "description": "O consultor avança a etapa do Negócio, envia um orçamento `/q/$token` ou link de pagamento `/pay/$token` e marca o negócio como ganho."
+        }
+      },
+      "outcomes": {
+        "0": "Compradores e alunos em potencial recebem respostas precisas dos PDFs enviados à noite em vez de esperar até segunda-feira.",
+        "1": "Corretores em campo levam seus leads ativos, tarefas e agendas de visitas no app móvel entre um atendimento e outro.",
+        "2": "Ciclos longos de admissão ou compra de imóveis permanecem aquecidos com sequências de acompanhamento, sem lembretes manuais em planilhas.",
+        "3": "Gestores veem quais campanhas e vCards de consultores geram visitas agendadas e depósitos pagos.",
+        "4": "Franquias com vários campi ou em várias cidades mantêm os leads locais isolados em espaços de trabalho dedicados."
+      },
+      "faqs": {
+        "0": {
+          "question": "O chatbot de IA pode responder perguntas diretamente a partir dos nossos catálogos de cursos ou PDFs de imóveis?",
+          "answer": "Sim. Envie os documentos para a Base de Conhecimento e o SwiftChat gera embeddings para que os bots respondam às dúvidas dos interessados com base no seu material verificado."
+        },
+        "1": {
+          "question": "Como corretores ou orientadores de admissões compartilham seus contatos offline?",
+          "answer": "Cada membro da equipe pode publicar um vCard digital `/v/$slug` com compartilhamento por QR code, abertura direta no WhatsApp e links de agendamento que alimentam os Leads diretamente."
+        },
+        "2": {
+          "question": "Os agentes em campo podem ver apenas seus próprios leads enquanto os gestores veem toda a filial?",
+          "answer": "Sim. As permissões de função no sistema RBAC de 20 módulos oferecem suporte à visibilidade de leads e negócios por titularidade, aplicada pelo PostgreSQL RLS."
+        },
+        "3": {
+          "question": "O que acontece se um candidato parar de responder depois de baixar um folheto?",
+          "answer": "Você pode incluí-lo em uma sequência de nutrição programada que envia modelos úteis de acompanhamento e sai automaticamente assim que ele responder ou agendar uma visita."
+        }
+      }
+    },
+    "solutions/travel-hospitality": {
+      "navLabel": "Viagens e Hotelaria",
+      "navDescription": "Concierge e suporte de itinerário 24/7.",
+      "metaTitle": "Viagens e Hotelaria — SwiftChat",
+      "metaDescription": "Atenda hóspedes internacionais no WhatsApp, LINE, WeChat, Viber e Telegram com chatbots de IA 24/7, chamadas com tradução ao vivo, alertas de reserva e escalonamento de SLA.",
+      "eyebrow": "Soluções — Por Setor",
+      "title": "Concierge multilíngue e suporte 24/7 a hóspedes sem fronteiras",
+      "subtitle": "O SwiftChat equipa hotéis, operadoras de turismo e agências de viagens com canais de mensagens regionais (WhatsApp, LINE, WeChat, Viber, Telegram), bots de IA na Base de Conhecimento 24/7, chamadas de voz e vídeo traduzidas e escalonamentos prioritários para o concierge.",
+      "primaryCtaLabel": "Iniciar teste grátis",
+      "secondaryCtaLabel": "Explorar a Caixa de Entrada Omnichannel",
+      "capabilitiesTitle": "Feito para comunicação com hóspedes e viajantes em qualquer fuso horário",
+      "capabilitiesSubtitle": "Atenda os viajantes no app de mensagens instalado no celular deles e supere barreiras de idioma sem contratar equipes regionais separadas.",
+      "workflowTitle": "Como funciona a comunicação com o hóspede da reserva à avaliação pós-viagem",
+      "workflowSubtitle": "Mantenha os preparativos pré-chegada automatizados e o suporte urgente durante a viagem imediato.",
+      "outcomesTitle": "Por que centrais de hotelaria e viagens se consolidam no SwiftChat",
+      "ctaTitle": "Ofereça atendimento multilíngue 24/7 aos hóspedes em uma única caixa de entrada de concierge",
+      "ctaSubtitle": "Conecte canais globais, IA da Base de Conhecimento, lembretes de reserva e SLAs prioritários no SwiftChat.",
+      "ctaButtonLabel": "Iniciar teste grátis",
+      "metrics": {
+        "0": {
+          "value": "16+",
+          "label": "Canais globais para hóspedes",
+          "note": "WhatsApp, LINE, WeChat, Viber, Telegram, Instagram, SMS e E-mail"
+        },
+        "1": {
+          "value": "Ao vivo",
+          "label": "Voz e vídeo traduzidos",
+          "note": "Salas de chamada no navegador com tradução de fala ao vivo para hóspedes globais"
+        },
+        "2": {
+          "value": "24/7",
+          "label": "Cobertura de IA fora do expediente",
+          "note": "Bots da Base de Conhecimento respondem dúvidas sobre check-in, traslados e políticas"
+        },
+        "3": {
+          "value": "SLA",
+          "label": "Roteamento urgente para concierge",
+          "note": "Escale voos atrasados ou problemas no quarto para a equipe de plantão com cronômetros"
+        }
+      },
+      "capabilities": {
+        "0": {
+          "title": "Canais de mensagens regionais em uma única central",
+          "description": "Responda a conversas de WhatsApp, LINE, WeChat, Viber, Telegram, Instagram DM, SMS e E-mail em uma caixa de entrada compartilhada de hotelaria.",
+          "bullets": {
+            "0": "Direcione hóspedes do app regional preferido deles para uma única fila",
+            "1": "Mantenha metadados de voo, reserva e quarto anexados ao contato",
+            "2": "Sincronize contadores de não lidas e ações rápidas com os apps móveis dos gerentes de plantão"
+          }
+        },
+        "1": {
+          "title": "Assistente de Respostas com IA e bots multilíngues",
+          "description": "Traduza mensagens recebidas dos hóspedes, redija respostas cordiais em vários idiomas e execute chatbots 24/7 baseados nas políticas da propriedade.",
+          "bullets": {
+            "0": "Suporte a modelos Gemini, OpenAI, Anthropic ou Groq por espaço de trabalho",
+            "1": "Envie guias de check-in, bagagem, visto e traslados locais para a Base de Conhecimento",
+            "2": "Transcreva áudios dos hóspedes automaticamente antes de responder"
+          }
+        },
+        "2": {
+          "title": "Chamadas de áudio e vídeo com tradução ao vivo",
+          "description": "Inicie uma sala de chamada de áudio ou vídeo no navegador direto no chat, com transcrições traduzidas ao vivo quando o hóspede precisar de ajuda imediata por voz.",
+          "bullets": {
+            "0": "Sem precisar instalar app—abre por um link compartilhado no chat",
+            "1": "Legendas traduzidas ao vivo entre o hóspede e o concierge",
+            "2": "Resumo automático pós-chamada e criação de tarefa de acompanhamento"
+          }
+        },
+        "3": {
+          "title": "Agendamento de traslados, passeios e check-in",
+          "description": "Confirme buscas no aeroporto, horários de spa e passeios guiados com sincronização bidirecional com o Google Agenda e lembretes localizados.",
+          "bullets": {
+            "0": "Reserve ou cancele horários de concierge no Criador de Fluxos",
+            "1": "Receba sinais de passeios por links do Stripe ou PayPal em `/pay/$token`",
+            "2": "Envie instruções automatizadas de check-in antes da chegada"
+          }
+        },
+        "4": {
+          "title": "Escalonamento de SLA urgente para problemas durante a viagem",
+          "description": "Detecte palavras-chave urgentes como atrasos de voo, quartos trancados ou cancelamentos e escale imediatamente para filas de alta prioridade do Helpdesk.",
+          "bullets": {
+            "0": "Separe cronômetros de SLA VIP ou urgente das dúvidas rotineiras pré-viagem",
+            "1": "Notas internas com @menção para coordenar governança ou motoristas",
+            "2": "Pesquisas de CSAT automatizadas disparadas após o checkout ou fim da viagem"
+          }
+        },
+        "5": {
+          "title": "Espaços de trabalho multipropriedade e de parceiros",
+          "description": "Gerencie vários resorts, filiais ou DMCs de destino em espaços de trabalho isolados com identidade visual local e acesso regional da equipe.",
+          "bullets": {
+            "0": "Cada propriedade mantém seus próprios números de WhatsApp, modelos e temas",
+            "1": "Supervisores alternam entre propriedades com um único login",
+            "2": "Interface localizada para que a equipe local trabalhe no idioma habilitado"
+          }
+        }
+      },
+      "workflowSteps": {
+        "0": {
+          "title": "A reserva aciona o fluxo pré-chegada",
+          "description": "Um webhook de reserva ou agente aciona um modelo localizado do WhatsApp/LINE com detalhes do check-in e opções de traslado."
+        },
+        "1": {
+          "title": "Bot 24/7 responde a dúvidas de rotina",
+          "description": "A IA da base de conhecimento responde a dúvidas sobre Wi-Fi, café da manhã ou guarda-volumes em diferentes fusos horários e idiomas dos hóspedes."
+        },
+        "2": {
+          "title": "Solicitações urgentes são encaminhadas à equipe de plantão",
+          "description": "Alterações de voo ou problemas no quarto abrem um ticket prioritário no Helpdesk e alertam a equipe de plantão no desktop e no celular."
+        },
+        "3": {
+          "title": "O CSAT pós-estadia fecha o ciclo",
+          "description": "Encerrar a conversa ou concluir o checkout envia uma solicitação rápida de avaliação e marca o feedback por propriedade e membro da equipe."
+        }
+      },
+      "outcomes": {
+        "0": "Viajantes internacionais enviam mensagens no WhatsApp, LINE, WeChat ou Telegram enquanto a equipe responde em uma única caixa de entrada.",
+        "1": "Equipes de recepção atendem solicitações em idiomas estrangeiros com precisão usando tradução por IA e chamadas traduzidas ao vivo.",
+        "2": "Lembretes automáticos pré-chegada reduzem perguntas repetitivas sobre check-in e instruções de traslado.",
+        "3": "Emergências durante a viagem se destacam imediatamente com contadores de SLA prioritário e notificações no celular.",
+        "4": "Redes hoteleiras isolam os canais, reservas e permissões da equipe de cada propriedade com clareza."
+      },
+      "faqs": {
+        "0": {
+          "question": "Quais aplicativos de mensagens comuns entre viajantes internacionais são compatíveis?",
+          "answer": "O SwiftChat oferece suporte a WhatsApp (Cloud API e QR), LINE, WeChat, Viber, Telegram, Instagram DM, Messenger, SMS, E-mail e Chat na Web."
+        },
+        "1": {
+          "question": "Como a equipe se comunica verbalmente quando o hóspede fala outro idioma?",
+          "answer": "Os agentes podem compartilhar um link de sala de chamada de áudio ou vídeo no navegador com um clique dentro do chat, com legendas de transcrição traduzidas ao vivo durante a chamada."
+        },
+        "2": {
+          "question": "O chatbot pode responder a dúvidas durante a madrugada quando a conciergeria está fechada?",
+          "answer": "Sim. O roteamento por horário comercial permite que bots de IA da base de conhecimento respondam a dúvidas de rotina à noite e encaminhem tickets urgentes para a equipe da manhã ou de plantão."
+        },
+        "3": {
+          "question": "Uma rede de hotéis pode separar os dados de cada propriedade?",
+          "answer": "Sim. Espaços de trabalho multilocatários isolam canais, listas de hóspedes, reservas e funções da equipe por propriedade, permitindo que os gerentes alternem entre elas."
+        }
+      }
+    }
+  }
+}

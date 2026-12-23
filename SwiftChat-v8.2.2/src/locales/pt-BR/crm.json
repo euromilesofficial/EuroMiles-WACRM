@@ -1,0 +1,2924 @@
+{
+  "audienceBulk": {
+    "actions": {
+      "addToList": "Adicionar à lista",
+      "archiveAria": "Arquivar contatos selecionados",
+      "clear": "Limpar",
+      "export": "Exportar",
+      "setStatus": "Definir status",
+      "tag": "Adicionar tag"
+    },
+    "lifecycle": {
+      "churned": "cancelado",
+      "customer": "cliente",
+      "lead": "lead",
+      "prospect": "prospecto"
+    },
+    "listMenu": {
+      "empty": "Nenhuma lista ainda",
+      "title": "Listas de contatos"
+    },
+    "statusMenu": {
+      "markDnc": "Marcar como não contatar",
+      "title": "Ciclo de vida"
+    },
+    "tagPlaceholder": "nome da tag",
+    "toasts": {
+      "addedToList": "Adicionado a {{name}}",
+      "archived": "Arquivado",
+      "markedDnc": "Marcado como não contatar",
+      "statusSet": "Definido como {{status}}",
+      "tagApplied": "Tag aplicada",
+      "exported_one": "{{count}} contato exportado",
+      "exported_many": "{{count}} contatos exportados",
+      "exported_other": "{{count}} contatos exportados"
+    },
+    "confirmArchive_one": "Arquivar {{count}} contato?",
+    "confirmArchive_many": "Arquivar {{count}} contatos?",
+    "confirmArchive_other": "Arquivar {{count}} contatos?",
+    "selectedCount_one": "{{formattedCount}} selecionado",
+    "selectedCount_many": "{{formattedCount}} selecionados",
+    "selectedCount_other": "{{formattedCount}} selecionados"
+  },
+  "audienceFilter": {
+    "addFilter": "Adicionar filtro",
+    "ai": {
+      "label": "Descreva o público",
+      "placeholder": "ex.: Clientes VIP na Alemanha vistos nos últimos 30 dias",
+      "suggest": "Sugerir"
+    },
+    "aiSegment": "Segmento por IA",
+    "boolean": {
+      "false": "falso",
+      "true": "verdadeiro"
+    },
+    "empty": "Nenhum filtro ainda — clique em <b>Adicionar filtro</b> para criar seu público.",
+    "fields": {
+      "assignedAgent": "Agente atribuído",
+      "city": "Cidade",
+      "country": "País",
+      "createdAt": "Criado em",
+      "customerStatus": "Status do cliente",
+      "doNotContact": "Não contatar",
+      "isFavorite": "É favorito",
+      "language": "Idioma / localidade",
+      "lastCampaign": "Última campanha",
+      "lastConversation": "Última conversa",
+      "lastSeen": "Visto por último",
+      "leadStatus": "Status do lead",
+      "lifecycleStage": "Estágio do ciclo de vida",
+      "lifetimeValue": "Lifetime value",
+      "owner": "Responsável",
+      "pipelineStage": "Estágio do funil (negócios)",
+      "search": "Busca de texto livre",
+      "segments": "Segmentos",
+      "tags": "Tags",
+      "timezone": "Fuso horário"
+    },
+    "groups": {
+      "activity": "Atividade",
+      "basic": "Básico",
+      "crm": "CRM",
+      "flags": "Sinalizadores",
+      "location": "Localização"
+    },
+    "logic": {
+      "and": "Todos (E)",
+      "or": "Qualquer um (OU)"
+    },
+    "match": "Correspondência",
+    "operators": {
+      "any": "qualquer",
+      "anyOf": "qualquer um de",
+      "contains": "contém",
+      "equals": "é igual a",
+      "is": "é",
+      "isEmpty": "está vazio",
+      "isSet": "está preenchido",
+      "never": "nunca",
+      "noneOf": "nenhum de",
+      "withinDays": "nos últimos N dias"
+    },
+    "placeholders": {
+      "commaSeparated": "separado por vírgulas (vip, gold)",
+      "days": "dias",
+      "value": "valor"
+    },
+    "conditionsCount_one": "{{count}} condição",
+    "conditionsCount_many": "{{count}} condições",
+    "conditionsCount_other": "{{count}} condições"
+  },
+  "audienceImport": {
+    "columnsHelp": "Colunas reconhecidas: <cols></cols>. As linhas são combinadas por <phoneCol></phoneCol> para evitar duplicatas.",
+    "dropzonePrompt": "Clique ou arraste um arquivo .csv",
+    "importing": "Importando",
+    "preview": "Pré-visualização: {{items}}",
+    "title": "Importar contatos de CSV",
+    "trigger": "Importar CSV",
+    "importRows_one": "Importar {{formattedCount}} linha",
+    "importRows_many": "Importar {{formattedCount}} linhas",
+    "importRows_other": "Importar {{formattedCount}} linhas",
+    "previewMore_one": "+{{count}} mais",
+    "previewMore_many": "+{{count}} mais",
+    "previewMore_other": "+{{count}} mais",
+    "rowsDetected_one": "<b>{{filename}}</b> — {{formattedCount}} linha detectada",
+    "rowsDetected_many": "<b>{{filename}}</b> — {{formattedCount}} linhas detectadas",
+    "rowsDetected_other": "<b>{{filename}}</b> — {{formattedCount}} linhas detectadas",
+    "toasts": {
+      "imported_one": "{{count}} contato importado",
+      "imported_many": "{{count}} contatos importados",
+      "imported_other": "{{count}} contatos importados"
+    }
+  },
+  "audiencePage": {
+    "actions": {
+      "clear": "Limpar",
+      "exportAll": "Exportar tudo",
+      "useInCampaign": "Usar em campanha"
+    },
+    "kpis": {
+      "contactLists": "Listas de contatos",
+      "matches": "Correspondências",
+      "savedAudiences": "Públicos salvos"
+    },
+    "results": {
+      "searching": "Buscando",
+      "matching_one": "Correspondendo a <b>{{formattedCount}}</b> contato",
+      "matching_many": "Correspondendo a <b>{{formattedCount}}</b> contatos",
+      "matching_other": "Correspondendo a <b>{{formattedCount}}</b> contatos"
+    },
+    "saved": {
+      "confirmDelete": "Excluir \"{{name}}\"?",
+      "empty": "Crie um filtro e clique em Salvar para reutilizá-lo em campanhas e segmentos.",
+      "favoriteAria": "Adicionar aos favoritos",
+      "lists": "Listas",
+      "title": "Públicos salvos",
+      "unfavoriteAria": "Remover dos favoritos",
+      "conditionsCount_one": "{{count}} condição",
+      "conditionsCount_many": "{{count}} condições",
+      "conditionsCount_other": "{{count}} condições"
+    },
+    "saveDialog": {
+      "descriptionPlaceholder": "Descrição (opcional)",
+      "logicAnd": "E",
+      "logicOr": "OU",
+      "namePlaceholder": "Nome (ex.: VIP DE últimos 30d)",
+      "submit": "Salvar público",
+      "title": "Salvar público",
+      "summary_one": "{{count}} condição · lógica <b>{{logic}}</b>",
+      "summary_many": "{{count}} condições · lógica <b>{{logic}}</b>",
+      "summary_other": "{{count}} condições · lógica <b>{{logic}}</b>"
+    },
+    "subtitle": "Segmentos, listas e filtros — reutilizáveis em todo o {{brand}}",
+    "toasts": {
+      "saved": "Público salvo",
+      "exported_one": "{{count}} contato exportado",
+      "exported_many": "{{count}} contatos exportados",
+      "exported_other": "{{count}} contatos exportados"
+    }
+  },
+  "audienceTable": {
+    "dnc": "Não perturbe",
+    "empty": "Nenhum contato corresponde a este filtro.",
+    "matchSummary": "{{shown}} exibidos · {{total}} correspondem aos filtros",
+    "selectAllAria": "Selecionar todos os contatos",
+    "selectRowAria": "Selecionar {{name}}",
+    "sort": {
+      "ariaLabel": "Ordenar público",
+      "name": "Nome",
+      "newest": "Mais recentes",
+      "value": "Valor"
+    },
+    "unnamed": "Sem nome",
+    "selectedPrefix_one": "{{formattedCount}} selecionado ·",
+    "selectedPrefix_many": "{{formattedCount}} selecionados ·",
+    "selectedPrefix_other": "{{formattedCount}} selecionados ·"
+  },
+  "bulkTag": {
+    "button": "Marcar com tag",
+    "empty": "Nenhuma tag encontrada.",
+    "searchPlaceholder": "Buscar tags...",
+    "toasts": {
+      "tagged_one": "{{count}} registro marcado",
+      "tagged_many": "{{count}} registros marcados",
+      "tagged_other": "{{count}} registros marcados"
+    }
+  },
+  "companiesPage": {
+    "actions": {
+      "archive": "Arquivar",
+      "clear": "Limpar",
+      "export": "Exportar",
+      "favorite": "Favoritar",
+      "newCompany": "Nova empresa",
+      "unarchive": "Desarquivar",
+      "unfavorite": "Desfavoritar"
+    },
+    "deleteDialog": {
+      "description": "<b>{{name}}</b> será excluído temporariamente. Contatos, negócios e histórico relacionados permanecem intactos.",
+      "title": "Excluir empresa?"
+    },
+    "empty": {
+      "createFirst": "Crie sua primeira empresa",
+      "title": "Nenhuma empresa ainda."
+    },
+    "filters": {
+      "allIndustries": "Todos os setores",
+      "allStatuses": "Todos os status",
+      "industryPlaceholder": "Setor",
+      "statusPlaceholder": "Status"
+    },
+    "industries": {
+      "consulting": "Consultoria",
+      "ecommerce": "E-commerce",
+      "education": "Educação",
+      "finance": "Finanças",
+      "healthcare": "Saúde",
+      "hospitality": "Hotelaria",
+      "logistics": "Logística",
+      "manufacturing": "Manufatura",
+      "media": "Mídia",
+      "other": "Outro",
+      "realEstate": "Imobiliário",
+      "retail": "Varejo",
+      "saas": "SaaS",
+      "software": "Software"
+    },
+    "searchPlaceholder": "Buscar empresas",
+    "statuses": {
+      "active": "ativo",
+      "customer": "cliente",
+      "inactive": "inativo",
+      "partner": "parceiro",
+      "prospect": "prospect",
+      "vendor": "fornecedor"
+    },
+    "subtitle": "Organizações vinculadas aos seus contatos, negócios e campanhas",
+    "table": {
+      "company": "Empresa",
+      "country": "País",
+      "industry": "Setor",
+      "size": "Porte",
+      "status": "Status"
+    },
+    "title": "Empresas",
+    "toasts": {
+      "archived": "Arquivado",
+      "deleted": "Empresa excluída",
+      "exportedCsv": "CSV exportado",
+      "unarchived": "Desarquivado"
+    },
+    "views": {
+      "all": "todos",
+      "archived": "arquivados",
+      "favorites": "favoritos"
+    },
+    "bulk": {
+      "selected_one": "{{count}} selecionado",
+      "selected_many": "{{count}} selecionados",
+      "selected_other": "{{count}} selecionados"
+    },
+    "count_one": "{{count}} empresa",
+    "count_many": "{{count}} empresas",
+    "count_other": "{{count}} empresas"
+  },
+  "companyDetail": {
+    "actions": {
+      "archive": "Arquivar",
+      "favorite": "Favoritar",
+      "restore": "Restaurar"
+    },
+    "analytics": {
+      "avgDeal": "Ticket médio",
+      "contacts": "Contatos",
+      "conversations": "Conversas",
+      "openDeals": "Negócios abertos",
+      "openTasks": "Tarefas abertas",
+      "totalDeals": "Total de negócios",
+      "winRate": "Taxa de ganho",
+      "wonRevenue": "Receita ganha",
+      "wins_one": "{{count}} ganho",
+      "wins_many": "{{count}} ganhos",
+      "wins_other": "{{count}} ganhos"
+    },
+    "badges": {
+      "archived": "Arquivado"
+    },
+    "businessTypes": {
+      "b2b": "B2B",
+      "b2b2c": "B2B2C",
+      "b2c": "B2C",
+      "government": "Governo",
+      "marketplace": "Marketplace",
+      "nonprofit": "Sem fins lucrativos"
+    },
+    "campaigns": {
+      "empty": "Nenhuma campanha direcionada às tags desta empresa.",
+      "metrics": "enviado {{sent}} · entregue {{delivered}} · lido {{read}}"
+    },
+    "campaignStatuses": {
+      "cancelled": "cancelado",
+      "completed": "concluída",
+      "draft": "rascunho",
+      "failed": "com falha",
+      "paused": "pausada",
+      "running": "em execução",
+      "scheduled": "agendada",
+      "sending": "enviando",
+      "sent": "enviada"
+    },
+    "contacts": {
+      "empty": "Nenhum contato vinculado ainda.",
+      "unnamed": "Sem nome"
+    },
+    "conversations": {
+      "empty": "Nenhuma conversa ainda.",
+      "fallbackTitle": "Conversa",
+      "unread_one": "{{count}} não lida",
+      "unread_many": "{{count}} não lidas",
+      "unread_other": "{{count}} não lidas"
+    },
+    "conversationStatuses": {
+      "closed": "fechada",
+      "onHold": "em espera",
+      "open": "aberta",
+      "pending": "pendente",
+      "resolved": "resolvida"
+    },
+    "deals": {
+      "empty": "Nenhum negócio para esta empresa.",
+      "untitled": "Negócio sem título"
+    },
+    "dealStatuses": {
+      "lost": "perdido",
+      "open": "aberto",
+      "won": "ganho"
+    },
+    "deleteDialog": {
+      "description": "A empresa será excluída temporariamente. Você pode restaurá-la da lixeira.",
+      "title": "Excluir esta empresa?"
+    },
+    "fields": {
+      "annualRevenue": "Receita anual",
+      "businessType": "Tipo de empresa",
+      "companySize": "Porte da empresa",
+      "country": "País",
+      "created": "Criado em",
+      "domain": "Domínio",
+      "industry": "Setor",
+      "source": "Origem",
+      "timezone": "Fuso horário"
+    },
+    "industries": {
+      "consulting": "Consultoria",
+      "ecommerce": "E-commerce",
+      "education": "Educação",
+      "finance": "Finanças",
+      "healthcare": "Saúde",
+      "hospitality": "Hotelaria",
+      "logistics": "Logística",
+      "manufacturing": "Indústria",
+      "media": "Mídia",
+      "other": "Outro",
+      "realEstate": "Imobiliário",
+      "retail": "Varejo",
+      "saas": "SaaS",
+      "software": "Software"
+    },
+    "notes": {
+      "empty": "Nenhuma nota ainda.",
+      "placeholder": "Adicionar uma nota",
+      "post": "Publicar",
+      "toasts": {
+        "added": "Nota adicionada"
+      }
+    },
+    "notFound": {
+      "back": "Voltar para empresas",
+      "description": "Empresa não encontrada ou excluída.",
+      "title": "Não encontrada"
+    },
+    "priorities": {
+      "high": "alta",
+      "low": "baixa",
+      "medium": "média",
+      "normal": "normal",
+      "urgent": "urgente"
+    },
+    "sidebar": {
+      "about": "Sobre",
+      "customFields": "Campos personalizados",
+      "profile": "Perfil"
+    },
+    "statuses": {
+      "active": "ativo",
+      "customer": "cliente",
+      "inactive": "inativo",
+      "partner": "parceiro",
+      "prospect": "prospect",
+      "vendor": "fornecedor"
+    },
+    "subtitleFallback": "Empresa",
+    "tabs": {
+      "analytics": "Análises",
+      "campaigns": "Campanhas",
+      "contacts": "Contatos",
+      "conversations": "Conversas",
+      "deals": "Negócios",
+      "notes": "Notas",
+      "tasks": "Tarefas",
+      "timeline": "Linha do tempo"
+    },
+    "tasks": {
+      "empty": "Nenhuma tarefa atribuída."
+    },
+    "taskStatuses": {
+      "cancelled": "cancelada",
+      "completed": "concluída",
+      "done": "feita",
+      "inProgress": "em andamento",
+      "open": "aberta"
+    },
+    "timeline": {
+      "empty": "Nenhuma atividade ainda."
+    },
+    "toasts": {
+      "deleted": "Empresa excluída"
+    }
+  },
+  "companyForm": {
+    "businessTypes": {
+      "b2b": "B2B",
+      "b2b2c": "B2B2C",
+      "b2c": "B2C",
+      "government": "Governo",
+      "marketplace": "Marketplace",
+      "nonprofit": "Sem fins lucrativos"
+    },
+    "fields": {
+      "about": "Sobre",
+      "addressLine1": "Linha 1",
+      "addressLine2": "Linha 2",
+      "annualRevenue": "Receita anual",
+      "assignedTeamId": "Equipe atribuída (id)",
+      "businessType": "Tipo de negócio",
+      "city": "Cidade",
+      "companySize": "Porte da empresa",
+      "country": "País",
+      "currency": "Moeda",
+      "domain": "Domínio",
+      "email": "E-mail",
+      "industry": "Setor",
+      "legalName": "Razão social",
+      "linkedinUrl": "URL do LinkedIn",
+      "logoUrl": "URL do logo",
+      "nameRequired": "Nome*",
+      "owner": "Proprietário",
+      "phone": "Telefone",
+      "postalCode": "Código postal",
+      "shortDescription": "Breve descrição",
+      "source": "Origem",
+      "state": "Estado",
+      "status": "Status",
+      "tags": "Tags",
+      "timezone": "Fuso horário",
+      "twitterHandle": "Usuário do Twitter",
+      "website": "Site"
+    },
+    "industries": {
+      "consulting": "Consultoria",
+      "ecommerce": "E-commerce",
+      "education": "Educação",
+      "finance": "Finanças",
+      "healthcare": "Saúde",
+      "hospitality": "Hospitalidade",
+      "logistics": "Logística",
+      "manufacturing": "Manufatura",
+      "media": "Mídia",
+      "other": "Outro",
+      "realEstate": "Imobiliário",
+      "retail": "Varejo",
+      "saas": "SaaS",
+      "software": "Software"
+    },
+    "placeholders": {
+      "addTag": "Adicionar tag",
+      "optional": "Opcional",
+      "select": "Selecionar",
+      "source": "indicação, web, manual",
+      "unassigned": "Não atribuído"
+    },
+    "statuses": {
+      "active": "ativo",
+      "customer": "cliente",
+      "inactive": "inativo",
+      "partner": "parceiro",
+      "prospect": "prospecto",
+      "vendor": "fornecedor"
+    },
+    "tabs": {
+      "address": "Endereço",
+      "crm": "CRM",
+      "custom": "Personalizado",
+      "details": "Detalhes",
+      "profile": "Perfil"
+    },
+    "title": {
+      "edit": "Editar empresa",
+      "new": "Nova empresa"
+    },
+    "toasts": {
+      "created": "Empresa criada",
+      "nameRequired": "O nome da empresa é obrigatório",
+      "saveError": "Falha ao salvar",
+      "updated": "Empresa atualizada"
+    },
+    "toggles": {
+      "archived": {
+        "description": "Ocultar das listas padrão.",
+        "title": "Arquivado"
+      },
+      "favorite": {
+        "description": "Fixar na sua lista de favoritos.",
+        "title": "Favorito"
+      }
+    }
+  },
+  "contactDetail": {
+    "actions": {
+      "archive": "Arquivar",
+      "favorite": "Favoritar",
+      "restore": "Restaurar"
+    },
+    "allContacts": "Todos os contatos",
+    "backToContacts": "Voltar para contatos",
+    "badges": {
+      "archived": "Arquivado",
+      "doNotContact": "Não contatar"
+    },
+    "cards": {
+      "address": "Endereço",
+      "contact": "Contato",
+      "crm": "CRM",
+      "customFields": "Campos personalizados",
+      "notes": "Notas"
+    },
+    "crm": {
+      "customerStatus": "Status do cliente",
+      "leadStatus": "Status do lead",
+      "lifecycle": "Ciclo de vida",
+      "locale": "Localidade",
+      "source": "Origem",
+      "timezone": "Fuso horário"
+    },
+    "customerStatus": {
+      "active": "ativo",
+      "atRisk": "em risco",
+      "churned": "cancelado",
+      "prospect": "prospect",
+      "vip": "vip"
+    },
+    "deleteDialog": {
+      "deleting": "Excluindo",
+      "title": "Excluir {{name}}?"
+    },
+    "fields": {
+      "birthday": "aniversário",
+      "email": "e-mail",
+      "phone": "telefone",
+      "website": "site"
+    },
+    "leadStatus": {
+      "contacted": "contatado",
+      "lost": "perdido",
+      "new": "novo",
+      "proposal": "proposta",
+      "qualified": "qualificado",
+      "won": "ganho"
+    },
+    "lifecycleStage": {
+      "customer": "cliente",
+      "lead": "lead",
+      "opportunity": "oportunidade",
+      "other": "outro"
+    },
+    "notFound": "Contato não encontrado.",
+    "notFoundTitle": "Não encontrado",
+    "primary": "principal",
+    "toasts": {
+      "addedFavorite": "Adicionado aos favoritos",
+      "archived": "Contato arquivado",
+      "deleted": "Contato excluído",
+      "deleteFailed": "Não foi possível excluir o contato",
+      "removedFavorite": "Removido dos favoritos",
+      "restored": "Contato restaurado",
+      "updateFailed": "Não foi possível atualizar o contato"
+    },
+    "topbarTitle": "Contato"
+  },
+  "contactForm": {
+    "avatar": {
+      "choosePreset": "Escolher predefinição",
+      "pickPreset": "Escolha um avatar predefinido",
+      "upload": "Fazer upload"
+    },
+    "customerStatus": {
+      "active": "ativo",
+      "atRisk": "em risco",
+      "churned": "cancelado",
+      "prospect": "prospect",
+      "vip": "vip"
+    },
+    "defaults": {
+      "emailLabel": "trabalho",
+      "phoneLabel": "celular"
+    },
+    "fields": {
+      "addressLine1": "Endereço (linha 1)",
+      "addressLine2": "Endereço (linha 2)",
+      "assignedAgent": "Agente atribuído",
+      "avatar": "Avatar",
+      "birthday": "Aniversário",
+      "city": "Cidade",
+      "company": "Empresa",
+      "companyEmpty": "Nenhuma empresa encontrada.",
+      "companyPlaceholder": "Selecionar empresa",
+      "companySearchPlaceholder": "Buscar empresas",
+      "country": "País",
+      "customerStatus": "Status do cliente",
+      "customFields": "Campos personalizados",
+      "department": "Departamento",
+      "displayName": "Nome de exibição",
+      "displayNamePlaceholder": "Substituição opcional",
+      "emailAddresses": "Endereços de e-mail",
+      "emailPlaceholder": "nome@exemplo.com",
+      "firstName": "Nome",
+      "jobTitle": "Cargo",
+      "labelPlaceholder": "etiqueta",
+      "lastName": "Sobrenome",
+      "leadStatus": "Status do lead",
+      "lifecycleStage": "Estágio do ciclo de vida",
+      "none": "Nenhum",
+      "notes": "Notas",
+      "owner": "Responsável",
+      "phoneNumbers": "Telefones",
+      "postalCode": "CEP",
+      "primary": "Principal",
+      "removeEmail": "Remover e-mail {{index}}",
+      "removePhone": "Remover telefone {{index}}",
+      "source": "Origem",
+      "sourcePlaceholder": "manual, importação, formulário",
+      "state": "Estado / Região",
+      "tagPlaceholder": "Digite e pressione Enter",
+      "tags": "Tags",
+      "unassigned": "Não atribuído",
+      "website": "Site"
+    },
+    "leadStatus": {
+      "contacted": "contatado",
+      "lost": "perdido",
+      "new": "novo",
+      "proposal": "proposta",
+      "qualified": "qualificado",
+      "won": "ganho"
+    },
+    "lifecycleStage": {
+      "customer": "cliente",
+      "lead": "lead",
+      "opportunity": "oportunidade",
+      "other": "outro"
+    },
+    "submitCreate": "Criar contato",
+    "tabs": {
+      "address": "Endereço",
+      "basic": "Básico",
+      "contact": "Contato",
+      "crm": "CRM",
+      "more": "Mais"
+    },
+    "titleEdit": "Editar contato",
+    "titleNew": "Novo contato",
+    "toasts": {
+      "created": "Contato criado",
+      "saveFailed": "Não foi possível salvar o contato",
+      "updated": "Contato atualizado"
+    },
+    "toggles": {
+      "archived": "Arquivado",
+      "archivedHint": "Ocultar das visualizações padrão.",
+      "doNotContact": "Não contatar",
+      "doNotContactHint": "Suprimir comunicações de saída.",
+      "favorite": "Favorito",
+      "favoriteHint": "Fixar no topo da lista de contatos."
+    },
+    "validation": {
+      "avatarSize": "A imagem deve ter menos de 5 MB",
+      "avatarType": "O arquivo deve ser uma imagem",
+      "failed": "Falha na validação",
+      "invalidEmail": "E-mail inválido: {{email}}",
+      "invalidPhone": "Telefone inválido: {{phone}}",
+      "nameRequired": "É necessário informar nome, e-mail ou telefone."
+    }
+  },
+  "contactImport": {
+    "chooseFile": "Escolher arquivo",
+    "description": "Envie um arquivo CSV. Colunas reconhecidas: first_name, last_name, display_name, email, phone, whatsapp, job_title, department, website, birthday, lead_status, customer_status, lifecycle_stage, tags (separadas por | ou ,), notes, address_line1, address_city, address_country.",
+    "dropHint": "Arraste um arquivo .csv ou clique para procurar",
+    "importing": "Importando",
+    "submit": "Importar {{total}}",
+    "title": "Importar contatos",
+    "toasts": {
+      "failed": "Falha na importação",
+      "failedWithReason": "Falha na importação: {{reason}}",
+      "parseFailed": "Falha ao processar o CSV",
+      "unknownError": "Erro desconhecido",
+      "imported_one": "{{formattedInserted}} contato importado",
+      "imported_many": "{{formattedInserted}} contatos importados",
+      "imported_other": "{{formattedInserted}} contatos importados",
+      "importedWithFailed_one": "{{formattedInserted}} contato importado ({{formattedFailed}} com falha)",
+      "importedWithFailed_many": "{{formattedInserted}} contatos importados ({{formattedFailed}} com falha)",
+      "importedWithFailed_other": "{{formattedInserted}} contatos importados ({{formattedFailed}} com falha)"
+    },
+    "previewRows_one": "Exibindo as primeiras {{shown}} de {{total}} linha.",
+    "previewRows_many": "Exibindo as primeiras {{shown}} de {{total}} linhas.",
+    "previewRows_other": "Exibindo as primeiras {{shown}} de {{total}} linhas."
+  },
+  "contactLists": {
+    "actions": {
+      "deleteList": "Excluir lista",
+      "manageMembers": "Gerenciar membros",
+      "newList": "Nova lista"
+    },
+    "createCard": {
+      "chooseSegment": "Escolha um segmento",
+      "descriptionPlaceholder": "Descrição (opcional)",
+      "namePlaceholder": "Nome da lista",
+      "title": "Nova lista de contatos",
+      "typeDynamic": "Dinâmica — a partir de segmento",
+      "typeStatic": "Estática — membros manuais"
+    },
+    "emptyTitle": "Nenhuma lista de contatos ainda",
+    "sheet": {
+      "addToList": "Adicionar à lista",
+      "dynamicHint": "os membros são definidos pelo segmento vinculado",
+      "emptyCandidates": "Nenhum contato disponível para adicionar.",
+      "emptyMembers": "Nenhum membro ainda.",
+      "listFallback": "Lista",
+      "removeMember": "Remover da lista",
+      "searchContacts": "Buscar contatos",
+      "searchMembers": "Buscar membros",
+      "tabs": {
+        "addContacts": "Adicionar contatos",
+        "members": "Membros"
+      },
+      "toasts": {
+        "addFailed": "Não foi possível adicionar os contatos",
+        "removed": "Contato removido da lista",
+        "removeFailed": "Não foi possível remover o contato",
+        "added_one": "{{formattedCount}} contato adicionado",
+        "added_many": "{{formattedCount}} contatos adicionados",
+        "added_other": "{{formattedCount}} contatos adicionados"
+      },
+      "unnamedContact": "Contato sem nome",
+      "selectedCount_one": "{{formattedCount}} selecionado",
+      "selectedCount_many": "{{formattedCount}} selecionados",
+      "selectedCount_other": "{{formattedCount}} selecionados"
+    },
+    "subtitle": "Listas estáticas e dinâmicas para campanhas direcionadas",
+    "title": "Listas de contatos",
+    "types": {
+      "dynamic": "dinâmica",
+      "static": "estática"
+    },
+    "memberCount_one": "{{formattedCount}} membro",
+    "memberCount_many": "{{formattedCount}} membros",
+    "memberCount_other": "{{formattedCount}} membros"
+  },
+  "contactMerge": {
+    "description": "O principal mantém sua identidade básica. Telefones, e-mails, tags, notas e campos personalizados dos outros são combinados nele; os duplicados são arquivados.",
+    "submit": "Mesclar",
+    "toasts": {
+      "failed": "Falha ao mesclar",
+      "merged_one": "{{formattedCount}} contato mesclado",
+      "merged_many": "{{formattedCount}} contatos mesclados",
+      "merged_other": "{{formattedCount}} contatos mesclados"
+    },
+    "title_one": "Mesclar {{formattedCount}} contato",
+    "title_many": "Mesclar {{formattedCount}} contatos",
+    "title_other": "Mesclar {{formattedCount}} contatos"
+  },
+  "contactsPage": {
+    "actions": {
+      "archive": "Arquivar",
+      "duplicate": "Duplicar",
+      "export": "Exportar",
+      "favorite": "Favoritar",
+      "import": "Importar",
+      "merge": "Mesclar",
+      "newContact": "Novo contato",
+      "open": "Abrir",
+      "restore": "Restaurar",
+      "unfavorite": "Desfavoritar"
+    },
+    "bulk": {
+      "assignAgent": "Atribuir agente",
+      "assignOwner": "Atribuir responsável",
+      "clear": "Limpar",
+      "leadStatus": "Status do lead",
+      "setOwner": "Definir responsável",
+      "selected_one": "{{formattedCount}} selecionado",
+      "selected_many": "{{formattedCount}} selecionados",
+      "selected_other": "{{formattedCount}} selecionados"
+    },
+    "customerStatus": {
+      "active": "ativo",
+      "atRisk": "em risco",
+      "churned": "perdido",
+      "prospect": "prospect",
+      "vip": "vip"
+    },
+    "deleteDialog": {
+      "deleting": "Excluindo",
+      "description": "Os contatos são excluídos e podem ser restaurados a partir do arquivo. Continuar?",
+      "titleSingle": "Excluir {{name}}?",
+      "titleBulk_one": "Excluir {{formattedCount}} contato?",
+      "titleBulk_many": "Excluir {{formattedCount}} contatos?",
+      "titleBulk_other": "Excluir {{formattedCount}} contatos?"
+    },
+    "detail": {
+      "address": "Endereço",
+      "agent": "Agente",
+      "birthday": "Aniversário",
+      "crm": "CRM",
+      "customerStatus": "Status do cliente",
+      "customFields": "Campos personalizados",
+      "emails": "E-mails",
+      "fullPage": "Página inteira →",
+      "leadStatus": "Status do lead",
+      "lifecycle": "Ciclo de vida",
+      "more": "Mais",
+      "notes": "Anotações",
+      "owner": "Proprietário",
+      "phones": "Telefones",
+      "primary": "principal",
+      "source": "Origem",
+      "tags": "Tags",
+      "website": "Site"
+    },
+    "duplicateName": "{{name}} (cópia)",
+    "empty": {
+      "description": "Crie seu primeiro contato ou importe um CSV.",
+      "title": "Nenhum contato ainda"
+    },
+    "filters": {
+      "any": "Qualquer",
+      "anyAgent": "Qualquer agente",
+      "anyOwner": "Qualquer proprietário",
+      "assignedAgent": "Agente atribuído",
+      "button": "Filtros",
+      "clear": "Limpar filtros",
+      "customerStatus": "Status do cliente",
+      "leadStatus": "Status do lead",
+      "owner": "Proprietário",
+      "tags": "Tags"
+    },
+    "leadStatus": {
+      "contacted": "contatado",
+      "lost": "perdido",
+      "new": "novo",
+      "proposal": "proposta",
+      "qualified": "qualificado",
+      "won": "ganho"
+    },
+    "lifecycleStage": {
+      "customer": "cliente",
+      "lead": "lead",
+      "opportunity": "oportunidade",
+      "other": "outro"
+    },
+    "pagination": {
+      "itemLabel": "contatos"
+    },
+    "searchPlaceholder": "Pesquisar nome, e-mail, telefone",
+    "table": {
+      "company": "Empresa",
+      "contact": "Contato",
+      "loading": "Carregando contatos",
+      "name": "Nome",
+      "owner": "Proprietário",
+      "selectAll": "Selecionar tudo",
+      "selectContact": "Selecionar {{name}}",
+      "sortBy": "Ordenar por {{label}}",
+      "status": "Status",
+      "tags": "Tags",
+      "toggleFavorite": "Alternar favorito"
+    },
+    "title": "Contatos",
+    "toasts": {
+      "agentCleared": "Agente removido",
+      "agentUpdated": "Agente atualizado",
+      "archived": "Contato arquivado",
+      "bulkArchived": "Arquivados",
+      "bulkRestored": "Restaurados",
+      "bulkUpdateFailed": "Falha na atualização em massa",
+      "deleted": "Excluído",
+      "deleteFailed": "Não foi possível excluir o contato",
+      "duplicated": "Contato duplicado",
+      "duplicatedDescription": "O número de telefone ficou em branco — ele deve ser único.",
+      "duplicateFailed": "Não foi possível duplicar o contato",
+      "favoriteFailed": "Não foi possível atualizar o favorito",
+      "leadStatusUpdated": "Status do lead definido como {{status}}",
+      "nothingToExport": "Nada para exportar",
+      "ownerCleared": "Responsável removido",
+      "ownerUpdated": "Responsável atualizado",
+      "restored": "Contato restaurado",
+      "updateFailed": "Não foi possível atualizar o contato",
+      "deletedBulk_one": "{{formattedCount}} contato excluído",
+      "deletedBulk_many": "{{formattedCount}} contatos excluídos",
+      "deletedBulk_other": "{{formattedCount}} contatos excluídos",
+      "exported_one": "{{formattedCount}} contato exportado",
+      "exported_many": "{{formattedCount}} contatos exportados",
+      "exported_other": "{{formattedCount}} contatos exportados"
+    },
+    "unassigned": "Não atribuído",
+    "views": {
+      "all": "todos",
+      "archived": "arquivados",
+      "favorites": "favoritos"
+    },
+    "subtitle_one": "{{formattedCount}} contato",
+    "subtitle_many": "{{formattedCount}} contatos",
+    "subtitle_other": "{{formattedCount}} contatos"
+  },
+  "convertLead": {
+    "actions": {
+      "convert": "Converter"
+    },
+    "dealFields": {
+      "amount": "Valor",
+      "currency": "Moeda",
+      "title": "Título do negócio",
+      "titlePlaceholder": "Plano Enterprise — 1º tri"
+    },
+    "description": "Escolha o que criar a partir deste lead. O lead será marcado como convertido.",
+    "errors": {
+      "dealTitleRequired": "O título do negócio é obrigatório",
+      "failed": "Falha na conversão"
+    },
+    "options": {
+      "createCompanyDesc": "Adiciona \"{{company}}\" a Empresas.",
+      "createCompanyTitle": "Criar empresa",
+      "createContactDesc": "Define o estágio do ciclo de vida como cliente.",
+      "createContactTitle": "Criar contato de cliente",
+      "createDealDesc": "Inicie uma nova oportunidade para este cliente.",
+      "createDealTitle": "Criar negócio",
+      "noCompanyDesc": "Nenhum nome de empresa neste lead."
+    },
+    "title": "Converter lead em cliente",
+    "toasts": {
+      "converted": "Lead convertido"
+    }
+  },
+  "crmPage": {
+    "messaging": {
+      "addLead": "Adicionar lead",
+      "capturedNotes": "Capturado da conversa do {{channel}}",
+      "capturedNotesWithPreview": "Capturado da conversa do {{channel}}: {{preview}}",
+      "conversationFallback": "Conversa",
+      "empty": "Nenhuma conversa ainda.",
+      "leadCreated": "Lead criado",
+      "leadCreateFailed": "Não foi possível criar o lead",
+      "leadWithQuoteCreated": "Lead criado com um link de orçamento",
+      "loadingConversations": "Carregando conversas",
+      "openInbox": "Abrir Caixa de entrada",
+      "openLeads": "Abrir Leads",
+      "openQuote": "Abrir orçamento",
+      "quoteCreateFailed": "Lead salvo, mas não foi possível criar o orçamento",
+      "quoteNotes": "Gerado automaticamente a partir de um lead do {{channel}} capturado no CRM.",
+      "quoteTitle": "Orçamento — {{subject}}",
+      "recentSubtitle": "Todos os canais, incluindo leads capturados do Social Studio.",
+      "recentTitle": "Conversas recentes",
+      "socialLeadFallback": "Lead social",
+      "socialLeadsOnly": "Apenas leads sociais",
+      "status": {
+        "open": "aberto",
+        "pending": "pendente",
+        "resolved": "resolvido",
+        "snoozed": "adiado"
+      },
+      "subtitle": "Todos os canais, incluindo leads capturados do Social Studio",
+      "title": "Mensagens"
+    },
+    "tabs": {
+      "contacts": "Contatos",
+      "leads": "Leads",
+      "messaging": "Mensagens"
+    }
+  },
+  "customerDetail": {
+    "actions": {
+      "contactView": "Visualização do contato"
+    },
+    "analytics": {
+      "activitySubtitle": "Volume de engajamento ao longo do tempo",
+      "activityTitle": "Atividade · últimos 30 dias",
+      "dealBreakdownSubtitle": "Valor por status",
+      "dealBreakdownTitle": "Detalhamento de negócios",
+      "healthScore": "Pontuação de saúde",
+      "lifetimeValue": "Lifetime value",
+      "noDeals": "Nenhum negócio ainda",
+      "outOfHundred": "/100",
+      "taskCompletion": "Conclusão de tarefas",
+      "openCount_one": "{{count}} aberto",
+      "openCount_many": "{{count}} abertos",
+      "openCount_other": "{{count}} abertos"
+    },
+    "attachments": {
+      "empty": "Nenhum anexo.",
+      "errorContext": "GET anexos (arquivos do contato)"
+    },
+    "campaigns": {
+      "empty": "Este cliente ainda não faz parte de nenhuma campanha."
+    },
+    "campaignStatuses": {
+      "cancelled": "cancelada",
+      "completed": "concluída",
+      "draft": "rascunho",
+      "failed": "com falha",
+      "paused": "pausada",
+      "running": "em execução",
+      "scheduled": "agendada",
+      "sending": "enviando",
+      "sent": "enviada"
+    },
+    "conversations": {
+      "empty": "Nenhuma conversa do WhatsApp ainda.",
+      "noSummary": "Sem resumo"
+    },
+    "conversationStatuses": {
+      "closed": "encerrada",
+      "onHold": "em espera",
+      "open": "aberta",
+      "pending": "pendente",
+      "resolved": "resolvida"
+    },
+    "customFields": {
+      "empty": "Nenhum campo personalizado definido para clientes. Configure-os em Campos personalizados."
+    },
+    "deals": {
+      "closeDate": "fechamento em {{date}}",
+      "empty": "Nenhum negócio vinculado a este cliente.",
+      "probability": "{{value}}% de probabilidade"
+    },
+    "dealStatuses": {
+      "lost": "perdido",
+      "open": "aberto",
+      "won": "ganho"
+    },
+    "fieldTypes": {
+      "boolean": "booleano",
+      "checkbox": "caixa de seleção",
+      "date": "data",
+      "datetime": "data e hora",
+      "email": "e-mail",
+      "multiselect": "seleção múltipla",
+      "number": "número",
+      "phone": "telefone",
+      "select": "seleção",
+      "text": "texto",
+      "textarea": "texto longo",
+      "url": "URL"
+    },
+    "header": {
+      "addEmail": "Adicionar e-mail",
+      "addName": "Adicionar nome",
+      "addPhone": "Adicionar telefone",
+      "since": "Desde {{date}}"
+    },
+    "history": {
+      "empty": "Nenhuma entrada no histórico."
+    },
+    "lifecycleStages": {
+      "customer": "cliente",
+      "evangelist": "evangelista",
+      "lead": "lead",
+      "opportunity": "oportunidade",
+      "other": "outro",
+      "prospect": "prospect",
+      "subscriber": "assinante"
+    },
+    "metrics": {
+      "conversations": "Conversas",
+      "health": "Saúde",
+      "lifetimeValue": "Lifetime value",
+      "openDeals": "Negócios abertos",
+      "openTasks": "Tarefas abertas",
+      "wonDeals": "Negócios ganhos"
+    },
+    "notes": {
+      "empty": "Nenhuma nota ainda.",
+      "pinned": "Fixado"
+    },
+    "notFound": {
+      "description": "Cliente não encontrado.",
+      "title": "Não encontrado"
+    },
+    "overview": {
+      "activityFallback": "Atividade",
+      "atAGlance": "Visão geral",
+      "noActivity": "Nenhuma atividade ainda.",
+      "noNotes": "Nenhuma nota ainda.",
+      "noPreferences": "Nenhuma preferência salva.",
+      "noSegments": "Nenhum segmento atribuído.",
+      "openDeals": "Negócios abertos:",
+      "pinned": "Fixado",
+      "pinnedAndRecentNotes": "Notas fixadas e recentes",
+      "preferences": "Preferências",
+      "recentActivity": "Atividade recente",
+      "segments": "Segmentos",
+      "tags": "Tags:"
+    },
+    "related": {
+      "empty": "Nenhum contato relacionado. Vincule este cliente a uma empresa para ver os colegas de equipe.",
+      "unnamed": "Sem nome"
+    },
+    "statuses": {
+      "active": "ativo",
+      "atRisk": "em risco",
+      "churned": "cancelado",
+      "prospect": "prospecto",
+      "vip": "vip"
+    },
+    "subtitle": "Visão 360° do cliente",
+    "tabs": {
+      "analytics": "Análises",
+      "customFields": "Campos personalizados",
+      "history": "Histórico",
+      "overview": "Visão geral",
+      "tags": "Tags",
+      "timeline": "Linha do tempo",
+      "campaignsCount_one": "Campanhas · {{count}}",
+      "campaignsCount_many": "Campanhas · {{count}}",
+      "campaignsCount_other": "Campanhas · {{count}}",
+      "dealsCount_one": "Negócios · {{count}}",
+      "dealsCount_many": "Negócios · {{count}}",
+      "dealsCount_other": "Negócios · {{count}}",
+      "filesCount_one": "Arquivos · {{count}}",
+      "filesCount_many": "Arquivos · {{count}}",
+      "filesCount_other": "Arquivos · {{count}}",
+      "notesCount_one": "Notas · {{count}}",
+      "notesCount_many": "Notas · {{count}}",
+      "notesCount_other": "Notas · {{count}}",
+      "relatedCount_one": "Relacionados · {{count}}",
+      "relatedCount_many": "Relacionados · {{count}}",
+      "relatedCount_other": "Relacionados · {{count}}",
+      "tasksCount_one": "Tarefas · {{count}}",
+      "tasksCount_many": "Tarefas · {{count}}",
+      "tasksCount_other": "Tarefas · {{count}}"
+    },
+    "tasks": {
+      "empty": "Nenhuma tarefa para este cliente.",
+      "noDueDate": "Sem prazo"
+    },
+    "taskStatuses": {
+      "cancelled": "cancelada",
+      "completed": "concluída",
+      "inProgress": "em andamento",
+      "open": "aberta"
+    }
+  },
+  "customerEdit": {
+    "fields": {
+      "healthScore": "Health score: {{value}}",
+      "lifetimeValue": "Lifetime value (LTV)",
+      "preferencesJson": "Preferências (JSON)",
+      "segments": "Segmentos",
+      "status": "Status"
+    },
+    "placeholders": {
+      "segments": "Enterprise, PME, alto valor"
+    },
+    "statuses": {
+      "active": "ativo",
+      "atRisk": "em risco",
+      "churned": "cancelado",
+      "prospect": "prospecto",
+      "vip": "vip"
+    },
+    "title": "Editar perfil do cliente",
+    "toasts": {
+      "invalidJson": "As preferências devem ser um JSON válido",
+      "saveError": "Falha ao salvar",
+      "updated": "Cliente atualizado"
+    }
+  },
+  "customerHeader": {
+    "changeOwner": "Alterar responsável",
+    "clickToEdit": "Clique para editar",
+    "errors": {
+      "invalidEmail": "E-mail inválido",
+      "invalidPhone": "Número de telefone inválido",
+      "ownerFailed": "Falhou",
+      "saveFailed": "Falha ao salvar"
+    },
+    "noMembers": "Nenhum membro",
+    "toasts": {
+      "ownerCleared": "Responsável removido",
+      "ownerUpdated": "Responsável atualizado"
+    },
+    "unassigned": "Não atribuído"
+  },
+  "customerInsights": {
+    "metaStats": "{{messages}} / {{threads}}",
+    "nextBestAction": "Próxima melhor ação",
+    "priorities": {
+      "high": "alta",
+      "low": "baixa",
+      "medium": "média"
+    },
+    "refresh": "Atualizar",
+    "sentiments": {
+      "negative": "negativo",
+      "neutral": "neutro",
+      "positive": "positivo"
+    },
+    "subtitle": "Resumo e próxima melhor ação de conversas recentes do WhatsApp",
+    "suggestedReply": "Resposta sugerida",
+    "title": "Insight de IA",
+    "toasts": {
+      "refreshed": "Insight atualizado",
+      "refreshError": "Falha ao atualizar"
+    },
+    "messagesCount_one": "{{count}} msg",
+    "messagesCount_many": "{{count}} msgs",
+    "messagesCount_other": "{{count}} msgs",
+    "threadsCount_one": "{{count}} conversa",
+    "threadsCount_many": "{{count}} conversas",
+    "threadsCount_other": "{{count}} conversas"
+  },
+  "customerNotesTasks": {
+    "errors": {
+      "notSignedIn": "Não conectado"
+    },
+    "notes": {
+      "add": "Adicionar nota",
+      "deleteDialog": {
+        "description": "Isso removerá a nota. Esta ação não pode ser desfeita.",
+        "title": "Excluir nota?"
+      },
+      "editDialog": {
+        "title": "Editar nota"
+      },
+      "empty": "Nenhuma nota ainda.",
+      "pin": "Fixar",
+      "pinned": "Fixada",
+      "placeholder": "Adicione uma nota sobre este cliente",
+      "toasts": {
+        "added": "Nota adicionada",
+        "addError": "Falha ao adicionar nota",
+        "deleted": "Nota excluída",
+        "deleteError": "Falha ao excluir",
+        "updateError": "Falha ao atualizar"
+      },
+      "unpin": "Desafixar"
+    },
+    "tasks": {
+      "deleteDialog": {
+        "description": "Isso removerá a tarefa. Esta ação não pode ser desfeita.",
+        "title": "Excluir tarefa?"
+      },
+      "editDialogTitle": "Editar tarefa",
+      "empty": "Nenhuma tarefa ainda.",
+      "fields": {
+        "assignTo": "Atribuir a",
+        "description": "Descrição",
+        "dueAt": "Data e hora de vencimento",
+        "priority": "Prioridade",
+        "status": "Status",
+        "title": "Título"
+      },
+      "markComplete": "Marcar como concluída",
+      "markOpen": "Marcar como aberta",
+      "memberFallback": "Membro",
+      "new": "Nova tarefa",
+      "newDialogTitle": "Nova tarefa",
+      "noDueDate": "Sem data de vencimento",
+      "overdue": "atrasada",
+      "placeholders": {
+        "description": "Adicione contexto ou detalhes",
+        "title": "O que precisa ser feito?"
+      },
+      "priorities": {
+        "high": "alta",
+        "low": "baixa",
+        "normal": "normal",
+        "urgent": "urgente"
+      },
+      "statuses": {
+        "cancelled": "cancelada",
+        "completed": "concluída",
+        "inProgress": "em andamento",
+        "open": "aberta"
+      },
+      "toasts": {
+        "created": "Tarefa criada",
+        "createError": "Falha ao criar tarefa",
+        "deleted": "Tarefa excluída",
+        "deleteError": "Falha ao excluir",
+        "updateError": "Falha ao atualizar"
+      },
+      "unassigned": "Não atribuído"
+    },
+    "title": "Notas e tarefas",
+    "notesCount_one": "{{count}} nota",
+    "notesCount_many": "{{count}} notas",
+    "notesCount_other": "{{count}} notas",
+    "openTasksCount_one": "{{count}} tarefa aberta",
+    "openTasksCount_many": "{{count}} tarefas abertas",
+    "openTasksCount_other": "{{count}} tarefas abertas",
+    "tabs": {
+      "notes_one": "Notas ({{count}})",
+      "notes_many": "Notas ({{count}})",
+      "notes_other": "Notas ({{count}})",
+      "tasks_one": "Tarefas ({{count}})",
+      "tasks_many": "Tarefas ({{count}})",
+      "tasks_other": "Tarefas ({{count}})"
+    }
+  },
+  "customersPage": {
+    "actions": {
+      "editProfile": "Editar perfil",
+      "viewContact": "Ver contato"
+    },
+    "activeBanner": {
+      "label": "Clientes ativos",
+      "loading": "Carregando total…",
+      "unavailable": "Total indisponível",
+      "total_one": "{{count}} no total",
+      "total_many": "{{count}} no total",
+      "total_other": "{{count}} no total"
+    },
+    "bulk": {
+      "clear": "Limpar",
+      "clearSegments": "Limpar segmentos",
+      "customerStatus": "Status do cliente",
+      "segment": "Segmento",
+      "setSegment": "Definir: {{segment}}",
+      "setStatus": "Definir status",
+      "selected_one": "{{count}} selecionado",
+      "selected_many": "{{count}} selecionados",
+      "selected_other": "{{count}} selecionados"
+    },
+    "empty": {
+      "description": "Nenhum cliente ainda. Converta um lead ou atualize o estágio do ciclo de vida de um contato.",
+      "goToLeads": "Ir para leads"
+    },
+    "filters": {
+      "anyOwner": "Qualquer responsável",
+      "anySegment": "Qualquer segmento",
+      "anyStatus": "Qualquer status",
+      "health": "Saúde",
+      "healthAtLeast": "Saúde ≥ {{value}}",
+      "ltv": "LTV",
+      "ltvAtLeast": "LTV ≥ {{value}}",
+      "minimumHealth": "Saúde mínima: {{value}}",
+      "minimumLtv": "LTV mínimo",
+      "ownerPlaceholder": "Responsável",
+      "segmentPlaceholder": "Segmento",
+      "statusPlaceholder": "Status"
+    },
+    "searchPlaceholder": "Buscar clientes",
+    "stats": {
+      "active": "Ativos",
+      "activeShown": "Ativos exibidos",
+      "atRisk": "Em risco",
+      "customers": "Clientes",
+      "totalLtv": "LTV total"
+    },
+    "statuses": {
+      "active": "ativo",
+      "atRisk": "em risco",
+      "churned": "cancelado",
+      "prospect": "prospect",
+      "vip": "vip"
+    },
+    "subtitle": "Visão 360° do cliente, saúde e LTV",
+    "table": {
+      "customer": "Cliente",
+      "health": "Saúde",
+      "ltv": "LTV",
+      "segments": "Segmentos",
+      "status": "Status"
+    },
+    "title": "Clientes",
+    "toasts": {
+      "statusUpdated": "Status: {{status}}"
+    },
+    "count_one": "{{count}} cliente",
+    "count_many": "{{count}} clientes",
+    "count_other": "{{count}} clientes"
+  },
+  "customerTimeline": {
+    "badges": {
+      "done": "Concluído",
+      "upcoming": "Próximo"
+    },
+    "empty": "Nenhum evento de mensagem, ligação ou acompanhamento ainda.",
+    "eventTypes": "Tipos de evento",
+    "fallbacks": {
+      "message": "mensagem"
+    },
+    "filter": "Filtrar",
+    "followupSubtitle": "Acompanhamento de {{kind}}",
+    "kinds": {
+      "call": "Ligações",
+      "email": "E-mails",
+      "followup": "Follow-ups",
+      "meeting": "Reuniões",
+      "message": "Mensagens",
+      "task": "Tarefas"
+    },
+    "loading": "Carregando atividade",
+    "priorities": {
+      "high": "alta",
+      "low": "baixa",
+      "medium": "média",
+      "normal": "normal",
+      "urgent": "urgente"
+    },
+    "priorityLabel": "Prioridade: {{priority}}",
+    "reminderTitle": "Lembrete: {{title}}",
+    "statuses": {
+      "cancelled": "cancelado",
+      "completed": "concluído",
+      "delivered": "entregue",
+      "done": "feito",
+      "failed": "falhou",
+      "inProgress": "em andamento",
+      "open": "aberto",
+      "pending": "pendente",
+      "read": "lido",
+      "scheduled": "agendado",
+      "sent": "enviado"
+    },
+    "title": "Atividade do cliente",
+    "upcomingFollowups": "Próximos follow-ups",
+    "showAll": "Mostrar tudo",
+    "hideAll": "Ocultar tudo",
+    "open": "Abrir"
+  },
+  "customFieldsPage": {
+    "confirmDelete": "Excluir o campo \"{{label}}\"? Os dados existentes serão mantidos.",
+    "editor": {
+      "createField": "Criar campo",
+      "description": "Configure um campo para {{entity}}.",
+      "helpText": "Texto de ajuda",
+      "key": "Chave",
+      "label": "Rótulo",
+      "options": "Opções",
+      "placeholder": "Texto de exemplo",
+      "relatedEntity": "Entidade relacionada",
+      "required": "Obrigatório",
+      "section": "Seção",
+      "sectionPlaceholder": "Geral",
+      "titleEdit": "Editar campo",
+      "titleNew": "Novo campo personalizado",
+      "type": "Tipo",
+      "unique": "Único",
+      "visibleInForms": "Visível em formulários"
+    },
+    "empty": "Nenhum campo personalizado ainda. Crie o primeiro.",
+    "entities": {
+      "company": "Empresas",
+      "contact": "Contatos",
+      "customer": "Clientes",
+      "deal": "Negócios",
+      "lead": "Leads",
+      "task": "Tarefas"
+    },
+    "fieldTypes": {
+      "boolean": "Sim / Não",
+      "checkbox": "Caixa de seleção",
+      "currency": "Moeda",
+      "date": "Data",
+      "datetime": "Data e hora",
+      "decimal": "Decimal",
+      "email": "E-mail",
+      "file": "Arquivo",
+      "image": "Imagem",
+      "multiSelect": "Seleção múltipla",
+      "number": "Número",
+      "phone": "Telefone",
+      "radio": "Botão de opção",
+      "relationship": "Relação",
+      "select": "Menu suspenso",
+      "switch": "Alternância",
+      "text": "Texto",
+      "textarea": "Texto longo",
+      "url": "URL"
+    },
+    "newField": "Novo campo",
+    "options": {
+      "addPlaceholder": "Adicionar opção...",
+      "duplicate": "A opção já existe"
+    },
+    "sectionTitle": "Campos de {{entity}}",
+    "subtitle": "Configure campos personalizados para cada módulo sem escrever código",
+    "table": {
+      "actions": "Ações",
+      "key": "Chave",
+      "label": "Rótulo",
+      "required": "Obrigatório",
+      "section": "Seção",
+      "type": "Tipo",
+      "visible": "Visível"
+    },
+    "toasts": {
+      "created": "Campo criado",
+      "deleted": "Campo excluído",
+      "deleteFailed": "Falha ao excluir",
+      "keyRequired": "Chave obrigatória",
+      "labelRequired": "Rótulo obrigatório",
+      "optionsRequired": "Adicione pelo menos uma opção",
+      "saveFailed": "Falha ao salvar",
+      "updated": "Campo atualizado"
+    },
+    "values": {
+      "hidden": "Oculto",
+      "no": "Não",
+      "yes": "Sim"
+    }
+  },
+  "customFieldsSection": {
+    "addOptionPlaceholder": "Adicionar opção...",
+    "allSelected": "Todos selecionados",
+    "defaultRecord": "registro",
+    "defaultSection": "Geral",
+    "empty": "Nenhum campo personalizado configurado. Adicione campos em Configurações → Campos personalizados.",
+    "enterRelationshipId": "Insira o ID de {{entity}}",
+    "entities": {
+      "company": "empresa",
+      "contact": "contato",
+      "customer": "cliente",
+      "deal": "negócio",
+      "lead": "lead",
+      "task": "tarefa"
+    },
+    "errors": {
+      "accessFile": "Não foi possível acessar o arquivo",
+      "loadFile": "Não foi possível carregar este arquivo.",
+      "uploadFailed": "Falha no envio"
+    },
+    "file": {
+      "replace": "Substituir",
+      "upload": "Enviar",
+      "view": "Ver arquivo"
+    },
+    "selectPlaceholder": "Selecionar..."
+  },
+  "dealAi": {
+    "actions": {
+      "refresh": "Atualizar"
+    },
+    "coaching": {
+      "improvements": "Onde melhorar",
+      "metricsToWatch": "Métricas para acompanhar",
+      "scriptTip": "Dica de roteiro",
+      "strengths": "O que você está fazendo bem",
+      "title": "Mentoria de vendas"
+    },
+    "draft": {
+      "channels": {
+        "email": "E-mail"
+      },
+      "drafting": "Redigindo",
+      "errors": {
+        "intentRequired": "Descreva o que a mensagem deve alcançar."
+      },
+      "generate": "Gerar",
+      "intentPlaceholder": "Intenção, ex.: \"Agendar uma reunião para a próxima semana\"",
+      "message": "Mensagem",
+      "subject": "Assunto",
+      "subjectPrefix": "Assunto: {{subject}}",
+      "titleEmail": "Rascunhar mensagem de e-mail",
+      "titleWhatsapp": "Rascunhar mensagem do WhatsApp",
+      "toasts": {
+        "copied": "Copiado para a área de transferência"
+      },
+      "tones": {
+        "casual": "Casual",
+        "formal": "Formal",
+        "friendly": "Amigável",
+        "professional": "Profissional",
+        "urgent": "Urgente"
+      }
+    },
+    "followUps": {
+      "title": "Sugestões de acompanhamento"
+    },
+    "nextBestAction": {
+      "channels": {
+        "call": "Ligação",
+        "email": "E-mail",
+        "internal": "Interno",
+        "meeting": "Reunião",
+        "whatsapp": "WhatsApp"
+      },
+      "title": "Próxima melhor ação"
+    },
+    "note": {
+      "errors": {
+        "eventRequired": "Descreva o que aconteceu.",
+        "generateFailed": "Falha ao gerar nota"
+      },
+      "eventPlaceholder": "O que aconteceu? Ex.: Reunião de descoberta com o CTO",
+      "generate": "Gerar nota",
+      "generating": "Gerando",
+      "title": "Nota automática do CRM",
+      "toasts": {
+        "copied": "Nota copiada"
+      }
+    },
+    "probability": {
+      "confidence": {
+        "high": "alta",
+        "low": "baixa",
+        "medium": "média"
+      },
+      "predictedClose": "Fechamento previsto: <date>{{date}}</date>",
+      "title": "Probabilidade de ganho",
+      "weight": "peso {{weight}}"
+    },
+    "proposal": {
+      "angle": "Abordagem",
+      "bundleIdeas": "Ideias de pacotes",
+      "objections": "Preparar para objeções",
+      "pricingApproach": "Abordagem de preços",
+      "title": "Estratégia da proposta",
+      "valueProps": "Propostas de valor"
+    },
+    "recommendations": {
+      "impacts": {
+        "high": "alto",
+        "low": "baixo",
+        "medium": "médio"
+      },
+      "title": "Recomendações de vendas"
+    },
+    "risk": {
+      "levels": {
+        "critical": "crítico",
+        "high": "alto",
+        "low": "baixo",
+        "medium": "médio"
+      },
+      "mitigations": "Mitigações",
+      "scoreLabel": "Pontuação de risco",
+      "title": "Detecção de risco da negociação"
+    },
+    "subtitle": "Insights em tempo real, trabalhando continuamente para você.",
+    "summary": {
+      "title": "Resumo da negociação"
+    },
+    "tabs": {
+      "actions": "Ações",
+      "coach": "Coach",
+      "draft": "Rascunho",
+      "note": "Nota",
+      "overview": "Visão geral",
+      "proposal": "Proposta",
+      "risk": "Risco"
+    },
+    "title": "Assistente de Vendas com IA",
+    "urgency": {
+      "later": "Mais tarde",
+      "now": "Agora",
+      "thisWeek": "Esta semana",
+      "today": "Hoje"
+    }
+  },
+  "dealDetail": {
+    "actions": {
+      "duplicate": "Duplicar",
+      "markLost": "Marcar como perdido",
+      "markWon": "Marcar como ganho"
+    },
+    "backToDeals": "Voltar para negócios",
+    "closedAt": "Fechado em {{date}}",
+    "deleteDialog": {
+      "description": "O negócio será movido para a lixeira. Esta ação pode ser revertida por um administrador.",
+      "title": "Excluir este negócio?"
+    },
+    "errors": {
+      "deleteFailed": "Falha ao excluir",
+      "duplicateFailed": "Falha ao duplicar",
+      "updateFailed": "Falha ao atualizar"
+    },
+    "fields": {
+      "amount": "Valor",
+      "company": "Empresa",
+      "contact": "Contato",
+      "expectedClose": "Fechamento previsto",
+      "owner": "Responsável",
+      "pipeline": "Pipeline",
+      "priority": "Prioridade",
+      "source": "Origem",
+      "sourcePlaceholder": "ex.: Inbound, WhatsApp",
+      "stage": "Etapa",
+      "status": "Status"
+    },
+    "loadingDeal": "Carregando negócio",
+    "notFoundDescription": "Negócio não encontrado ou excluído.",
+    "notFoundTitle": "Não encontrado",
+    "overdueSuffix": "· em atraso",
+    "owner": {
+      "unassigned": "Não atribuído"
+    },
+    "priorities": {
+      "high": "alta",
+      "low": "baixa",
+      "normal": "normal",
+      "urgent": "urgente"
+    },
+    "related": {
+      "campaign": "Campanha",
+      "conversationFallback": "Conversa",
+      "conversations": "Conversas",
+      "conversationStatuses": {
+        "closed": "fechada",
+        "open": "aberta",
+        "pending": "pendente",
+        "resolved": "resolvida",
+        "snoozed": "adiada",
+        "spam": "spam"
+      },
+      "linkContactHint": "Vincule um contato para ver as conversas relacionadas.",
+      "noCampaign": "Nenhuma campanha",
+      "noConversationsForContact": "Nenhuma conversa para o contato vinculado.",
+      "none": "Nenhum",
+      "viewContact": "Ver contato →"
+    },
+    "sidebar": {
+      "details": "Detalhes",
+      "related": "Relacionados"
+    },
+    "statuses": {
+      "abandoned": "abandonado",
+      "lost": "perdido",
+      "open": "aberto",
+      "won": "ganho"
+    },
+    "subtitleFallback": "Negócio",
+    "tabs": {
+      "aiAssistant": "Assistente de IA",
+      "customFields": "Campos personalizados",
+      "documents": "Documentos",
+      "related": "Relacionados",
+      "tasks": "Tarefas",
+      "timeline": "Linha do tempo"
+    },
+    "tasks": {
+      "completed": "Concluídas",
+      "empty": "Nenhuma tarefa ainda.",
+      "errors": {
+        "addFailed": "Falha ao adicionar tarefa"
+      },
+      "loading": "Carregando tarefas",
+      "placeholder": "Adicionar uma tarefa...",
+      "toasts": {
+        "added": "Tarefa adicionada"
+      }
+    },
+    "toasts": {
+      "deleted": "Negócio excluído",
+      "duplicated": "Negócio duplicado"
+    },
+    "winProbability": "Ganho {{probability}}%"
+  },
+  "dealDocuments": {
+    "invoices": {
+      "dueAmount": "A pagar {{amount}}",
+      "dueWithDate": "A pagar {{amount}} · {{date}}",
+      "empty": "Nenhuma fatura para este negócio.",
+      "new": "Nova fatura",
+      "title": "Faturas"
+    },
+    "invoiceStatuses": {
+      "draft": "Rascunho",
+      "overdue": "Vencida",
+      "paid": "Paga",
+      "partial": "Parcial",
+      "refunded": "Reembolsada",
+      "sent": "Enviada",
+      "viewed": "Visualizada",
+      "void": "Anulada"
+    },
+    "quotes": {
+      "empty": "Nenhum orçamento gerado ainda.",
+      "fallbackTitle": "Orçamento",
+      "new": "Novo orçamento",
+      "title": "Orçamentos",
+      "versionMeta": "{{amount}} · v{{version}}"
+    },
+    "quoteStatuses": {
+      "accepted": "Aceito",
+      "draft": "Rascunho",
+      "expired": "Expirado",
+      "rejected": "Rejeitado",
+      "revised": "Revisado",
+      "sent": "Enviado",
+      "viewed": "Visualizado"
+    }
+  },
+  "dealForm": {
+    "actions": {
+      "createDeal": "Criar negócio"
+    },
+    "editDescription": "Atualize os detalhes, responsável, estágio ou valor do negócio.",
+    "editTitle": "Editar negócio",
+    "errors": {
+      "saveFailed": "Falha ao salvar",
+      "titleRequired": "Por favor, insira um título"
+    },
+    "fields": {
+      "addTagPlaceholder": "Adicione uma tag e pressione Enter",
+      "amount": "Valor",
+      "currency": "Moeda",
+      "description": "Descrição",
+      "descriptionPlaceholder": "Contexto do negócio, requisitos, próximos passos...",
+      "expectedClose": "Previsão de fechamento",
+      "owner": "Responsável",
+      "pipeline": "Funil",
+      "pipelinePlaceholder": "Selecionar funil",
+      "priority": "Prioridade",
+      "relatedCompany": "Empresa relacionada",
+      "relatedContact": "Contato relacionado",
+      "source": "Origem",
+      "sourcePlaceholder": "ex.: Inbound, WhatsApp, Indicação",
+      "stage": "Estágio",
+      "stagePlaceholder": "Selecionar estágio",
+      "status": "Status",
+      "tags": "Tags",
+      "title": "Título *",
+      "titlePlaceholder": "ex.: Expansão da Northwind",
+      "winProbability": "Probabilidade de ganho — {{probability}}%"
+    },
+    "newDescription": "Crie uma nova oportunidade no seu funil de vendas.",
+    "newTitle": "Novo negócio",
+    "owner": {
+      "unassigned": "Não atribuído"
+    },
+    "priorities": {
+      "high": "alta",
+      "low": "baixa",
+      "normal": "normal",
+      "urgent": "urgente"
+    },
+    "related": {
+      "none": "Nenhum"
+    },
+    "statuses": {
+      "abandoned": "abandonado",
+      "lost": "perdido",
+      "open": "aberto",
+      "won": "ganho"
+    },
+    "toasts": {
+      "created": "Negócio criado",
+      "updated": "Negócio atualizado"
+    }
+  },
+  "dealKanban": {
+    "badges": {
+      "high": "alta",
+      "lost": "perdido",
+      "stalled": "estagnado",
+      "urgent": "urgente",
+      "won": "ganho"
+    },
+    "drop": {
+      "empty": "Solte os negócios aqui",
+      "release": "Solte aqui"
+    },
+    "quote": {
+      "copied": "Link do orçamento copiado",
+      "copyAria": "Copiar link do orçamento deste negócio",
+      "copyTitle": "Copiar link do orçamento",
+      "failed": "Não foi possível criar o link do orçamento",
+      "open": "Abrir",
+      "ready": "Link do orçamento pronto"
+    },
+    "rules": {
+      "requireAmount": "“{{stage}}” requer um valor no negócio",
+      "requireCloseDate": "“{{stage}}” requer uma data prevista de fechamento",
+      "requireContact": "“{{stage}}” requer um contato vinculado"
+    },
+    "toasts": {
+      "moved": "Movido para {{stage}}",
+      "moveFailed": "Falha ao mover negócio"
+    }
+  },
+  "dealsPage": {
+    "actions": {
+      "browseTemplates": "Explorar modelos",
+      "configureStages": "Configurar etapas",
+      "createDefaultPipeline": "Criar funil padrão",
+      "managePipelines": "Gerenciar funis",
+      "newDeal": "Novo negócio"
+    },
+    "empty": {
+      "noPipelineDescription": "Crie um funil padrão ou comece a partir de um modelo.",
+      "noPipelineTitle": "Nenhum funil ainda",
+      "noStagesDescription": "Este funil ainda não tem etapas."
+    },
+    "errors": {
+      "createPipelineFailed": "Falha ao criar funil"
+    },
+    "filters": {
+      "allOwners": "Todos os responsáveis",
+      "allStatuses": "Todos os status",
+      "anyPriority": "Qualquer prioridade",
+      "anyTag": "Qualquer tag",
+      "clear": "Limpar",
+      "defaultPipelineLabel": "{{name}} · padrão",
+      "openOnly": "Apenas abertos",
+      "ownerPill": "Filtro de responsável",
+      "ownerPlaceholder": "Responsável",
+      "pipelinePlaceholder": "Funil",
+      "priorityPill": "Prioridade: {{priority}}",
+      "priorityPlaceholder": "Prioridade",
+      "searchPill": "“{{query}}”",
+      "searchPlaceholder": "Buscar negócios, tags, notas",
+      "statusPill": "Status: {{status}}",
+      "statusLabel": "Status",
+      "tagPlaceholder": "Tag"
+    },
+    "loadingPipeline": "Carregando funil",
+    "priorities": {
+      "high": "alta",
+      "low": "baixa",
+      "normal": "normal",
+      "urgent": "urgente"
+    },
+    "stats": {
+      "dealsInView": "negócios na visualização",
+      "expected": "esperado",
+      "open": "Aberto",
+      "total": "Total",
+      "weighted": "Ponderado",
+      "won": "Ganho",
+      "dealsCount_one": "{{count}} negócio",
+      "dealsCount_many": "{{count}} negócios",
+      "dealsCount_other": "{{count}} negócios"
+    },
+    "statuses": {
+      "abandoned": "abandonado",
+      "lost": "perdido",
+      "open": "aberto",
+      "won": "ganho"
+    },
+    "subtitleFallback": "Negócios e oportunidades",
+    "tabs": {
+      "analytics": "Análise",
+      "board": "Quadro"
+    },
+    "title": "Funil de vendas",
+    "toasts": {
+      "defaultPipelineCreated": "Funil padrão criado"
+    }
+  },
+  "engagementMetrics": {
+    "avgResponseTime": "Tempo médio de resposta",
+    "conversations": "Conversas",
+    "inboundToOutbound": "entrada → saída",
+    "lastContact": "Último contato",
+    "noConversations": "Nenhuma conversa",
+    "noReplies": "Nenhuma resposta ainda",
+    "statusBreakdown": "Distribuição por status",
+    "statuses": {
+      "closed": "fechado",
+      "onHold": "em espera",
+      "open": "aberto",
+      "pending": "pendente",
+      "resolved": "resolvido",
+      "unknown": "desconhecido"
+    },
+    "title": "Métricas de engajamento",
+    "messagesCount_one": "{{count}} mensagem",
+    "messagesCount_many": "{{count}} mensagens",
+    "messagesCount_other": "{{count}} mensagens"
+  },
+  "leadDetail": {
+    "actions": {
+      "convert": "Converter",
+      "saveScore": "Salvar pontuação"
+    },
+    "backToLeads": "Voltar para leads",
+    "converted": {
+      "at": "Em",
+      "title": "Convertido",
+      "viewContact": "Ver contato →"
+    },
+    "createdAt": "Criado em {{date}}",
+    "customFields": "Campos personalizados",
+    "deleteDialog": {
+      "description": "O lead será marcado como excluído.",
+      "title": "Excluir este lead?"
+    },
+    "fields": {
+      "disqualified": "Desqualificado",
+      "nextFollowUp": "Próximo acompanhamento",
+      "qualified": "Qualificado",
+      "rating": "Classificação",
+      "scoreReason": "Motivo da pontuação",
+      "source": "Origem",
+      "status": "Status"
+    },
+    "notes": {
+      "placeholder": "Notas de qualificação, descobertas",
+      "title": "Notas"
+    },
+    "notFoundDescription": "Lead não encontrado.",
+    "notFoundTitle": "Não encontrado",
+    "qualification": {
+      "score": "Pontuação",
+      "scoreOutOf": "{{score}}/100",
+      "title": "Qualificação"
+    },
+    "ratings": {
+      "cold": "frio",
+      "hot": "quente",
+      "warm": "morno"
+    },
+    "sources": {
+      "advertising": "publicidade",
+      "coldOutbound": "outbound frio",
+      "event": "evento",
+      "import": "importação",
+      "manual": "manual",
+      "other": "outro",
+      "partner": "parceiro",
+      "referral": "indicação",
+      "social": "redes sociais",
+      "website": "site"
+    },
+    "statuses": {
+      "contacted": "contatado",
+      "converted": "convertido",
+      "disqualified": "desqualificado",
+      "new": "novo",
+      "nurturing": "em nutrição",
+      "qualified": "qualificado",
+      "unqualified": "não qualificado",
+      "working": "em andamento"
+    },
+    "subtitleFallback": "Lead",
+    "toasts": {
+      "leadDeleted": "Lead excluído",
+      "notesSaved": "Notas salvas",
+      "scoreUpdated": "Pontuação atualizada"
+    }
+  },
+  "leadForm": {
+    "actions": {
+      "capture": "Capturar"
+    },
+    "editTitle": "Editar lead",
+    "errors": {
+      "missingIdentity": "Insira pelo menos um nome, e-mail, telefone ou empresa",
+      "saveFailed": "Falha ao salvar"
+    },
+    "fields": {
+      "addTagPlaceholder": "Adicionar tag",
+      "company": "Empresa",
+      "email": "E-mail",
+      "firstName": "Nome",
+      "jobTitle": "Cargo",
+      "lastName": "Sobrenome",
+      "leadScore": "Pontuação do lead: {{score}}",
+      "nextFollowUp": "Próximo acompanhamento",
+      "notes": "Notas",
+      "owner": "Responsável",
+      "phone": "Telefone",
+      "rating": "Classificação",
+      "scoreReason": "Motivo da pontuação",
+      "scoreReasonPlaceholder": "Por que esta pontuação?",
+      "source": "Origem",
+      "status": "Status",
+      "tags": "Tags"
+    },
+    "newTitle": "Novo lead",
+    "owner": {
+      "unassigned": "Não atribuído"
+    },
+    "ratings": {
+      "cold": "frio",
+      "hot": "quente",
+      "unrated": "Sem classificação",
+      "warm": "morno"
+    },
+    "sources": {
+      "advertising": "anúncios",
+      "coldOutbound": "outbound frio",
+      "event": "evento",
+      "import": "importação",
+      "manual": "manual",
+      "other": "outro",
+      "partner": "parceiro",
+      "referral": "indicação",
+      "social": "redes sociais",
+      "website": "site"
+    },
+    "statuses": {
+      "contacted": "contatado",
+      "converted": "convertido",
+      "disqualified": "desqualificado",
+      "new": "novo",
+      "nurturing": "em nutrição",
+      "qualified": "qualificado",
+      "unqualified": "não qualificado",
+      "working": "em andamento"
+    },
+    "toasts": {
+      "captured": "Lead capturado",
+      "updated": "Lead atualizado"
+    }
+  },
+  "leadQualification": {
+    "actionableInsights": "Insights acionáveis",
+    "actions": {
+      "analyze": "Analisar lead",
+      "analyzing": "Analisando",
+      "reanalyze": "Reanalisar"
+    },
+    "empty": {
+      "description": "Analise este lead para gerar pontuação, intenção, estágio de compra e próximas melhores ações.",
+      "title": "Nenhuma qualificação por IA ainda."
+    },
+    "followUpAt": "Follow-up {{time}}",
+    "generatedBy": "Gerado por {{model}}",
+    "interestSignals": "Sinais de interesse",
+    "leadScore": "Pontuação do lead",
+    "lifetimeValue": "Lifetime value",
+    "nextBestAction": "Próxima melhor ação",
+    "notAnalyzed": "Ainda não analisado",
+    "priorities": {
+      "high": "alta",
+      "low": "baixa",
+      "medium": "média",
+      "urgent": "urgente"
+    },
+    "recommendedActions": "Ações de vendas recomendadas",
+    "revenue": "Receita",
+    "riskFactors": "Fatores de risco",
+    "scoreDenominator": "/100",
+    "signals": {
+      "customerInterest": "Interesse do cliente",
+      "dealProbability": "Probabilidade de fechamento",
+      "purchaseIntent": "Intenção de compra",
+      "risk": "Risco"
+    },
+    "stageEmpty": "Estágio —",
+    "stages": {
+      "awareness": "Consciência",
+      "consideration": "Consideração",
+      "decision": "Decisão",
+      "purchase": "Compra",
+      "retention": "Retenção",
+      "unknown": "Desconhecido"
+    },
+    "stale": "Desatualizado",
+    "temperature": {
+      "cold": "Frio",
+      "hot": "Quente",
+      "unrated": "Sem classificação",
+      "warm": "Morno"
+    },
+    "title": "Qualificação de leads com IA",
+    "updatedAt": "Atualizado {{time}}"
+  },
+  "leadsPage": {
+    "actions": {
+      "export": "Exportar",
+      "newLead": "Novo lead"
+    },
+    "bulk": {
+      "clear": "Limpar",
+      "reassign": "Reatribuir",
+      "setStatus": "Definir status",
+      "unassigned": "Não atribuído",
+      "selected_one": "{{count}} selecionado",
+      "selected_many": "{{count}} selecionados",
+      "selected_other": "{{count}} selecionados"
+    },
+    "deleteDialog": {
+      "description": "O lead será movido para a lixeira. Você pode restaurá-lo da lixeira.",
+      "title": "Excluir lead?"
+    },
+    "empty": {
+      "title": "Nenhum lead ainda — capture seu primeiro."
+    },
+    "filters": {
+      "anyOwner": "Qualquer responsável",
+      "anyRating": "Qualquer classificação",
+      "anySource": "Qualquer origem",
+      "anyStatus": "Qualquer status",
+      "minimumScoreLabel": "Pontuação mínima: {{score}}",
+      "minScore": "Pontuação mín.",
+      "minScoreValue": "Pontuação mín. ≥ {{score}}",
+      "ownerPlaceholder": "Responsável",
+      "ratingPlaceholder": "Classificação",
+      "searchPlaceholder": "Buscar por nome, e-mail, empresa",
+      "sourcePlaceholder": "Origem",
+      "statusPlaceholder": "Status"
+    },
+    "ratings": {
+      "cold": "frio",
+      "hot": "quente",
+      "warm": "morno"
+    },
+    "recentBanner": {
+      "clearFilter": "Limpar filtro de data",
+      "label": "Criados nos últimos 7 dias · {{summary}}",
+      "loadingTotal": "Carregando total…",
+      "totalUnavailable": "Total indisponível",
+      "total_one": "{{count}} no total",
+      "total_many": "{{count}} no total",
+      "total_other": "{{count}} no total"
+    },
+    "rowMenu": {
+      "convertToCustomer": "Converter em cliente",
+      "setStatus": "Definir status"
+    },
+    "sources": {
+      "advertising": "publicidade",
+      "coldOutbound": "outbound frio",
+      "event": "evento",
+      "import": "importação",
+      "manual": "manual",
+      "other": "outro",
+      "partner": "parceiro",
+      "referral": "indicação",
+      "social": "redes sociais",
+      "website": "site"
+    },
+    "stats": {
+      "avgScore": "Pontuação média",
+      "converted": "Convertidos",
+      "leadsShown": "Leads exibidos",
+      "qualified": "Qualificados",
+      "totalLeads": "Total de leads"
+    },
+    "statuses": {
+      "contacted": "contatado",
+      "converted": "convertido",
+      "disqualified": "desqualificado",
+      "new": "novo",
+      "nurturing": "em nutrição",
+      "qualified": "qualificado",
+      "unqualified": "não qualificado",
+      "working": "em andamento"
+    },
+    "subtitle": "Capte, qualifique e converta",
+    "table": {
+      "lead": "Lead",
+      "rating": "Classificação",
+      "score": "Pontuação",
+      "source": "Origem",
+      "status": "Status",
+      "updated": "Atualizado"
+    },
+    "title": "Leads",
+    "toasts": {
+      "exportedCsv": "CSV exportado",
+      "leadDeleted": "Lead excluído",
+      "leadsDeleted": "Leads excluídos",
+      "ownerReassigned": "Responsável reatribuído",
+      "statusSet": "Status definido: {{status}}"
+    },
+    "views": {
+      "active": "ativos",
+      "all": "todos",
+      "ariaLabel": "Filtro de visualização de leads",
+      "converted": "convertidos"
+    },
+    "count_one": "{{count}} lead",
+    "count_many": "{{count}} leads",
+    "count_other": "{{count}} leads"
+  },
+  "phonebook": {
+    "actions": {
+      "addContact": "Adicionar contato",
+      "newPhonebook": "Nova agenda"
+    },
+    "confirmDeleteContact": "Excluir este contato?",
+    "confirmDeletePhonebook": "Excluir \"{{name}}\" e todos os seus contatos?",
+    "contactDialog": {
+      "mobileLabel": "Número de celular",
+      "nameLabel": "Nome",
+      "phonebookLabel": "Lista de contatos",
+      "phonebookPlaceholder": "Selecionar lista de contatos",
+      "titleAdd": "Adicionar contato",
+      "titleEdit": "Editar contato"
+    },
+    "contactsCard": {
+      "allPhonebooks": "Todas as listas de contatos",
+      "searchPlaceholder": "Buscar por nome ou número",
+      "title": "Contatos"
+    },
+    "phonebookDialog": {
+      "creating": "Criando",
+      "descriptionLabel": "Descrição (opcional)",
+      "nameLabel": "Nome",
+      "namePlaceholder": "Nome da nova lista de contatos",
+      "title": "Nova lista de contatos"
+    },
+    "sidebar": {
+      "allContacts": "Todos os contatos",
+      "empty": "Nenhuma lista de contatos ainda. Crie uma para começar.",
+      "title": "Listas de contatos",
+      "totalCount_one": "{{formattedCount}} no total",
+      "totalCount_many": "{{formattedCount}} no total",
+      "totalCount_other": "{{formattedCount}} no total"
+    },
+    "subtitle": "Gerencie contatos e listas de contatos",
+    "table": {
+      "date": "Data",
+      "emptyNoContacts": "Nenhum contato encontrado.",
+      "emptyNoPhonebooks": "Crie uma lista de contatos primeiro e depois adicione contatos.",
+      "mobileNumber": "Número de celular",
+      "name": "Nome",
+      "phonebook": "Lista de contatos",
+      "variable": "Variável {{number}}"
+    },
+    "title": "Lista de contatos",
+    "toasts": {
+      "contactAdded": "Contato adicionado",
+      "contactDeleted": "Contato excluído",
+      "contactUpdated": "Contato atualizado",
+      "phonebookCreated": "Lista de contatos criada",
+      "phonebookDeleted": "Lista de contatos excluída"
+    },
+    "validation": {
+      "mobilePattern": "Apenas dígitos, + e - são permitidos",
+      "mobileRequired": "O número de celular é obrigatório",
+      "nameRequired": "O nome é obrigatório",
+      "phonebookRequired": "Selecione uma lista de contatos"
+    }
+  },
+  "pipelineAnalytics": {
+    "empty": {
+      "openDeals": "Nenhuma negociação em aberto ainda.",
+      "stages": "Nenhuma etapa ainda.",
+      "twoStages": "São necessárias pelo menos duas etapas."
+    },
+    "kpis": {
+      "avgDealSize": "Ticket médio",
+      "avgSalesCycle": "Ciclo médio de vendas",
+      "creationToWon": "criação → ganho",
+      "lostValue": "Valor perdido",
+      "totalWon": "Total ganho",
+      "weightedForecast": "Previsão ponderada",
+      "winLossHint": "{{won}} ganhos · {{lost}} perdidos",
+      "winRate": "Taxa de sucesso",
+      "acrossWonDeals_one": "em {{count}} negócio ganho",
+      "acrossWonDeals_many": "em {{count}} negócios ganhos",
+      "acrossWonDeals_other": "em {{count}} negócios ganhos",
+      "closedCount_one": "{{count}} fechado",
+      "closedCount_many": "{{count}} fechados",
+      "closedCount_other": "{{count}} fechados",
+      "dealsCount_one": "{{count}} negócio",
+      "dealsCount_many": "{{count}} negócios",
+      "dealsCount_other": "{{count}} negócios",
+      "openDeals_one": "{{count}} negócio aberto",
+      "openDeals_many": "{{count}} negócios abertos",
+      "openDeals_other": "{{count}} negócios abertos"
+    },
+    "loading": "Processando análises",
+    "sections": {
+      "averageTimeInStage": "Tempo médio na etapa",
+      "openPipelineValue": "Valor do funil em aberto",
+      "salesFunnel": "Funil de vendas",
+      "stageAging": "Tempo de permanência na etapa",
+      "stageToStageConversion": "Conversão entre etapas",
+      "valueByStage": "Valor por etapa",
+      "dealsTracked_one": "{{count}} negócio monitorado",
+      "dealsTracked_many": "{{count}} negócios monitorados",
+      "dealsTracked_other": "{{count}} negócios monitorados"
+    },
+    "stalledCount_one": "{{count}} estagnado",
+    "stalledCount_many": "{{count}} estagnados",
+    "stalledCount_other": "{{count}} estagnados"
+  },
+  "pipelineManager": {
+    "automations": {
+      "addCreateTask": "+ Criar tarefa",
+      "addNotifyOwner": "+ Notificar responsável",
+      "addSetPriority": "+ Definir prioridade",
+      "addTag": "+ Adicionar tag",
+      "addTagPrompt": "Tag a adicionar:",
+      "defaultFollowUpTitle": "Acompanhamento",
+      "empty": "Nenhuma automação. As ações são executadas quando um negócio entra nesta etapa.",
+      "heading": "Automação",
+      "notifyOwnerLabel": "Notificar responsável pelo negócio",
+      "taskWithDue": "“{{title}}” em {{days}}d",
+      "types": {
+        "addTag": "Adicionar tag",
+        "createTask": "Criar tarefa",
+        "notifyOwner": "Notificar responsável",
+        "setPriority": "Definir prioridade"
+      }
+    },
+    "delete": {
+      "confirmDescription": "As etapas serão removidas. Os negócios neste funil manterão seus dados, mas não estarão mais vinculados a ele. Isso não pode ser desfeito pelo app.",
+      "confirmTitle": "Excluir funil “{{name}}”?",
+      "lastHint": "Não é possível excluir o último funil restante.",
+      "trigger": "Excluir este funil"
+    },
+    "emptyTitle": "Selecione ou crie um funil para configurar as etapas.",
+    "fields": {
+      "color": "Cor",
+      "daysWithoutActivity": "dias sem atividade",
+      "defaultPipeline": "Funil padrão",
+      "description": "Descrição",
+      "pipelineName": "Nome do funil",
+      "staleAfter": "Inativo após"
+    },
+    "new": {
+      "blank": "Em branco",
+      "fromTemplate": "A partir de modelo",
+      "makeDefault": "Tornar padrão",
+      "makeDefaultLong": "Tornar este o funil padrão",
+      "namePlaceholder": "ex.: Enterprise",
+      "nameRequired": "Nome *",
+      "optionalNamePlaceholder": "Nome do funil (opcional)",
+      "title": "Criar um novo funil",
+      "trigger": "Novo funil"
+    },
+    "rules": {
+      "heading": "Regras da etapa",
+      "requireAmount": "O valor é obrigatório",
+      "requireCloseDate": "A data prevista de fechamento é obrigatória",
+      "requireContact": "O contato é obrigatório"
+    },
+    "stages": {
+      "addButton": "Adicionar etapa",
+      "added": "Etapa adicionada",
+      "addFailed": "Falha ao adicionar etapa",
+      "agingExample": "ex.: 14",
+      "agingHint": "Opcional — avisar se um negócio ficar parado por mais tempo",
+      "agingThreshold": "Limite de inatividade (dias)",
+      "descriptionPlaceholder": "Explique quando usar esta etapa",
+      "empty": "Nenhuma etapa ainda. Adicione sua primeira etapa acima.",
+      "heading": "Etapas",
+      "loading": "Carregando etapas",
+      "name": "Nome",
+      "namePlaceholder": "ex.: Descoberta",
+      "probability": "Probabilidade %",
+      "removed": "Etapa removida",
+      "type": "Tipo",
+      "updateFailed": "Falha ao atualizar etapa"
+    },
+    "stageTypes": {
+      "lostDesc": "Negócio fechado como perdido",
+      "lostLabel": "Perdido",
+      "normalDesc": "Etapa ativa em andamento",
+      "normalLabel": "Normal",
+      "qualifyingDesc": "Etapa inicial — qualificação do lead",
+      "qualifyingLabel": "Qualificação",
+      "wonDesc": "Negócio fechado como ganho",
+      "wonLabel": "Ganho"
+    },
+    "title": "Gerenciador de funis",
+    "toasts": {
+      "created": "Funil criado",
+      "createdFromTemplate": "Funil criado a partir de “{{name}}”",
+      "createFailed": "Falha ao criar",
+      "deleted": "Pipeline excluído",
+      "deleteFailed": "Falha ao excluir",
+      "updateFailed": "Falha ao atualizar o pipeline"
+    }
+  },
+  "segmentBuilder": {
+    "addCondition": "Adicionar condição",
+    "fields": {
+      "annualRevenue": "Receita anual",
+      "archived": "Arquivado",
+      "companySize": "Tamanho da empresa",
+      "country": "País",
+      "customerStatus": "Status do cliente",
+      "doNotContact": "Não contatar",
+      "favorite": "Favorito",
+      "healthScore": "Health score",
+      "industry": "Setor",
+      "jobTitle": "Cargo",
+      "leadScore": "Lead score",
+      "leadStatus": "Status do lead",
+      "lifecycleStage": "Estágio do ciclo de vida",
+      "lifetimeValue": "Lifetime value",
+      "name": "Nome",
+      "owner": "Responsável",
+      "priority": "Prioridade",
+      "probability": "Probabilidade",
+      "source": "Origem",
+      "stage": "Estágio",
+      "status": "Status",
+      "tags": "Tags",
+      "title": "Título",
+      "value": "Valor"
+    },
+    "logic": {
+      "and": "Todos (E)",
+      "or": "Qualquer (OU)"
+    },
+    "match": "Corresponder a",
+    "ofFollowing": "do seguinte:",
+    "operators": {
+      "contains": "contém",
+      "equals": "é igual a",
+      "hasTag": "tem a tag",
+      "isEmpty": "está vazio",
+      "isFalse": "é falso",
+      "isNotEmpty": "não está vazio",
+      "isTrue": "é verdadeiro",
+      "notContains": "não contém",
+      "notEquals": "não é igual a",
+      "startsWith": "começa com"
+    },
+    "removeConditionAria": "Remover condição",
+    "selectTagPlaceholder": "Selecionar tag",
+    "valuePlaceholder": "Valor"
+  },
+  "segmentDialog": {
+    "boolean": {
+      "off": "Desativado",
+      "on": "Ativado"
+    },
+    "createSegment": "Criar segmento",
+    "description": "Crie um público reutilizável combinando regras de tags, atividades e campos personalizados.",
+    "fields": {
+      "customField": "Campo personalizado",
+      "customerStatus": "Status do cliente",
+      "doNotContact": "Não contatar",
+      "lastActivity": "Última atividade",
+      "lifecycleStage": "Estágio do ciclo de vida",
+      "source": "Origem",
+      "tag": "Tag"
+    },
+    "labels": {
+      "description": "Descrição",
+      "name": "Nome",
+      "type": "Tipo"
+    },
+    "operators": {
+      "contains": "contém",
+      "containsAllOf": "contém todos de",
+      "containsAnyOf": "contém qualquer um de",
+      "doesNotContain": "não contém",
+      "equals": "é igual a",
+      "ever": "já esteve ativo",
+      "is": "é",
+      "isNot": "não é",
+      "never": "nunca esteve ativo",
+      "notEquals": "é diferente de",
+      "olderThanDays": "inativo há mais de",
+      "withinDays": "ativo nos últimos"
+    },
+    "placeholders": {
+      "description": "Opcional — descreva quem está neste segmento",
+      "fieldKey": "chave do campo",
+      "lifecycleExample": "ex.: lead",
+      "name": "ex.: Ativo nos últimos 30 dias",
+      "tags": "tag1, tag2",
+      "value": "valor"
+    },
+    "preview": {
+      "failed": "Falha na pré-visualização — verifique as regras",
+      "loading": "Pré-visualização: <spinner></spinner> contatos correspondem",
+      "matches_one": "Prévia: <b>{{formattedCount}}</b> contato correspondente",
+      "matches_many": "Pré-visualização: <b>{{formattedCount}}</b> contatos correspondem",
+      "matches_other": "Pré-visualização: <b>{{formattedCount}}</b> contatos correspondem"
+    },
+    "rules": {
+      "addRule": "Adicionar regra",
+      "emptyList": "Nenhuma regra ainda. Adicione uma para refinar este público.",
+      "emptySummary": "Sem filtros — corresponde a todos os contatos elegíveis.",
+      "logicAnd": "E",
+      "logicOr": "OU",
+      "match": "Corresponder",
+      "matchAll": "Todos (E)",
+      "matchAny": "Qualquer um (OU)",
+      "title": "Regras",
+      "summary_one": "{{count}} regra · combinada com {{logic}}",
+      "summary_many": "{{count}} regras · combinadas com {{logic}}",
+      "summary_other": "{{count}} regras · combinadas com {{logic}}"
+    },
+    "titleEdit": "Editar segmento",
+    "titleNew": "Novo segmento",
+    "toasts": {
+      "created": "Segmento criado",
+      "nameRequired": "Dê um nome ao seu segmento",
+      "saveFailed": "Falha ao salvar segmento",
+      "updated": "Segmento atualizado"
+    },
+    "typeDynamic": "Dinâmico (reavaliado ao usar)",
+    "typeStatic": "Instantâneo estático",
+    "units": {
+      "days_one": "dia",
+      "days_many": "dias",
+      "days_other": "dias"
+    }
+  },
+  "segmentList": {
+    "allRecords": "Todos os registros",
+    "confirmDelete": "Excluir o segmento \"{{name}}\"?",
+    "editor": {
+      "color": "Cor",
+      "description": "Descrição",
+      "favorite": "Favorito",
+      "name": "Nome",
+      "shared": "Compartilhado com o espaço de trabalho",
+      "titleEdit": "Editar segmento",
+      "titleNew": "Novo segmento"
+    },
+    "empty": "Nenhum segmento salvo ainda.",
+    "favorite": "Favorito",
+    "loadError": "Não foi possível carregar os segmentos.",
+    "loading": "Carregando segmentos",
+    "newSegmentAria": "Novo segmento",
+    "toasts": {
+      "created": "Segmento criado",
+      "deleted": "Segmento excluído",
+      "deleteFailed": "Falha ao excluir segmento",
+      "nameRequired": "Nome obrigatório",
+      "updated": "Segmento atualizado",
+      "updateFailed": "Falha ao atualizar segmento"
+    }
+  },
+  "segmentsPage": {
+    "card": {
+      "duplicateTitle": "Duplicar",
+      "dynamic": "Dinâmico",
+      "matchAll": "Corresponder a todos (E)",
+      "matchAny": "Corresponder a qualquer um (OU)",
+      "noFilters": "Sem filtros — corresponde a todos os contatos qualificados",
+      "notComputed": "Não calculado",
+      "recomputeTitle": "Recalcular contagem",
+      "static": "Estático",
+      "updatedAt": "Atualizado em {{date}}",
+      "members_one": "{{formattedCount}} membro",
+      "members_many": "{{formattedCount}} membros",
+      "members_other": "{{formattedCount}} membros",
+      "moreRules_one": "+ {{count}} outra regra",
+      "moreRules_many": "+ {{count}} outras regras",
+      "moreRules_other": "+ {{count}} outras regras"
+    },
+    "conditions": {
+      "customFieldContains": "Campo personalizado \"{{key}}\" contém \"{{value}}\"",
+      "customFieldEquals": "Campo personalizado \"{{key}}\" = \"{{value}}\"",
+      "customFieldNotEquals": "Campo personalizado \"{{key}}\" ≠ \"{{value}}\"",
+      "dncOff": "Não contatar DESATIVADO",
+      "dncOn": "Não contatar ATIVADO",
+      "everActive": "Ativo pelo menos uma vez",
+      "lifecycleIs": "Estágio do ciclo de vida é \"{{value}}\"",
+      "lifecycleIsNot": "Estágio do ciclo de vida não é \"{{value}}\"",
+      "neverActive": "Nunca ativo",
+      "sourceIs": "Origem é \"{{value}}\"",
+      "sourceIsNot": "Origem não é \"{{value}}\"",
+      "statusIs": "Status é \"{{value}}\"",
+      "statusIsNot": "Status não é \"{{value}}\"",
+      "tagsAll": "Tag corresponde a todos: {{values}}",
+      "tagsAny": "Tag corresponde a qualquer um: {{values}}",
+      "tagsNone": "Tag não contém: {{values}}",
+      "unknown": "Regra desconhecida",
+      "activeWithinDays_one": "Ativo no último {{formattedCount}} dia",
+      "activeWithinDays_many": "Ativo nos últimos {{formattedCount}} dias",
+      "activeWithinDays_other": "Ativo nos últimos {{formattedCount}} dias",
+      "inactiveMoreThanDays_one": "Inativo por mais de {{formattedCount}} dia",
+      "inactiveMoreThanDays_many": "Inativo por mais de {{formattedCount}} dias",
+      "inactiveMoreThanDays_other": "Inativo por mais de {{formattedCount}} dias"
+    },
+    "copyName": "{{name}} (cópia)",
+    "deleteDialog": {
+      "description": "\"{{name}}\" será removido permanentemente. Campanhas vinculadas a ele manterão a prévia do público, mas perderão o link do segmento em tempo real.",
+      "title": "Excluir segmento?"
+    },
+    "empty": {
+      "createFirst": "Crie seu primeiro segmento",
+      "description": "Crie públicos reutilizáveis por tags, atividade e campos personalizados.",
+      "noMatches": "Nenhum segmento encontrado",
+      "title": "Nenhum segmento ainda"
+    },
+    "loading": "Carregando segmentos",
+    "newSegment": "Novo segmento",
+    "searchPlaceholder": "Buscar segmentos",
+    "subtitle": "Públicos reutilizáveis para campanhas direcionadas",
+    "toasts": {
+      "deleted": "Segmento excluído",
+      "deleteFailed": "Falha ao excluir",
+      "duplicated": "Segmento duplicado",
+      "duplicateFailed": "Falha ao duplicar",
+      "recomputeFailed": "Falha ao recalcular",
+      "recomputeFailedWithReason": "Falha ao recalcular: {{reason}}",
+      "recomputed_one": "Recalculado — {{formattedCount}} contato",
+      "recomputed_many": "Recalculado — {{formattedCount}} contatos",
+      "recomputed_other": "Recalculado — {{formattedCount}} contatos"
+    }
+  },
+  "tagBadge": {
+    "removeAria": "Remover tag {{name}}"
+  },
+  "tagSelector": {
+    "button": "Tag",
+    "createOption": "Criar “{{name}}”",
+    "empty": "Nenhuma tag encontrada.",
+    "searchPlaceholder": "Buscar ou criar..."
+  },
+  "tagsPage": {
+    "confirmDelete": "Excluir a tag \"{{name}}\"?",
+    "editor": {
+      "appliesTo": "Aplica-se a",
+      "color": "Cor",
+      "colorAria": "Selecionar cor {{color}}",
+      "createTag": "Criar tag",
+      "customColorAria": "Cor de tag personalizada",
+      "description": "Reutilizável em contatos, empresas, leads, clientes, negócios e tarefas.",
+      "descriptionLabel": "Descrição",
+      "favorite": "Favorito",
+      "name": "Nome",
+      "noParent": "— Nenhum —",
+      "parentTag": "Tag mãe (aninhada)",
+      "rulesHelp": "Salvar condições correspondentes para este tipo de registro.",
+      "smartTag": "Tag inteligente (conjunto de regras salvas)",
+      "titleEdit": "Editar tag",
+      "titleNew": "Nova tag"
+    },
+    "empty": "Nenhuma tag para exibir.",
+    "entities": {
+      "company": "Empresas",
+      "contact": "Contatos",
+      "customer": "Clientes",
+      "deal": "Negócios",
+      "lead": "Leads",
+      "task": "Tarefas"
+    },
+    "newTag": "Nova tag",
+    "searchPlaceholder": "Pesquisar tags...",
+    "segments": {
+      "cardTitle": "Segmentos salvos",
+      "recordType": "Tipo de registro"
+    },
+    "stats": {
+      "aiGenerated": "Geradas por IA",
+      "assignments": "Atribuições",
+      "noAssignments": "Nenhuma atribuição ainda.",
+      "smartTags": "Tags inteligentes",
+      "topTags": "Principais tags",
+      "totalTags": "Total de tags"
+    },
+    "subtitle": "Organize registros com tags coloridas e segmentos reutilizáveis",
+    "table": {
+      "cardTitle": "Tags",
+      "columns": {
+        "actions": "Ações",
+        "description": "Descrição",
+        "favorite": "Favorito",
+        "tag": "Tag",
+        "type": "Tipo"
+      }
+    },
+    "tabs": {
+      "ai": "Geradas por IA",
+      "all": "Todas",
+      "favorites": "Favoritas",
+      "smart": "Inteligentes"
+    },
+    "toasts": {
+      "created": "Tag criada",
+      "deleted": "Tag excluída",
+      "deleteFailed": "Falha ao excluir",
+      "nameRequired": "Nome obrigatório",
+      "updated": "Tag atualizada"
+    },
+    "types": {
+      "ai": "IA",
+      "manual": "Manual",
+      "smart": "Inteligente"
+    }
+  },
+  "timeline": {
+    "activityTitle": "Linha do tempo de atividades",
+    "actor": {
+      "system": "Sistema",
+      "user": "Usuário"
+    },
+    "attachment": {
+      "file": "Arquivo",
+      "open": "Abrir",
+      "someone": "Alguém"
+    },
+    "categories": {
+      "ai": "Ações de IA",
+      "assigned": "Atribuições",
+      "automation": "Automações",
+      "call": "Chamadas",
+      "campaign": "Campanhas",
+      "created": "Criado",
+      "email": "E-mails",
+      "generic": "Outros",
+      "meeting": "Reuniões",
+      "message": "Mensagens",
+      "note": "Notas",
+      "status": "Status",
+      "tag": "Tags",
+      "task": "Tarefas",
+      "updated": "Atualizado"
+    },
+    "channels": {
+      "email": "E-mail",
+      "internal": "Notas",
+      "liveChat": "Chat ao vivo",
+      "system": "Sistema",
+      "voice": "Chamadas"
+    },
+    "channelsHeading": "Canais",
+    "clear": "Limpar",
+    "clearSearch": "Limpar busca",
+    "composer": {
+      "attach": "Anexar",
+      "pin": "Fixar",
+      "placeholder": "Escreva uma nota, use @ para mencionar um colega",
+      "post": "Publicar"
+    },
+    "day": {
+      "today": "Hoje",
+      "yesterday": "Ontem"
+    },
+    "detail": {
+      "content": "Conteúdo",
+      "eventFallback": "Evento",
+      "inbound": "Entrada",
+      "metadata": "Metadados",
+      "outbound": "Saída",
+      "reference": "Referência"
+    },
+    "direction": {
+      "all": "Todos",
+      "ariaLabel": "Filtro de direção",
+      "in": "Entrada",
+      "out": "Saída"
+    },
+    "edited": "(editado)",
+    "empty": {
+      "noEvents": "Nenhum evento na linha do tempo ainda",
+      "noEventsDesc": "Assim que este cliente interagir em qualquer canal, os eventos aparecerão aqui.",
+      "noMatches": "Nenhum resultado",
+      "noMatchesDesc": "Tente ampliar os filtros ou limpar a busca.",
+      "resetFilters": "Redefinir filtros"
+    },
+    "emptyActivity": "Nenhuma atividade ainda. Adicione uma nota para começar.",
+    "export": "Exportar",
+    "filter": "Filtrar",
+    "filterByChannel": "Filtrar por canal",
+    "filterByType": "Filtrar por tipo",
+    "kinds": {
+      "activity": "Atividade",
+      "ai_note": "IA",
+      "appointment": "Agendamento",
+      "call": "Chamada",
+      "campaign": "Campanha",
+      "deal": "Negócio",
+      "email": "E-mail",
+      "invoice": "Fatura",
+      "message": "Mensagem",
+      "note": "Nota",
+      "payment": "Pagamento",
+      "sms": "SMS",
+      "task": "Tarefa",
+      "workflow": "Fluxo de trabalho"
+    },
+    "loading": "Carregando linha do tempo",
+    "pinned": "Fixado",
+    "removeFilterAria": "Remover filtro {{filter}}",
+    "searchNotesPlaceholder": "Buscar notas e atividades",
+    "searchUnifiedPlaceholder": "Buscar na linha do tempo",
+    "showCategories": "Mostrar categorias",
+    "toasts": {
+      "attached": "{{name}} anexado",
+      "linkFailed": "Não foi possível gerar o link",
+      "noteAdded": "Nota adicionada",
+      "noteDeleted": "Nota excluída",
+      "noteUpdated": "Nota atualizada",
+      "uploadFailed": "Falha no upload: {{message}}"
+    },
+    "typesHeading": "Tipos",
+    "unifiedSubtitle": "Cada ponto de contato em todos os canais, em um só fluxo.",
+    "unifiedTitle": "Linha do tempo unificada",
+    "unknown": "Desconhecido",
+    "showAll": "Mostrar tudo",
+    "hideAll": "Ocultar tudo",
+    "eventsCount_one": "{{count}} evento",
+    "eventsCount_many": "{{count}} eventos",
+    "eventsCount_other": "{{count}} eventos"
+  }
+}
